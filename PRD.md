@@ -1,0 +1,469 @@
+# PRD macro: delivery próprio, gratuito e open source
+
+| Campo | Valor |
+|---|---|
+| Nome | MenuLabs (neste documento: "a plataforma") |
+| Versão | 0.2, alinhada ao breakdown em `docs/breakdown/` |
+| Data | 24/12/2026 |
+| Responsável | Velosobr |
+
+## Como usar este documento
+
+Este é um PRD **macro**. Ele define problema, escopo, regras e limites, e deixa o desenho técnico detalhado para a etapa de planejamento.
+
+Instruções para o Claude Code:
+
+1. Leia o documento inteiro antes de propor qualquer coisa. Não comece pelo código.
+2. Respeite as marcações:
+   - **[DECIDIDO]**: definido pelo responsável. Não mude sem perguntar.
+   - **[PROPOSTA]**: recomendação ainda não confirmada. Pode ser questionada, com justificativa.
+   - **[ABERTO]**: falta resposta. Pergunte antes de depender disso.
+3. Planeje em detalhe só os marcos M0 e M1. Os demais ficam em nível de épico.
+4. Use os IDs de requisito (ex.: `PED-03`) em issues, testes e commits.
+5. Os itens da seção 5.2 estão fora do escopo do M1, mesmo que pareçam fáceis.
+
+---
+
+## 1. Visão
+
+**Uma frase:** qualquer pequeno negócio de comida cria seu próprio delivery, com a sua marca, sem pagar comissão e sem limite de pedidos.
+
+**Pitch em inglês:** *"Free, open-source food delivery for small businesses. Your brand, your customers, zero commission."*
+
+### 1.1 Problema
+
+Quem vende comida de casa ou está começando costuma resolver tudo no WhatsApp: manda foto do cardápio, anota o pedido à mão, calcula o total, envia a chave Pix e avisa quando saiu. Funciona com poucos pedidos, mas gera erro, demora e nenhum histórico.
+
+As alternativas têm barreiras:
+
+- **Marketplaces:** o iFood publica comissão de 12% ou 23%, mais taxa de pagamento online [1].
+- **Sistemas de canal próprio:** planos completos chegam a cerca de R$ 300 por mês [2].
+- **Planos gratuitos:** existem, mas com limite. O da Goomer vai até 30 pedidos por mês [3].
+- **Código aberto:** o Enatega abre os apps, mas mantém o backend proprietário e pago [4].
+
+### 1.2 Objetivos
+
+1. **Social [DECIDIDO]:** entregar um produto gratuito e útil para quem está começando.
+2. **Portfólio [DECIDIDO]:** demonstrar, em um produto real, domínio de KMP, Compose Multiplatform e backend para vagas internacionais.
+3. **Negócio [DECIDIDO]:** ter um plano Pro que sustente a operação e possa crescer.
+
+Em caso de conflito no M1, a ordem de prioridade é a listada acima. **[PROPOSTA]**
+
+### 1.3 Relação com a ONU
+
+O projeto apoia a **meta 8.3 dos ODS**, que trata do crescimento e da formalização de micro, pequenas e médias empresas. A ligação é indireta. Use apenas texto, sem logos da ONU ou dos ODS, e declare que não há afiliação.
+
+### 1.4 O que a plataforma não é
+
+Não é um marketplace. Não há vitrine com várias lojas, busca de restaurantes nem frota de entregadores da plataforma. Cada loja divulga o próprio link e atende os próprios clientes.
+
+---
+
+## 2. Usuários
+
+| Persona | Situação | O que precisa |
+|---|---|---|
+| **Lojista iniciante** (principal) | Vende pelo WhatsApp, muitas vezes sozinho e pelo celular | Começar rápido, errar menos, não pagar para testar |
+| **Cliente final** | Recebe um link no WhatsApp, usando 4G | Abrir na hora, pedir sem cadastro, saber o status |
+| **Entregador da loja** | O próprio dono, um familiar ou um parceiro | Endereço claro, contato e botão de "entregue" |
+| **Desenvolvedor da comunidade** | Quer usar, estudar ou contribuir | Rodar localmente com facilidade e entender a arquitetura |
+
+O responsável conhece empreendedores que hoje resolvem tudo pelo WhatsApp e testariam o produto. Eles formam o grupo piloto. **[DECIDIDO]**
+
+---
+
+## 3. Proposta de valor e diferenciais
+
+1. **Pedidos ilimitados no plano gratuito.** **[PROPOSTA]**
+2. **Código aberto de ponta a ponta**, incluindo o backend. **[DECIDIDO]** quanto a ser open source; a divisão exata está na seção 9.
+3. **Montagem animada do pedido.** O hambúrguer empilha camadas, a marmita enche, o açaí recebe os toppings. **[DECIDIDO]**
+4. **WhatsApp integrado**, sem obrigar o lojista a abandonar o canal que já usa. **[DECIDIDO]**
+5. **White label:** o cliente vê a marca da loja. **[DECIDIDO]**
+
+---
+
+## 4. Componentes do produto
+
+| Componente | Público | Tecnologia |
+|---|---|---|
+| **Site da loja** | Cliente final | HTML gerado em Kotlin no BFF, com script Kotlin/JS **[DECIDIDO]** |
+| **Painel web** | Lojista | React responsivo, com todas as telas do painel **[DECIDIDO]** |
+| **App do painel** | Lojista | Compose Multiplatform: Android e desktop no M1, iOS no M2; só a operação do dia **[DECIDIDO]** |
+| **App do entregador** | Entregador | Compose Multiplatform: Android e iOS **[PROPOSTA]** |
+| **BFF** | Site, painel web e app do painel | Aplicação Spring separada e única, na frente do backend **[DECIDIDO]** |
+| **Backend** | BFF | Spring Boot com Kotlin **[DECIDIDO]** e PostgreSQL **[DECIDIDO]** |
+
+**Por que o site da loja não usa Compose na web:** o cliente chega pelo 4G e precisa abrir na hora. Há relatos de devs sobre downloads iniciais de 6 a 8 MB com Compose Wasm [5]. Além disso, a prévia do link no WhatsApp depende de metadados presentes no HTML. O painel web usa React porque o Compose para web ainda está em beta. As telas de operação existem em dois códigos, custo aceito pelo responsável.
+
+---
+
+## 5. Escopo
+
+### 5.1 Dentro do M1 (piloto)
+
+Uma loja real consegue: criar o cardápio, divulgar o link, receber pedidos, confirmar o Pix, atualizar o status e ver o histórico.
+
+- Site da loja, com um modelo de montagem animada
+- Painel web completo, que também funciona no navegador do celular
+- App do painel em Android e desktop, com a operação do dia
+- BFF e backend multiloja
+- Endpoints administrativos da plataforma, sem tela
+- Métricas de produto próprias, sem dados pessoais
+- Pix com confirmação manual, dinheiro e cartão na entrega
+- WhatsApp por link
+- Entrega própria e retirada
+
+### 5.2 Fora do M1
+
+- Marketplace ou busca de lojas
+- App do entregador (entra no M2)
+- App do painel em iOS (entra no M2; no M1, quem usa iPhone acessa pelo navegador)
+- App para o cliente final (no máximo uma possibilidade para o M3)
+- Rastreamento em mapa ao vivo
+- Pagamento online com confirmação automática
+- API oficial do WhatsApp e robô de atendimento
+- Emissão fiscal, controle de estoque e integração com iFood
+- Aplicativo publicado com a marca de cada loja
+- Qualquer cobrança do plano Pro
+
+---
+
+## 6. Jornadas principais
+
+**J1. Lojista cria a loja:** cadastra-se → informa nome, logo, cor, horário e área de entrega → cadastra produtos → informa a chave Pix → recebe link e QR code → compartilha no WhatsApp.
+
+**J2. Cliente faz o pedido:** abre o link → escolhe o produto → monta com animação → revisa o carrinho → informa nome, telefone e endereço → escolhe o pagamento → confirma → vê a página de acompanhamento → se quiser, abre a conversa com o resumo pronto.
+
+**J3. Lojista atende:** ouve o alerta → aceita ou recusa → confirma o Pix → prepara → envia ou libera para retirada → conclui.
+
+**J4. Pedido que chega pela conversa:** o lojista responde com o link ou lança o pedido manualmente no painel. Assim, todos os pedidos ficam no mesmo lugar.
+
+---
+
+## 7. Requisitos funcionais
+
+Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois.
+
+### 7.1 Loja e conta (LOJ)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| LOJ-01 | Criar conta e loja, com recuperação de acesso | P0 |
+| LOJ-02 | Personalizar nome, logo, cor e link | P0 |
+| LOJ-03 | Definir horários e pausar a loja manualmente | P0 |
+| LOJ-04 | Definir taxa de entrega por bairro ou valor fixo, e pedido mínimo | P0 |
+| LOJ-05 | Exportar os dados da loja e excluir a conta | P0 |
+| LOJ-06 | Convidar funcionários com permissões diferentes | P1 |
+| LOJ-07 | Calcular taxa de entrega por distância | P2 |
+
+### 7.2 Cardápio e montagem (CAR)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| CAR-01 | Criar categorias e produtos com foto, descrição e preço | P0 |
+| CAR-02 | Criar grupos de opções com mínimo, máximo e preço adicional | P0 |
+| CAR-03 | Marcar produto ou opção como esgotado com um toque | P0 |
+| CAR-04 | Escolher um modelo visual de montagem pronto, sem desenhar nada | P0 |
+| CAR-05 | Usar montagem simples, sem animação, em produtos sem modelo | P0 |
+| CAR-06 | Informar alergênicos em texto | P0 |
+| CAR-07 | Oferecer mais modelos além do copo de açaí: hambúrguer e pizza primeiro, depois compartimentos | P1 |
+
+O primeiro modelo, no M1, é o copo de açaí com toppings. **[DECIDIDO]**
+
+**Regras da animação:**
+
+- Nunca bloqueia nem atrasa a compra. O cliente pode tocar na próxima opção durante o movimento.
+- Respeita a preferência de "reduzir movimento" do sistema.
+- Preço e regras não dependem da animação. Se ela falhar, o pedido continua funcionando.
+- Os desenhos são originais ou têm licença compatível com o projeto.
+
+### 7.3 Pedido (PED)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| PED-01 | Pedir sem criar conta | P0 |
+| PED-02 | Calcular o total no servidor, ignorando preços enviados pelo cliente | P0 |
+| PED-03 | Guardar no pedido uma cópia dos nomes e preços do momento da compra | P0 |
+| PED-04 | Impedir pedido duplicado em caso de novo toque ou queda de rede | P0 |
+| PED-05 | Acompanhar o status por um link difícil de adivinhar | P0 |
+| PED-06 | Aceitar, recusar com motivo e cancelar | P0 |
+| PED-07 | Lançar pedido manualmente no painel | P0 |
+| PED-08 | Repetir um pedido anterior | P1 |
+| PED-09 | Agendar pedido | P2 |
+
+**Estados do pedido [PROPOSTA]:**
+
+`RECEBIDO → ACEITO → EM_PREPARO → PRONTO → SAIU_PARA_ENTREGA → CONCLUIDO`
+
+- Na retirada, `PRONTO` vai direto para `CONCLUIDO`.
+- `RECEBIDO` pode ir para `RECUSADO`.
+- `ACEITO`, `EM_PREPARO`, `PRONTO` e `SAIU_PARA_ENTREGA` podem ir para `CANCELADO`, com motivo.
+- O pagamento tem estado próprio: `PENDENTE`, `CONFIRMADO` ou `DEVOLVIDO`.
+- Toda mudança registra quem fez e quando.
+
+### 7.4 Pagamento (PAG)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| PAG-01 | Gerar Pix "copia e cola" e QR code com o valor, direto para a chave da loja | P0 |
+| PAG-02 | Confirmar o recebimento manualmente no painel | P0 |
+| PAG-03 | Aceitar dinheiro, com campo de troco, e cartão na entrega | P0 |
+| PAG-04 | Confirmar pagamento automaticamente por um provedor | P2 |
+
+- A plataforma **não recebe nem repassa dinheiro** no M1.
+- O painel orienta o lojista a conferir o Pix no extrato do banco, não no comprovante enviado pelo cliente.
+- A chave Pix fica visível para quem paga. O cadastro recomenda usar chave aleatória em vez de CPF ou telefone.
+
+### 7.5 Painel e alertas (PAI)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| PAI-01 | Ver a fila de pedidos em tempo real, por status | P0 |
+| PAI-02 | Tocar alerta sonoro repetido até o pedido ser visto | P0 |
+| PAI-03 | Receber notificação push no Android com o app fechado | P0 |
+| PAI-04 | Avisar com clareza quando o painel estiver sem conexão | P0 |
+| PAI-05 | Consultar histórico e total vendido no dia | P0 |
+| PAI-06 | Consultar pedidos já carregados sem internet | P1 |
+| PAI-07 | Imprimir pedido em impressora térmica | P1 |
+
+**Limite conhecido:** no navegador, o alerta sonoro depende de o painel estar aberto. O produto precisa dizer isso ao lojista.
+
+### 7.6 WhatsApp (WPP)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| WPP-01 | Abrir a conversa com o resumo do pedido preenchido, por link | P0 |
+| WPP-02 | Salvar o pedido **antes** de abrir o WhatsApp | P0 |
+| WPP-03 | Enviar ao cliente, com um toque do lojista, a mensagem de status pronta | P0 |
+| WPP-04 | Mostrar prévia do link com logo e nome da loja | P0 |
+| WPP-05 | Enviar avisos automáticos pela API oficial (Pro) | P2 |
+| WPP-06 | Receber pedidos por um robô na conversa (Pro) | P2 |
+
+- Use somente meios oficiais. Automação não oficial do WhatsApp Web é proibida no projeto, pelo risco de bloqueio do número da loja.
+- Pela API oficial, há referência de R$ 0,035 por mensagem de serviço ou utilidade no Brasil desde outubro de 2026 [6]. Por isso, os avisos automáticos ficam no Pro.
+
+### 7.7 Entrega (ENT)
+
+| ID | Requisito | Prioridade |
+|---|---|---|
+| ENT-01 | Abrir o endereço no app de mapas do aparelho | P0 |
+| ENT-02 | Convidar entregador por link, sem cadastro longo | P1 |
+| ENT-03 | Mostrar ao entregador somente os pedidos atribuídos a ele | P1 |
+| ENT-04 | Marcar como entregue, com suporte a falta de rede | P1 |
+| ENT-05 | Mostrar a localização ao vivo durante a entrega | P2 |
+
+---
+
+## 8. Requisitos não funcionais
+
+As metas numéricas são **[PROPOSTA]** e devem ser validadas no M0.
+
+| ID | Requisito |
+|---|---|
+| NF-01 | Site da loja utilizável em até 3 s em um Android intermediário com 4G |
+| NF-02 | Pedido aparece no painel aberto em até 5 s |
+| NF-03 | Nenhum pedido confirmado ao cliente pode ser perdido |
+| NF-04 | Site e painel acessíveis: leitor de tela, contraste e fonte ampliada |
+| NF-05 | Interface em pt-BR no M1, com textos preparados para inglês e espanhol |
+| NF-06 | Moeda, fuso, telefone e meio de pagamento não ficam fixos no domínio |
+| NF-07 | Backup automático diário, com restauração testada |
+| NF-08 | Projeto completo roda localmente com um comando documentado |
+| NF-09 | Logs, métricas e rastreamento sem dados pessoais |
+
+### 8.1 Segurança
+
+O código é público, então a segurança não pode depender de segredo no código.
+
+| ID | Requisito |
+|---|---|
+| SEG-01 | Isolamento entre lojas em todas as consultas, com testes automáticos que tentam acessar dados de outra loja |
+| SEG-02 | Segunda barreira de isolamento no banco, como Row Level Security, obrigatória antes do piloto **[DECIDIDO]** |
+| SEG-03 | Nenhum segredo no repositório; varredura no CI e antes do commit |
+| SEG-04 | Análise de dependências e de código no CI |
+| SEG-05 | Limite de requisições em login, criação de pedido e consulta de status |
+| SEG-06 | Validação de tipo e tamanho em imagens enviadas |
+| SEG-07 | `SECURITY.md` com canal privado para reportar falhas |
+| SEG-08 | Registro de ações sensíveis, como mudança da chave Pix, com nova autenticação |
+
+### 8.2 Privacidade (LGPD)
+
+- Coletar só o necessário: nome, telefone e endereço de entrega.
+- Definir prazo de retenção e anonimizar pedidos antigos. Prazo: **[ABERTO]**.
+- Permitir exclusão de dados do cliente e da loja. No M1, o cliente pede à loja, que aciona a exclusão no painel. **[DECIDIDO]**
+- Definir em termos de uso o papel da plataforma e o da loja sobre os dados. Exige revisão jurídica antes da abertura ao público.
+
+---
+
+## 9. Modelo aberto e plano Pro
+
+### 9.1 Divisão
+
+| Grátis e aberto | Pro |
+|---|---|
+| Pedidos ilimitados | Domínio próprio |
+| Site com a marca da loja | Várias unidades |
+| Painel completo para uma loja | Relatórios avançados |
+| Pix direto, WhatsApp por link | Avisos automáticos no WhatsApp |
+| Montagem animada | Fidelidade e cupons |
+| App do entregador | App com a marca da loja |
+| Exportação dos dados | Suporte prioritário |
+
+A divisão é **[PROPOSTA]**.
+
+**Princípio:** o Pro cobra por escala, conveniência ou custo externo. Nunca cobra para receber pedidos, exportar dados ou corrigir falhas de segurança.
+
+**App com a marca da loja:** a Apple exige que apps criados a partir de modelos sejam enviados pelo dono do conteúdo, na prática pela conta de desenvolvedor do próprio negócio [7]. Isso torna o recurso caro de operar e inadequado ao plano gratuito.
+
+### 9.2 Licenças [PROPOSTA]
+
+- **Backend e site da loja:** AGPL-3.0. Quem modificar e oferecer como serviço precisa abrir as mudanças.
+- **Apps e bibliotecas compartilhadas:** Apache-2.0, para evitar conflito com lojas de aplicativos e facilitar o reuso.
+- **Módulos Pro:** repositório privado, conectado por interfaces públicas.
+- **Contribuições:** acordo de contribuição (CLA), necessário para manter o Pro fechado junto de um núcleo AGPL.
+
+Validar com alguém especializado antes de aceitar a primeira contribuição externa.
+
+### 9.3 Sustentabilidade
+
+Conta **hipotética**: 1.000 lojas ativas, 5% no Pro a R$ 49,90, geram cerca de R$ 2.495 por mês, antes de impostos e custos. O preço e a conversão não foram validados.
+
+- O custo por loja gratuita precisa ser medido desde o M1.
+- O suporte é o maior risco de custo. Prioridade para autoatendimento, guias curtos e comunidade.
+- O plano gratuito terá limites de uso justo para imagens e abuso, nunca para o número de pedidos legítimos.
+
+---
+
+## 10. Diretrizes técnicas
+
+Orientam o planejamento, mas não substituem os ADRs.
+
+- **Backend:** monólito modular em Spring Boot com Kotlin. Sem microsserviços. **[DECIDIDO]**
+- **BFF:** uma aplicação separada, sem regra de negócio nem banco próprio.
+- **Módulos sugeridos:** identidade, loja, cardápio, pedido, pagamento, entrega, notificação e cobrança.
+- **Multiloja:** um banco, com identificador da loja em todas as tabelas de negócio.
+- **Dinheiro:** valores inteiros na menor unidade da moeda. Nunca ponto flutuante.
+- **Código compartilhado (KMP):** contratos da API, validações, regras de montagem e cálculo de prévia do carrinho. O servidor sempre recalcula.
+- **Tempo real:** preferir a opção mais simples que atenda NF-02, com recuperação após queda de conexão.
+- **Pagamento e mensagens:** atrás de interfaces, para trocar provedor ou país.
+- **Repositório:** monorepo, com código, commits e README principal em inglês.
+- **Testes:** regras de domínio, contratos, integração com banco real em contêiner e o fluxo completo do pedido.
+
+### 10.1 Entidades iniciais
+
+`Loja`, `Usuario`, `Vinculo` (usuário, loja e papel), `Categoria`, `Produto`, `GrupoDeOpcoes`, `Opcao`, `ModeloVisual`, `Pedido`, `ItemDoPedido`, `EventoDoPedido`, `Pagamento`, `AreaDeEntrega`, `Entregador`.
+
+### 10.2 Decisões que exigem ADR
+
+1. Framework do site da loja: decidido por HTML em Kotlin no BFF com Kotlin/JS; falta registrar [8]
+2. Tecnologia da animação no site e o que é compartilhado com os apps
+3. Estratégia de isolamento entre lojas
+4. Autenticação de lojista, entregador e link do cliente
+5. Canal de tempo real e notificações
+6. Contrato da API e versionamento
+7. Hospedagem, armazenamento de imagens e custo por loja
+8. Fronteira entre o núcleo aberto e o Pro
+9. BFF separado na frente do monólito: decidido, falta registrar
+10. Painel em React e app em Compose: decidido, falta registrar
+
+---
+
+## 11. Marcos
+
+Cada marco termina por critério de saída, não por data.
+
+### M0. Fundação e prova técnica
+
+- Monorepo, CI, ambiente local e ADRs 1 a 6
+- Protótipo da animação no site, medido em celular real
+- Fatia mínima: site cria um pedido, backend salva, painel mostra
+
+**Saída:** a fatia funciona em ambiente local e as metas NF-01 e NF-02 foram medidas, com nova medição no ambiente publicado antes do piloto.
+
+### M1. Piloto
+
+- Todos os requisitos P0
+- Etapa final de publicação, com ADR 7, backup e domínio, antes do piloto
+- De 3 a 5 lojas do grupo piloto **[PROPOSTA]**
+
+**Saída:** pelo menos 3 lojas usam por duas semanas seguidas, com pedidos reais, sem perda de pedido e sem intervenção manual no banco.
+
+### M2. Lançamento aberto
+
+- App do entregador, app do painel em iOS, modelos de hambúrguer e pizza, e demais itens P1
+- Site do projeto, documentação e README em inglês, vídeo de demonstração e loja de exemplo
+- Revisão de segurança, termos de uso e privacidade
+
+**Saída:** uma loja desconhecida se cadastra e recebe o primeiro pedido sem ajuda.
+
+### M3. Pro
+
+- Cobrança e os primeiros recursos Pro escolhidos com base no piloto
+- App para o cliente final, se o piloto mostrar necessidade
+
+**Saída:** lojas pagantes cobrem o custo da infraestrutura.
+
+---
+
+## 12. Métricas
+
+**Principal:** lojas com pelo menos 5 pedidos concluídos na semana. **[PROPOSTA]**
+
+| Área | Métrica |
+|---|---|
+| Ativação | Tempo entre cadastro e primeiro pedido real |
+| Cliente | Percentual que abre o site e conclui o pedido |
+| Animação | Conclusão do pedido com e sem animação |
+| Retenção | Lojas ativas após 4 semanas |
+| Qualidade | Pedidos perdidos, duplicados ou corrigidos à mão |
+| Custo | Infraestrutura e tempo de suporte por loja ativa |
+| Portfólio | Contribuidores, lojas reais e menções em comunidades Kotlin |
+
+---
+
+## 13. Riscos
+
+| Risco | Resposta |
+|---|---|
+| Lojista volta ao WhatsApp puro | Testar com o piloto cedo; o link precisa economizar trabalho já no primeiro dia |
+| "Grátis" não diferencia | Destacar pedidos ilimitados, montagem animada e código aberto |
+| Pedido chega e ninguém vê | Alerta repetido, push e aviso de falta de conexão |
+| Golpe do falso comprovante de Pix | Confirmação manual com orientação para conferir o extrato |
+| Vazamento entre lojas | SEG-01 e SEG-02 como condição para o piloto |
+| Escopo grande demais para uma pessoa | Seguir a seção 5.2 e os critérios de saída |
+| Animação pesada | Medir no M0; se falhar NF-01, simplificar |
+| Suporte consome o projeto | Autoatendimento e crescimento controlado |
+
+**Sinal para rever a ideia:** se, no piloto, as lojas não divulgarem o link por conta própria após a primeira semana, pare de adicionar recursos e descubra o motivo.
+
+---
+
+## 14. Perguntas em aberto
+
+1. **O que as lojas do piloto vendem?** Respondida em parte: o Açaí do Brunão vende açaí. Faltam as outras lojas.
+2. Quantas lojas aceitam participar e quantos pedidos recebem por dia?
+3. Elas usam Android ou iPhone para atender?
+4. O nome é MenuLabs. O domínio e a disponibilidade da marca serão verificados na etapa de publicação.
+5. O modelo de licenças da seção 9.2 está aprovado?
+6. Qual é o limite mensal de gasto com infraestrutura no piloto?
+7. A comunidade poderá hospedar a própria instância com suporte oficial ou só com documentação?
+
+---
+
+## 15. Referências
+
+Consultadas em dezembro de 2026. Várias são blogs de fornecedores; confirme preços e taxas na fonte oficial antes de usar em material público.
+
+1. Taxas do iFood: https://cowimi.com.br/blog/ifood-99food-ou-keeta
+2. Faixa de preço de cardápio digital: https://reidodelivery.com.br/blog/quanto-custa-cardapio-digital
+3. Plano gratuito da Goomer: https://reidodelivery.com.br/blog/melhores-sistemas-de-cardapio-digital
+4. Licenciamento do Enatega: https://github.com/enatega/food-delivery-multivendor
+5. Relato sobre tamanho do Compose Wasm: https://slack-chats.kotlinlang.org/t/23146293/in-what-ways-are-compose-wasm-not-production-ready
+6. Preços da API do WhatsApp no Brasil: https://vectalk.com.br/blog/en/whatsapp-api-pricing-brazil/
+7. Regra 4.2.6 da App Store: https://appinstitute.com/apple-app-store-guidelines/
+8. Opções de web em Kotlin: https://kotlinlang.org/docs/multiplatform/choosing-web-target.html
+
+---
+
+## 16. Primeiro pedido sugerido ao Claude Code
+
+> Leia o `PRD.md` inteiro. Liste contradições, lacunas e as perguntas que bloqueiam o M0. Depois proponha os ADRs da seção 10.2 com alternativas e recomendação. Só então quebre o M0 em épicos e tarefas com critérios de aceite e dependências. Não escreva código até eu aprovar o plano.

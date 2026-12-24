@@ -1,0 +1,52 @@
+# Privacidade e exportação
+
+| | |
+|---|---|
+| ID | `be-privacy` |
+| Área | Backend |
+| Tamanho | M |
+| Onda | 12 |
+| Depende de | `be-order-lifecycle` (mudanças de estado e registro de eventos), `be-payments` (pagamentos e código Pix) |
+| Libera | `bff-panel-config` |
+| Requisitos do PRD | LOJ-05 |
+
+## Unidades do inventário
+- Nenhuma.
+
+## Objetivo
+Exportação da loja, exclusão de conta, exclusão de dados de um cliente e anonimização periódica.
+
+## Dentro do escopo
+- Exportação dos dados da loja
+- Exclusão da conta
+- Exclusão de dados de um cliente
+- Anonimização periódica de pedidos antigos
+
+## Fora do escopo
+- Telas (`web-account-data`)
+- Termos de uso (M2)
+
+## Parte de
+- `be-order-lifecycle`: mudanças de estado e registro de eventos.
+- `be-payments`: pagamentos e código Pix.
+
+## Entrega para os próximos
+- Exportação, exclusão e anonimização.
+
+## Pronto quando
+- Após excluir ou anonimizar, nenhum dado pessoal resta no banco nem nas imagens.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Print do banco antes e depois da anonimização, com dados fictícios, e o arquivo exportado.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Monólito modular em Spring Boot com Kotlin e Postgres, sem microsserviços.
+- Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
+- Todo dado de negócio é isolado por loja, com Row Level Security.
+
+## Perguntas em aberto para a sessão do chunk
+- Qual o prazo de retenção? Está aberto no PRD.
+- Como localizar o cliente: só pelo telefone?
+- Há prazo de arrependimento na exclusão da conta?

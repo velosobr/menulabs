@@ -1,0 +1,48 @@
+# Esgotado e pausa no app
+
+| | |
+|---|---|
+| ID | `app-availability` |
+| Área | App do painel (Compose) |
+| Tamanho | S |
+| Onda | 8 |
+| Depende de | `m0-gate` (arquitetura provada e teste da fatia), `app-design-system` (tema e componentes Compose) |
+| Libera | `app-integration` |
+| Requisitos do PRD | CAR-03, LOJ-03 |
+
+## Unidades do inventário
+- Esgotado e pausa
+
+## Objetivo
+Marcar produto ou opção como esgotado e pausar a loja.
+
+## Dentro do escopo
+- Esgotar produto ou opção com um toque
+- Pausar e reabrir a loja
+
+## Fora do escopo
+- Edição do cardápio, só na web
+
+## Parte de
+- `m0-gate`: arquitetura provada e teste da fatia.
+- `app-design-system`: tema e componentes Compose.
+
+## Entrega para os próximos
+- Esgotado e pausa no app.
+
+## Pronto quando
+- As duas ações respondem com um toque e se desfazem com a API simulada.
+- Feito com API simulada a partir de `api-contract`. A ligação real fica no chunk de integração.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Vídeo esgotando um topping e pausando a loja.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Compose Multiplatform para Android e desktop no M1. O iOS só compila; a finalização é do M2.
+- O app tem só a operação do dia. A configuração fica na web.
+- Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
+
+## Perguntas em aberto para a sessão do chunk
+- A pausa termina sozinha?

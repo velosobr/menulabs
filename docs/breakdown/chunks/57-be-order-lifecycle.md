@@ -1,0 +1,49 @@
+# Ciclo de vida do pedido
+
+| | |
+|---|---|
+| ID | `be-order-lifecycle` |
+| Área | Backend |
+| Tamanho | M |
+| Onda | 11 |
+| Depende de | `be-orders` (pedido completo e link de acompanhamento) |
+| Libera | `be-order-history`, `be-privacy`, `bff-storefront` |
+| Requisitos do PRD | PED-06 |
+
+## Unidades do inventário
+- Nenhuma.
+
+## Objetivo
+Mudanças de estado, recusa e cancelamento com motivo e registro de quem fez e quando.
+
+## Dentro do escopo
+- Transições válidas do pedido
+- Recusa e cancelamento com motivo
+- Registro de quem fez e quando
+- Aviso em tempo real de cada mudança
+
+## Fora do escopo
+- Estado do pagamento (`be-payments`)
+
+## Parte de
+- `be-orders`: pedido completo e link de acompanhamento.
+
+## Entrega para os próximos
+- Mudanças de estado e registro de eventos.
+
+## Pronto quando
+- Todas as transições válidas passam, e as inválidas são recusadas.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Swagger percorrendo todos os estados e print da linha do tempo registrada.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Monólito modular em Spring Boot com Kotlin e Postgres, sem microsserviços.
+- Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
+- Todo dado de negócio é isolado por loja, com Row Level Security.
+
+## Perguntas em aberto para a sessão do chunk
+- Pedido sem resposta expira sozinho?
+- Dá para desfazer um toque errado?

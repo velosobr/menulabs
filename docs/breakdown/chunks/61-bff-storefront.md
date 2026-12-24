@@ -1,0 +1,48 @@
+# BFF do site
+
+| | |
+|---|---|
+| ID | `bff-storefront` |
+| Área | BFF |
+| Tamanho | M |
+| Onda | 12 |
+| Depende de | `be-order-lifecycle` (mudanças de estado e registro de eventos), `be-payments` (pagamentos e código Pix), `be-metrics` (registro de eventos e consultas de métricas) |
+| Libera | `site-integration` |
+| Requisitos do PRD | PED-01, PED-04, PED-05, SEG-05 |
+
+## Unidades do inventário
+- Nenhuma.
+
+## Objetivo
+Dados da página da loja, criação e acompanhamento do pedido e eventos de métrica.
+
+## Dentro do escopo
+- Dados da página da loja
+- Criação e acompanhamento do pedido
+- Recebimento dos eventos de métrica
+
+## Fora do escopo
+- Telas do site
+
+## Parte de
+- `be-order-lifecycle`: mudanças de estado e registro de eventos.
+- `be-payments`: pagamentos e código Pix.
+- `be-metrics`: registro de eventos e consultas de métricas.
+
+## Entrega para os próximos
+- API real do site.
+
+## Pronto quando
+- Os testes de contrato do site passam contra o backend real.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Swagger do BFF com o fluxo de compra completo.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Uma aplicação Spring separada e única para site e painel, na frente do monólito.
+- O BFF não tem regra de negócio nem banco próprio: agrega, adapta e protege.
+
+## Perguntas em aberto para a sessão do chunk
+- O que pode ficar em cache sem mostrar preço ou esgotado errado?

@@ -1,0 +1,49 @@
+# Página da loja
+
+| | |
+|---|---|
+| ID | `site-menu` |
+| Área | Site da loja |
+| Tamanho | M |
+| Onda | 8 |
+| Depende de | `m0-gate` (arquitetura provada e teste da fatia) |
+| Libera | `site-integration` |
+| Requisitos do PRD | WPP-04, CAR-01, CAR-06 |
+
+## Unidades do inventário
+- Página da loja
+
+## Objetivo
+Cardápio, loja aberta ou fechada, esgotados e prévia do link no WhatsApp.
+
+## Dentro do escopo
+- Cardápio por categoria
+- Loja aberta, fechada e pausada
+- Esgotados e alergênicos
+- Metadados da prévia do link
+
+## Fora do escopo
+- Montagem (`site-assembly`)
+
+## Parte de
+- `m0-gate`: arquitetura provada e teste da fatia.
+
+## Entrega para os próximos
+- Página da loja.
+
+## Pronto quando
+- A página abre com dados simulados e os metadados trazem nome e logo da loja.
+- Feito com API simulada a partir de `api-contract`. A ligação real fica no chunk de integração.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Prints em celular e computador, com a loja aberta e fechada, e dos metadados da prévia.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- Preço e regras não dependem da animação.
+- Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
+
+## Perguntas em aberto para a sessão do chunk
+- O que mostrar com a loja fechada: só consulta ou montagem do carrinho?

@@ -1,0 +1,895 @@
+{
+  "project": {
+    "name": "MenuLabs",
+    "summary": "Delivery white label, gratuito e open source para pequenos negócios de comida: M0 e M1."
+  },
+  "areas": [
+    {
+      "id": "domain",
+      "name": "Domínio"
+    },
+    {
+      "id": "design",
+      "name": "Design"
+    },
+    {
+      "id": "contract",
+      "name": "Contrato da API"
+    },
+    {
+      "id": "infra",
+      "name": "Infraestrutura e qualidade"
+    },
+    {
+      "id": "backend",
+      "name": "Backend"
+    },
+    {
+      "id": "bff",
+      "name": "BFF"
+    },
+    {
+      "id": "site",
+      "name": "Site da loja"
+    },
+    {
+      "id": "app",
+      "name": "App do painel (Compose)"
+    },
+    {
+      "id": "web",
+      "name": "Painel web (React)"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "domain-rules",
+      "title": "Regras e modelos do domínio",
+      "area": "domain",
+      "size": "M",
+      "summary": "Glossário, entidades, estados do pedido e do pagamento, dinheiro, grupos de opções, cálculo do total e regras de entrega.",
+      "doneWhen": "Regras documentadas com exemplos de entrada e saída que servem de casos de teste.",
+      "dependsOn": []
+    },
+    {
+      "id": "design-direction",
+      "title": "Direção visual e tokens",
+      "area": "design",
+      "size": "M",
+      "summary": "Direção visual da plataforma, tokens para os três códigos de interface e regra de aplicação da marca de cada loja.",
+      "doneWhen": "Tokens e referência visual aprovados para site, app e web.",
+      "dependsOn": []
+    },
+    {
+      "id": "repo-foundation",
+      "title": "Fundação do monorepo",
+      "area": "infra",
+      "size": "M",
+      "summary": "Estrutura do monorepo, ambiente local com um comando, CI com varredura de segredos, dependências e código, SECURITY.md e licenças.",
+      "doneWhen": "Um comando sobe o ambiente local vazio e o CI passa, bloqueando um segredo de teste.",
+      "dependsOn": []
+    },
+    {
+      "id": "shared-kernel",
+      "title": "Módulo compartilhado de domínio (KMP)",
+      "area": "domain",
+      "size": "M",
+      "summary": "Código Kotlin comum a backend, site e app: dinheiro, validações, grupos de opções, prévia do carrinho e transições de estado.",
+      "doneWhen": "Os exemplos de domain-rules passam como testes em JVM e JS.",
+      "dependsOn": [
+        "domain-rules",
+        "repo-foundation"
+      ]
+    },
+    {
+      "id": "api-contract",
+      "title": "Contrato da API",
+      "area": "contract",
+      "size": "M",
+      "summary": "Contratos entre clientes e BFF e entre BFF e backend, modelo de erros, versionamento e dados de exemplo para stubs.",
+      "doneWhen": "Contrato validado no formato escolhido, com exemplos para todas as unidades do inventário.",
+      "dependsOn": [
+        "domain-rules"
+      ]
+    },
+    {
+      "id": "be-scaffolding",
+      "title": "Base do backend",
+      "area": "backend",
+      "size": "M",
+      "summary": "Monólito modular Spring Boot, Postgres e Flyway, contrato de erros, testes com banco real e logs sem dados pessoais.",
+      "doneWhen": "A aplicação sobe localmente e no CI com health check e migração inicial.",
+      "dependsOn": [
+        "repo-foundation"
+      ]
+    },
+    {
+      "id": "bff-scaffolding",
+      "title": "Base do BFF",
+      "area": "bff",
+      "size": "M",
+      "summary": "Aplicação Spring do BFF, cliente HTTP do backend, tradução de erros e rastreamento entre as duas aplicações.",
+      "doneWhen": "O BFF sobe localmente e responde a um health check que consulta o backend simulado.",
+      "dependsOn": [
+        "repo-foundation"
+      ]
+    },
+    {
+      "id": "site-foundation",
+      "title": "Base do site da loja",
+      "area": "site",
+      "size": "M",
+      "summary": "Geração de HTML em Kotlin, script Kotlin/JS, componentes base, marca da loja, textos traduzíveis e acessibilidade.",
+      "doneWhen": "Uma página de exemplo com a marca de uma loja sai pronta no HTML e o script roda sobre ela.",
+      "dependsOn": [
+        "bff-scaffolding",
+        "design-direction"
+      ]
+    },
+    {
+      "id": "app-scaffolding",
+      "title": "Base do app do painel",
+      "area": "app",
+      "size": "M",
+      "summary": "Módulos KMP, injeção, navegação e cliente HTTP para Android e desktop, com iOS compilando.",
+      "doneWhen": "O app vazio abre em Android e desktop, e o alvo iOS compila no CI.",
+      "dependsOn": [
+        "repo-foundation"
+      ]
+    },
+    {
+      "id": "app-design-system",
+      "title": "Design system do app",
+      "area": "app",
+      "size": "M",
+      "summary": "Tema, componentes base e layouts adaptativos em Compose, com textos traduzíveis.",
+      "doneWhen": "O catálogo de componentes abre em Android e desktop nos tamanhos previstos.",
+      "dependsOn": [
+        "app-scaffolding",
+        "design-direction"
+      ]
+    },
+    {
+      "id": "web-scaffolding",
+      "title": "Base do painel web",
+      "area": "web",
+      "size": "M",
+      "summary": "SPA React com TypeScript, rotas, camada de dados, simulação da API e testes.",
+      "doneWhen": "A SPA vazia abre, e um teste com API simulada passa no CI.",
+      "dependsOn": [
+        "repo-foundation"
+      ]
+    },
+    {
+      "id": "web-design-system",
+      "title": "Design system da web",
+      "area": "web",
+      "size": "M",
+      "summary": "Tema, componentes base, formulários e layout responsivo que funcione no celular.",
+      "doneWhen": "O catálogo de componentes passa na verificação de acessibilidade.",
+      "dependsOn": [
+        "web-scaffolding",
+        "design-direction"
+      ]
+    },
+    {
+      "id": "be-tenant-isolation",
+      "title": "Isolamento entre lojas",
+      "area": "backend",
+      "size": "M",
+      "summary": "Loja definida por transação, Row Level Security, usuário do banco sem posse das tabelas e base de testes de invasão entre lojas.",
+      "doneWhen": "Testes que tentam ler e gravar dados de outra loja falham, mesmo sem filtro na consulta.",
+      "dependsOn": [
+        "be-scaffolding"
+      ]
+    },
+    {
+      "id": "be-auth",
+      "title": "Contas e autenticação",
+      "area": "backend",
+      "size": "M",
+      "summary": "Cadastro, login por e-mail e senha, JWT, refresh token, vínculo com a loja e nova autenticação para ações sensíveis.",
+      "doneWhen": "Os fluxos de cadastro, login, renovação e reautenticação passam nos testes de integração.",
+      "dependsOn": [
+        "be-tenant-isolation",
+        "api-contract"
+      ]
+    },
+    {
+      "id": "be-account-recovery",
+      "title": "Recuperação de acesso por e-mail",
+      "area": "backend",
+      "size": "S",
+      "summary": "Envio de e-mail atrás de uma interface e token de uso único para redefinir a senha.",
+      "doneWhen": "O fluxo de redefinição passa localmente com uma caixa de e-mail de teste.",
+      "dependsOn": [
+        "be-auth"
+      ]
+    },
+    {
+      "id": "be-media",
+      "title": "Imagens",
+      "area": "backend",
+      "size": "S",
+      "summary": "Envio de imagens com validação de tipo e tamanho e armazenamento atrás de uma interface.",
+      "doneWhen": "Uma imagem válida é gravada e servida localmente, e arquivos inválidos são recusados.",
+      "dependsOn": [
+        "be-tenant-isolation"
+      ]
+    },
+    {
+      "id": "bff-auth",
+      "title": "Sessão e proteção no BFF",
+      "area": "bff",
+      "size": "M",
+      "summary": "Sessão para web e app, repasse de identidade ao backend e limite de requisições.",
+      "doneWhen": "Login e renovação funcionam para web e app, e o excesso de requisições é bloqueado.",
+      "dependsOn": [
+        "bff-scaffolding",
+        "be-auth"
+      ]
+    },
+    {
+      "id": "be-order-slice",
+      "title": "Fatia do pedido no backend",
+      "area": "backend",
+      "size": "M",
+      "summary": "Pedido mínimo gravado com segurança e publicado em um canal de tempo real com recuperação após queda.",
+      "doneWhen": "Um pedido criado pela API é gravado e chega a um consumidor de teste, mesmo após reconexão.",
+      "dependsOn": [
+        "be-tenant-isolation",
+        "shared-kernel",
+        "api-contract"
+      ]
+    },
+    {
+      "id": "bff-order-slice",
+      "title": "Fatia do pedido no BFF",
+      "area": "bff",
+      "size": "M",
+      "summary": "Criação de pedido pelo site e tempo real do backend até o painel atravessando o BFF.",
+      "doneWhen": "Um pedido enviado ao BFF chega a um cliente de tempo real em até 5 s.",
+      "dependsOn": [
+        "bff-scaffolding",
+        "be-order-slice"
+      ]
+    },
+    {
+      "id": "site-order-slice",
+      "title": "Fatia do pedido no site",
+      "area": "site",
+      "size": "S",
+      "summary": "Página mínima que cria um pedido real pelo BFF.",
+      "doneWhen": "O pedido feito no navegador aparece gravado no backend.",
+      "dependsOn": [
+        "site-foundation",
+        "bff-order-slice"
+      ]
+    },
+    {
+      "id": "app-order-slice",
+      "title": "Fatia do pedido no app",
+      "area": "app",
+      "size": "S",
+      "summary": "Cliente de tempo real com reconexão e lista mínima de pedidos.",
+      "doneWhen": "A lista em Android e desktop recebe o pedido novo e se recupera após queda de rede.",
+      "dependsOn": [
+        "app-scaffolding",
+        "bff-order-slice"
+      ]
+    },
+    {
+      "id": "site-assembly-prototype",
+      "title": "Protótipo da montagem animada",
+      "area": "site",
+      "size": "M",
+      "summary": "Um modelo de montagem animado, com redução de movimento, para decidir a tecnologia.",
+      "doneWhen": "Protótipo medido em celular Android real, com a decisão de tecnologia registrada em ADR.",
+      "dependsOn": [
+        "site-foundation"
+      ]
+    },
+    {
+      "id": "m0-gate",
+      "title": "Portão do M0",
+      "area": "infra",
+      "size": "S",
+      "summary": "Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente local e revisão das decisões de arquitetura.",
+      "doneWhen": "O teste da fatia passa, as medidas estão registradas e a arquitetura está aprovada.",
+      "dependsOn": [
+        "site-order-slice",
+        "app-order-slice",
+        "site-assembly-prototype"
+      ]
+    },
+    {
+      "id": "be-store-profile",
+      "title": "Loja e marca",
+      "area": "backend",
+      "size": "S",
+      "summary": "Criação da loja, nome, logo, cor e link próprio.",
+      "doneWhen": "Uma conta cria a loja com link único e altera a marca.",
+      "dependsOn": [
+        "m0-gate",
+        "be-auth",
+        "be-media"
+      ]
+    },
+    {
+      "id": "be-store-settings",
+      "title": "Horários e entrega",
+      "area": "backend",
+      "size": "M",
+      "summary": "Horários, pausa manual, taxas por bairro ou fixa, retirada e pedido mínimo.",
+      "doneWhen": "O backend responde se a loja está aberta e quanto custa entregar em cada bairro.",
+      "dependsOn": [
+        "be-store-profile"
+      ]
+    },
+    {
+      "id": "be-catalog",
+      "title": "Cardápio",
+      "area": "backend",
+      "size": "M",
+      "summary": "Categorias, produtos, grupos de opções, esgotado, alergênicos, modelo visual e interface de consulta para o pedido.",
+      "doneWhen": "Um cardápio completo é criado, alterado e consultado pela interface de :common.",
+      "dependsOn": [
+        "be-store-profile"
+      ]
+    },
+    {
+      "id": "be-orders",
+      "title": "Criação do pedido",
+      "area": "backend",
+      "size": "M",
+      "summary": "Total calculado no servidor, cópia de nomes e preços, proteção contra duplicidade, link de acompanhamento e pedido manual.",
+      "doneWhen": "Preço adulterado é ignorado e o reenvio do mesmo pedido não o duplica.",
+      "dependsOn": [
+        "be-catalog",
+        "be-store-settings"
+      ]
+    },
+    {
+      "id": "be-order-lifecycle",
+      "title": "Ciclo de vida do pedido",
+      "area": "backend",
+      "size": "M",
+      "summary": "Mudanças de estado, recusa e cancelamento com motivo e registro de quem fez e quando.",
+      "doneWhen": "Todas as transições válidas passam, e as inválidas são recusadas.",
+      "dependsOn": [
+        "be-orders"
+      ]
+    },
+    {
+      "id": "be-order-history",
+      "title": "Histórico e total do dia",
+      "area": "backend",
+      "size": "S",
+      "summary": "Consulta de pedidos passados e total vendido no dia, no fuso da loja.",
+      "doneWhen": "A consulta devolve o total correto na virada do dia no fuso da loja.",
+      "dependsOn": [
+        "be-order-lifecycle"
+      ]
+    },
+    {
+      "id": "be-payments",
+      "title": "Pagamentos",
+      "area": "backend",
+      "size": "M",
+      "summary": "Chave Pix com nova autenticação, copia e cola com valor, confirmação manual, dinheiro com troco e cartão na entrega.",
+      "doneWhen": "O código Pix gerado é lido por um validador e a confirmação fica registrada.",
+      "dependsOn": [
+        "be-orders"
+      ]
+    },
+    {
+      "id": "be-push",
+      "title": "Push de novo pedido",
+      "area": "backend",
+      "size": "S",
+      "summary": "Registro de aparelhos e envio de push para Android quando chega um pedido.",
+      "doneWhen": "Um pedido novo dispara push para os aparelhos da loja certa.",
+      "dependsOn": [
+        "m0-gate",
+        "be-auth"
+      ]
+    },
+    {
+      "id": "be-privacy",
+      "title": "Privacidade e exportação",
+      "area": "backend",
+      "size": "M",
+      "summary": "Exportação da loja, exclusão de conta, exclusão de dados de um cliente e anonimização periódica.",
+      "doneWhen": "Após excluir ou anonimizar, nenhum dado pessoal resta no banco nem nas imagens.",
+      "dependsOn": [
+        "be-order-lifecycle",
+        "be-payments"
+      ]
+    },
+    {
+      "id": "be-admin",
+      "title": "Operações administrativas",
+      "area": "backend",
+      "size": "S",
+      "summary": "Endpoints protegidos para o dono da plataforma bloquear loja e ajudar na recuperação de acesso.",
+      "doneWhen": "As operações funcionam por script, ficam registradas e recusam contas comuns.",
+      "dependsOn": [
+        "be-store-profile",
+        "be-account-recovery"
+      ]
+    },
+    {
+      "id": "be-metrics",
+      "title": "Métricas de produto",
+      "area": "backend",
+      "size": "S",
+      "summary": "Eventos anônimos do funil e consultas prontas de ativação, conversão e efeito da animação.",
+      "doneWhen": "As consultas respondem sobre dados de exemplo, sem dado pessoal nos eventos.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "bff-storefront",
+      "title": "BFF do site",
+      "area": "bff",
+      "size": "M",
+      "summary": "Dados da página da loja, criação e acompanhamento do pedido e eventos de métrica.",
+      "doneWhen": "Os testes de contrato do site passam contra o backend real.",
+      "dependsOn": [
+        "be-order-lifecycle",
+        "be-payments",
+        "be-metrics"
+      ]
+    },
+    {
+      "id": "bff-panel-operations",
+      "title": "BFF da operação",
+      "area": "bff",
+      "size": "M",
+      "summary": "Fila, detalhe, pedido manual, histórico, esgotado, pausa e registro de push.",
+      "doneWhen": "Os testes de contrato da operação passam contra o backend real.",
+      "dependsOn": [
+        "bff-auth",
+        "be-order-history",
+        "be-payments",
+        "be-push"
+      ]
+    },
+    {
+      "id": "bff-panel-config",
+      "title": "BFF da configuração",
+      "area": "bff",
+      "size": "M",
+      "summary": "Loja, cardápio, horários, entrega, pagamento, imagens, conta e dados.",
+      "doneWhen": "Os testes de contrato da configuração passam contra o backend real.",
+      "dependsOn": [
+        "bff-auth",
+        "be-privacy",
+        "be-account-recovery"
+      ]
+    },
+    {
+      "id": "site-menu",
+      "title": "Página da loja",
+      "area": "site",
+      "size": "M",
+      "summary": "Cardápio, loja aberta ou fechada, esgotados e prévia do link no WhatsApp.",
+      "doneWhen": "A página abre com dados simulados e os metadados trazem nome e logo da loja.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "site-assembly",
+      "title": "Montagem do produto",
+      "area": "site",
+      "size": "M",
+      "summary": "Montagem simples para qualquer produto e o primeiro modelo animado, com mínimo, máximo e adicionais.",
+      "doneWhen": "O produto pode ser montado com e sem animação, com o mesmo resultado e preço.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "site-cart",
+      "title": "Carrinho",
+      "area": "site",
+      "size": "S",
+      "summary": "Itens, quantidades, prévia do total e pedido mínimo.",
+      "doneWhen": "O carrinho sobrevive a recarregar a página e mostra a prévia correta.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "site-checkout",
+      "title": "Checkout",
+      "area": "site",
+      "size": "M",
+      "summary": "Dados do cliente, entrega ou retirada, pagamento e envio protegido contra repetição.",
+      "doneWhen": "O pedido é enviado uma vez só ao stub, mesmo com toques repetidos.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "site-tracking",
+      "title": "Acompanhamento do pedido",
+      "area": "site",
+      "size": "M",
+      "summary": "Status, Pix com QR code e copia e cola, e botão do WhatsApp com resumo.",
+      "doneWhen": "Todos os estados do pedido e do pagamento aparecem com dados simulados.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "site-integration",
+      "title": "Integração do site",
+      "area": "site",
+      "size": "M",
+      "summary": "Troca dos stubs pelo BFF real, erros, métricas e revisão de desempenho.",
+      "doneWhen": "O cliente faz e acompanha um pedido completo contra o backend real.",
+      "dependsOn": [
+        "site-menu",
+        "site-assembly",
+        "site-cart",
+        "site-checkout",
+        "site-tracking",
+        "bff-storefront"
+      ]
+    },
+    {
+      "id": "app-auth",
+      "title": "Entrada no app",
+      "area": "app",
+      "size": "S",
+      "summary": "Tela de login, sessão guardada com segurança e renovação.",
+      "doneWhen": "Login, renovação e saída funcionam com API simulada em Android e desktop.",
+      "dependsOn": [
+        "app-design-system",
+        "api-contract"
+      ]
+    },
+    {
+      "id": "app-order-queue",
+      "title": "Fila de pedidos no app",
+      "area": "app",
+      "size": "M",
+      "summary": "Fila por status em tempo real, alerta sonoro repetido e aviso de falta de conexão.",
+      "doneWhen": "O alerta toca até o pedido ser visto, e a queda de conexão aparece com clareza.",
+      "dependsOn": [
+        "m0-gate",
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-order-detail",
+      "title": "Detalhe do pedido no app",
+      "area": "app",
+      "size": "M",
+      "summary": "Aceitar, recusar, cancelar, mudar status, confirmar Pix, avisar no WhatsApp e abrir o mapa.",
+      "doneWhen": "Cada estado mostra só as ações válidas, com dados simulados.",
+      "dependsOn": [
+        "m0-gate",
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-manual-order",
+      "title": "Pedido manual no app",
+      "area": "app",
+      "size": "M",
+      "summary": "Lançar pela operação um pedido recebido na conversa.",
+      "doneWhen": "Um pedido com opções e entrega é lançado contra a API simulada.",
+      "dependsOn": [
+        "m0-gate",
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-history",
+      "title": "Histórico no app",
+      "area": "app",
+      "size": "S",
+      "summary": "Pedidos passados e total vendido no dia.",
+      "doneWhen": "A lista e o total aparecem com dados simulados, inclusive no dia sem vendas.",
+      "dependsOn": [
+        "m0-gate",
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-availability",
+      "title": "Esgotado e pausa no app",
+      "area": "app",
+      "size": "S",
+      "summary": "Marcar produto ou opção como esgotado e pausar a loja.",
+      "doneWhen": "As duas ações respondem com um toque e se desfazem com a API simulada.",
+      "dependsOn": [
+        "m0-gate",
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-push",
+      "title": "Push no Android",
+      "area": "app",
+      "size": "S",
+      "summary": "Recebimento de push com o app fechado e abertura no pedido certo.",
+      "doneWhen": "Um push de teste toca com o app fechado e abre o pedido.",
+      "dependsOn": [
+        "m0-gate"
+      ]
+    },
+    {
+      "id": "app-desktop",
+      "title": "Finalização do desktop",
+      "area": "app",
+      "size": "S",
+      "summary": "Instalador, janela, alerta sonoro e notificação do sistema.",
+      "doneWhen": "O app instalado alerta sobre um pedido novo com a janela minimizada.",
+      "dependsOn": [
+        "app-order-queue"
+      ]
+    },
+    {
+      "id": "app-integration",
+      "title": "Integração do app",
+      "area": "app",
+      "size": "M",
+      "summary": "Troca dos stubs pelo BFF real em Android e desktop.",
+      "doneWhen": "O lojista atende um pedido do recebimento à conclusão contra o backend real.",
+      "dependsOn": [
+        "app-auth",
+        "app-order-detail",
+        "app-manual-order",
+        "app-history",
+        "app-availability",
+        "app-push",
+        "app-desktop",
+        "bff-panel-operations"
+      ]
+    },
+    {
+      "id": "web-auth",
+      "title": "Conta e acesso na web",
+      "area": "web",
+      "size": "M",
+      "summary": "Entrar, criar conta e recuperar acesso, com sessão no navegador.",
+      "doneWhen": "Os três fluxos passam com API simulada.",
+      "dependsOn": [
+        "web-design-system",
+        "api-contract"
+      ]
+    },
+    {
+      "id": "web-order-queue",
+      "title": "Fila de pedidos na web",
+      "area": "web",
+      "size": "M",
+      "summary": "Fila em tempo real, alerta sonoro, aviso de conexão e orientação de manter a aba aberta.",
+      "doneWhen": "O alerta toca com a aba aberta, e o limite do navegador é explicado.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-order-detail",
+      "title": "Detalhe do pedido na web",
+      "area": "web",
+      "size": "M",
+      "summary": "As mesmas ações de atendimento do app.",
+      "doneWhen": "Cada estado mostra só as ações válidas, com dados simulados.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-manual-order",
+      "title": "Pedido manual na web",
+      "area": "web",
+      "size": "M",
+      "summary": "Lançar um pedido recebido na conversa.",
+      "doneWhen": "Um pedido com opções e entrega é lançado contra a API simulada.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-history",
+      "title": "Histórico na web",
+      "area": "web",
+      "size": "S",
+      "summary": "Pedidos passados e total vendido no dia.",
+      "doneWhen": "A lista e o total aparecem com dados simulados.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-menu-list",
+      "title": "Lista do cardápio",
+      "area": "web",
+      "size": "M",
+      "summary": "Categorias, ordem dos produtos, esgotado e pausa.",
+      "doneWhen": "Categorias e produtos são organizados com dados simulados.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-product-editor",
+      "title": "Editor de produto",
+      "area": "web",
+      "size": "M",
+      "summary": "Foto, descrição, preço, alergênicos e modelo visual.",
+      "doneWhen": "Um produto com foto é criado e editado com API simulada.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-option-groups",
+      "title": "Editor de grupos de opções",
+      "area": "web",
+      "size": "M",
+      "summary": "Grupos com mínimo, máximo e preço adicional.",
+      "doneWhen": "Combinações inválidas de mínimo e máximo são recusadas na tela.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-store-identity",
+      "title": "Marca e divulgação",
+      "area": "web",
+      "size": "S",
+      "summary": "Nome, logo, cor e link da loja, com QR code para compartilhar.",
+      "doneWhen": "A marca é alterada e o QR code abre o link da loja.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-store-settings",
+      "title": "Horários e entrega na web",
+      "area": "web",
+      "size": "M",
+      "summary": "Horários, pausa, taxas, bairros e pedido mínimo.",
+      "doneWhen": "As configurações são salvas com API simulada, com erros claros.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-payment-settings",
+      "title": "Pagamento na web",
+      "area": "web",
+      "size": "S",
+      "summary": "Chave Pix com nova autenticação, orientações de segurança e formas aceitas.",
+      "doneWhen": "A troca da chave exige senha e mostra a recomendação de chave aleatória.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-account-data",
+      "title": "Conta e dados na web",
+      "area": "web",
+      "size": "S",
+      "summary": "Exportar dados, excluir a conta e excluir dados de um cliente.",
+      "doneWhen": "As três ações pedem confirmação e funcionam com API simulada.",
+      "dependsOn": [
+        "m0-gate",
+        "web-design-system"
+      ]
+    },
+    {
+      "id": "web-onboarding",
+      "title": "Assistente de criação da loja",
+      "area": "web",
+      "size": "M",
+      "summary": "Fluxo passo a passo da conta nova até o link pronto para compartilhar.",
+      "doneWhen": "Uma conta nova chega ao link da loja, e o fluxo pode ser retomado.",
+      "dependsOn": [
+        "web-product-editor",
+        "web-store-identity",
+        "web-store-settings",
+        "web-payment-settings"
+      ]
+    },
+    {
+      "id": "web-operations-integration",
+      "title": "Integração da operação na web",
+      "area": "web",
+      "size": "M",
+      "summary": "Troca dos stubs pelo BFF real nas telas do dia a dia.",
+      "doneWhen": "O lojista atende um pedido completo pela web contra o backend real.",
+      "dependsOn": [
+        "web-auth",
+        "web-order-queue",
+        "web-order-detail",
+        "web-manual-order",
+        "web-history",
+        "web-menu-list",
+        "bff-panel-operations"
+      ]
+    },
+    {
+      "id": "web-config-integration",
+      "title": "Integração da configuração na web",
+      "area": "web",
+      "size": "M",
+      "summary": "Troca dos stubs pelo BFF real nas telas de configuração.",
+      "doneWhen": "Uma conta nova monta a loja inteira pela web contra o backend real.",
+      "dependsOn": [
+        "web-auth",
+        "web-menu-list",
+        "web-option-groups",
+        "web-onboarding",
+        "web-account-data",
+        "bff-panel-config"
+      ]
+    },
+    {
+      "id": "release-e2e",
+      "title": "Verificação completa local",
+      "area": "infra",
+      "size": "M",
+      "summary": "Fluxo completo automatizado, invasão entre lojas, acessibilidade e desempenho, ainda em ambiente local.",
+      "doneWhen": "As jornadas J1 a J4 passam de ponta a ponta em ambiente local.",
+      "dependsOn": [
+        "site-integration",
+        "app-integration",
+        "web-operations-integration",
+        "web-config-integration",
+        "be-admin"
+      ]
+    },
+    {
+      "id": "deploy",
+      "title": "Publicação",
+      "area": "infra",
+      "size": "M",
+      "summary": "Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega contínua.",
+      "doneWhen": "Uma versão chega ao ambiente publicado pelo pipeline e pode ser revertida.",
+      "dependsOn": [
+        "release-e2e"
+      ]
+    },
+    {
+      "id": "backup",
+      "title": "Backup e restauração",
+      "area": "infra",
+      "size": "S",
+      "summary": "Backup diário automático do banco e das imagens.",
+      "doneWhen": "Uma restauração em ambiente limpo foi feita e documentada.",
+      "dependsOn": [
+        "deploy"
+      ]
+    },
+    {
+      "id": "pilot-readiness",
+      "title": "Prontidão para o piloto",
+      "area": "infra",
+      "size": "S",
+      "summary": "Nova medição de NF-01 e NF-02 no ambiente real, distribuição do app e guia das lojas.",
+      "doneWhen": "Uma loja de teste recebe um pedido real no ambiente publicado e as metas estão medidas.",
+      "dependsOn": [
+        "backup"
+      ]
+    }
+  ]
+}

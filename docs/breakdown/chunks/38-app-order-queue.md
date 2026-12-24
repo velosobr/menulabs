@@ -1,0 +1,50 @@
+# Fila de pedidos no app
+
+| | |
+|---|---|
+| ID | `app-order-queue` |
+| Área | App do painel (Compose) |
+| Tamanho | M |
+| Onda | 8 |
+| Depende de | `m0-gate` (arquitetura provada e teste da fatia), `app-design-system` (tema e componentes Compose) |
+| Libera | `app-desktop` |
+| Requisitos do PRD | PAI-01, PAI-02, PAI-04 |
+
+## Unidades do inventário
+- Fila de pedidos
+
+## Objetivo
+Fila por status em tempo real, alerta sonoro repetido e aviso de falta de conexão.
+
+## Dentro do escopo
+- Fila por status em tempo real
+- Alerta sonoro repetido até ver
+- Aviso de falta de conexão
+
+## Fora do escopo
+- Push (`app-push`)
+
+## Parte de
+- `m0-gate`: arquitetura provada e teste da fatia.
+- `app-design-system`: tema e componentes Compose.
+
+## Entrega para os próximos
+- Fila, alerta e aviso de conexão do app.
+
+## Pronto quando
+- O alerta toca até o pedido ser visto, e a queda de conexão aparece com clareza.
+- Feito com API simulada a partir de `api-contract`. A ligação real fica no chunk de integração.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Vídeo com som do pedido chegando e da conexão caindo.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Compose Multiplatform para Android e desktop no M1. O iOS só compila; a finalização é do M2.
+- O app tem só a operação do dia. A configuração fica na web.
+- Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
+
+## Perguntas em aberto para a sessão do chunk
+- O que conta como pedido visto?
+- O alerta toca com o aparelho no silencioso?

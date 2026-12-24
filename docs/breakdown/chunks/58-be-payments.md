@@ -1,0 +1,50 @@
+# Pagamentos
+
+| | |
+|---|---|
+| ID | `be-payments` |
+| Área | Backend |
+| Tamanho | M |
+| Onda | 11 |
+| Depende de | `be-orders` (pedido completo e link de acompanhamento) |
+| Libera | `be-privacy`, `bff-storefront`, `bff-panel-operations` |
+| Requisitos do PRD | PAG-01, PAG-02, PAG-03, SEG-08 |
+
+## Unidades do inventário
+- Nenhuma.
+
+## Objetivo
+Chave Pix com nova autenticação, copia e cola com valor, confirmação manual, dinheiro com troco e cartão na entrega.
+
+## Dentro do escopo
+- Chave Pix com nova autenticação e registro da troca
+- Copia e cola com valor
+- Confirmação manual e devolução
+- Dinheiro com troco e cartão na entrega
+- Provedor atrás de uma interface
+
+## Fora do escopo
+- Confirmação automática (PAG-04)
+
+## Parte de
+- `be-orders`: pedido completo e link de acompanhamento.
+
+## Entrega para os próximos
+- Pagamentos e código Pix.
+
+## Pronto quando
+- O código Pix gerado é lido por um validador e a confirmação fica registrada.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Swagger com o código Pix gerado e print de um app de banco lendo o valor certo, sem pagar.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Monólito modular em Spring Boot com Kotlin e Postgres, sem microsserviços.
+- Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
+- Todo dado de negócio é isolado por loja, com Row Level Security.
+
+## Perguntas em aberto para a sessão do chunk
+- O preparo pode começar com o Pix pendente?
+- Quem gera a imagem do QR code: servidor ou cliente?

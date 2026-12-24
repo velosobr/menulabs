@@ -1,0 +1,49 @@
+# Acompanhamento do pedido
+
+| | |
+|---|---|
+| ID | `site-tracking` |
+| Área | Site da loja |
+| Tamanho | M |
+| Onda | 8 |
+| Depende de | `m0-gate` (arquitetura provada e teste da fatia) |
+| Libera | `site-integration` |
+| Requisitos do PRD | PED-05, PAG-01, WPP-01, WPP-02 |
+
+## Unidades do inventário
+- Acompanhamento do pedido
+
+## Objetivo
+Status, Pix com QR code e copia e cola, e botão do WhatsApp com resumo.
+
+## Dentro do escopo
+- Status do pedido atualizado
+- Pix com QR code e copia e cola
+- Botão do WhatsApp com resumo
+
+## Fora do escopo
+- Mensagens da loja ao cliente (`web-order-detail`, `app-order-detail`)
+
+## Parte de
+- `m0-gate`: arquitetura provada e teste da fatia.
+
+## Entrega para os próximos
+- Página de acompanhamento.
+
+## Pronto quando
+- Todos os estados do pedido e do pagamento aparecem com dados simulados.
+- Feito com API simulada a partir de `api-contract`. A ligação real fica no chunk de integração.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Prints de cada estado e do resumo pronto no WhatsApp.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- Preço e regras não dependem da animação.
+- Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
+
+## Perguntas em aberto para a sessão do chunk
+- A página atualiza em tempo real ou de tempos em tempos?
+- O link deixa de funcionar depois de quanto tempo?

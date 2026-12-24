@@ -1,0 +1,50 @@
+# Publicação
+
+| | |
+|---|---|
+| ID | `deploy` |
+| Área | Infraestrutura e qualidade |
+| Tamanho | M |
+| Onda | 16 |
+| Depende de | `release-e2e` (versão verificada em ambiente local) |
+| Libera | `backup` |
+| Requisitos do PRD | SEG-03, NF-09 |
+
+## Unidades do inventário
+- Nenhuma.
+
+## Objetivo
+Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega contínua.
+
+## Dentro do escopo
+- Escolha do provedor e ADR 7
+- Ambiente, HTTPS, segredos e domínio
+- Armazenamento de imagens e provedor de e-mail
+- Monitoramento e alertas
+- Entrega contínua com reversão
+
+## Fora do escopo
+- Backup (`backup`)
+
+## Parte de
+- `release-e2e`: versão verificada em ambiente local.
+
+## Entrega para os próximos
+- Ambiente publicado e entrega contínua.
+
+## Pronto quando
+- Uma versão chega ao ambiente publicado pelo pipeline e pode ser revertida.
+- O entregável abaixo está anexado ao PR.
+
+## Entregável do PR
+- Endereço público funcionando e log de uma publicação e de uma reversão.
+- Se o chunk virar mais de um PR, cada PR mostra a sua parte.
+
+## Decisões do breakdown
+- Desenvolvimento local primeiro. A publicação é uma etapa própria no fim.
+- Monorepo com código, commits e README principal em inglês.
+
+## Perguntas em aberto para a sessão do chunk
+- Qual o limite mensal de gasto?
+- VPS, PaaS ou nuvem grande?
+- O nome MenuLabs está livre como marca e domínio?

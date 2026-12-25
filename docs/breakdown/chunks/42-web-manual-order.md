@@ -45,4 +45,5 @@ Lançar um pedido recebido na conversa.
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 
 ## Perguntas em aberto para a sessão do chunk
+- A prévia do total usa as regras em TypeScript ou uma cotação do servidor?
 - Vale ter atalhos de teclado no computador?

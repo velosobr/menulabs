@@ -45,7 +45,8 @@ Troca dos stubs pelo BFF real, erros, métricas e revisão de desempenho.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
-- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
+- As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - Preço e regras não dependem da animação.
 
 ## Perguntas em aberto para a sessão do chunk

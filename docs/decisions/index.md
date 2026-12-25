@@ -1,0 +1,13 @@
+# Architectural Decision Log
+
+This is the index of Architectural Decision Records (ADRs) for MenuLabs, kept in the
+[MADR](https://adr.github.io/madr/) format. Each row links to one decision record. New decisions are
+appended with the next incrementing ID; accepted records are an immutable historical log. A changed
+decision is captured as a new ADR that supersedes the old one.
+
+| ID   | Title | Status | Date |
+| ---- | ----- | ------ | ---- |
+| 0001 | [Use a modular monolith for the backend](0001-use-a-modular-monolith-for-the-backend.md) | accepted | 2026-12-24 |
+| 0002 | [Put a single BFF in front of the backend](0002-put-a-single-bff-in-front-of-the-backend.md) | accepted | 2026-12-24 |
+| 0003 | [Build the dashboard with React for web and Compose Multiplatform for apps](0003-build-the-dashboard-with-react-and-compose.md) | accepted | 2026-12-24 |
+| 0004 | [Render the storefront in the BFF with TypeScript in the browser](0004-render-the-storefront-in-the-bff-with-typescript-in-the-browser.md) | accepted | 2026-12-25 |

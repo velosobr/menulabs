@@ -6,7 +6,7 @@
 | Área | Backend |
 | Tamanho | M |
 | Onda | 4 |
-| Depende de | `be-tenant-isolation` (isolamento por loja e base de testes de invasão), `shared-kernel` (código Kotlin das regras, comum a backend, site e app), `api-contract` (contratos, modelo de erros e dados de exemplo) |
+| Depende de | `be-tenant-isolation` (isolamento por loja e base de testes de invasão), `shared-kernel` (código Kotlin das regras, comum a backend, BFF e app), `api-contract` (contratos, modelo de erros e dados de exemplo) |
 | Libera | `bff-order-slice` |
 | Requisitos do PRD | PED-02, NF-03, PAI-01 |
 
@@ -28,7 +28,7 @@ Pedido mínimo gravado com segurança e publicado em um canal de tempo real com 
 
 ## Parte de
 - `be-tenant-isolation`: isolamento por loja e base de testes de invasão.
-- `shared-kernel`: código Kotlin das regras, comum a backend, site e app.
+- `shared-kernel`: código Kotlin das regras, comum a backend, BFF e app.
 - `api-contract`: contratos, modelo de erros e dados de exemplo.
 
 ## Entrega para os próximos

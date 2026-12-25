@@ -92,3 +92,5 @@ Julgamentos feitos no rascunho (a confirmar no portão 2):
 - Disponibilidade do nome MenuLabs e domínio: verificada só em `deploy`.
 - PRD atualizado para a versão 0.2, alinhada a estas decisões.
 - Planejamento dos chunks: OpenSpec, escolhido para estudo.
+- ADRs 0001 a 0004 registrados em `docs/decisions/`.
+- **Site da loja, revisão (25/12/2026):** TypeScript no navegador no lugar de Kotlin/JS; o HTML continua gerado em Kotlin no BFF. Motivo: a IA escreve o código, e uma tecnologia comum gera menos erro e é mais fácil de conferir. As regras de prévia passam a existir também em TypeScript, testadas com a mesma tabela de exemplos.

@@ -6,7 +6,7 @@
 | Área | Site da loja |
 | Tamanho | M |
 | Onda | 4 |
-| Depende de | `site-foundation` (HTML no servidor, script e componentes base do site) |
+| Depende de | `site-foundation` (HTML no servidor, base TypeScript e componentes do site) |
 | Libera | `m0-gate` |
 | Requisitos do PRD | CAR-04, NF-01, NF-04 |
 
@@ -28,7 +28,7 @@ Um modelo de montagem animado, com redução de movimento, para decidir a tecnol
 - Modelos de hambúrguer e pizza (M2)
 
 ## Parte de
-- `site-foundation`: HTML no servidor, script e componentes base do site.
+- `site-foundation`: HTML no servidor, base TypeScript e componentes do site.
 
 ## Entrega para os próximos
 - Tecnologia da animação decidida e medida.
@@ -42,7 +42,8 @@ Um modelo de montagem animado, com redução de movimento, para decidir a tecnol
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
-- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
+- As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - Preço e regras não dependem da animação.
 
 ## Perguntas em aberto para a sessão do chunk

@@ -86,7 +86,7 @@ O responsável conhece empreendedores que hoje resolvem tudo pelo WhatsApp e tes
 
 | Componente | Público | Tecnologia |
 |---|---|---|
-| **Site da loja** | Cliente final | HTML gerado em Kotlin no BFF, com script Kotlin/JS **[DECIDIDO]** |
+| **Site da loja** | Cliente final | HTML gerado em Kotlin no BFF, com TypeScript no navegador **[DECIDIDO]** |
 | **Painel web** | Lojista | React responsivo, com todas as telas do painel **[DECIDIDO]** |
 | **App do painel** | Lojista | Compose Multiplatform: Android e desktop no M1, iOS no M2; só a operação do dia **[DECIDIDO]** |
 | **App do entregador** | Entregador | Compose Multiplatform: Android e iOS **[PROPOSTA]** |
@@ -342,7 +342,7 @@ Orientam o planejamento, mas não substituem os ADRs.
 - **Módulos sugeridos:** identidade, loja, cardápio, pedido, pagamento, entrega, notificação e cobrança.
 - **Multiloja:** um banco, com identificador da loja em todas as tabelas de negócio.
 - **Dinheiro:** valores inteiros na menor unidade da moeda. Nunca ponto flutuante.
-- **Código compartilhado (KMP):** contratos da API, validações, regras de montagem e cálculo de prévia do carrinho. O servidor sempre recalcula.
+- **Código compartilhado (KMP):** contratos da API, validações, regras de montagem e prévia do total, comuns a backend, BFF e app do painel. O site da loja tem a própria versão dessas regras em TypeScript, testada com a mesma tabela de exemplos. O servidor sempre recalcula.
 - **Tempo real:** preferir a opção mais simples que atenda NF-02, com recuperação após queda de conexão.
 - **Pagamento e mensagens:** atrás de interfaces, para trocar provedor ou país.
 - **Repositório:** monorepo, com código, commits e README principal em inglês.
@@ -354,7 +354,7 @@ Orientam o planejamento, mas não substituem os ADRs.
 
 ### 10.2 Decisões que exigem ADR
 
-1. Framework do site da loja: decidido por HTML em Kotlin no BFF com Kotlin/JS; falta registrar [8]
+1. Framework do site da loja: HTML em Kotlin no BFF com TypeScript no navegador, registrado no ADR 0004 [8]
 2. Tecnologia da animação no site e o que é compartilhado com os apps
 3. Estratégia de isolamento entre lojas
 4. Autenticação de lojista, entregador e link do cliente
@@ -362,8 +362,9 @@ Orientam o planejamento, mas não substituem os ADRs.
 6. Contrato da API e versionamento
 7. Hospedagem, armazenamento de imagens e custo por loja
 8. Fronteira entre o núcleo aberto e o Pro
-9. BFF separado na frente do monólito: decidido, falta registrar
-10. Painel em React e app em Compose: decidido, falta registrar
+9. BFF separado na frente do monólito: registrado no ADR 0002
+10. Painel em React e app em Compose: registrado no ADR 0003
+11. Monólito modular no backend: registrado no ADR 0001
 
 ---
 

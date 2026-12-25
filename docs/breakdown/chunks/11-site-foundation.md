@@ -14,11 +14,11 @@
 - Nenhuma.
 
 ## Objetivo
-Geração de HTML em Kotlin, script Kotlin/JS, componentes base, marca da loja, textos traduzíveis e acessibilidade.
+Geração de HTML em Kotlin, código TypeScript do navegador, componentes base, marca da loja, textos traduzíveis e acessibilidade.
 
 ## Dentro do escopo
 - Geração de HTML em Kotlin no BFF
-- Script Kotlin/JS e seu empacotamento
+- Código TypeScript do navegador, seu empacotamento e testes no CI
 - Componentes base e marca da loja
 - Textos preparados para tradução
 - Base de acessibilidade
@@ -32,10 +32,10 @@ Geração de HTML em Kotlin, script Kotlin/JS, componentes base, marca da loja, 
 - `design-direction`: tokens, identidade da MenuLabs e regra de marca da loja.
 
 ## Entrega para os próximos
-- HTML no servidor, script e componentes base do site.
+- HTML no servidor, base TypeScript e componentes do site.
 
 ## Pronto quando
-- Uma página de exemplo com a marca de uma loja sai pronta no HTML e o script roda sobre ela.
+- Uma página de exemplo com a marca de uma loja sai pronta no HTML e o código TypeScript roda sobre ela.
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR
@@ -43,10 +43,13 @@ Geração de HTML em Kotlin, script Kotlin/JS, componentes base, marca da loja, 
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
-- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
+- As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - Preço e regras não dependem da animação.
 
 ## Perguntas em aberto para a sessão do chunk
 - kotlinx.html ou um motor de templates?
-- Qual o limite de tamanho do script para atender NF-01?
-- Como o site funciona antes de o script carregar?
+- TypeScript puro ou uma biblioteca pequena de interface?
+- Qual o limite de tamanho do JavaScript para atender NF-01?
+- Como o site funciona antes de o JavaScript carregar?
+- As regras em TypeScript ficam em um pacote usado também pelo painel web?

@@ -6,7 +6,7 @@
 | Área | Site da loja |
 | Tamanho | S |
 | Onda | 6 |
-| Depende de | `site-foundation` (HTML no servidor, script e componentes base do site), `bff-order-slice` (criação de pedido e tempo real para os clientes) |
+| Depende de | `site-foundation` (HTML no servidor, base TypeScript e componentes do site), `bff-order-slice` (criação de pedido e tempo real para os clientes) |
 | Libera | `m0-gate` |
 | Requisitos do PRD | PED-01 |
 
@@ -24,7 +24,7 @@ Página mínima que cria um pedido real pelo BFF.
 - Cardápio, montagem e checkout reais
 
 ## Parte de
-- `site-foundation`: HTML no servidor, script e componentes base do site.
+- `site-foundation`: HTML no servidor, base TypeScript e componentes do site.
 - `bff-order-slice`: criação de pedido e tempo real para os clientes.
 
 ## Entrega para os próximos
@@ -39,7 +39,8 @@ Página mínima que cria um pedido real pelo BFF.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
-- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
+- As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - Preço e regras não dependem da animação.
 
 ## Perguntas em aberto para a sessão do chunk

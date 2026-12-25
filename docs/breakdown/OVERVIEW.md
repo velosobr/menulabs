@@ -29,7 +29,7 @@ A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio del
 |---|---|---|---|
 | Backend | Spring Boot 4 + Kotlin, monólito modular, Postgres | Decidido no PRD e coberto pelas skills | Microsserviços |
 | BFF | Aplicação Spring separada, única | Pedido do usuário; uma entrada para os três clientes | Módulo do monólito; um BFF por cliente |
-| Site da loja | HTML em Kotlin no BFF + Kotlin/JS | Carga leve e prévia do link | Kobweb, Kilua, React |
+| Site da loja | HTML em Kotlin no BFF + TypeScript no navegador | Carga leve, prévia do link e tecnologia comum para código gerado por IA | Kotlin/JS, Kobweb, Kilua, React com servidor próprio |
 | Painel web | React + TypeScript | Web madura e acessível | Compose para web, ainda em beta |
 | App do painel | KMP + Compose Multiplatform | Android, desktop e iOS com um código | Só Android |
 | Login | E-mail e senha, JWT e refresh token | Coberto pela skill `spring` | Google, código por e-mail |
@@ -102,9 +102,10 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 
 | Decisão | Situação |
 |---|---|
-| Framework do site da loja (ADR 1 do PRD) | Decidida, pronta para registrar |
-| BFF separado na frente do monólito | Decidida, pronta para registrar |
-| Painel em React e app em Compose | Decidida, pronta para registrar |
+| Monólito modular no backend | [0001](../decisions/0001-use-a-modular-monolith-for-the-backend.md) |
+| BFF separado na frente do monólito | [0002](../decisions/0002-put-a-single-bff-in-front-of-the-backend.md) |
+| Painel em React e app em Compose | [0003](../decisions/0003-build-the-dashboard-with-react-and-compose.md) |
+| Framework do site da loja (ADR 1 do PRD) | [0004](../decisions/0004-render-the-storefront-in-the-bff-with-typescript-in-the-browser.md) |
 | Tecnologia da animação (ADR 2) | Sai de `site-assembly-prototype` |
 | Isolamento entre lojas (ADR 3) | Direção decidida; detalhes em `be-tenant-isolation` |
 | Autenticação (ADR 4) | Direção decidida; detalhes em `be-auth` |

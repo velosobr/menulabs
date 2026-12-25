@@ -74,8 +74,8 @@
       "title": "Módulo compartilhado de domínio (KMP)",
       "area": "domain",
       "size": "M",
-      "summary": "Código Kotlin comum a backend, site e app: dinheiro, validações, grupos de opções, prévia do carrinho e transições de estado.",
-      "doneWhen": "Os exemplos de domain-rules passam como testes em JVM e JS.",
+      "summary": "Código Kotlin comum a backend, BFF e app: dinheiro, validações, grupos de opções, prévia do carrinho e transições de estado.",
+      "doneWhen": "Os exemplos de domain-rules passam como testes na JVM, e os alvos Android e iOS compilam.",
       "dependsOn": [
         "domain-rules",
         "repo-foundation"
@@ -119,8 +119,8 @@
       "title": "Base do site da loja",
       "area": "site",
       "size": "M",
-      "summary": "Geração de HTML em Kotlin, script Kotlin/JS, componentes base, marca da loja, textos traduzíveis e acessibilidade.",
-      "doneWhen": "Uma página de exemplo com a marca de uma loja sai pronta no HTML e o script roda sobre ela.",
+      "summary": "Geração de HTML em Kotlin, código TypeScript do navegador, componentes base, marca da loja, textos traduzíveis e acessibilidade.",
+      "doneWhen": "Uma página de exemplo com a marca de uma loja sai pronta no HTML e o código TypeScript roda sobre ela.",
       "dependsOn": [
         "bff-scaffolding",
         "design-direction"

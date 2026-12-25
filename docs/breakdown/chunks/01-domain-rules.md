@@ -21,7 +21,7 @@ Glossário, entidades, estados do pedido e do pagamento, dinheiro, grupos de op�
 - Máquina de estados do pedido e do pagamento
 - Cálculo do total: itens, adicionais, taxa e pedido mínimo
 - Regras de grupos de opções e de loja aberta
-- Exemplos de entrada e saída, com o cardápio do Açaí do Brunão como caso principal
+- Exemplos de entrada e saída em formato que testes em Kotlin e TypeScript consigam ler, com o cardápio do Açaí do Brunão como caso principal
 
 ## Fora do escopo
 - Código Kotlin (`shared-kernel`)

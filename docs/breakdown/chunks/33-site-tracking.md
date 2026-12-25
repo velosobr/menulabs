@@ -40,7 +40,8 @@ Status, Pix com QR code e copia e cola, e botão do WhatsApp com resumo.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
-- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
+- As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - Preço e regras não dependem da animação.
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 

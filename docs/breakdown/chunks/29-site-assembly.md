@@ -19,7 +19,7 @@ Montagem simples para qualquer produto e o primeiro modelo animado, com mínimo,
 ## Dentro do escopo
 - Montagem simples para qualquer produto
 - Modelo animado do copo de açaí
-- Mínimo, máximo e adicionais
+- Regras de mínimo, máximo e adicionais em TypeScript, testadas com os exemplos de `domain-rules`
 - Estrutura que aceite novos modelos
 
 ## Fora do escopo
@@ -41,7 +41,8 @@ Montagem simples para qualquer produto e o primeiro modelo animado, com mínimo,
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
-- HTML gerado em Kotlin no BFF e script Kotlin/JS, para abrir rápido no 4G e ter prévia no WhatsApp.
+- HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
+- As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - Preço e regras não dependem da animação.
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 

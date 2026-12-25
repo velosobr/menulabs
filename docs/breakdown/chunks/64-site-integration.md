@@ -47,7 +47,7 @@ Troca dos stubs pelo BFF real, erros, métricas e revisão de desempenho.
 ## Decisões do breakdown
 - HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
 - As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
-- Preço e regras não dependem da animação.
+- A montagem animada é opcional para cada loja (CAR-08). Opções, regras e preço são os mesmos com ou sem ela.
 
 ## Perguntas em aberto para a sessão do chunk
 - O que o cliente vê se a loja fechar durante a compra?

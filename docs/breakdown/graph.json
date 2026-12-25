@@ -307,8 +307,8 @@
       "title": "Loja e marca",
       "area": "backend",
       "size": "S",
-      "summary": "Criação da loja, nome, logo, cor e link próprio.",
-      "doneWhen": "Uma conta cria a loja com link único e altera a marca.",
+      "summary": "Criação da loja, nome, logo, cor, link próprio e opção de ligar ou desligar a montagem animada.",
+      "doneWhen": "Uma conta cria a loja com link único, altera a marca e desliga a montagem animada.",
       "dependsOn": [
         "m0-gate",
         "be-auth",
@@ -485,7 +485,7 @@
       "title": "Montagem do produto",
       "area": "site",
       "size": "M",
-      "summary": "Montagem simples para qualquer produto e o primeiro modelo animado, com mínimo, máximo e adicionais.",
+      "summary": "Montagem simples, completa para qualquer produto, e o primeiro modelo animado, usado só quando a loja deixa a animação ligada.",
       "doneWhen": "O produto pode ser montado com e sem animação, com o mesmo resultado e preço.",
       "dependsOn": [
         "m0-gate"
@@ -753,8 +753,8 @@
       "title": "Marca e divulgação",
       "area": "web",
       "size": "S",
-      "summary": "Nome, logo, cor e link da loja, com QR code para compartilhar.",
-      "doneWhen": "A marca é alterada e o QR code abre o link da loja.",
+      "summary": "Nome, logo, cor e link da loja, opção de ligar ou desligar a montagem animada e QR code para compartilhar.",
+      "doneWhen": "A marca é alterada, a montagem animada é ligada e desligada e o QR code abre o link da loja.",
       "dependsOn": [
         "m0-gate",
         "web-design-system"

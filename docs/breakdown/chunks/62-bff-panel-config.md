@@ -8,7 +8,7 @@
 | Onda | 13 |
 | Depende de | `bff-auth` (sessão dos clientes e limite de requisições), `be-privacy` (exportação, exclusão e anonimização), `be-account-recovery` (redefinição de senha e envio de e-mail) |
 | Libera | `web-config-integration` |
-| Requisitos do PRD | LOJ-01, LOJ-02, LOJ-03, LOJ-04, LOJ-05 |
+| Requisitos do PRD | LOJ-01, LOJ-02, LOJ-03, LOJ-04, LOJ-05, CAR-08 |
 
 ## Unidades do inventário
 - Nenhuma.
@@ -17,7 +17,7 @@
 Loja, cardápio, horários, entrega, pagamento, imagens, conta e dados.
 
 ## Dentro do escopo
-- Loja, cardápio, horários e entrega
+- Loja, opção de montagem animada, cardápio, horários e entrega
 - Pagamento e imagens
 - Conta e dados
 

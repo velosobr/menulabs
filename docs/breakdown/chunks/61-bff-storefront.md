@@ -8,7 +8,7 @@
 | Onda | 12 |
 | Depende de | `be-order-lifecycle` (mudanças de estado e registro de eventos), `be-payments` (pagamentos e código Pix), `be-metrics` (registro de eventos e consultas de métricas) |
 | Libera | `site-integration` |
-| Requisitos do PRD | PED-01, PED-04, PED-05, SEG-05 |
+| Requisitos do PRD | PED-01, PED-04, PED-05, CAR-08, SEG-05 |
 
 ## Unidades do inventário
 - Nenhuma.
@@ -17,7 +17,7 @@
 Dados da página da loja, criação e acompanhamento do pedido e eventos de métrica.
 
 ## Dentro do escopo
-- Dados da página da loja
+- Dados da página da loja, incluindo se a montagem animada está ligada
 - Criação e acompanhamento do pedido
 - Recebimento dos eventos de métrica
 

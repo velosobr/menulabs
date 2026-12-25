@@ -91,6 +91,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 
 ## Regras do projeto
 - **Todo PR traz um entregável demonstrável:** print, vídeo, log, Swagger ou equivalente. Sem ele, o chunk não está pronto. Cada arquivo de chunk diz o que mostrar.
+- A montagem animada é opcional: o lojista liga ou desliga para a loja inteira, e ela começa ligada. A montagem simples é uma experiência completa, com as mesmas opções, regras e preço.
 - As regras do domínio são fechadas na onda 1, antes de quem as usa.
 - As telas são feitas sobre o contrato com API simulada. Um chunk de integração por cliente liga tudo ao BFF; na web são dois.
 - Nenhuma funcionalidade começa antes de `m0-gate` provar a arquitetura.

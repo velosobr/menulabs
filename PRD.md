@@ -76,7 +76,7 @@ O responsável conhece empreendedores que hoje resolvem tudo pelo WhatsApp e tes
 
 1. **Pedidos ilimitados no plano gratuito.** **[PROPOSTA]**
 2. **Código aberto de ponta a ponta**, incluindo o backend. **[DECIDIDO]** quanto a ser open source; a divisão exata está na seção 9.
-3. **Montagem animada do pedido.** O hambúrguer empilha camadas, a marmita enche, o açaí recebe os toppings. **[DECIDIDO]**
+3. **Montagem animada do pedido, opcional para cada loja.** O hambúrguer empilha camadas, a marmita enche, o açaí recebe os toppings. **[DECIDIDO]**
 4. **WhatsApp integrado**, sem obrigar o lojista a abandonar o canal que já usa. **[DECIDIDO]**
 5. **White label:** o cliente vê a marca da loja. **[DECIDIDO]**
 
@@ -167,11 +167,15 @@ Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois.
 | CAR-05 | Usar montagem simples, sem animação, em produtos sem modelo | P0 |
 | CAR-06 | Informar alergênicos em texto | P0 |
 | CAR-07 | Oferecer mais modelos além do copo de açaí: hambúrguer e pizza primeiro, depois compartimentos | P1 |
+| CAR-08 | Ligar ou desligar a montagem animada da loja inteira, nas configurações do painel | P0 |
 
 O primeiro modelo, no M1, é o copo de açaí com toppings. **[DECIDIDO]**
 
 **Regras da animação:**
 
+- É opcional, e quem decide é o lojista. Em uma loja nova, começa ligada. Desligada, todos os produtos usam a montagem simples: escolha de itens e opções no formato convencional do mercado, com visual moderno. **[DECIDIDO]**
+- A montagem simples é uma experiência completa, não uma versão de reserva. Vale para qualquer modelo: açaí, hambúrguer, pizza e os próximos.
+- Com ou sem animação, opções, regras e preço são os mesmos.
 - Nunca bloqueia nem atrasa a compra. O cliente pode tocar na próxima opção durante o movimento.
 - Respeita a preferência de "reduzir movimento" do sistema.
 - Preço e regras não dependem da animação. Se ela falhar, o pedido continua funcionando.

@@ -94,3 +94,4 @@ Julgamentos feitos no rascunho (a confirmar no portão 2):
 - Planejamento dos chunks: OpenSpec, escolhido para estudo.
 - ADRs 0001 a 0004 registrados em `docs/decisions/`.
 - **Site da loja, revisão (25/12/2026):** TypeScript no navegador no lugar de Kotlin/JS; o HTML continua gerado em Kotlin no BFF. Motivo: a IA escreve o código, e uma tecnologia comum gera menos erro e é mais fácil de conferir. As regras de prévia passam a existir também em TypeScript, testadas com a mesma tabela de exemplos.
+- **Montagem animada opcional (CAR-08, P0):** o lojista liga ou desliga para a loja inteira nas configurações do painel, para qualquer tipo de produto. Desligada, o site usa a montagem simples, no formato convencional do mercado com visual moderno. A opção fica em `be-store-profile` e `web-store-identity`; o site a respeita em `site-assembly`. Em uma loja nova, começa ligada.

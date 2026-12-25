@@ -21,7 +21,8 @@ Direção visual da plataforma, tokens para os três códigos de interface e reg
 - Tokens em formato utilizável por site, app e web
 - Regra de como a cor e o logo da loja entram no site sem perder contraste
 - Referência visual das telas principais
-- Linguagem visual da montagem, começando pelo copo de açaí
+- Montagem simples, no formato convencional do mercado e com visual moderno
+- Linguagem visual da montagem animada, começando pelo copo de açaí
 
 ## Fora do escopo
 - Componentes em código (`site-foundation`, `app-design-system`, `web-design-system`)

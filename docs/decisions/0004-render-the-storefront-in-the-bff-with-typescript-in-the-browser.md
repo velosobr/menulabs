@@ -8,13 +8,14 @@ deciders: Lino Veloso
 
 ## Context and Problem Statement
 
-Customers open a store link from WhatsApp, often on a mid-range Android phone over 4G. The page must open quickly, and the link preview must show the store name and logo, which requires store-specific metadata in the HTML. The storefront also needs an animated product builder, a cart and a checkout. What should generate the HTML, and what should run in the browser?
+Customers open a store link from WhatsApp, often on a mid-range Android phone over 4G. The page must open quickly, and the link preview must show the store name and logo, which requires store-specific metadata in the HTML. The storefront also needs a product builder, a cart and a checkout. The builder has two modes: a conventional one, where customers simply pick items and options, and an animated one. Each store owner decides in the dashboard settings whether the animation is on. It is on by default for new stores. What should generate the HTML, and what should run in the browser?
 
 ## Decision Drivers
 
 - The storefront must be usable within 3 seconds on a mid-range Android over 4G (NF-01).
 - Link previews need store-specific HTML from the server (WPP-04).
 - AI agents write most of the code, so widely used technologies reduce mistakes and are easier to verify.
+- The animated builder is optional for every store and every type of product, so the storefront must be complete without it (CAR-08).
 - Keep the number of applications to operate small.
 - The server always recalculates totals, so client-side rules are only a preview (PED-02).
 
@@ -36,6 +37,8 @@ This replaces an earlier choice of Kotlin/JS made during planning. Its main bene
 - Good, because link previews and first content do not depend on JavaScript.
 - Good, because the animation can use standard web technologies with plenty of references.
 - Good, because the storefront adds no application to deploy.
+- Good, because the animation can be a separate script that stores with it turned off never download.
+- Bad, because both builder modes must be designed, built and tested.
 - Bad, because option group and cart preview rules exist in both Kotlin and TypeScript and can diverge.
 - Bad, because the storefront uses two languages, and some markup may be needed on both sides.
 - Bad, because the storefront demonstrates less Kotlin Multiplatform. The dashboard app covers that goal.
@@ -44,6 +47,8 @@ This replaces an earlier choice of Kotlin/JS made during planning. Its main bene
 
 - Kotlin and TypeScript run the same table of examples from the `domain-rules` chunk in CI.
 - NF-01 is measured on a real phone during M0 and again in the published environment.
+- The same product, built with the animation on and off, produces the same options and price.
+- With the animation off, a test checks that the animation script is not requested.
 - A test checks the link preview metadata in the HTML before any JavaScript runs.
 
 ## Pros and Cons of the Options

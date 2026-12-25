@@ -8,7 +8,7 @@
 | Onda | 4 |
 | Depende de | `site-foundation` (HTML no servidor, base TypeScript e componentes do site) |
 | Libera | `m0-gate` |
-| Requisitos do PRD | CAR-04, NF-01, NF-04 |
+| Requisitos do PRD | CAR-04, CAR-08, NF-01, NF-04 |
 
 ## Unidades do inventário
 - Nenhuma.
@@ -20,7 +20,8 @@ Um modelo de montagem animado, com redução de movimento, para decidir a tecnol
 - Copo de açaí recebendo toppings
 - Toque na próxima opção durante o movimento
 - Respeito à preferência de reduzir movimento
-- Medição em celular real
+- Código da animação separado, baixado só quando a loja a deixa ligada
+- Medição em celular real, com e sem animação
 - ADR 2
 
 ## Fora do escopo
@@ -44,7 +45,7 @@ Um modelo de montagem animado, com redução de movimento, para decidir a tecnol
 ## Decisões do breakdown
 - HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
 - As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
-- Preço e regras não dependem da animação.
+- A montagem animada é opcional para cada loja (CAR-08). Opções, regras e preço são os mesmos com ou sem ela.
 
 ## Perguntas em aberto para a sessão do chunk
 - SVG, Canvas ou CSS?

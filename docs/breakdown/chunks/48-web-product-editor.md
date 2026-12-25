@@ -46,4 +46,5 @@ Foto, descrição, preço, alergênicos e modelo visual.
 
 ## Perguntas em aberto para a sessão do chunk
 - O lojista vê uma prévia da montagem?
+- O que mostrar no modelo visual quando a loja desligou a animação?
 - Como ligar cada topping ao desenho?

@@ -6,7 +6,7 @@
 | Área | Backend |
 | Tamanho | S |
 | Onda | 9 |
-| Depende de | `be-store-profile` (loja, marca e link), `be-account-recovery` (redefinição de senha e envio de e-mail) |
+| Depende de | `be-store-profile` (loja, marca, link e opção de montagem animada), `be-account-recovery` (redefinição de senha e envio de e-mail) |
 | Libera | `release-e2e` |
 | Requisitos do PRD | nenhum direto |
 
@@ -25,7 +25,7 @@ Endpoints protegidos para o dono da plataforma bloquear loja e ajudar na recuper
 - Tela administrativa
 
 ## Parte de
-- `be-store-profile`: loja, marca e link.
+- `be-store-profile`: loja, marca, link e opção de montagem animada.
 - `be-account-recovery`: redefinição de senha e envio de e-mail.
 
 ## Entrega para os próximos

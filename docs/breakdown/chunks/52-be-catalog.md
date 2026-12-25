@@ -6,7 +6,7 @@
 | Área | Backend |
 | Tamanho | M |
 | Onda | 9 |
-| Depende de | `be-store-profile` (loja, marca e link) |
+| Depende de | `be-store-profile` (loja, marca, link e opção de montagem animada) |
 | Libera | `be-orders` |
 | Requisitos do PRD | CAR-01, CAR-02, CAR-03, CAR-04, CAR-05, CAR-06 |
 
@@ -27,7 +27,7 @@ Categorias, produtos, grupos de opções, esgotado, alergênicos, modelo visual 
 - Animação (`site-assembly`)
 
 ## Parte de
-- `be-store-profile`: loja, marca e link.
+- `be-store-profile`: loja, marca, link e opção de montagem animada.
 
 ## Entrega para os próximos
 - Cardápio e consulta de preços para o pedido.

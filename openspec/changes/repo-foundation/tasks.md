@@ -19,7 +19,7 @@
 - [x] 2.5 Criar `compose.yaml` com o Postgres; verificar que `docker compose up --wait` termina com sucesso em um clone novo, que a porta pode ser trocada, que ela só escuta em `127.0.0.1` e que os dados sobrevivem a um reinício
 - [x] 2.6 Registrar o ADR 0005, sobre o build Gradle único, em `docs/decisions/` e no índice; verificar que ele traz alternativas, consequências e critérios de revisão
 - [x] 2.7 Documentar no README o ambiente local, a troca de porta, a limpeza dos dados e o build; verificar rodando cada comando como está escrito
-- [ ] 2.8 Abrir o PR 2 com o log do ambiente subindo com um comando e o tempo do build com e sem cache; verificar que ambos estão na descrição
+- [x] 2.8 Abrir o PR 2 com o log do ambiente subindo com um comando e o tempo do build com e sem cache; verificar que ambos estão na descrição
 
 ## 3. Abertura do repositório
 

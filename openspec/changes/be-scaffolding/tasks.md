@@ -7,12 +7,12 @@
 
 ## 2. Aplicação, banco e erros
 
-- [ ] 2.1 Criar `:backend:app` e `:backend:common`, com configuração e perfil local; verificar que `bootRun` sobe com o banco do compose e que, sem endereço do banco, a subida falha com mensagem clara
-- [ ] 2.2 Criar a migração inicial, com testes em Postgres na versão do `compose.yaml`; verificar que um usuário novo não acessa o schema `public`
-- [ ] 2.3 Configurar a saúde da aplicação; verificar que, com o banco parado, ela continua viva e deixa de estar pronta
-- [ ] 2.4 Criar o contrato de erros, com testes escritos antes; verificar os cenários de `error-contract`
-- [ ] 2.5 Habilitar o Swagger no ambiente local; verificar que abre nele e responde 404 fora dele
-- [ ] 2.6 Fazer `compose.yaml` afetar `backend` no CI, com o caso de teste escrito antes; verificar que o teste passa
+- [x] 2.1 Criar `:backend:app` e `:backend:common`, com configuração e perfil local; verificar que `bootRun` sobe com o banco do compose e que, sem endereço do banco, a subida falha com mensagem clara
+- [x] 2.2 Criar a migração inicial, com testes em Postgres na versão do `compose.yaml`; verificar que um usuário novo não acessa o schema `public`
+- [x] 2.3 Configurar a saúde da aplicação; verificar que, com o banco parado, ela continua viva e deixa de estar pronta
+- [x] 2.4 Criar o contrato de erros, com testes escritos antes; verificar os cenários de `error-contract`
+- [x] 2.5 Habilitar o Swagger no ambiente local; verificar que abre nele e responde 404 fora dele
+- [x] 2.6 Fazer `compose.yaml` afetar `backend` no CI, com o caso de teste escrito antes; verificar que o teste passa
 
 ## 3. Observabilidade sem dados pessoais
 

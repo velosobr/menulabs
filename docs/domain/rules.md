@@ -152,6 +152,25 @@ Cancelar não muda o pagamento. Um pedido recusado ou cancelado com pagamento `C
 | Subtotal | maior que 0 |
 | Observação do item | até 200 caracteres |
 
+## Marca da loja
+
+A loja informa um nome, uma cor em `#RRGGBB` e, se tiver, um logo. Sem cor, vale `#17202A`.
+
+O fundo do botão principal é sempre a cor da loja. O resto se adapta a ela, com o contraste do WCAG 2.2:
+
+| Saída | Regra |
+|---|---|
+| Texto do botão | Branco se o contraste for de pelo menos 4,5; senão, preto |
+| Botão pressionado | 12% de preto quando o texto é branco; 12% de branco quando é preto |
+| Contorno do botão | Só quando a cor tem contraste menor que 3 com algum fundo da página: a mistura com menos preto que atinge 3 em todos |
+| Texto e link | A mistura com menos preto que atinge 4,5 em todos os fundos. Sem preto, se a cor já atinge |
+| Fundo selecionado | 8% da cor sobre branco |
+
+- Em fundo escuro, a mistura é com branco. O M1 não tem tema escuro.
+- A mistura vai de 0% a 100%, em passos de 1%. Cada canal é `floor((cor × (100 − n) + alvo × n + 50) / 100)`.
+- O contraste é comparado sem arredondar.
+- **Monograma**, para loja sem logo: a primeira letra ou o primeiro número da primeira e da última palavra, em maiúsculas. Palavra sem letra nem número é ignorada.
+
 ## Erros
 
 O domínio devolve código, campo e parâmetros. O texto fica nos clientes. Os erros voltam juntos, com três exceções: produto indisponível encerra a avaliação do item; sem tamanho válido, os grupos não são avaliados; e com erro em algum item, mínimo, total e troco não são avaliados.
@@ -161,6 +180,7 @@ O domínio devolve código, campo e parâmetros. O texto fica nos clientes. Os e
 | Loja e entrega | `STORE_CLOSED`, `STORE_PAUSED`, `FULFILLMENT_NOT_AVAILABLE`, `NEIGHBORHOOD_NOT_SERVED`, `BELOW_MINIMUM_ORDER` |
 | Itens | `EMPTY_ORDER`, `TOO_MANY_ITEMS`, `INVALID_QUANTITY`, `INVALID_SUBTOTAL`, `PRODUCT_UNAVAILABLE`, `VARIANT_REQUIRED`, `VARIANT_UNAVAILABLE`, `OPTION_UNAVAILABLE`, `OPTION_NOT_REPEATABLE`, `GROUP_BELOW_MIN`, `GROUP_ABOVE_MAX` |
 | Total e pagamento | `TOTAL_CHANGED`, `PAYMENT_METHOD_NOT_AVAILABLE`, `CHANGE_BELOW_TOTAL`, `CHANGE_NOT_APPLICABLE` |
+| Marca | `BRAND_COLOR_INVALID` |
 | Mudanças de estado | `INVALID_ORDER_TRANSITION`, `INVALID_PAYMENT_TRANSITION`, `PAYMENT_NOT_CONFIRMED`, `REASON_REQUIRED` |
 
 ## O que o pedido guarda

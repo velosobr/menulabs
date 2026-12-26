@@ -30,11 +30,14 @@ updates:
       prefix: build
 
   - package-ecosystem: docker
-    directory: /backend
+    directories: [/backend, /bff]
     schedule:
       interval: weekly
     commit-message:
       prefix: build
+    groups:
+      java-image:
+        patterns: [eclipse-temurin]
     ignore:
       # The Java version changes together with the Gradle toolchain.
       - dependency-name: eclipse-temurin

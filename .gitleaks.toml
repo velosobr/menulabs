@@ -1,0 +1,4 @@
+title = "MenuLabs secret scanning rules"
+
+[extend]
+useDefault = true

@@ -221,6 +221,7 @@ jobs:
     if: >-
       contains(fromJSON(needs.changes.outputs.areas), 'local-environment')
       || contains(fromJSON(needs.changes.outputs.areas), 'backend')
+      || contains(fromJSON(needs.changes.outputs.areas), 'bff')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

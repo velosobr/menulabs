@@ -41,7 +41,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `dependency-review` | Always | A new dependency has a high or critical vulnerability |
 | `design` | `design/` changes | A token is invalid, a color has low contrast, or `tokens.css` is out of date |
 | `api-contract` | `api-contract/` or `domain-examples/` changes | The contract or an example is invalid, or a change breaks the clients |
-| `local-environment` | The backend, `compose.yaml` or `.dockerignore` is affected | An image does not build, or a service does not become healthy |
+| `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, or a service does not become healthy |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
 
@@ -78,6 +78,7 @@ Names, e-mails, phones, addresses and tokens must not reach logs, metrics or tra
 - The log output masks e-mails, phones and CPF numbers. It cannot recognize names or addresses, so never log them.
 - `println` and `printStackTrace` fail the build, because they bypass the mask.
 - When a request starts to carry a new kind of personal data, add it to `PersonalDataLeakTest`.
+- The backend and the BFF have their own copies of the mask and of the tracing rules. Change both.
 
 ## Adding an area to the CI
 

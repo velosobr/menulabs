@@ -37,5 +37,24 @@ services:
       timeout: 6s
       retries: 30
 
+  bff:
+    profiles: [full]
+    build:
+      context: .
+      dockerfile: bff/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      MENULABS_BACKEND_URL: http://backend:8080
+    ports:
+      - "127.0.0.1:${MENULABS_BFF_PORT:-8081}:8081"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--output-document=/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 2s
+      timeout: 6s
+      retries: 30
+
 volumes:
   postgres-data:

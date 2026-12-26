@@ -1,0 +1,17 @@
+FROM eclipse-temurin:25.0.5.1_2-jdk-alpine AS build
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,sharing=locked,target=/root/.gradle \
+    ./gradlew --no-daemon :bff:bootJar \
+    && java -Djarmode=tools -jar bff/build/libs/bff.jar extract --layers --destination /extracted
+
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine
+RUN adduser -S -H menulabs
+WORKDIR /application
+COPY --from=build /extracted/dependencies/ ./
+COPY --from=build /extracted/spring-boot-loader/ ./
+COPY --from=build /extracted/snapshot-dependencies/ ./
+COPY --from=build /extracted/application/ ./
+USER menulabs
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "bff.jar"]

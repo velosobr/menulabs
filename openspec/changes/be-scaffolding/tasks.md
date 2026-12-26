@@ -2,8 +2,8 @@
 
 ## 1. Build e fronteiras
 
-- [ ] 1.1 Estender a verificação de fronteiras aos módulos do backend, com testes escritos antes; verificar pelos cenários de `backend-module-boundaries`
-- [ ] 1.2 Criar os plugins `menulabs.spring.module` e `menulabs.spring.application`, com teste em TestKit escrito antes; verificar que um projeto de exemplo gera o jar executável com configuration cache
+- [x] 1.1 Estender a verificação de fronteiras aos módulos do backend, com testes escritos antes; verificar pelos cenários de `backend-module-boundaries`
+- [x] 1.2 Criar os plugins `menulabs.spring.module` e `menulabs.spring.application`, com teste em TestKit escrito antes; verificar que um projeto de exemplo gera o jar executável com configuration cache
 
 ## 2. Aplicação, banco e erros
 

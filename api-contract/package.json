@@ -7,6 +7,7 @@
   "scripts": {
     "check": "redocly lint client && npm run bundle && node --test",
     "bundle": "redocly bundle client --output dist/openapi.json",
+    "stub": "npm run bundle && node stub.mjs",
     "docs": "npm run bundle && node docs.mjs"
   },
   "devDependencies": {

@@ -7,6 +7,9 @@ import org.gradle.api.initialization.Settings
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
 
+// The Kotlin plugin uses these configurations to link all multiplatform modules of the build.
+private const val SWIFT_PACKAGE_LOCK = "swiftPMDependenciesForLockFiles"
+
 class ModuleBoundariesPlugin : Plugin<Settings> {
 
     override fun apply(settings: Settings) {
@@ -22,6 +25,7 @@ private fun Project.registerBoundaryCheck() {
     val modulePath = path
     val declaredDependencies = provider {
         configurations
+            .filterNot { it.name.startsWith(SWIFT_PACKAGE_LOCK) }
             .flatMap { it.dependencies.withType<ProjectDependency>() }
             .map { it.path }
             .toSet()

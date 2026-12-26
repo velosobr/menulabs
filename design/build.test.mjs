@@ -78,10 +78,10 @@ test('rejects invalid tokens and names them', () => {
   }
 })
 
-test('check mode fails when the CSS is out of date', (context) => {
+test('check mode fails when a generated file is out of date', (context) => {
   const copy = mkdtempSync(join(tmpdir(), 'menulabs-tokens-'))
   context.after(() => rmSync(copy, { recursive: true }))
-  for (const file of ['build.mjs', 'menulabs.tokens.json', 'tokens.css']) {
+  for (const file of ['build.mjs', 'menulabs.tokens.json', 'tokens.css', 'DesignTokens.kt']) {
     copyFileSync(join(directory, file), join(copy, file))
   }
   const check = () => spawnSync(process.execPath, [join(copy, 'build.mjs'), '--check'], { encoding: 'utf8' })
@@ -95,6 +95,7 @@ test('check mode fails when the CSS is out of date', (context) => {
 
   assert.equal(result.status, 1)
   assert.match(result.stderr, /tokens\.css/)
+  assert.match(result.stderr, /DesignTokens\.kt/)
 })
 
 function contrast(first, second) {

@@ -176,7 +176,7 @@ jobs:
           persist-credentials: false
       - name: Test the tokens
         run: node --test design/build.test.mjs
-      - name: Check the generated CSS
+      - name: Check the generated files
         run: node design/build.mjs --check
 
   api-contract:

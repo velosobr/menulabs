@@ -29,6 +29,23 @@ updates:
     commit-message:
       prefix: build
 
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      web:
+        update-types: [minor, patch]
+    ignore:
+      # @hey-api/openapi-ts 0.99.0 does not run with TypeScript 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # The types follow the Node version of .nvmrc.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: docker
     directories: [/backend, /bff]
     schedule:

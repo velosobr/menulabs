@@ -156,6 +156,7 @@ Cancelar não muda o pagamento. Um pedido recusado ou cancelado com pagamento `C
 
 - **WhatsApp:** opcional, no formato internacional. Sem ele, o site não mostra a conversa.
 - **Endereço:** obrigatório para oferecer retirada. O cliente o vê no site.
+- **Recebedor do Pix:** nome e cidade, obrigatórios com a chave, porque fazem parte do código Pix.
 
 ## Marca da loja
 

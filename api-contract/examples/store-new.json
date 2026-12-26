@@ -1,0 +1,22 @@
+{
+  "summary": "Store that was just created",
+  "value": {
+    "id": "store-1",
+    "profile": {
+      "name": "Açaí do Brunão",
+      "slug": "acai-do-brunao",
+      "url": "https://menulabs.example/acai-do-brunao",
+      "currency": "BRL",
+      "timeZone": "America/Sao_Paulo",
+      "brandColor": null,
+      "logo": null,
+      "whatsappPhone": null
+    },
+    "assemblyAnimationEnabled": true,
+    "availability": { "open": false, "reason": "STORE_CLOSED", "nextOpening": null },
+    "paused": false,
+    "hours": [],
+    "fulfillment": { "delivery": null, "pickupEnabled": false, "minimumOrder": 0, "address": null },
+    "payment": { "methods": [], "pix": null }
+  }
+}

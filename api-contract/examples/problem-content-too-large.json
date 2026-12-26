@@ -1,0 +1,4 @@
+{
+  "summary": "File above the limit",
+  "value": { "status": 413, "title": "Content Too Large", "code": "CONTENT_TOO_LARGE" }
+}

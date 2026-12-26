@@ -1,0 +1,4 @@
+{
+  "summary": "Address taken or reserved",
+  "value": { "status": 409, "title": "Conflict", "code": "SLUG_UNAVAILABLE" }
+}

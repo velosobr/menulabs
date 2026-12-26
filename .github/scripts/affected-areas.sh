@@ -18,7 +18,7 @@ affected_by() {
     bff/*) add bff ;;
     app/*) add app ;;
     shared/*) add shared backend bff app ;;
-    api-contract/*) add api-contract backend bff app storefront web ;;
+    api-contract/*) add api-contract bff app storefront web ;;
     domain-examples/*) add shared backend bff app api-contract storefront web ;;
     design/*) add design bff app storefront web ;;
     storefront/*) add storefront bff ;;

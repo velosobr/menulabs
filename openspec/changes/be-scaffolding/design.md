@@ -40,7 +40,7 @@
 
 ### D5. Contrato de erros
 
-`ProblemDetail` com `code` e, quando houver, `errors` com `code`, `path` e `params`. Sem `detail`: o texto fica nos clientes, e o texto do Spring pode repetir o que foi enviado. O guia da skill prevê uma exceção por erro, o que devolveria só um por vez. O formato é provisório até `api-contract`.
+Classe própria `Problem`, em `application/problem+json`, com `status`, `title`, `code` e, quando houver, `errors` com `code`, `path` e `params`. Sem `detail`: o texto fica nos clientes, e o texto do Spring pode repetir o que foi enviado. O `ProblemDetail` do Spring foi descartado porque repete o caminho da requisição em `instance`. O guia da skill prevê uma exceção por erro, o que devolveria só um por vez. O formato é provisório até `api-contract`.
 
 ### D6. Dados pessoais
 
@@ -73,7 +73,7 @@ A conexão usa as variáveis nativas do Spring, sem valor no `application.yml`. 
 
 - O job do ambiente local sobe o perfil `full` e passa a rodar também quando `backend` é afetado.
 - `compose.yaml` passa a afetar `backend`: os testes leem dele a versão do Postgres.
-- CodeQL ganha Kotlin com compilação manual. Só pode ser validado com o repositório público.
+- CodeQL ganha Kotlin com compilação manual e sem cache, porque só analisa o que é compilado na hora.
 
 ### D11. Testes só com JUnit
 
@@ -84,7 +84,7 @@ O projeto já usa JUnit. AssertK não tem versão nova desde 2024 e criaria um s
 - [Máscara por padrão não reconhece nomes e endereços] → Tipos sensíveis nos chunks que criam esses dados, cada um com seu caso no canário.
 - [JSON é menos legível no terminal] → Aceito, para não abrir um caminho sem máscara.
 - [Backend sem autenticação] → Não há endpoint de negócio, e a porta só escuta em `127.0.0.1`.
-- [Imagem no CI consome minutos do GitHub Actions enquanto o repositório é privado] → Só roda quando afetada; se a cota acabar, parar e perguntar.
+- [Imagem no CI aumenta o tempo do PR] → Só roda quando o backend ou o ambiente local é afetado.
 - [Usuário local do Postgres é superusuário e ignora RLS] → Tratado em `be-tenant-isolation`.
 
 ## Migration Plan

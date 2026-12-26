@@ -1,9 +1,19 @@
+logging:
+  structured:
+    format:
+      console: ecs
+    json:
+      customizer: io.github.velosobr.menulabs.logging.MaskingLogCustomizer
+
 spring:
   application:
     name: menulabs-backend
   datasource:
     hikari:
       connection-timeout: 5000
+      data-source-properties:
+        # PostgreSQL includes the stored values in the detail of an error.
+        logServerErrorDetail: false
   flyway:
     default-schema: flyway
   threads:
@@ -22,6 +32,10 @@ management:
     web:
       exposure:
         include: health
+  otlp:
+    metrics:
+      export:
+        enabled: false
 
 springdoc:
   api-docs:

@@ -140,9 +140,11 @@ jobs:
 
   local-environment:
     needs: changes
-    if: contains(fromJSON(needs.changes.outputs.areas), 'local-environment')
+    if: >-
+      contains(fromJSON(needs.changes.outputs.areas), 'local-environment')
+      || contains(fromJSON(needs.changes.outputs.areas), 'backend')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -150,12 +152,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Start the local environment
-        run: docker compose up --wait --wait-timeout 180
+        run: docker compose --profile full up --build --wait --wait-timeout 180
       - name: Show the services
         if: always()
         run: |
-          docker compose ps --all
-          docker compose logs --tail 50
+          docker compose --profile full ps --all
+          docker compose --profile full logs --tail 50
 
   ci-ok:
     needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, local-environment]

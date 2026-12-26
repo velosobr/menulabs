@@ -1,0 +1,182 @@
+package io.github.velosobr.menulabs.logging
+
+import io.github.velosobr.menulabs.BackendTest
+import io.micrometer.core.instrument.MeterRegistry
+import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
+import io.opentelemetry.sdk.trace.SdkTracerProvider
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Size
+import org.awaitility.Awaitility.await
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.slf4j.LoggerFactory
+import org.slf4j.MDC
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics
+import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfigureTracing
+import org.springframework.boot.test.context.TestComponent
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.boot.test.system.CapturedOutput
+import org.springframework.boot.test.system.OutputCaptureExtension
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.TestPropertySource
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+
+private const val NAME = "Zulmira Quaresma"
+private const val EMAIL = "zulmira@example.com"
+private const val PHONE = "(11) 98765-4321"
+private const val CPF = "123.456.789-09"
+private const val TRACKING_CODE = "zulmira-tracking-code"
+private const val TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
+
+@AutoConfigureMetrics
+@AutoConfigureTracing
+@TestPropertySource(properties = ["management.tracing.sampling.probability=1.0"])
+@Import(LeakTestConfiguration::class, LeakTestController::class)
+@ExtendWith(OutputCaptureExtension::class)
+class PersonalDataLeakTest : BackendTest() {
+
+    @Autowired
+    private lateinit var spans: InMemorySpanExporter
+
+    @Autowired
+    private lateinit var tracerProvider: SdkTracerProvider
+
+    @Autowired
+    private lateinit var meters: MeterRegistry
+
+    @BeforeEach
+    fun setUp() {
+        spans.reset()
+    }
+
+    @Test
+    fun `accepted request`(output: CapturedOutput) {
+        send("accept", body = customer(NAME), expectedStatus = 200)
+
+        assertNothingLeaked(output, expectedLog = "Customer accepted")
+    }
+
+    @Test
+    fun `request with an invalid field`(output: CapturedOutput) {
+        send("accept", body = customer("$NAME $NAME"), expectedStatus = 400)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `request with an unreadable body`(output: CapturedOutput) {
+        send("accept", body = """{"name": $NAME""", expectedStatus = 400)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `request to an unknown route`(output: CapturedOutput) {
+        send("unknown", body = customer(NAME), expectedStatus = 404)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `exception with recognizable data in the message`(output: CapturedOutput) {
+        send("fail", body = customer(NAME), expectedStatus = 500)
+
+        assertNothingLeaked(output, expectedLog = "Unexpected failure")
+        assertTrue(output.all.contains("cannot notify [email], [phone], [cpf]")) { output.all }
+    }
+
+    @Test
+    fun `value refused by the database`(output: CapturedOutput) {
+        send("duplicate", body = customer(NAME), expectedStatus = 500)
+
+        assertNothingLeaked(output, expectedLog = "leak_test_name_key")
+    }
+
+    @Test
+    fun `logs carry the received trace`(output: CapturedOutput) {
+        send("fail", body = customer(NAME), expectedStatus = 500)
+
+        assertTrue(output.all.lines().single { it.contains("Unexpected failure") }.contains(TRACE_ID)) { output.all }
+        assertEquals(setOf(TRACE_ID), spans.finishedSpanItems.map { it.traceId }.toSet())
+    }
+
+    private fun customer(name: String) = """{"name":"$name","email":"$EMAIL","phone":"$PHONE","cpf":"$CPF"}"""
+
+    private fun send(action: String, body: String, expectedStatus: Int) {
+        client.post().uri("/leak-test/$TRACKING_CODE/$action?customer={name}", NAME)
+            .header("X-Customer", NAME)
+            .header("traceparent", "00-$TRACE_ID-b7ad6b7169203331-01")
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+            .expectStatus().isEqualTo(expectedStatus)
+        await().until {
+            tracerProvider.forceFlush()
+            spans.finishedSpanItems.isNotEmpty()
+        }
+    }
+
+    private fun assertNothingLeaked(output: CapturedOutput, expectedLog: String = "") {
+        val tags = meters.meters.flatMap { it.id.tags }.joinToString()
+        assertTrue(output.all.contains(expectedLog)) { "Expected \"$expectedLog\" in:\n${output.all}" }
+        assertTrue(meters.find("http.server.requests").meters().isNotEmpty()) { "No request metric was recorded" }
+
+        val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
+        val leaks = sources.flatMap { (source, content) ->
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE).filter(content::contains).map { "$it in $source" }
+        }
+        assertEquals(emptyList<String>(), leaks) { sources.toString() }
+    }
+}
+
+@TestConfiguration(proxyBeanMethods = false)
+class LeakTestConfiguration {
+
+    @Bean
+    fun spanExporter(): InMemorySpanExporter = InMemorySpanExporter.create()
+}
+
+data class LeakTestCustomer(@field:Size(max = 20) val name: String, val email: String, val phone: String, val cpf: String)
+
+@TestComponent
+@RestController
+class LeakTestController(private val jdbcTemplate: JdbcTemplate) {
+
+    private val logger = LoggerFactory.getLogger(javaClass)
+
+    @PostMapping("/leak-test/{code}/accept")
+    fun accept(
+        @PathVariable code: String,
+        @RequestParam customer: String,
+        @RequestHeader("X-Customer") header: String,
+        @Valid @RequestBody body: LeakTestCustomer,
+    ): LeakTestCustomer {
+        MDC.putCloseable("contact", body.email).use {
+            logger.atInfo().addKeyValue("phone", body.phone).log("Customer accepted: {}", body.cpf)
+        }
+        return body
+    }
+
+    @PostMapping("/leak-test/{code}/fail")
+    fun fail(@RequestBody body: LeakTestCustomer): Nothing =
+        error("cannot notify ${body.email}, ${body.phone}, ${body.cpf}")
+
+    @PostMapping("/leak-test/{code}/duplicate")
+    fun duplicate(@RequestBody body: LeakTestCustomer) {
+        jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS leak_test")
+        jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS leak_test.leak_test (name text UNIQUE)")
+        repeat(2) { jdbcTemplate.update("INSERT INTO leak_test.leak_test (name) VALUES (?)", body.name) }
+    }
+}

@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. There is no application to run yet: the repository has the plan, the architecture decisions, the build and the local database. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. The backend starts, but it has no business features yet: only migrations, a health check, the error format and logs without personal data. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 
@@ -20,7 +20,7 @@ Early development. There is no application to run yet: the repository has the pl
 
 ## Getting started
 
-You need Git, Docker, and Java 17 or later to start Gradle. Gradle downloads the Java version that the code uses.
+You need Git and Docker. To work on the code, you also need Java 17 or later to start Gradle, which downloads the Java version that the code uses.
 
 ```sh
 git clone https://github.com/velosobr/menulabs.git
@@ -32,33 +32,49 @@ The last command activates a hook that blocks commits containing secrets. It run
 
 ### Local environment
 
+To run everything, without Java on your machine:
+
 ```sh
-docker compose up --wait
+docker compose --profile full up --build --wait
 ```
 
-This starts PostgreSQL and returns when it is ready:
+The first run downloads the dependencies and takes a few minutes. When it returns, the backend is ready:
+
+| Address | Content |
+|---|---|
+| <http://127.0.0.1:8080/swagger-ui/index.html> | API documentation |
+| <http://127.0.0.1:8080/actuator/health/readiness> | Health check |
+
+To work on the backend, start only PostgreSQL and run the application with Gradle:
+
+```sh
+docker compose up --wait
+./gradlew :backend:app:bootRun
+```
+
+PostgreSQL uses these settings:
 
 | Setting | Value |
 |---|---|
 | Host and port | `127.0.0.1:5432` |
 | Database, user and password | `menulabs` |
 
-These credentials are for local development only. If port 5432 is in use, choose another one:
+These credentials are for local development only. If port 5432 or 8080 is in use, choose another one:
 
 ```sh
-MENULABS_POSTGRES_PORT=5433 docker compose up --wait
+MENULABS_POSTGRES_PORT=5433 MENULABS_BACKEND_PORT=8081 docker compose --profile full up --build --wait
 ```
 
 To stop the environment and keep the data:
 
 ```sh
-docker compose down
+docker compose --profile full down
 ```
 
 To stop it and **delete all local data**:
 
 ```sh
-docker compose down --volumes
+docker compose --profile full down --volumes
 ```
 
 ### Build
@@ -67,7 +83,7 @@ docker compose down --volumes
 ./gradlew build
 ```
 
-The build runs the tests and checks that each area of the repository only depends on the areas it is allowed to use.
+The build runs the tests and checks that each area of the repository only depends on the areas it is allowed to use. The backend tests start their own PostgreSQL, so Docker must be running.
 
 ## Documentation
 

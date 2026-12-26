@@ -23,6 +23,7 @@ affected_by() {
     storefront/*) add storefront bff ;;
     web/*) add web ;;
     compose.yaml) add local-environment backend ;;
+    .dockerignore) add local-environment ;;
     docs/* | openspec/* | .agents/* | .claude/* | .githooks/* | LICENSES/*) ;;
     .gitleaks.toml | LICENSE) ;;
     */*) add "$all" ;;

@@ -39,11 +39,19 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `gradle-build` | A Gradle area is affected | The build or a test fails, or a module crosses a boundary |
 | `dependency-graph` | A Gradle area is affected | The dependencies cannot be sent to GitHub |
 | `dependency-review` | Always | A new dependency has a high or critical vulnerability |
-| `local-environment` | `compose.yaml` changes | A service does not become healthy |
+| `local-environment` | The backend, `compose.yaml` or `.dockerignore` is affected | An image does not build, or a service does not become healthy |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
 
 On `main`, every area is verified.
+
+## Personal data
+
+Names, e-mails, phones, addresses and tokens must not reach logs, metrics or traces.
+
+- The log output masks e-mails, phones and CPF numbers. It cannot recognize names or addresses, so never log them.
+- `println` and `printStackTrace` fail the build, because they bypass the mask.
+- When a request starts to carry a new kind of personal data, add it to `PersonalDataLeakTest`.
 
 ## Adding an area to the CI
 

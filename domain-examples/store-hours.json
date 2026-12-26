@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "note": "Illustrative menu, prices and hours. They are not the real data of any store.",
+  "cases": [
+    {
+      "id": "opening-instant",
+      "description": "The start is included",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-18T21:00:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "before-opening",
+      "description": "One second before the start",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-18T20:59:59Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2026-12-18T21:00:00Z" }
+    },
+    {
+      "id": "after-midnight",
+      "description": "Friday hours continue on Saturday",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-19T04:30:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "closing-instant",
+      "description": "The end is excluded",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-19T05:00:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2026-12-19T14:00:00Z" }
+    },
+    {
+      "id": "touching-intervals",
+      "description": "Two intervals that touch have no gap",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-19T17:00:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "next-opening-is-next-week",
+      "description": "After the last interval of the week",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-20T02:00:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2026-12-25T21:00:00Z" }
+    },
+    {
+      "id": "sunday-night-wraps-the-week",
+      "description": "Sunday hours continue on Monday",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "SUNDAY", "opens": "20:00", "closes": "02:00" }
+        ],
+        "at": "2026-12-21T04:00:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "open-all-day",
+      "description": "Equal start and end mean 24 hours",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "00:00", "closes": "00:00" }
+        ],
+        "at": "2026-12-19T02:59:59Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "open-all-day-ends",
+      "description": "The 24 hours end on the next day",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "00:00", "closes": "00:00" }
+        ],
+        "at": "2026-12-19T03:00:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2026-12-25T03:00:00Z" }
+    },
+    {
+      "id": "paused-during-hours",
+      "description": "The pause wins over the hours",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": true,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-18T22:00:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_PAUSED" }
+    },
+    {
+      "id": "paused-outside-hours",
+      "description": "The pause is reported first",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": true,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-18T12:00:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_PAUSED" }
+    },
+    {
+      "id": "no-hours",
+      "description": "A store without hours never opens",
+      "input": {
+        "timeZone": "America/Sao_Paulo",
+        "paused": false,
+        "hours": [],
+        "at": "2026-12-18T22:00:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED" }
+    },
+    {
+      "id": "same-instant-in-lisbon",
+      "description": "The time zone of the store decides",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-12-18T18:00:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "daylight-saving-time",
+      "description": "Local hours follow the summer time",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+          { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+          { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+        ],
+        "at": "2026-07-17T17:00:00Z"
+      },
+      "expected": { "open": true }
+    }
+  ]
+}

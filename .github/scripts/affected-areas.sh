@@ -19,6 +19,7 @@ affected_by() {
     app/*) add app ;;
     shared/*) add shared backend bff app ;;
     api-contract/*) add api-contract backend bff app storefront web ;;
+    domain-examples/*) add shared backend bff app storefront web ;;
     storefront/*) add storefront bff ;;
     web/*) add web ;;
     compose.yaml) add local-environment ;;

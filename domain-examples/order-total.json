@@ -1,0 +1,1140 @@
+{
+  "schemaVersion": 1,
+  "note": "Illustrative menu, prices and hours. They are not the real data of any store.",
+  "cases": [
+    {
+      "id": "delivery-with-fixed-fee",
+      "description": "Two cups with a paid topping and a fixed fee",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 4400 }
+        ],
+        "subtotal": 4400,
+        "deliveryFee": 500,
+        "total": 4900
+      }
+    },
+    {
+      "id": "pickup-has-no-fee",
+      "description": "The same order for pickup",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "PICKUP",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 4400
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 4400 }
+        ],
+        "subtotal": 4400,
+        "deliveryFee": 0,
+        "total": 4400
+      }
+    },
+    {
+      "id": "several-lines",
+      "description": "Different products in the same order",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          },
+          {
+            "quantity": 1,
+            "productId": "smoothie",
+            "options": [
+              { "groupId": "fruit", "optionId": "mango", "quantity": 1 }
+            ]
+          },
+          {
+            "quantity": 3,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 5200
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 2200 },
+          { "unitPrice": 1300, "total": 1300 },
+          { "unitPrice": 400, "total": 1200 }
+        ],
+        "subtotal": 4700,
+        "deliveryFee": 500,
+        "total": 5200
+      }
+    },
+    {
+      "id": "fee-by-neighborhood",
+      "description": "The fee comes from the chosen neighborhood",
+      "input": {
+        "store": {
+          "delivery": {
+            "mode": "BY_NEIGHBORHOOD",
+            "areas": [
+              { "id": "downtown", "name": "Centro", "fee": 400 },
+              { "id": "riverside", "name": "Beira-Rio", "fee": 0 }
+            ]
+          },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2600,
+        "neighborhoodId": "downtown"
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 2200 }
+        ],
+        "subtotal": 2200,
+        "deliveryFee": 400,
+        "total": 2600
+      }
+    },
+    {
+      "id": "free-neighborhood",
+      "description": "A zero fee is valid",
+      "input": {
+        "store": {
+          "delivery": {
+            "mode": "BY_NEIGHBORHOOD",
+            "areas": [
+              { "id": "downtown", "name": "Centro", "fee": 400 },
+              { "id": "riverside", "name": "Beira-Rio", "fee": 0 }
+            ]
+          },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2200,
+        "neighborhoodId": "riverside"
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 2200 }
+        ],
+        "subtotal": 2200,
+        "deliveryFee": 0,
+        "total": 2200
+      }
+    },
+    {
+      "id": "neighborhood-not-served",
+      "description": "The neighborhood is not in the list",
+      "input": {
+        "store": {
+          "delivery": {
+            "mode": "BY_NEIGHBORHOOD",
+            "areas": [
+              { "id": "downtown", "name": "Centro", "fee": 400 },
+              { "id": "riverside", "name": "Beira-Rio", "fee": 0 }
+            ]
+          },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2600,
+        "neighborhoodId": "uptown"
+      },
+      "expected": {
+        "errors": [
+          { "code": "NEIGHBORHOOD_NOT_SERVED", "path": "neighborhoodId" }
+        ]
+      }
+    },
+    {
+      "id": "equal-to-minimum",
+      "description": "A subtotal equal to the minimum is accepted",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 5,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2500
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 400, "total": 2000 }
+        ],
+        "subtotal": 2000,
+        "deliveryFee": 500,
+        "total": 2500
+      }
+    },
+    {
+      "id": "below-minimum",
+      "description": "The fee does not count towards the minimum",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 4,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2100
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "BELOW_MINIMUM_ORDER",
+            "path": "items",
+            "params": { "minimum": 2000, "actual": 1600 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pickup-below-minimum",
+      "description": "The minimum does not apply to pickup",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "PICKUP",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 400
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 400, "total": 400 }
+        ],
+        "subtotal": 400,
+        "deliveryFee": 0,
+        "total": 400
+      }
+    },
+    {
+      "id": "pickup-disabled",
+      "description": "The store does not offer pickup",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": false,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "PICKUP",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2200
+      },
+      "expected": {
+        "errors": [
+          { "code": "FULFILLMENT_NOT_AVAILABLE", "path": "fulfillment" }
+        ]
+      }
+    },
+    {
+      "id": "delivery-disabled",
+      "description": "The store does not deliver",
+      "input": {
+        "store": {
+          "delivery": null,
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 2200
+      },
+      "expected": {
+        "errors": [
+          { "code": "FULFILLMENT_NOT_AVAILABLE", "path": "fulfillment" }
+        ]
+      }
+    },
+    {
+      "id": "cash-with-change",
+      "description": "Change is the given amount minus the total",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "CASH", "changeFor": 10000 },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 4400 }
+        ],
+        "subtotal": 4400,
+        "deliveryFee": 500,
+        "total": 4900,
+        "change": 5100
+      }
+    },
+    {
+      "id": "cash-exact",
+      "description": "An amount equal to the total needs no change",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "CASH", "changeFor": 4900 },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 4400 }
+        ],
+        "subtotal": 4400,
+        "deliveryFee": 500,
+        "total": 4900,
+        "change": 0
+      }
+    },
+    {
+      "id": "cash-without-change",
+      "description": "The change amount is optional",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "CASH" },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 2200, "total": 4400 }
+        ],
+        "subtotal": 4400,
+        "deliveryFee": 500,
+        "total": 4900
+      }
+    },
+    {
+      "id": "change-below-total",
+      "description": "The change amount covers the items but not the fee",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "CASH", "changeFor": 4400 },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "CHANGE_BELOW_TOTAL",
+            "path": "payment.changeFor",
+            "params": { "total": 4900, "actual": 4400 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "change-not-applicable",
+      "description": "Only cash accepts a change amount",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "CARD", "changeFor": 10000 },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "errors": [
+          { "code": "CHANGE_NOT_APPLICABLE", "path": "payment.changeFor" }
+        ]
+      }
+    },
+    {
+      "id": "payment-method-disabled",
+      "description": "The store does not accept the method",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["CASH"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 4900
+      },
+      "expected": {
+        "errors": [
+          { "code": "PAYMENT_METHOD_NOT_AVAILABLE", "path": "payment.method" }
+        ]
+      }
+    },
+    {
+      "id": "price-went-up",
+      "description": "The customer saw a lower total",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 4700
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "TOTAL_CHANGED",
+            "path": "expectedTotal",
+            "params": { "expected": 4700, "actual": 4900 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "price-went-down",
+      "description": "A lower total also needs review",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 2,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+              { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 5100
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "TOTAL_CHANGED",
+            "path": "expectedTotal",
+            "params": { "expected": 5100, "actual": 4900 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-order",
+      "description": "An order needs an item",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 500
+      },
+      "expected": {
+        "errors": [
+          { "code": "EMPTY_ORDER", "path": "items" }
+        ]
+      }
+    },
+    {
+      "id": "quantity-limits",
+      "description": "A line has 1 to 50 units",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 0,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 51,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 500
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "INVALID_QUANTITY",
+            "path": "items[0].quantity",
+            "params": { "min": 1, "max": 50, "actual": 0 }
+          },
+          {
+            "code": "INVALID_QUANTITY",
+            "path": "items[1].quantity",
+            "params": { "min": 1, "max": 50, "actual": 51 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quantity-at-the-limit",
+      "description": "Fifty units are accepted",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 50,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 20500
+      },
+      "expected": {
+        "items": [
+          { "unitPrice": 400, "total": 20000 }
+        ],
+        "subtotal": 20000,
+        "deliveryFee": 500,
+        "total": 20500
+      }
+    },
+    {
+      "id": "too-many-lines",
+      "description": "An order has up to 50 lines",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "water",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 20900
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "TOO_MANY_ITEMS",
+            "path": "items",
+            "params": { "max": 50, "actual": 51 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "zero-subtotal",
+      "description": "An order cannot be free",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "PICKUP",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "napkins",
+            "options": []
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 0
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_SUBTOTAL", "path": "items" }
+        ]
+      }
+    },
+    {
+      "id": "errors-in-two-items",
+      "description": "Item errors are reported together, without checking the total",
+      "input": {
+        "store": {
+          "delivery": { "mode": "FIXED", "fee": 500 },
+          "pickupEnabled": true,
+          "minimumOrder": 2000,
+          "paymentMethods": ["PIX", "CASH", "CARD"]
+        },
+        "fulfillment": "DELIVERY",
+        "items": [
+          {
+            "quantity": 1,
+            "productId": "juice",
+            "options": []
+          },
+          {
+            "quantity": 1,
+            "productId": "acai-cup",
+            "variantId": "medium",
+            "options": [
+              { "groupId": "toppings", "optionId": "kiwi", "quantity": 1 }
+            ]
+          }
+        ],
+        "payment": { "method": "PIX" },
+        "expectedTotal": 1
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "PRODUCT_UNAVAILABLE",
+            "path": "items[0].productId"
+          },
+          {
+            "code": "OPTION_UNAVAILABLE",
+            "path": "items[1].options.toppings.kiwi"
+          }
+        ]
+      }
+    }
+  ]
+}

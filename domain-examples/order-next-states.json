@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "delivery-received",
+      "description": "Next states of a delivery order in RECEIVED",
+      "input": { "fulfillment": "DELIVERY", "from": "RECEIVED" },
+      "expected": {
+        "nextStates": ["ACCEPTED", "REJECTED"]
+      }
+    },
+    {
+      "id": "delivery-accepted",
+      "description": "Next states of a delivery order in ACCEPTED",
+      "input": { "fulfillment": "DELIVERY", "from": "ACCEPTED" },
+      "expected": {
+        "nextStates": ["PREPARING", "CANCELLED"]
+      }
+    },
+    {
+      "id": "delivery-preparing",
+      "description": "Next states of a delivery order in PREPARING",
+      "input": { "fulfillment": "DELIVERY", "from": "PREPARING" },
+      "expected": {
+        "nextStates": ["READY", "CANCELLED"]
+      }
+    },
+    {
+      "id": "delivery-ready",
+      "description": "Next states of a delivery order in READY",
+      "input": { "fulfillment": "DELIVERY", "from": "READY" },
+      "expected": {
+        "nextStates": ["OUT_FOR_DELIVERY", "CANCELLED"]
+      }
+    },
+    {
+      "id": "delivery-out-for-delivery",
+      "description": "Next states of a delivery order in OUT_FOR_DELIVERY",
+      "input": { "fulfillment": "DELIVERY", "from": "OUT_FOR_DELIVERY" },
+      "expected": {
+        "nextStates": ["COMPLETED", "CANCELLED"]
+      }
+    },
+    {
+      "id": "delivery-completed",
+      "description": "Next states of a delivery order in COMPLETED",
+      "input": { "fulfillment": "DELIVERY", "from": "COMPLETED" },
+      "expected": {
+        "nextStates": []
+      }
+    },
+    {
+      "id": "delivery-rejected",
+      "description": "Next states of a delivery order in REJECTED",
+      "input": { "fulfillment": "DELIVERY", "from": "REJECTED" },
+      "expected": {
+        "nextStates": []
+      }
+    },
+    {
+      "id": "delivery-cancelled",
+      "description": "Next states of a delivery order in CANCELLED",
+      "input": { "fulfillment": "DELIVERY", "from": "CANCELLED" },
+      "expected": {
+        "nextStates": []
+      }
+    },
+    {
+      "id": "pickup-received",
+      "description": "Next states of a pickup order in RECEIVED",
+      "input": { "fulfillment": "PICKUP", "from": "RECEIVED" },
+      "expected": {
+        "nextStates": ["ACCEPTED", "REJECTED"]
+      }
+    },
+    {
+      "id": "pickup-accepted",
+      "description": "Next states of a pickup order in ACCEPTED",
+      "input": { "fulfillment": "PICKUP", "from": "ACCEPTED" },
+      "expected": {
+        "nextStates": ["PREPARING", "CANCELLED"]
+      }
+    },
+    {
+      "id": "pickup-preparing",
+      "description": "Next states of a pickup order in PREPARING",
+      "input": { "fulfillment": "PICKUP", "from": "PREPARING" },
+      "expected": {
+        "nextStates": ["READY", "CANCELLED"]
+      }
+    },
+    {
+      "id": "pickup-ready",
+      "description": "Next states of a pickup order in READY",
+      "input": { "fulfillment": "PICKUP", "from": "READY" },
+      "expected": {
+        "nextStates": ["COMPLETED", "CANCELLED"]
+      }
+    },
+    {
+      "id": "pickup-completed",
+      "description": "Next states of a pickup order in COMPLETED",
+      "input": { "fulfillment": "PICKUP", "from": "COMPLETED" },
+      "expected": {
+        "nextStates": []
+      }
+    },
+    {
+      "id": "pickup-rejected",
+      "description": "Next states of a pickup order in REJECTED",
+      "input": { "fulfillment": "PICKUP", "from": "REJECTED" },
+      "expected": {
+        "nextStates": []
+      }
+    },
+    {
+      "id": "pickup-cancelled",
+      "description": "Next states of a pickup order in CANCELLED",
+      "input": { "fulfillment": "PICKUP", "from": "CANCELLED" },
+      "expected": {
+        "nextStates": []
+      }
+    }
+  ]
+}

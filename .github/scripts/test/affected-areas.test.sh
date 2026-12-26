@@ -26,6 +26,7 @@ expect 'documentation inside an area' 'backend' backend/README.md
 expect 'documentation and one area' 'web' docs/x.md web/package.json
 expect 'shared code' 'backend bff app shared' shared/src/commonMain/kotlin/Money.kt
 expect 'API contract' 'backend bff app api-contract storefront web' api-contract/openapi.yaml
+expect 'domain examples' 'backend bff app shared storefront web' domain-examples/order-total.json
 expect 'storefront script' 'bff storefront' storefront/src/cart.ts
 expect 'overlapping areas' 'backend bff app shared' shared/a.kt bff/b.kt
 expect 'local environment' 'local-environment' compose.yaml

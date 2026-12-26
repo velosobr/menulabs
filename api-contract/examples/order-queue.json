@@ -1,0 +1,113 @@
+{
+  "summary": "One order waiting and one accepted",
+  "value": {
+    "orders": [
+      {
+        "id": "order-128",
+        "version": 1,
+        "number": 128,
+        "source": "STOREFRONT",
+        "status": "RECEIVED",
+        "nextStatuses": [ "ACCEPTED", "REJECTED" ],
+        "cancellation": null,
+        "fulfillment": "DELIVERY",
+        "placedAt": "2026-12-18T21:42:00Z",
+        "customer": { "name": "Cliente Exemplo", "phone": "+5511900000001" },
+        "address": {
+          "street": "Rua das Flores",
+          "number": "25",
+          "complement": "Casa 2",
+          "neighborhood": "Centro",
+          "reference": null
+        },
+        "items": [
+          {
+            "productName": "Copo de açaí",
+            "variantName": "500 ml",
+            "quantity": 2,
+            "unitPrice": 2200,
+            "total": 4400,
+            "note": null,
+            "groups": [
+              {
+                "name": "Acompanhamentos",
+                "includedQuantity": 3,
+                "charge": 200,
+                "options": [
+                  { "name": "Granola", "quantity": 1, "price": 200 },
+                  { "name": "Banana", "quantity": 1, "price": 200 },
+                  { "name": "Morango", "quantity": 1, "price": 300 },
+                  { "name": "Creme de avelã", "quantity": 1, "price": 500 }
+                ]
+              }
+            ]
+          }
+        ],
+        "currency": "BRL",
+        "subtotal": 4400,
+        "deliveryFee": 500,
+        "total": 4900,
+        "payment": {
+          "method": "PIX",
+          "status": "PENDING",
+          "nextStatuses": [ "CONFIRMED" ],
+          "changeFor": null,
+          "refundDue": false
+        },
+        "trackingUrl": "https://menulabs.example/acai-do-brunao/orders/V7k2mQ9xT4bN8wR1cY6zLA",
+        "events": [ { "at": "2026-12-18T21:42:00Z", "actor": null, "orderStatus": "RECEIVED", "paymentStatus": null } ]
+      },
+      {
+        "id": "order-129",
+        "version": 2,
+        "number": 129,
+        "source": "MANUAL",
+        "status": "ACCEPTED",
+        "nextStatuses": [ "PREPARING", "CANCELLED" ],
+        "cancellation": null,
+        "fulfillment": "PICKUP",
+        "placedAt": "2026-12-18T21:48:00Z",
+        "customer": { "name": "Cliente do balcão", "phone": null },
+        "address": null,
+        "items": [
+          {
+            "productName": "Água",
+            "variantName": null,
+            "quantity": 1,
+            "unitPrice": 400,
+            "total": 400,
+            "note": null,
+            "groups": []
+          }
+        ],
+        "currency": "BRL",
+        "subtotal": 400,
+        "deliveryFee": 0,
+        "total": 400,
+        "payment": {
+          "method": "CASH",
+          "status": "PENDING",
+          "nextStatuses": [ "CONFIRMED" ],
+          "changeFor": null,
+          "refundDue": false
+        },
+        "trackingUrl": "https://menulabs.example/acai-do-brunao/orders/N3p8sH5vJ2dG7fK4aX9uQw",
+        "events": [
+          {
+            "at": "2026-12-18T21:48:00Z",
+            "actor": "Pessoa Exemplo",
+            "orderStatus": "RECEIVED",
+            "paymentStatus": null
+          },
+          {
+            "at": "2026-12-18T21:48:00Z",
+            "actor": "Pessoa Exemplo",
+            "orderStatus": "ACCEPTED",
+            "paymentStatus": null
+          }
+        ]
+      }
+    ],
+    "cursor": "c-1042"
+  }
+}

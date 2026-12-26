@@ -1,0 +1,78 @@
+{
+  "summary": "Cancelled after the payment",
+  "value": {
+    "id": "order-128",
+    "version": 4,
+    "number": 128,
+    "source": "STOREFRONT",
+    "status": "CANCELLED",
+    "nextStatuses": [],
+    "cancellation": { "reason": "OTHER", "text": "Faltou energia na loja" },
+    "fulfillment": "DELIVERY",
+    "placedAt": "2026-12-18T21:42:00Z",
+    "customer": { "name": "Cliente Exemplo", "phone": "+5511900000001" },
+    "address": {
+      "street": "Rua das Flores",
+      "number": "25",
+      "complement": "Casa 2",
+      "neighborhood": "Centro",
+      "reference": null
+    },
+    "items": [
+      {
+        "productName": "Copo de açaí",
+        "variantName": "500 ml",
+        "quantity": 2,
+        "unitPrice": 2200,
+        "total": 4400,
+        "note": null,
+        "groups": [
+          {
+            "name": "Acompanhamentos",
+            "includedQuantity": 3,
+            "charge": 200,
+            "options": [
+              { "name": "Granola", "quantity": 1, "price": 200 },
+              { "name": "Banana", "quantity": 1, "price": 200 },
+              { "name": "Morango", "quantity": 1, "price": 300 },
+              { "name": "Creme de avelã", "quantity": 1, "price": 500 }
+            ]
+          }
+        ]
+      }
+    ],
+    "currency": "BRL",
+    "subtotal": 4400,
+    "deliveryFee": 500,
+    "total": 4900,
+    "payment": {
+      "method": "PIX",
+      "status": "CONFIRMED",
+      "nextStatuses": [ "PENDING", "REFUNDED" ],
+      "changeFor": null,
+      "refundDue": true
+    },
+    "trackingUrl": "https://menulabs.example/acai-do-brunao/orders/V7k2mQ9xT4bN8wR1cY6zLA",
+    "events": [
+      { "at": "2026-12-18T21:42:00Z", "actor": null, "orderStatus": "RECEIVED", "paymentStatus": null },
+      {
+        "at": "2026-12-18T21:43:00Z",
+        "actor": "Pessoa Exemplo",
+        "orderStatus": "ACCEPTED",
+        "paymentStatus": null
+      },
+      {
+        "at": "2026-12-18T21:45:00Z",
+        "actor": "Pessoa Exemplo",
+        "orderStatus": null,
+        "paymentStatus": "CONFIRMED"
+      },
+      {
+        "at": "2026-12-18T21:50:00Z",
+        "actor": "Pessoa Exemplo",
+        "orderStatus": "CANCELLED",
+        "paymentStatus": null
+      }
+    ]
+  }
+}

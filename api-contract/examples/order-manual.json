@@ -1,0 +1,53 @@
+{
+  "summary": "Registered by the store, for pickup",
+  "value": {
+    "id": "order-129",
+    "version": 2,
+    "number": 129,
+    "source": "MANUAL",
+    "status": "ACCEPTED",
+    "nextStatuses": [ "PREPARING", "CANCELLED" ],
+    "cancellation": null,
+    "fulfillment": "PICKUP",
+    "placedAt": "2026-12-18T21:48:00Z",
+    "customer": { "name": "Cliente do balcão", "phone": null },
+    "address": null,
+    "items": [
+      {
+        "productName": "Água",
+        "variantName": null,
+        "quantity": 1,
+        "unitPrice": 400,
+        "total": 400,
+        "note": null,
+        "groups": []
+      }
+    ],
+    "currency": "BRL",
+    "subtotal": 400,
+    "deliveryFee": 0,
+    "total": 400,
+    "payment": {
+      "method": "CASH",
+      "status": "PENDING",
+      "nextStatuses": [ "CONFIRMED" ],
+      "changeFor": null,
+      "refundDue": false
+    },
+    "trackingUrl": "https://menulabs.example/acai-do-brunao/orders/N3p8sH5vJ2dG7fK4aX9uQw",
+    "events": [
+      {
+        "at": "2026-12-18T21:48:00Z",
+        "actor": "Pessoa Exemplo",
+        "orderStatus": "RECEIVED",
+        "paymentStatus": null
+      },
+      {
+        "at": "2026-12-18T21:48:00Z",
+        "actor": "Pessoa Exemplo",
+        "orderStatus": "ACCEPTED",
+        "paymentStatus": null
+      }
+    ]
+  }
+}

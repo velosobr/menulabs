@@ -44,6 +44,8 @@ for (const [name, menuOf] of Object.entries(menus)) {
 
 const orders = [
   ['delivery-with-fixed-fee', 'place-order-request-delivery', 'tracked-order-pix'],
+  ['delivery-with-fixed-fee', 'place-order-request-delivery', 'order-accepted'],
+  ['pickup-below-minimum', 'create-manual-order-request', 'order-manual'],
 ]
 for (const [id, requestName, responseName] of orders) {
   test(`${requestName} and ${responseName} follow the case ${id}`, () => {

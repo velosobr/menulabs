@@ -16,10 +16,10 @@
 
 ## 3. Observabilidade sem dados pessoais
 
-- [ ] 3.1 Criar o log em JSON com máscara, com testes escritos antes; verificar e-mail, CPF, telefone, UUID e identificador de rastreamento
-- [ ] 3.2 Retirar valores dos erros do banco e caminhos reais do rastreamento; verificar com um nome repetido e um caminho secreto
-- [ ] 3.3 Configurar o rastreamento sem coletor; verificar que o identificador recebido aparece no log e que não há erro de envio
-- [ ] 3.4 Criar o teste canário e a regra contra escrita direta; verificar que ligar o registro de requisições e usar `println` fazem o build falhar
+- [x] 3.1 Criar o log em JSON com máscara, com testes escritos antes; verificar e-mail, CPF, telefone, UUID e identificador de rastreamento
+- [x] 3.2 Retirar valores dos erros do banco e caminhos reais do rastreamento; verificar com um nome repetido e um caminho secreto
+- [x] 3.3 Configurar o rastreamento sem coletor; verificar que o identificador recebido aparece no log e que não há erro de envio
+- [x] 3.4 Criar o teste canário e a regra contra escrita direta; verificar que ligar o registro de requisições e usar `println` fazem o build falhar
 
 ## 4. Imagem e CI
 

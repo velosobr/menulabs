@@ -12,3 +12,4 @@ decision is captured as a new ADR that supersedes the old one.
 | 0003 | [Build the dashboard with React for web and Compose Multiplatform for apps](0003-build-the-dashboard-with-react-and-compose.md) | accepted | 2026-12-24 |
 | 0004 | [Render the storefront in the BFF with TypeScript in the browser](0004-render-the-storefront-in-the-bff-with-typescript-in-the-browser.md) | accepted | 2026-12-25 |
 | 0005 | [Use a single Gradle build for the monorepo](0005-use-a-single-gradle-build-for-the-monorepo.md) | accepted | 2026-12-25 |
+| 0006 | [Write the client API contract first and only add to it](0006-write-the-client-api-contract-first-and-only-add-to-it.md) | accepted | 2026-12-26 |

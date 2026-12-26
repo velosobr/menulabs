@@ -1,0 +1,279 @@
+{
+  "$description": "Visual values shared by the MenuLabs storefront, dashboard and app.",
+  "color": {
+    "$type": "color",
+    "surface": {
+      "base": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.949, 0.9569, 0.9608],
+          "hex": "#f2f4f5"
+        }
+      },
+      "raised": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 1.0, 1.0],
+          "hex": "#ffffff"
+        }
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.1255, 0.1647],
+          "hex": "#17202a"
+        }
+      },
+      "secondary": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3333, 0.3804, 0.4275],
+          "hex": "#55616d"
+        }
+      }
+    },
+    "border": {
+      "control": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4627, 0.5098, 0.5569],
+          "hex": "#76828e"
+        }
+      },
+      "divider": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8353, 0.8588, 0.8784],
+          "hex": "#d5dbe0"
+        },
+        "$description": "Decorative. It does not reach the contrast of a control."
+      }
+    },
+    "action": {
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1137, 0.2471, 0.651],
+          "hex": "#1d3fa6"
+        },
+        "$description": "The storefront replaces it with the color of the store."
+      },
+      "pressed": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0863, 0.1882, 0.498],
+          "hex": "#16307f"
+        }
+      },
+      "text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 1.0, 1.0],
+          "hex": "#ffffff"
+        }
+      }
+    },
+    "selected": {
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8902, 0.9137, 0.9843],
+          "hex": "#e3e9fb"
+        }
+      }
+    },
+    "focus": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0902, 0.1255, 0.1647],
+        "hex": "#17202a"
+      }
+    },
+    "attention": {
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.8902, 0.4314],
+          "hex": "#ffe36e"
+        },
+        "$description": "Only for orders that wait for an answer."
+      }
+    },
+    "success": {
+      "text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0784, 0.4235, 0.2627],
+          "hex": "#146c43"
+        }
+      },
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8745, 0.9529, 0.902],
+          "hex": "#dff3e6"
+        }
+      }
+    },
+    "warning": {
+      "text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.2941, 0.0],
+          "hex": "#7a4b00"
+        }
+      },
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.9412, 0.7608],
+          "hex": "#fff0c2"
+        }
+      }
+    },
+    "error": {
+      "text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.702, 0.149, 0.1176],
+          "hex": "#b3261e"
+        }
+      },
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9882, 0.9098, 0.902],
+          "hex": "#fce8e6"
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"]
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 }
+    }
+  },
+  "text": {
+    "$type": "dimension",
+    "caption": {
+      "size": {
+        "$value": { "value": 0.8125, "unit": "rem" }
+      },
+      "line": {
+        "$value": { "value": 1.125, "unit": "rem" }
+      }
+    },
+    "body": {
+      "size": {
+        "$value": { "value": 1.0, "unit": "rem" }
+      },
+      "line": {
+        "$value": { "value": 1.5, "unit": "rem" }
+      }
+    },
+    "subtitle": {
+      "size": {
+        "$value": { "value": 1.125, "unit": "rem" }
+      },
+      "line": {
+        "$value": { "value": 1.5, "unit": "rem" }
+      }
+    },
+    "title": {
+      "size": {
+        "$value": { "value": 1.375, "unit": "rem" }
+      },
+      "line": {
+        "$value": { "value": 1.75, "unit": "rem" }
+      }
+    },
+    "display": {
+      "size": {
+        "$value": { "value": 1.75, "unit": "rem" }
+      },
+      "line": {
+        "$value": { "value": 2.125, "unit": "rem" }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": {
+      "$value": { "value": 4, "unit": "px" }
+    },
+    "2": {
+      "$value": { "value": 8, "unit": "px" }
+    },
+    "3": {
+      "$value": { "value": 12, "unit": "px" }
+    },
+    "4": {
+      "$value": { "value": 16, "unit": "px" }
+    },
+    "5": {
+      "$value": { "value": 24, "unit": "px" }
+    },
+    "6": {
+      "$value": { "value": 32, "unit": "px" }
+    },
+    "7": {
+      "$value": { "value": 48, "unit": "px" }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "tag": {
+      "$value": { "value": 4, "unit": "px" }
+    },
+    "control": {
+      "$value": { "value": 8, "unit": "px" }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "touch": {
+      "$value": { "value": 48, "unit": "px" },
+      "$description": "Minimum height and width of anything that can be touched."
+    }
+  },
+  "shadow": {
+    "floating": {
+      "$type": "shadow",
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.1255, 0.1647],
+          "alpha": 0.16,
+          "hex": "#17202a"
+        },
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 4, "unit": "px" },
+        "blur": { "value": 16, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" }
+      }
+    }
+  },
+  "motion": {
+    "fast": {
+      "$type": "duration",
+      "$value": { "value": 120, "unit": "ms" }
+    },
+    "standard": {
+      "$type": "duration",
+      "$value": { "value": 220, "unit": "ms" }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0.8, 0.2, 1]
+    }
+  }
+}

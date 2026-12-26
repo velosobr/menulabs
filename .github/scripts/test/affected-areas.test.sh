@@ -2,7 +2,7 @@
 set -u
 
 script=$(cd "$(dirname "$0")/.." && pwd)/affected-areas.sh
-everything='build-logic backend bff app shared api-contract storefront web local-environment'
+everything='build-logic backend bff app shared api-contract design storefront web local-environment'
 failures=0
 
 expect() {
@@ -27,6 +27,7 @@ expect 'documentation and one area' 'web' docs/x.md web/package.json
 expect 'shared code' 'backend bff app shared' shared/src/commonMain/kotlin/Money.kt
 expect 'API contract' 'backend bff app api-contract storefront web' api-contract/openapi.yaml
 expect 'domain examples' 'backend bff app shared storefront web' domain-examples/order-total.json
+expect 'design tokens' 'bff app design storefront web' design/menulabs.tokens.json
 expect 'storefront script' 'bff storefront' storefront/src/cart.ts
 expect 'overlapping areas' 'backend bff app shared' shared/a.kt bff/b.kt
 expect 'local environment' 'backend local-environment' compose.yaml

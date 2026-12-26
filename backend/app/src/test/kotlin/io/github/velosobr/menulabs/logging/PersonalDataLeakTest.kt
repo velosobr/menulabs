@@ -4,6 +4,8 @@ import io.github.velosobr.menulabs.BackendTest
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
+import jakarta.servlet.Filter
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Size
 import org.awaitility.Awaitility.await
@@ -105,6 +107,13 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `exception outside the controllers`(output: CapturedOutput) {
+        send("filter", body = customer(NAME), expectedStatus = 500)
+
+        assertNothingLeaked(output, expectedLog = "cannot notify [email]")
+    }
+
+    @Test
     fun `logs carry the received trace`(output: CapturedOutput) {
         send("fail", body = customer(NAME), expectedStatus = 500)
 
@@ -146,6 +155,12 @@ class LeakTestConfiguration {
 
     @Bean
     fun spanExporter(): InMemorySpanExporter = InMemorySpanExporter.create()
+
+    @Bean
+    fun failingFilter() = Filter { request, response, chain ->
+        if ((request as HttpServletRequest).requestURI.endsWith("/filter")) error("cannot notify $EMAIL")
+        chain.doFilter(request, response)
+    }
 }
 
 data class LeakTestCustomer(@field:Size(max = 20) val name: String, val email: String, val phone: String, val cpf: String)

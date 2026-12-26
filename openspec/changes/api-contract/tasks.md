@@ -20,8 +20,8 @@
 
 ## 4. Loja, configuração e privacidade
 
-- [ ] 4.1 Descrever as operações da loja e de privacidade
-- [ ] 4.2 Acrescentar o recebedor do Pix às regras de domínio
+- [x] 4.1 Descrever as operações da loja e de privacidade
+- [x] 4.2 Acrescentar o recebedor do Pix às regras de domínio
 
 ## 5. Cardápio
 

@@ -24,10 +24,10 @@
 ## 4. Imagem e CI
 
 - [x] 4.1 Criar a imagem e o perfil `full`; verificar em um clone novo que um comando sobe tudo sem Java na máquina
-- [ ] 4.2 Subir o perfil `full` no CI; verificar que o log mostra a prontidão e a migração e que um endereço errado do banco faz o comando falhar
-- [ ] 4.3 Acrescentar Kotlin ao CodeQL e a imagem ao Dependabot; verificar que a análise de Kotlin roda no PR
+- [x] 4.2 Subir o perfil `full` no CI; verificar que o log mostra a prontidão e a migração e que um endereço errado do banco faz o comando falhar
+- [x] 4.3 Acrescentar Kotlin ao CodeQL e a imagem ao Dependabot; verificar que a análise de Kotlin roda no PR
 - [x] 4.4 Atualizar `README.md` e `CONTRIBUTING.md`; verificar rodando os comandos como estão escritos
 
 ## 5. Entrega
 
-- [ ] 5.1 Produzir o entregável: print do Swagger no navegador, health check respondendo, log da migração inicial e tempo de sync do backend; verificar que o CI passou
+- [x] 5.1 Produzir o entregável: print do Swagger no navegador, health check respondendo, log da migração inicial e tempo de sync do backend; verificar que o CI passou

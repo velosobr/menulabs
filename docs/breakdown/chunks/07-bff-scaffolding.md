@@ -36,13 +36,14 @@ Aplicação Spring do BFF, cliente HTTP do backend, tradução de erros e rastre
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR
-- Swagger do BFF e log de uma mesma requisição rastreada nas duas aplicações.
+- Log de uma mesma requisição rastreada nas duas aplicações e respostas do BFF com o backend fora do ar.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
 - Uma aplicação Spring separada e única para site e painel, na frente do monólito.
 - O BFF não tem regra de negócio nem banco próprio: agrega, adapta e protege.
 
-## Perguntas em aberto para a sessão do chunk
-- Como o BFF prova ao backend que é ele chamando?
-- O que o cliente vê quando o backend está fora do ar?
+## Decisões da sessão do chunk
+- Com o backend fora do ar, o cliente recebe 503 com `SERVICE_UNAVAILABLE` e o tempo para tentar de novo. O BFF continua pronto.
+- Por enquanto, só a rede separa o backend. A sessão vem com `bff-auth`, e um segredo entre serviços é decidido em `deploy`.
+- Não há Swagger do BFF: o contrato em `api-contract/` já tem uma página.

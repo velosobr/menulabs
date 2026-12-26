@@ -25,8 +25,8 @@
 
 ## 5. Cardápio
 
-- [ ] 5.1 Descrever a edição do cardápio; verificar que o cardápio do painel bate com `domain-examples/`
+- [x] 5.1 Descrever a edição do cardápio; verificar que o cardápio do painel bate com `domain-examples/`
 
 ## 6. Entrega
 
-- [ ] 6.1 Produzir o entregável: Swagger com as 43 operações e seus exemplos; verificar que o CI passou
+- [x] 6.1 Produzir o entregável: Swagger com as 43 operações e seus exemplos; verificar que o CI passou

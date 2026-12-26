@@ -1,0 +1,10 @@
+{
+  "summary": "Banana sold out in two products",
+  "value": {
+    "targets": [
+      { "productId": "acai-cup", "groupId": "toppings", "optionId": "banana" },
+      { "productId": "smoothie", "groupId": "fruit", "optionId": "banana" }
+    ],
+    "available": false
+  }
+}

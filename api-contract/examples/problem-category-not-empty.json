@@ -1,0 +1,4 @@
+{
+  "summary": "There are products in the category",
+  "value": { "status": 409, "title": "Conflict", "code": "CATEGORY_NOT_EMPTY" }
+}

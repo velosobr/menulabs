@@ -1,0 +1,30 @@
+{
+  "summary": "Same product, edited from version 1",
+  "value": {
+    "version": 1,
+    "product": {
+      "name": "Vitamina",
+      "description": "Fruta batida com leite.",
+      "allergens": "Contém leite.",
+      "imageId": null,
+      "assemblyTemplate": null,
+      "price": 1200,
+      "variants": [],
+      "groups": [
+        {
+          "id": "fruit",
+          "name": "Fruta",
+          "min": 1,
+          "max": 1,
+          "includedQuantity": 0,
+          "allowRepeat": false,
+          "assemblyRole": null,
+          "options": [
+            { "id": "banana", "name": "Banana", "price": 0, "drawing": null },
+            { "id": "mango", "name": "Manga", "price": 100, "drawing": null }
+          ]
+        }
+      ]
+    }
+  }
+}

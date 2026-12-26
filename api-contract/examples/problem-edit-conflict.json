@@ -1,0 +1,4 @@
+{
+  "summary": "Changed on another screen",
+  "value": { "status": 409, "title": "Conflict", "code": "EDIT_CONFLICT" }
+}

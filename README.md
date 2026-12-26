@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. There is nothing to run yet: the repository has the plan, the architecture decisions and the project foundation. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. There is no application to run yet: the repository has the plan, the architecture decisions, the build and the local database. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 
@@ -20,7 +20,7 @@ Early development. There is nothing to run yet: the repository has the plan, the
 
 ## Getting started
 
-You need Git, and either [Gitleaks](https://github.com/gitleaks/gitleaks#installing) or Docker.
+You need Git, Docker, and Java 17 or later to start Gradle. Gradle downloads the Java version that the code uses.
 
 ```sh
 git clone https://github.com/velosobr/menulabs.git
@@ -28,7 +28,46 @@ cd menulabs
 git config core.hooksPath .githooks
 ```
 
-The last command activates a hook that blocks commits containing secrets.
+The last command activates a hook that blocks commits containing secrets. It runs faster with [Gitleaks](https://github.com/gitleaks/gitleaks#installing) installed, and uses Docker otherwise.
+
+### Local environment
+
+```sh
+docker compose up --wait
+```
+
+This starts PostgreSQL and returns when it is ready:
+
+| Setting | Value |
+|---|---|
+| Host and port | `127.0.0.1:5432` |
+| Database, user and password | `menulabs` |
+
+These credentials are for local development only. If port 5432 is in use, choose another one:
+
+```sh
+MENULABS_POSTGRES_PORT=5433 docker compose up --wait
+```
+
+To stop the environment and keep the data:
+
+```sh
+docker compose down
+```
+
+To stop it and **delete all local data**:
+
+```sh
+docker compose down --volumes
+```
+
+### Build
+
+```sh
+./gradlew build
+```
+
+The build runs the tests and checks that each area of the repository only depends on the areas it is allowed to use.
 
 ## Documentation
 

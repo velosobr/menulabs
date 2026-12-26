@@ -1,0 +1,6 @@
+* text=auto
+*.jar binary
+*.bat text eol=crlf
+*.sh text eol=lf
+gradlew text eol=lf
+.githooks/pre-commit text eol=lf

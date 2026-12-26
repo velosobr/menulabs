@@ -1,0 +1,22 @@
+name: menulabs
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: menulabs
+      POSTGRES_USER: menulabs
+      # Local development only. Never reuse these credentials anywhere else.
+      POSTGRES_PASSWORD: menulabs
+    ports:
+      - "127.0.0.1:${MENULABS_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=menulabs", "--dbname=menulabs"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

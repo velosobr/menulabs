@@ -22,6 +22,17 @@ updates:
     commit-message:
       prefix: ci
 
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    ignore:
+      # The Java version changes together with the Gradle toolchain.
+      - dependency-name: eclipse-temurin
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: docker-compose
     directory: /
     schedule:

@@ -23,18 +23,18 @@
 
 ## 3. Abertura do repositório
 
-- [ ] 3.1 Varrer o histórico completo de todas as branches e revisar o que ficará público; verificar que o relatório sai sem segredos
+- [x] 3.1 Varrer o histórico completo de todas as branches e revisar o que ficará público; verificar que o relatório sai sem segredos
 - [ ] 3.2 Pedir a confirmação explícita do mantenedor e tornar o repositório público; verificar a visibilidade pela API do GitHub
 - [ ] 3.3 Ativar varredura de segredos, bloqueio de push, relato privado de vulnerabilidades, grafo de dependências e alertas do Dependabot; verificar cada um pela API ou nas configurações do repositório
 
 ## 4. PR 3: CI e regras da main
 
 - [ ] 4.1 Criar o workflow com `changes`, `secrets`, `dependency-review`, `gradle-build`, `local-environment` e `ci-ok`, com actions fixadas por SHA e permissões mínimas; verificar que ele passa no próprio PR com todos os jobs executados
-- [ ] 4.2 Testar o mapa de áreas para documentação, área única, código compartilhado, build comum, definição do CI e `main`; verificar que cada caso resulta nos jobs esperados
+- [x] 4.2 Testar o mapa de áreas para documentação, área única, código compartilhado, build comum, definição do CI e `main`; verificar que cada caso resulta nos jobs esperados
 - [ ] 4.3 Enviar o grafo de dependências do Gradle ao GitHub; verificar que as dependências aparecem no repositório e que o Dependency Review as compara
 - [ ] 4.4 Criar `codeql.yml` com a linguagem dos workflows; verificar que a análise aparece na aba de segurança
 - [ ] 4.5 Criar `.github/dependabot.yml` para Gradle, GitHub Actions e Docker; verificar que o GitHub aceita a configuração
-- [ ] 4.6 Documentar no `CONTRIBUTING.md` o que bloqueia o merge e como uma área nova entra no CI; verificar que o texto bate com o workflow
+- [x] 4.6 Documentar no `CONTRIBUTING.md` o que bloqueia o merge e como uma área nova entra no CI; verificar que o texto bate com o workflow
 - [ ] 4.7 Abrir o PR 3 com o link da execução do CI; verificar que `ci-ok` passou
 
 ## 5. Regras ativas e entregável do chunk

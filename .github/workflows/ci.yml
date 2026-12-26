@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      areas: ${{ steps.affected.outputs.areas }}
+      gradle: ${{ steps.affected.outputs.gradle }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Test the area map
+        run: .github/scripts/test/affected-areas.test.sh
+      - name: Find the affected areas
+        id: affected
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            areas=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD | .github/scripts/affected-areas.sh)
+          else
+            areas=$(.github/scripts/affected-areas.sh --all)
+          fi
+
+          gradle=
+          if grep -qx build-logic <<<"$areas"; then
+            gradle=.
+          else
+            for area in backend bff app shared api-contract; do
+              if grep -qx "$area" <<<"$areas" && [ -d "$area" ]; then
+                gradle="$gradle $area"
+              fi
+            done
+          fi
+
+          echo "areas=$(jq --raw-input --slurp --compact-output 'split("\n") | map(select(. != ""))' <<<"$areas")" >>"$GITHUB_OUTPUT"
+          echo "gradle=${gradle# }" >>"$GITHUB_OUTPUT"
+          echo "Affected areas: ${areas//$'\n'/, }" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan every commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          range=HEAD
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            range="$BASE_SHA..$HEAD_SHA"
+          fi
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/repo:ro" --workdir /repo \
+            "ghcr.io/gitleaks/gitleaks:v$(cat .githooks/gitleaks-version)" \
+            git . --config .gitleaks.toml --log-opts="--diff-merges=first-parent $range" \
+            --redact --verbose --no-banner --no-color
+
+  dependency-graph:
+    needs: changes
+    if: needs.changes.outputs.gradle != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+
+  dependency-review:
+    needs: dependency-graph
+    # GitHub offers dependency review for free only in public repositories.
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
+
+  gradle-build:
+    needs: changes
+    if: needs.changes.outputs.gradle != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - name: Build and test
+        env:
+          PROJECTS: ${{ needs.changes.outputs.gradle }}
+        run: |
+          for project in $PROJECTS; do
+            ./gradlew --project-dir "$project" build
+          done
+
+  local-environment:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.areas), 'local-environment')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the local environment
+        run: docker compose up --wait --wait-timeout 180
+      - name: Show the services
+        if: always()
+        run: |
+          docker compose ps --all
+          docker compose logs --tail 50
+
+  ci-ok:
+    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, local-environment]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check every result
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq --raw-output 'to_entries[] | "\(.key): \(.value.result)"' <<<"$RESULTS"
+          jq --exit-status 'all(.[]; .result == "success" or .result == "skipped")' <<<"$RESULTS"

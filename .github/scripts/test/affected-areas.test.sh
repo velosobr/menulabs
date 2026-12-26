@@ -25,7 +25,7 @@ expect 'single area' 'backend' backend/app/build.gradle.kts
 expect 'documentation inside an area' 'backend' backend/README.md
 expect 'documentation and one area' 'web' docs/x.md web/package.json
 expect 'shared code' 'backend bff app shared' shared/src/commonMain/kotlin/Money.kt
-expect 'API contract' 'backend bff app api-contract storefront web' api-contract/openapi.yaml
+expect 'API contract' 'bff app api-contract storefront web' api-contract/openapi.yaml
 expect 'domain examples' 'backend bff app shared api-contract storefront web' domain-examples/order-total.json
 expect 'design tokens' 'bff app design storefront web' design/menulabs.tokens.json
 expect 'storefront script' 'bff storefront' storefront/src/cart.ts

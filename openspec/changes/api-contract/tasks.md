@@ -25,7 +25,7 @@
 
 ## 5. Cardápio
 
-- [ ] 5.1 Descrever a edição do cardápio; verificar que o cardápio do painel bate com `domain-examples/`
+- [x] 5.1 Descrever a edição do cardápio; verificar que o cardápio do painel bate com `domain-examples/`
 
 ## 6. Entrega
 

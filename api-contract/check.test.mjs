@@ -34,7 +34,7 @@ const withoutPresentation = ({ id, name, available, price, variants, groups }) =
 })
 const byId = (a, b) => a.id.localeCompare(b.id)
 
-const menus = { 'storefront-open': storefront => storefront.menu }
+const menus = { 'storefront-open': storefront => storefront.menu, menu: menu => menu }
 for (const [name, menuOf] of Object.entries(menus)) {
   test(`the menu of ${name} is the catalog of the domain examples`, () => {
     const products = menuOf(example(name)).categories.flatMap(category => category.products)

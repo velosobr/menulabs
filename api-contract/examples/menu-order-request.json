@@ -1,0 +1,11 @@
+{
+  "summary": "Drinks before fruit",
+  "value": {
+    "categories": [
+      { "id": "acai", "productIds": [ "acai-cup", "build-your-bowl" ] },
+      { "id": "drinks", "productIds": [ "smoothie", "juice", "water" ] },
+      { "id": "fruit", "productIds": [ "fruit-duo", "fruit-double" ] },
+      { "id": "others", "productIds": [ "napkins" ] }
+    ]
+  }
+}

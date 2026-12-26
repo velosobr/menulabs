@@ -1,0 +1,319 @@
+{
+  "summary": "Illustrative menu of the domain examples",
+  "value": {
+    "categories": [
+      {
+        "id": "acai",
+        "name": "Açaí",
+        "products": [
+          {
+            "id": "acai-cup",
+            "version": 1,
+            "name": "Copo de açaí",
+            "description": "Escolha o tamanho e os acompanhamentos.",
+            "allergens": "Contém leite, amendoim e castanhas. Pode conter glúten.",
+            "image": {
+              "id": "acai-cup-photo",
+              "sources": [
+                {
+                  "url": "https://menulabs.example/images/acai-cup-photo-320.webp",
+                  "width": 320,
+                  "height": 240
+                },
+                {
+                  "url": "https://menulabs.example/images/acai-cup-photo-960.webp",
+                  "width": 960,
+                  "height": 720
+                }
+              ]
+            },
+            "assemblyTemplate": "ACAI_CUP",
+            "available": true,
+            "price": null,
+            "variants": [
+              {
+                "id": "small",
+                "name": "300 ml",
+                "price": 1500,
+                "available": true,
+                "groupOverrides": { "toppings": { "max": 4, "includedQuantity": 2 } }
+              },
+              {
+                "id": "medium",
+                "name": "500 ml",
+                "price": 2000,
+                "available": true,
+                "groupOverrides": { "toppings": { "includedQuantity": 3 } }
+              },
+              {
+                "id": "large",
+                "name": "700 ml",
+                "price": 2600,
+                "available": true,
+                "groupOverrides": { "toppings": { "max": 10, "includedQuantity": 4 } }
+              },
+              { "id": "family", "name": "1 litro", "price": 3800, "available": false, "groupOverrides": {} }
+            ],
+            "groups": [
+              {
+                "id": "toppings",
+                "name": "Acompanhamentos",
+                "min": 0,
+                "max": 6,
+                "includedQuantity": 0,
+                "allowRepeat": true,
+                "assemblyRole": "TOPPINGS",
+                "options": [
+                  {
+                    "id": "granola",
+                    "name": "Granola",
+                    "price": 200,
+                    "available": true,
+                    "drawing": { "shape": "GRAIN", "color": "#C68A3E" }
+                  },
+                  {
+                    "id": "banana",
+                    "name": "Banana",
+                    "price": 200,
+                    "available": true,
+                    "drawing": { "shape": "SLICE", "color": "#F6DF8E" }
+                  },
+                  {
+                    "id": "strawberry",
+                    "name": "Morango",
+                    "price": 300,
+                    "available": true,
+                    "drawing": { "shape": "SLICE", "color": "#D8343F" }
+                  },
+                  {
+                    "id": "powdered-milk",
+                    "name": "Leite em pó",
+                    "price": 300,
+                    "available": true,
+                    "drawing": { "shape": "POWDER", "color": "#FBF6E9" }
+                  },
+                  {
+                    "id": "hazelnut-cream",
+                    "name": "Creme de avelã",
+                    "price": 500,
+                    "available": true,
+                    "drawing": { "shape": "SAUCE", "color": "#5B3420" }
+                  },
+                  {
+                    "id": "kiwi",
+                    "name": "Kiwi",
+                    "price": 300,
+                    "available": false,
+                    "drawing": { "shape": "SLICE", "color": "#7FAE3A" }
+                  }
+                ]
+              },
+              {
+                "id": "extras",
+                "name": "Especiais",
+                "min": 0,
+                "max": 2,
+                "includedQuantity": 0,
+                "allowRepeat": false,
+                "assemblyRole": "TOPPINGS",
+                "options": [
+                  {
+                    "id": "ice-cream",
+                    "name": "Sorvete",
+                    "price": 600,
+                    "available": true,
+                    "drawing": { "shape": "BALL", "color": "#F4E9D0" }
+                  },
+                  {
+                    "id": "brownie",
+                    "name": "Brownie",
+                    "price": 700,
+                    "available": true,
+                    "drawing": { "shape": "BALL", "color": "#4A2A1A" }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-your-bowl",
+            "version": 1,
+            "name": "Monte sua tigela",
+            "description": "Base de açaí ou cupuaçu.",
+            "allergens": null,
+            "image": null,
+            "assemblyTemplate": "ACAI_CUP",
+            "available": true,
+            "price": 0,
+            "variants": [],
+            "groups": [
+              {
+                "id": "base",
+                "name": "Base",
+                "min": 1,
+                "max": 1,
+                "includedQuantity": 0,
+                "allowRepeat": false,
+                "assemblyRole": "BASE",
+                "options": [
+                  {
+                    "id": "acai",
+                    "name": "Açaí",
+                    "price": 1800,
+                    "available": true,
+                    "drawing": { "shape": "BALL", "color": "#3E1233" }
+                  },
+                  {
+                    "id": "cupuacu",
+                    "name": "Cupuaçu",
+                    "price": 1900,
+                    "available": true,
+                    "drawing": { "shape": "BALL", "color": "#F1E4C3" }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fruit",
+        "name": "Frutas",
+        "products": [
+          {
+            "id": "fruit-duo",
+            "version": 1,
+            "name": "Dupla de frutas",
+            "description": null,
+            "allergens": null,
+            "image": null,
+            "assemblyTemplate": null,
+            "available": true,
+            "price": 1000,
+            "variants": [],
+            "groups": [
+              {
+                "id": "fruits",
+                "name": "Frutas",
+                "min": 2,
+                "max": 2,
+                "includedQuantity": 0,
+                "allowRepeat": false,
+                "assemblyRole": null,
+                "options": [
+                  { "id": "banana", "name": "Banana", "price": 0, "available": true, "drawing": null },
+                  { "id": "mango", "name": "Manga", "price": 0, "available": false, "drawing": null }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fruit-double",
+            "version": 1,
+            "name": "Fruta em dobro",
+            "description": null,
+            "allergens": null,
+            "image": null,
+            "assemblyTemplate": null,
+            "available": true,
+            "price": 1000,
+            "variants": [],
+            "groups": [
+              {
+                "id": "fruits",
+                "name": "Frutas",
+                "min": 2,
+                "max": 2,
+                "includedQuantity": 0,
+                "allowRepeat": true,
+                "assemblyRole": null,
+                "options": [
+                  { "id": "banana", "name": "Banana", "price": 0, "available": true, "drawing": null },
+                  { "id": "mango", "name": "Manga", "price": 0, "available": false, "drawing": null }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "drinks",
+        "name": "Bebidas",
+        "products": [
+          {
+            "id": "smoothie",
+            "version": 1,
+            "name": "Vitamina",
+            "description": "Fruta batida com leite.",
+            "allergens": "Contém leite.",
+            "image": null,
+            "assemblyTemplate": null,
+            "available": true,
+            "price": 1200,
+            "variants": [],
+            "groups": [
+              {
+                "id": "fruit",
+                "name": "Fruta",
+                "min": 1,
+                "max": 1,
+                "includedQuantity": 0,
+                "allowRepeat": false,
+                "assemblyRole": null,
+                "options": [
+                  { "id": "banana", "name": "Banana", "price": 0, "available": true, "drawing": null },
+                  { "id": "mango", "name": "Manga", "price": 100, "available": true, "drawing": null }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "juice",
+            "version": 1,
+            "name": "Suco",
+            "description": null,
+            "allergens": null,
+            "image": null,
+            "assemblyTemplate": null,
+            "available": false,
+            "price": 900,
+            "variants": [],
+            "groups": []
+          },
+          {
+            "id": "water",
+            "version": 1,
+            "name": "Água",
+            "description": null,
+            "allergens": null,
+            "image": null,
+            "assemblyTemplate": null,
+            "available": true,
+            "price": 400,
+            "variants": [],
+            "groups": []
+          }
+        ]
+      },
+      {
+        "id": "others",
+        "name": "Outros",
+        "products": [
+          {
+            "id": "napkins",
+            "version": 1,
+            "name": "Guardanapos",
+            "description": null,
+            "allergens": null,
+            "image": null,
+            "assemblyTemplate": null,
+            "available": true,
+            "price": 0,
+            "variants": [],
+            "groups": []
+          }
+        ]
+      }
+    ]
+  }
+}

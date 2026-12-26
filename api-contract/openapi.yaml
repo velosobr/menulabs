@@ -25,6 +25,7 @@ tags:
     description: Sign-up, sign-in and access recovery. The transport is confirmed in be-auth and bff-auth.
   - { name: Account, description: The signed-in user. }
   - { name: Store, description: Store identity and settings. }
+  - { name: Menu, description: 'Categories, products and availability.' }
   - { name: Orders, description: Daily operation. }
   - { name: Customer data, description: Export and erasure. }
 
@@ -460,6 +461,139 @@ paths:
               examples: { invalid: { $ref: 'examples/problem-image-invalid.json' } }
         default: { $ref: '#/components/responses/Failure' }
 
+  /stores/{storeId}/menu:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: getMenu
+      tags: [ Menu ]
+      summary: The whole menu, with everything unavailable included
+      responses:
+        '200':
+          description: The menu, in display order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Menu' }
+              examples: { acai: { $ref: 'examples/menu.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/menu/order:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: reorderMenu
+      tags: [ Menu ]
+      summary: Reorder categories and products, or move products between categories
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MenuOrderRequest' }
+            examples: { drinksFirst: { $ref: 'examples/menu-order-request.json' } }
+      responses:
+        '204': { description: Reordered }
+        '409': { $ref: '#/components/responses/EditConflict' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/menu/availability:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: updateAvailability
+      tags: [ Menu ]
+      summary: Mark products, variants or options as available or sold out
+      description: Takes several targets, so one tap can cover the same topping in every product.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AvailabilityRequest' }
+            examples: { soldOutTopping: { $ref: 'examples/availability-request.json' } }
+      responses: { '204': { description: Changed }, default: { $ref: '#/components/responses/Failure' } }
+
+  /stores/{storeId}/categories:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    post:
+      operationId: createCategory
+      tags: [ Menu ]
+      summary: Create a category at the end of the menu
+      requestBody: { $ref: '#/components/requestBodies/Category' }
+      responses:
+        '201':
+          description: The new category
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+              examples: { desserts: { $ref: 'examples/category.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/categories/{categoryId}:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { $ref: '#/components/parameters/CategoryId' }
+    put:
+      operationId: updateCategory
+      tags: [ Menu ]
+      summary: Rename a category
+      requestBody: { $ref: '#/components/requestBodies/Category' }
+      responses: { '204': { description: Renamed }, default: { $ref: '#/components/responses/Failure' } }
+    delete:
+      operationId: deleteCategory
+      tags: [ Menu ]
+      summary: Delete an empty category
+      responses:
+        '204': { description: Deleted }
+        '409':
+          description: The category still has products
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { notEmpty: { $ref: 'examples/problem-category-not-empty.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/products:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    post:
+      operationId: createProduct
+      tags: [ Menu ]
+      summary: Create a product at the end of its category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProductRequest' }
+            examples: { smoothie: { $ref: 'examples/create-product-request.json' } }
+      responses:
+        '201': { $ref: '#/components/responses/Product' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/products/{productId}:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { $ref: '#/components/parameters/ProductId' }
+    put:
+      operationId: updateProduct
+      tags: [ Menu ]
+      summary: Replace a product, with its variants and option groups
+      description: Availability is not part of the body, so an open editor never undoes a "sold out" tap.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProductRequest' }
+            examples: { smoothie: { $ref: 'examples/update-product-request.json' } }
+      responses:
+        '200': { $ref: '#/components/responses/Product' }
+        '409': { $ref: '#/components/responses/EditConflict' }
+        default: { $ref: '#/components/responses/Failure' }
+    delete:
+      operationId: deleteProduct
+      tags: [ Menu ]
+      summary: Delete a product. Past orders keep their copy
+      responses: { '204': { description: Deleted }, default: { $ref: '#/components/responses/Failure' } }
+
   /stores/{storeId}/queue:
     parameters:
       - { $ref: '#/components/parameters/StoreId' }
@@ -752,6 +886,18 @@ components:
       required: true
       schema: { $ref: '#/components/schemas/Id' }
       example: store-1
+    CategoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+      example: drinks
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+      example: smoothie
     OrderId:
       name: orderId
       in: path
@@ -782,6 +928,12 @@ components:
           examples:
             web: { $ref: 'examples/refresh-token-request-web.json' }
             app: { $ref: 'examples/refresh-token-request-app.json' }
+    Category:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/CategoryRequest' }
+          examples: { desserts: { $ref: 'examples/category-request.json' } }
     CustomerPhone:
       required: true
       content:
@@ -796,6 +948,12 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Store' }
           examples: { acai: { $ref: 'examples/store.json' } }
+    Product:
+      description: The product
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Product' }
+          examples: { smoothie: { $ref: 'examples/product.json' } }
     Order:
       description: The order
       content:
@@ -822,6 +980,12 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
           examples: { slugUnavailable: { $ref: 'examples/problem-slug-unavailable.json' } }
+    EditConflict:
+      description: Someone changed it first. Load it again before saving
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples: { editConflict: { $ref: 'examples/problem-edit-conflict.json' } }
     OrderConflict:
       description: The current state of the order does not allow the change. Load the order again
       content:
@@ -1518,6 +1682,102 @@ components:
         hours: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
         fulfillment: { $ref: '#/components/schemas/FulfillmentSettings' }
         payment: { $ref: '#/components/schemas/PaymentSettings' }
+
+    CategoryRequest:
+      type: object
+      required: [ name ]
+      properties: { name: { type: string, minLength: 1, maxLength: 60 } }
+    MenuOrderRequest:
+      type: object
+      description: Has every category and product. If the menu changed in the meantime, the answer is 409
+      required: [ categories ]
+      properties: { categories: { type: array, items: { $ref: '#/components/schemas/CategoryOrder' } } }
+    CategoryOrder:
+      type: object
+      required: [ id, productIds ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        productIds: { type: array, items: { $ref: '#/components/schemas/Id' } }
+    AvailabilityRequest:
+      type: object
+      required: [ targets, available ]
+      properties:
+        targets:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/AvailabilityTarget' }
+        available: { type: boolean }
+    AvailabilityTarget:
+      type: object
+      description: The product alone, one of its variants, or one of its options
+      required: [ productId ]
+      properties:
+        productId: { $ref: '#/components/schemas/Id' }
+        variantId: { anyOf: [ { $ref: '#/components/schemas/Id' }, { type: 'null' } ] }
+        optionId: { anyOf: [ { $ref: '#/components/schemas/Id' }, { type: 'null' } ] }
+        groupId:
+          description: Required with `optionId`
+          anyOf:
+            - { $ref: '#/components/schemas/Id' }
+            - { type: 'null' }
+    ProductDetails:
+      type: object
+      description: |
+        Has either `price` or `variants`. The dashboard creates the IDs of new variants, groups and options, which only
+        need to be unique inside the product. What is new starts available.
+      required: [ name, price, variants, groups ]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        description: { type: [ string, 'null' ], maxLength: 500 }
+        allergens: { type: [ string, 'null' ], maxLength: 300 }
+        imageId: { anyOf: [ { $ref: '#/components/schemas/Id' }, { type: 'null' } ] }
+        assemblyTemplate: { anyOf: [ { $ref: '#/components/schemas/AssemblyTemplate' }, { type: 'null' } ] }
+        price: { anyOf: [ { $ref: '#/components/schemas/Price' }, { type: 'null' } ] }
+        variants: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/ProductVariantRequest' } }
+        groups: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/OptionGroupRequest' } }
+    CreateProductRequest:
+      type: object
+      required: [ categoryId, product ]
+      properties:
+        categoryId: { $ref: '#/components/schemas/Id' }
+        product: { $ref: '#/components/schemas/ProductDetails' }
+    UpdateProductRequest:
+      type: object
+      required: [ version, product ]
+      properties:
+        version:
+          description: The version on the screen. If it is not the current one, the answer is 409
+          $ref: '#/components/schemas/Version'
+        product: { $ref: '#/components/schemas/ProductDetails' }
+    ProductVariantRequest:
+      type: object
+      required: [ id, name, price, groupOverrides ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 1, maxLength: 40 }
+        price: { $ref: '#/components/schemas/Price' }
+        groupOverrides: { $ref: '#/components/schemas/GroupOverrides' }
+    OptionGroupRequest:
+      type: object
+      required: [ id, name, min, max, includedQuantity, allowRepeat, assemblyRole, options ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        min: { $ref: '#/components/schemas/GroupMinimum' }
+        max: { $ref: '#/components/schemas/GroupMaximum' }
+        includedQuantity: { $ref: '#/components/schemas/GroupMinimum' }
+        allowRepeat: { type: boolean }
+        assemblyRole: { anyOf: [ { $ref: '#/components/schemas/AssemblyRole' }, { type: 'null' } ] }
+        options: { type: array, minItems: 1, maxItems: 60, items: { $ref: '#/components/schemas/OptionRequest' } }
+    OptionRequest:
+      type: object
+      required: [ id, name, price, drawing ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        price: { $ref: '#/components/schemas/Price' }
+        drawing: { anyOf: [ { $ref: '#/components/schemas/OptionDrawing' }, { type: 'null' } ] }
 
     Order:
       type: object

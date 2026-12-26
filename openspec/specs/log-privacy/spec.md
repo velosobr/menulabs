@@ -55,3 +55,10 @@ O backend SHALL continuar o rastreamento recebido no cabeçalho `traceparent` e 
 #### Scenario: Sem coletor
 - **WHEN** nenhum coletor está configurado
 - **THEN** o backend funciona sem registrar erros de envio
+
+### Requirement: Erro no rastreamento sem texto
+O rastreamento SHALL registrar que houve erro e MUST NOT guardar a mensagem nem a pilha da exceção.
+
+#### Scenario: Exceção em um filtro
+- **WHEN** um filtro lança uma exceção com um e-mail na mensagem
+- **THEN** o rastreamento mostra o erro sem o e-mail

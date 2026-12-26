@@ -14,5 +14,5 @@
 - [x] 2.4 Criar "Suas lojas" com os exemplos do contrato
 - [x] 2.5 Verificar camadas e ausência de log; provar com mutações
 - [x] 2.6 Fixar as ferramentas com falhas conhecidas; verificar na base pública
-- [ ] 2.7 Criar o job do CI; verificar que o iOS compila em Linux
-- [ ] 2.8 Produzir o entregável: prints em Android e desktop e log do iOS no CI
+- [x] 2.7 Criar o job do CI; verificar que o iOS compila em Linux
+- [x] 2.8 Produzir o entregável: prints em Android e desktop e log do iOS no CI

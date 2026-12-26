@@ -1,0 +1,56 @@
+# dashboard-app-runtime Specification
+
+## Purpose
+
+Define a base do app do painel: plataformas, uso do contrato, falhas, segurança e build.
+
+## Requirements
+
+### Requirement: Plataformas
+O app SHALL rodar em Android 8 ou mais novo e em desktop, e SHALL compilar para iOS no CI.
+
+#### Scenario: Código que não serve ao iOS
+- **WHEN** o código comum usa algo que só existe na JVM
+- **THEN** o CI falha
+
+### Requirement: Tolerância a novidades
+O app instalado SHALL continuar funcionando quando a API ganha um campo ou um valor de enum.
+
+#### Scenario: Papel desconhecido
+- **WHEN** a resposta traz um campo e um papel que o app não conhece
+- **THEN** a tela abre sem mostrar o papel
+
+### Requirement: Escrita enviada uma vez
+O app MUST NOT repetir sozinho uma chamada que altera dados.
+
+#### Scenario: Conexão interrompida
+- **WHEN** a conexão cai durante um envio
+- **THEN** o servidor recebe um envio só, e a pessoa vê a falha
+
+### Requirement: Falha explicada
+Toda falha SHALL ser mostrada em português, com um modo de tentar de novo e sem código técnico.
+
+#### Scenario: Versão sem suporte
+- **WHEN** a API responde que a versão não é mais aceita
+- **THEN** o app pede a atualização
+
+### Requirement: Versão identificada
+Toda chamada SHALL informar a plataforma e a versão do app.
+
+#### Scenario: Chamada à API
+- **WHEN** o app chama a API
+- **THEN** a chamada leva `Client-Version`
+
+### Requirement: Dados protegidos no aparelho
+O app publicado MUST NOT aceitar conexão sem TLS, fazer backup automático ou escrever no log.
+
+#### Scenario: Escrita no log
+- **WHEN** o código usa `println`
+- **THEN** o CI falha
+
+### Requirement: Build sem o SDK do Android
+Backend, BFF e código compartilhado SHALL ser compilados em uma máquina sem o SDK do Android.
+
+#### Scenario: Máquina sem SDK
+- **WHEN** alguém roda o build sem SDK do Android
+- **THEN** o build avisa que o app ficou de fora e continua

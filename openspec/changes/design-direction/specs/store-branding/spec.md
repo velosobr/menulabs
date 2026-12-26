@@ -62,4 +62,4 @@ O site da loja SHALL citar a MenuLabs somente no rodapé, com link para o códig
 
 #### Scenario: Site aberto pelo cliente
 - **WHEN** o cliente abre o site da loja
-- **THEN** o topo mostra só a marca da loja, e o rodapé mostra "Feito com MenuLabs · código aberto"
+- **THEN** o topo mostra só a marca da loja, e o rodapé mostra "Feito com MenuLabs, de código aberto"

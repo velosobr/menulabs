@@ -70,7 +70,7 @@ Placa branca com borda, 56 px de altura, 56 a 160 px de largura e respiro de 6 p
 
 ### D7. Montagem
 
-**Simples:** grupos em sequência, com o limite no título ("Escolha até 4 · 3 inclusos"), linhas de 56 px, preço à direita e barra fixa com o total.
+**Simples:** grupos em sequência, com o limite no título ("Escolha até 6, com 3 inclusos"), linhas de 56 px, preço à direita e barra fixa com o total.
 
 **Animada:** mesma escolha e mesmo preço, com um desenho em vetor.
 

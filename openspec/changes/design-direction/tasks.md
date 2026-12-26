@@ -5,7 +5,7 @@
 - [x] 1.1 Criar os tokens e o gerador de CSS, com testes escritos antes; verificar que valor desatualizado, token inválido e contraste baixo falham
 - [x] 1.2 Criar os exemplos da cor da loja e do monograma; verificar com dois cálculos independentes
 - [x] 1.3 Descrever a regra em `docs/domain/rules.md` e o formato em `domain-examples/README.md`; verificar que todo campo usado está descrito
-- [ ] 1.4 Incluir `design/` no `LICENSING.md`, no mapa de áreas e em um job do CI, com o caso de teste escrito antes; verificar que o job roda e bloqueia
+- [x] 1.4 Incluir `design/` no `LICENSING.md`, no mapa de áreas e em um job do CI, com o caso de teste escrito antes; verificar que o job roda e bloqueia
 
 ## 2. Página de referência
 

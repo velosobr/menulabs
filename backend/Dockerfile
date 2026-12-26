@@ -1,7 +1,7 @@
 FROM eclipse-temurin:25.0.5.1_2-jdk-alpine AS build
 WORKDIR /src
 COPY . .
-RUN --mount=type=cache,target=/root/.gradle \
+RUN --mount=type=cache,sharing=locked,target=/root/.gradle \
     ./gradlew --no-daemon :backend:app:bootJar \
     && java -Djarmode=tools -jar backend/app/build/libs/app.jar extract --layers --destination /extracted
 

@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. The backend starts, but it has no business features yet: only migrations, a health check, the error format and logs without personal data. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. The backend and the BFF start, but they have no business features yet: only migrations, health checks, the error format and logs without personal data. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 
@@ -38,18 +38,25 @@ To run everything, without Java on your machine:
 docker compose --profile full up --build --wait
 ```
 
-The first run downloads the dependencies and takes a few minutes. When it returns, the backend is ready:
+The first run downloads the dependencies and takes a few minutes. When it returns, the backend and the BFF are ready:
 
 | Address | Content |
 |---|---|
-| <http://127.0.0.1:8080/swagger-ui/index.html> | API documentation |
-| <http://127.0.0.1:8080/actuator/health/readiness> | Health check |
+| <http://127.0.0.1:8081/actuator/health> | Health of the BFF, which also asks the backend |
+| <http://127.0.0.1:8080/actuator/health/readiness> | Health of the backend |
+| <http://127.0.0.1:8080/swagger-ui/index.html> | Internal API of the backend |
 
 To work on the backend, start only PostgreSQL and run the application with Gradle:
 
 ```sh
 docker compose up --wait
 ./gradlew :backend:app:bootRun
+```
+
+The BFF needs the backend running, and starts in another terminal:
+
+```sh
+./gradlew :bff:bootRun
 ```
 
 PostgreSQL uses these settings:
@@ -59,10 +66,10 @@ PostgreSQL uses these settings:
 | Host and port | `127.0.0.1:5432` |
 | Database, user and password | `menulabs` |
 
-These credentials are for local development only. If port 5432 or 8080 is in use, choose another one:
+These credentials are for local development only. If port 5432, 8080 or 8081 is in use, choose another one:
 
 ```sh
-MENULABS_POSTGRES_PORT=5433 MENULABS_BACKEND_PORT=8081 docker compose --profile full up --build --wait
+MENULABS_POSTGRES_PORT=5433 MENULABS_BACKEND_PORT=8090 MENULABS_BFF_PORT=8091 docker compose --profile full up --build --wait
 ```
 
 To stop the environment and keep the data:

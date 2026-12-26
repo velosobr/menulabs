@@ -1,6 +1,13 @@
 pluginManagement {
     includeBuild("build-logic")
     repositories {
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         gradlePluginPortal()
         mavenCentral()
     }
@@ -14,6 +21,13 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         mavenCentral()
     }
 }
@@ -24,3 +38,11 @@ include(":backend:app")
 include(":backend:common")
 include(":bff")
 include(":shared")
+
+val hasAndroidSdk = !providers.environmentVariable("ANDROID_HOME").orNull.isNullOrBlank() || file("local.properties").exists()
+if (hasAndroidSdk) {
+    include(":app:android")
+    include(":app:dashboard")
+} else {
+    logger.lifecycle("Android SDK not found. This build does not include the app.")
+}

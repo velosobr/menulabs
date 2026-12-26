@@ -14,10 +14,9 @@
 - Nenhuma.
 
 ## Objetivo
-Tema, componentes base e layouts adaptativos em Compose, com textos traduzíveis.
+Componentes base e layouts adaptativos em Compose, com textos traduzíveis.
 
 ## Dentro do escopo
-- Tema a partir dos tokens
 - Componentes base com previews
 - Layouts adaptativos para celular e desktop
 - Textos preparados para tradução

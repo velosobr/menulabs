@@ -14,6 +14,9 @@ updates:
       # Kotlin 2.4.21 fully supports Gradle up to 9.7.0.
       - dependency-name: gradle-wrapper
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Kotlin 2.4.21 fully supports the Android plugin up to 9.3.
+      - dependency-name: 'com.android*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: github-actions
     directory: /

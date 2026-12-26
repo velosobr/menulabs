@@ -3,7 +3,9 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.kotlin.allopen.gradlePlugin)
     implementation(libs.kotlin.gradlePlugin)
+    implementation(libs.spring.boot.gradlePlugin)
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
@@ -16,6 +18,14 @@ gradlePlugin {
         register("kotlinJvm") {
             id = "menulabs.kotlin.jvm"
             implementationClass = "io.github.velosobr.menulabs.buildlogic.KotlinJvmPlugin"
+        }
+        register("springModule") {
+            id = "menulabs.spring.module"
+            implementationClass = "io.github.velosobr.menulabs.buildlogic.SpringModulePlugin"
+        }
+        register("springApplication") {
+            id = "menulabs.spring.application"
+            implementationClass = "io.github.velosobr.menulabs.buildlogic.SpringApplicationPlugin"
         }
     }
 }

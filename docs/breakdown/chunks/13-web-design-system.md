@@ -14,10 +14,9 @@
 - Nenhuma.
 
 ## Objetivo
-Tema, componentes base, formulários e layout responsivo que funcione no celular.
+Componentes base, formulários e layout responsivo que funcione no celular.
 
 ## Dentro do escopo
-- Tema a partir dos tokens
 - Componentes base, formulários e tabelas
 - Layout responsivo que funcione no celular
 - Textos preparados para tradução

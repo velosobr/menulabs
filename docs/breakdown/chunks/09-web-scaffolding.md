@@ -18,11 +18,12 @@ SPA React com TypeScript, rotas, camada de dados, simulação da API e testes.
 
 ## Dentro do escopo
 - SPA com Vite, TypeScript, rotas e camada de dados
+- Tema do Tailwind a partir dos tokens
 - API simulada para desenvolvimento e testes
-- Testes no CI
+- Testes no CI, inclusive do build publicado em um navegador
 
 ## Fora do escopo
-- Tema e componentes (`web-design-system`)
+- Componentes, formulários e textos traduzíveis (`web-design-system`)
 
 ## Parte de
 - `repo-foundation`: monorepo, ambiente local e CI.
@@ -42,6 +43,6 @@ SPA React com TypeScript, rotas, camada de dados, simulação da API e testes.
 - React com as 16 telas do painel, responsivo, porque também atende quem usa iPhone.
 - Login por e-mail e senha.
 
-## Perguntas em aberto para a sessão do chunk
-- Onde a SPA é servida: pelo BFF ou como arquivos estáticos?
-- Os tipos vêm do contrato automaticamente?
+## Decisões da sessão do chunk
+- O painel é publicado como arquivos estáticos, com `/api` na mesma origem. Quem serve é decidido em `deploy`.
+- Tipos e validação são gerados do contrato a cada build e não são versionados.

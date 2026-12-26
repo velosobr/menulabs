@@ -17,4 +17,4 @@
 
 ## 3. Entrega
 
-- [ ] 3.1 Entregar o documento com o diagrama de estados e a tabela de cálculos de pedidos de açaí, rotulados como ilustrativos; verificar que o CI passou
+- [x] 3.1 Entregar o documento com o diagrama de estados e a tabela de cálculos de pedidos de açaí, rotulados como ilustrativos; verificar que o CI passou

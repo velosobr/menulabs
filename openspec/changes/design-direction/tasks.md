@@ -9,10 +9,10 @@
 
 ## 2. Página de referência
 
-- [ ] 2.1 Criar o símbolo da MenuLabs; verificar que é legível em 24 px
-- [ ] 2.2 Mostrar as três direções com o mesmo conteúdo; verificar em 390 e 1280 px
-- [ ] 2.3 Aplicar a direção escolhida às seis telas e à folha de componentes; verificar contraste, foco, movimento reduzido e ausência de chamadas externas
-- [ ] 2.4 Mostrar os casos extremos da cor da loja; verificar que batem com `store-brand.json`
+- [x] 2.1 Criar o símbolo da MenuLabs; verificar que é legível em 24 px
+- [x] 2.2 Mostrar as três direções com o mesmo conteúdo; verificar em 390 e 1280 px
+- [x] 2.3 Aplicar a direção escolhida às seis telas e à folha de componentes; verificar contraste, foco, movimento reduzido e ausência de chamadas externas
+- [x] 2.4 Mostrar os casos extremos da cor da loja; verificar que batem com `store-brand.json`
 
 ## 3. Entrega
 

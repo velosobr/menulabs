@@ -22,7 +22,7 @@ affected_by() {
     domain-examples/*) add shared backend bff app storefront web ;;
     storefront/*) add storefront bff ;;
     web/*) add web ;;
-    compose.yaml) add local-environment ;;
+    compose.yaml) add local-environment backend ;;
     docs/* | openspec/* | .agents/* | .claude/* | .githooks/* | LICENSES/*) ;;
     .gitleaks.toml | LICENSE) ;;
     */*) add "$all" ;;

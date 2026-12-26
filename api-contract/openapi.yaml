@@ -24,7 +24,9 @@ tags:
   - name: Session
     description: Sign-up, sign-in and access recovery. The transport is confirmed in be-auth and bff-auth.
   - { name: Account, description: The signed-in user. }
+  - { name: Store, description: Store identity and settings. }
   - { name: Orders, description: Daily operation. }
+  - { name: Customer data, description: Export and erasure. }
 
 paths:
   /storefront/stores/{slug}:
@@ -296,6 +298,168 @@ paths:
         '409': { $ref: '#/components/responses/OpenOrders' }
         default: { $ref: '#/components/responses/Failure' }
 
+  /stores:
+    post:
+      operationId: createStore
+      tags: [ Store ]
+      summary: Create a store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateStoreRequest' }
+            examples: { acai: { $ref: 'examples/create-store-request.json' } }
+      responses:
+        '201':
+          description: The new store, closed until it has opening hours
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Store' }
+              examples: { new: { $ref: 'examples/store-new.json' } }
+        '409': { $ref: '#/components/responses/SlugUnavailable' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: getStore
+      tags: [ Store ]
+      summary: Identity and every setting of the store
+      responses:
+        '200': { $ref: '#/components/responses/Store' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/profile:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: updateStoreProfile
+      tags: [ Store ]
+      summary: Change name, link, brand, contact and assembly mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StoreProfile' }
+            examples: { acai: { $ref: 'examples/store-profile.json' } }
+      responses:
+        '200': { $ref: '#/components/responses/Store' }
+        '409': { $ref: '#/components/responses/SlugUnavailable' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/hours:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: updateStoreHours
+      tags: [ Store ]
+      summary: Replace the weekly opening hours
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StoreHoursRequest' }
+            examples: { week: { $ref: 'examples/store-hours-request.json' } }
+      responses:
+        '200': { $ref: '#/components/responses/Store' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/pause:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: updateStorePause
+      tags: [ Store ]
+      summary: Pause or resume the store
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StorePauseRequest' }
+            examples: { pause: { $ref: 'examples/store-pause-request.json' } }
+      responses:
+        '200': { $ref: '#/components/responses/Store' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/fulfillment:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: updateStoreFulfillment
+      tags: [ Store ]
+      summary: Change delivery, pickup, minimum order and address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FulfillmentSettings' }
+            examples:
+              fixedFee: { $ref: 'examples/fulfillment-settings-fixed.json' }
+              byNeighborhood: { $ref: 'examples/fulfillment-settings-by-neighborhood.json' }
+      responses:
+        '200': { $ref: '#/components/responses/Store' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/payment:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    put:
+      operationId: updateStorePayment
+      tags: [ Store ]
+      summary: Change accepted methods and the Pix key
+      description: Changing `pix` requires a recent password confirmation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentSettings' }
+            examples: { pix: { $ref: 'examples/payment-settings.json' } }
+      responses:
+        '200': { $ref: '#/components/responses/Store' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/images:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    post:
+      operationId: uploadImage
+      tags: [ Store ]
+      summary: Upload a logo or a product photo
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [ file ]
+              properties:
+                file:
+                  type: string
+                  contentMediaType: application/octet-stream
+                  description: Accepted formats and size are closed in be-media.
+      responses:
+        '201':
+          description: The image, ready to be used in a profile or product
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Image' }
+              examples: { photo: { $ref: 'examples/image.json' } }
+        '413':
+          description: The file is too large
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { tooLarge: { $ref: 'examples/problem-content-too-large.json' } }
+        '422':
+          description: The file is not a supported image, or the store reached its limit
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { invalid: { $ref: 'examples/problem-image-invalid.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
   /stores/{storeId}/queue:
     parameters:
       - { $ref: '#/components/parameters/StoreId' }
@@ -517,6 +681,49 @@ paths:
         '204': { description: 'Removed, or was not registered' }
         default: { $ref: '#/components/responses/Failure' }
 
+  /stores/{storeId}/export:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: exportStoreData
+      tags: [ Customer data ]
+      summary: Download every data of the store
+      responses:
+        '200': { description: The content of the file is defined in be-privacy, content: { application/zip: {} } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/customer-data/search:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    post:
+      operationId: findCustomerData
+      tags: [ Customer data ]
+      summary: Show what an erasure would remove
+      requestBody: { $ref: '#/components/requestBodies/CustomerPhone' }
+      responses:
+        '200':
+          description: What the store has about this phone
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerDataSummary' }
+              examples: { found: { $ref: 'examples/customer-data-summary.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/customer-data/erasure:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    post:
+      operationId: eraseCustomerData
+      tags: [ Customer data ]
+      summary: Remove name, phone and address from the orders of a customer
+      requestBody: { $ref: '#/components/requestBodies/CustomerPhone' }
+      responses:
+        '204': { description: 'Removed. Orders and totals stay, without personal data' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/OpenOrders' }
+        default: { $ref: '#/components/responses/Failure' }
+
 components:
   securitySchemes:
     session:
@@ -575,8 +782,20 @@ components:
           examples:
             web: { $ref: 'examples/refresh-token-request-web.json' }
             app: { $ref: 'examples/refresh-token-request-app.json' }
+    CustomerPhone:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/CustomerPhoneRequest' }
+          examples: { phone: { $ref: 'examples/customer-phone-request.json' } }
 
   responses:
+    Store:
+      description: The store with every setting
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Store' }
+          examples: { acai: { $ref: 'examples/store.json' } }
     Order:
       description: The order
       content:
@@ -597,6 +816,12 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
           examples: { invalidCredentials: { $ref: 'examples/problem-invalid-credentials.json' } }
+    SlugUnavailable:
+      description: The address is taken or reserved
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples: { slugUnavailable: { $ref: 'examples/problem-slug-unavailable.json' } }
     OrderConflict:
       description: The current state of the order does not allow the change. Load the order again
       content:
@@ -1230,6 +1455,70 @@ components:
         name: { type: string }
         role: { type: string, enum: [ OWNER ] }
 
+    CreateStoreRequest:
+      type: object
+      required: [ name, slug ]
+      properties: { name: { $ref: '#/components/schemas/StoreName' }, slug: { $ref: '#/components/schemas/Slug' } }
+    StoreName: { type: string, minLength: 1, maxLength: 60 }
+    StoreProfile:
+      type: object
+      required: [ name, slug, brandColor, logoId, whatsappPhone, assemblyAnimationEnabled ]
+      properties:
+        name: { $ref: '#/components/schemas/StoreName' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        brandColor:
+          description: '`null` goes back to the default color'
+          anyOf:
+            - { $ref: '#/components/schemas/Color' }
+            - { type: 'null' }
+        logoId:
+          description: ID of an uploaded image. `null` removes the logo
+          anyOf:
+            - { $ref: '#/components/schemas/Id' }
+            - { type: 'null' }
+        whatsappPhone: { anyOf: [ { $ref: '#/components/schemas/Phone' }, { type: 'null' } ] }
+        assemblyAnimationEnabled: { type: boolean }
+    StoreHoursRequest:
+      type: object
+      required: [ hours ]
+      properties:
+        hours:
+          type: array
+          description: Intervals may touch but not overlap. Empty keeps the store closed
+          maxItems: 50
+          items: { $ref: '#/components/schemas/OpeningHours' }
+    StorePauseRequest: { type: object, required: [ paused ], properties: { paused: { type: boolean } } }
+    PaymentSettings:
+      type: object
+      required: [ methods, pix ]
+      properties:
+        methods: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/PaymentMethod' } }
+        pix:
+          description: Required when `methods` has `PIX`
+          anyOf:
+            - { $ref: '#/components/schemas/PixAccount' }
+            - { type: 'null' }
+    PixAccount:
+      type: object
+      description: The receiver name and city are mandatory in the Pix code, which limits their size
+      required: [ key, receiverName, receiverCity ]
+      properties:
+        key: { type: string, minLength: 1, maxLength: 77 }
+        receiverName: { type: string, minLength: 1, maxLength: 25 }
+        receiverCity: { type: string, minLength: 1, maxLength: 15 }
+    Store:
+      type: object
+      required: [ id, profile, assemblyAnimationEnabled, availability, paused, hours, fulfillment, payment ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        profile: { $ref: '#/components/schemas/PublicStore' }
+        assemblyAnimationEnabled: { type: boolean }
+        availability: { $ref: '#/components/schemas/StoreAvailability' }
+        paused: { type: boolean }
+        hours: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
+        fulfillment: { $ref: '#/components/schemas/FulfillmentSettings' }
+        payment: { $ref: '#/components/schemas/PaymentSettings' }
+
     Order:
       type: object
       description: The same shape in the queue, in the detail, in the history and in the live channel
@@ -1355,3 +1644,15 @@ components:
       properties:
         platform: { type: string, enum: [ ANDROID ] }
         token: { type: string, minLength: 1, maxLength: 4096 }
+
+    CustomerPhoneRequest:
+      type: object
+      required: [ phone ]
+      properties: { phone: { $ref: '#/components/schemas/Phone' } }
+    CustomerDataSummary:
+      type: object
+      required: [ orderCount, openOrderCount, lastOrderAt ]
+      properties:
+        orderCount: { type: integer }
+        openOrderCount: { type: integer, description: Orders in progress block the erasure }
+        lastOrderAt: { type: [ string, 'null' ], format: date-time }

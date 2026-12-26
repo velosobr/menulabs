@@ -1,0 +1,44 @@
+{
+  "summary": "Store ready to sell",
+  "value": {
+    "id": "store-1",
+    "profile": {
+      "name": "Açaí do Brunão",
+      "slug": "acai-do-brunao",
+      "url": "https://menulabs.example/acai-do-brunao",
+      "currency": "BRL",
+      "timeZone": "America/Sao_Paulo",
+      "brandColor": "#5A1846",
+      "logo": null,
+      "whatsappPhone": "+5511900000000"
+    },
+    "assemblyAnimationEnabled": true,
+    "availability": { "open": true, "reason": null, "nextOpening": null },
+    "paused": false,
+    "hours": [
+      { "day": "FRIDAY", "opens": "18:00", "closes": "02:00" },
+      { "day": "SATURDAY", "opens": "11:00", "closes": "14:00" },
+      { "day": "SATURDAY", "opens": "14:00", "closes": "23:00" }
+    ],
+    "fulfillment": {
+      "delivery": { "mode": "FIXED", "fee": 500 },
+      "pickupEnabled": true,
+      "minimumOrder": 2000,
+      "address": {
+        "street": "Rua das Palmeiras",
+        "number": "100",
+        "neighborhood": "Centro",
+        "city": "Cidade Exemplo",
+        "state": "SP"
+      }
+    },
+    "payment": {
+      "methods": [ "PIX", "CASH", "CARD" ],
+      "pix": {
+        "key": "00000000-0000-4000-8000-000000000000",
+        "receiverName": "ACAI DO BRUNAO",
+        "receiverCity": "CIDADE EXEMPLO"
+      }
+    }
+  }
+}

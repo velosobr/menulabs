@@ -1,0 +1,10 @@
+{
+  "summary": "Photo in two widths",
+  "value": {
+    "id": "acai-cup-photo",
+    "sources": [
+      { "url": "https://menulabs.example/images/acai-cup-photo-320.webp", "width": 320, "height": 240 },
+      { "url": "https://menulabs.example/images/acai-cup-photo-960.webp", "width": 960, "height": 720 }
+    ]
+  }
+}

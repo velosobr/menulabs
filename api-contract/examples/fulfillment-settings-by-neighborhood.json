@@ -1,0 +1,21 @@
+{
+  "summary": "One fee for each neighborhood",
+  "value": {
+    "delivery": {
+      "mode": "BY_NEIGHBORHOOD",
+      "areas": [
+        { "id": "downtown", "name": "Centro", "fee": 400 },
+        { "id": "riverside", "name": "Beira-Rio", "fee": 0 }
+      ]
+    },
+    "pickupEnabled": true,
+    "minimumOrder": 2000,
+    "address": {
+      "street": "Rua das Palmeiras",
+      "number": "100",
+      "neighborhood": "Centro",
+      "city": "Cidade Exemplo",
+      "state": "SP"
+    }
+  }
+}

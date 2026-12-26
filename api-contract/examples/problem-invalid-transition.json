@@ -1,0 +1,9 @@
+{
+  "summary": "The order already moved",
+  "value": {
+    "status": 409,
+    "title": "Conflict",
+    "code": "ORDER_CONFLICT",
+    "errors": [ { "code": "INVALID_ORDER_TRANSITION", "path": "status" } ]
+  }
+}

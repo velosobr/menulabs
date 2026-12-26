@@ -24,6 +24,7 @@ tags:
   - name: Session
     description: Sign-up, sign-in and access recovery. The transport is confirmed in be-auth and bff-auth.
   - { name: Account, description: The signed-in user. }
+  - { name: Orders, description: Daily operation. }
 
 paths:
   /storefront/stores/{slug}:
@@ -295,6 +296,227 @@ paths:
         '409': { $ref: '#/components/responses/OpenOrders' }
         default: { $ref: '#/components/responses/Failure' }
 
+  /stores/{storeId}/queue:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: getOrderQueue
+      tags: [ Orders ]
+      summary: Every order that still needs attention
+      description: Orders that are not final, plus the final ones with a refund due, from the oldest to the newest.
+      responses:
+        '200':
+          description: The queue and the point to follow it from
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderQueue' }
+              examples:
+                busy: { $ref: 'examples/order-queue.json' }
+                empty: { $ref: 'examples/order-queue-empty.json' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/order-changes:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: getOrderChanges
+      tags: [ Orders ]
+      summary: What changed since a cursor
+      description: |
+        Recovers what a client missed while offline. The live channel is decided in be-order-slice (ADR 5) and sends
+        the same `OrderChange`. The same change may arrive twice: keep the order with the highest `version`.
+      parameters:
+        - name: after
+          in: query
+          required: true
+          description: The last cursor the client received
+          schema: { $ref: '#/components/schemas/Cursor' }
+      responses:
+        '200':
+          description: Changes in the order they happened
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderChanges' }
+              examples: { accepted: { $ref: 'examples/order-changes.json' } }
+        '410':
+          description: The cursor is too old. Load the queue again
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { cursorExpired: { $ref: 'examples/problem-cursor-expired.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/orders:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: getOrderHistory
+      tags: [ Orders ]
+      summary: Past and current orders, from the newest to the oldest
+      parameters:
+        - name: cursor
+          in: query
+          description: The `nextCursor` of the previous page
+          schema: { $ref: '#/components/schemas/Cursor' }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 30 } }
+        - name: from
+          in: query
+          description: First day, in the time zone of the store
+          schema: { type: string, format: date }
+        - { name: to, in: query, description: 'Last day, included', schema: { type: string, format: date } }
+        - name: status
+          in: query
+          description: Repeat the parameter for more than one
+          schema: { type: array, items: { $ref: '#/components/schemas/OrderStatus' } }
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderPage' }
+              examples: { lastPage: { $ref: 'examples/order-page.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+    post:
+      operationId: createManualOrder
+      tags: [ Orders ]
+      summary: Register an order that came by phone or chat
+      description: Ignores closed, paused and minimum order. The order starts as `ACCEPTED`.
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateManualOrderRequest' }
+            examples: { pickup: { $ref: 'examples/create-manual-order-request.json' } }
+      responses:
+        '201':
+          description: The order was saved, now or by an earlier request with the same key
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+              examples: { manual: { $ref: 'examples/order-manual.json' } }
+        '409':
+          description: Another request with the same key is still running
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { inProgress: { $ref: 'examples/problem-request-in-progress.json' } }
+        '422':
+          description: The order breaks a rule, or the key was used with a different body
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { itemsUnavailable: { $ref: 'examples/problem-items-unavailable.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/orders/{orderId}:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { $ref: '#/components/parameters/OrderId' }
+    get:
+      operationId: getOrder
+      tags: [ Orders ]
+      summary: One order
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/orders/{orderId}/status:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { $ref: '#/components/parameters/OrderId' }
+    put:
+      operationId: updateOrderStatus
+      tags: [ Orders ]
+      summary: Move an order, reject it or cancel it
+      description: Asking for the current status succeeds and changes nothing, so it is safe to repeat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateOrderStatusRequest' }
+            examples:
+              accept: { $ref: 'examples/update-order-status-accept.json' }
+              completeAndPaid: { $ref: 'examples/update-order-status-complete.json' }
+              reject: { $ref: 'examples/update-order-status-reject.json' }
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '409': { $ref: '#/components/responses/OrderConflict' }
+        '422':
+          description: The reason is missing
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { reasonRequired: { $ref: 'examples/problem-reason-required.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/orders/{orderId}/payment-status:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { $ref: '#/components/parameters/OrderId' }
+    put:
+      operationId: updatePaymentStatus
+      tags: [ Orders ]
+      summary: Confirm a payment, correct it or mark it as refunded
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdatePaymentStatusRequest' }
+            examples: { confirm: { $ref: 'examples/update-payment-status-request.json' } }
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '409': { $ref: '#/components/responses/OrderConflict' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/daily-summary:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: getDailySummary
+      tags: [ Orders ]
+      summary: Total sold in one day
+      description: What counts as sold is closed in be-order-history.
+      parameters:
+        - name: date
+          in: query
+          description: A day in the time zone of the store. Today when absent
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The total of the day
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailySummary' }
+              examples: { saturday: { $ref: 'examples/daily-summary.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/push-devices/{deviceId}:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+      - { $ref: '#/components/parameters/DeviceId' }
+    put:
+      operationId: registerPushDevice
+      tags: [ Orders ]
+      summary: Receive a notification on this device for each new order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushDeviceRequest' }
+            examples: { android: { $ref: 'examples/push-device-request.json' } }
+      responses:
+        '204': { description: Registered or updated }
+        default: { $ref: '#/components/responses/Failure' }
+    delete:
+      operationId: removePushDevice
+      tags: [ Orders ]
+      summary: Stop the notifications on this device
+      responses:
+        '204': { description: 'Removed, or was not registered' }
+        default: { $ref: '#/components/responses/Failure' }
+
 components:
   securitySchemes:
     session:
@@ -317,6 +539,25 @@ components:
       description: Random, with at least 128 bits. Whoever has it can see the order
       schema: { $ref: '#/components/schemas/TrackingCode' }
       example: V7k2mQ9xT4bN8wR1cY6zLA
+    StoreId:
+      name: storeId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+      example: store-1
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+      example: order-128
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      description: Created by the app on installation
+      schema: { $ref: '#/components/schemas/Id' }
+      example: device-1
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -336,6 +577,14 @@ components:
             app: { $ref: 'examples/refresh-token-request-app.json' }
 
   responses:
+    Order:
+      description: The order
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Order' }
+          examples:
+            accepted: { $ref: 'examples/order-accepted.json' }
+            refundDue: { $ref: 'examples/order-refund-due.json' }
     Forbidden:
       description: The role does not allow it, or the password must be confirmed first
       content:
@@ -348,6 +597,14 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
           examples: { invalidCredentials: { $ref: 'examples/problem-invalid-credentials.json' } }
+    OrderConflict:
+      description: The current state of the order does not allow the change. Load the order again
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            invalidTransition: { $ref: 'examples/problem-invalid-transition.json' }
+            paymentNotConfirmed: { $ref: 'examples/problem-payment-not-confirmed.json' }
     OpenOrders:
       description: There are orders in progress
       content:
@@ -384,6 +641,7 @@ components:
       maxLength: 40
       pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
     TrackingCode: { type: string, pattern: '^[A-Za-z0-9_-]{22,64}$' }
+    Cursor: { type: string, description: Opaque position in a list. Only valid where it came from, maxLength: 200 }
     Money: { type: integer, description: Minor unit of the store currency, minimum: 0 }
     Price:
       type: integer
@@ -742,6 +1000,17 @@ components:
         payment: { $ref: '#/components/schemas/PaymentRequest' }
         expectedTotal: { $ref: '#/components/schemas/ExpectedTotal' }
         customer: { $ref: '#/components/schemas/Customer' }
+    CreateManualOrderRequest:
+      type: object
+      required: [ items, fulfillment, payment, expectedTotal, customer ]
+      properties:
+        items: { $ref: '#/components/schemas/OrderRequestItems' }
+        fulfillment: { $ref: '#/components/schemas/FulfillmentType' }
+        neighborhoodId: { $ref: '#/components/schemas/NeighborhoodId' }
+        address: { $ref: '#/components/schemas/OrderAddress' }
+        payment: { $ref: '#/components/schemas/PaymentRequest' }
+        expectedTotal: { $ref: '#/components/schemas/ExpectedTotal' }
+        customer: { $ref: '#/components/schemas/ManualOrderCustomer' }
     OrderRequestItems:
       type: array
       description: From 1 to 50 lines. Outside that, the answer is 422 with `EMPTY_ORDER` or `TOO_MANY_ITEMS`
@@ -809,6 +1078,12 @@ components:
       properties:
         name: { $ref: '#/components/schemas/CustomerName' }
         phone: { $ref: '#/components/schemas/Phone' }
+    ManualOrderCustomer:
+      type: object
+      required: [ name ]
+      properties:
+        name: { $ref: '#/components/schemas/CustomerName' }
+        phone: { anyOf: [ { $ref: '#/components/schemas/Phone' }, { type: 'null' } ] }
     CustomerName: { type: string, minLength: 1, maxLength: 80 }
 
     TrackedOrder:
@@ -954,3 +1229,129 @@ components:
         id: { $ref: '#/components/schemas/Id' }
         name: { type: string }
         role: { type: string, enum: [ OWNER ] }
+
+    Order:
+      type: object
+      description: The same shape in the queue, in the detail, in the history and in the live channel
+      required: [ id, version, number, source, status, nextStatuses, cancellation, fulfillment, placedAt, customer, address, items, currency, subtotal, deliveryFee, total, payment, trackingUrl, events ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        version: { $ref: '#/components/schemas/Version' }
+        number: { type: integer, description: Short number of the order in the store }
+        source: { type: string, enum: [ STOREFRONT, MANUAL ] }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        nextStatuses:
+          type: array
+          description: Where the order can go. The payment may still have to be confirmed first
+          items: { $ref: '#/components/schemas/OrderStatus' }
+        cancellation:
+          description: Set when rejected or cancelled
+          anyOf:
+            - { $ref: '#/components/schemas/Cancellation' }
+            - { type: 'null' }
+        fulfillment: { $ref: '#/components/schemas/FulfillmentType' }
+        placedAt: { type: string, format: date-time }
+        customer:
+          description: '`null` after the personal data was erased'
+          anyOf:
+            - { $ref: '#/components/schemas/ManualOrderCustomer' }
+            - { type: 'null' }
+        address:
+          description: '`null` for pickup, or after the personal data was erased'
+          anyOf:
+            - { $ref: '#/components/schemas/DeliveryAddress' }
+            - { type: 'null' }
+        items: { type: array, items: { $ref: '#/components/schemas/OrderItem' } }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        subtotal: { $ref: '#/components/schemas/Money' }
+        deliveryFee: { $ref: '#/components/schemas/Money' }
+        total: { $ref: '#/components/schemas/Money' }
+        payment: { $ref: '#/components/schemas/OrderPayment' }
+        trackingUrl: { type: string, format: uri }
+        events:
+          type: array
+          description: From the oldest to the newest
+          items: { $ref: '#/components/schemas/OrderEvent' }
+    Cancellation:
+      type: object
+      required: [ reason, text ]
+      properties:
+        reason: { $ref: '#/components/schemas/CancellationReason' }
+        text: { type: [ string, 'null' ] }
+    OrderPayment:
+      type: object
+      required: [ method, status, nextStatuses, changeFor, refundDue ]
+      properties:
+        method: { $ref: '#/components/schemas/PaymentMethod' }
+        status: { $ref: '#/components/schemas/PaymentStatus' }
+        nextStatuses: { type: array, items: { $ref: '#/components/schemas/PaymentStatus' } }
+        changeFor: { anyOf: [ { $ref: '#/components/schemas/Money' }, { type: 'null' } ] }
+        refundDue: { type: boolean, description: 'Paid, then rejected or cancelled, and not refunded yet' }
+    OrderEvent:
+      type: object
+      description: Sets either `orderStatus` or `paymentStatus`
+      required: [ at, actor, orderStatus, paymentStatus ]
+      properties:
+        at: { type: string, format: date-time }
+        actor: { type: [ string, 'null' ], description: Name of the store user. `null` for the customer }
+        orderStatus: { anyOf: [ { $ref: '#/components/schemas/OrderStatus' }, { type: 'null' } ] }
+        paymentStatus: { anyOf: [ { $ref: '#/components/schemas/PaymentStatus' }, { type: 'null' } ] }
+    OrderQueue:
+      type: object
+      required: [ orders, cursor ]
+      properties:
+        orders: { type: array, items: { $ref: '#/components/schemas/Order' } }
+        cursor: { $ref: '#/components/schemas/Cursor' }
+    OrderChanges:
+      type: object
+      required: [ changes, hasMore ]
+      properties:
+        changes: { type: array, items: { $ref: '#/components/schemas/OrderChange' } }
+        hasMore: { type: boolean, description: Ask again with the last cursor }
+    OrderChange:
+      type: object
+      required: [ cursor, order ]
+      properties: { cursor: { $ref: '#/components/schemas/Cursor' }, order: { $ref: '#/components/schemas/Order' } }
+    OrderPage:
+      type: object
+      required: [ orders, nextCursor ]
+      properties:
+        orders: { type: array, items: { $ref: '#/components/schemas/Order' } }
+        nextCursor:
+          description: '`null` on the last page'
+          anyOf:
+            - { $ref: '#/components/schemas/Cursor' }
+            - { type: 'null' }
+    UpdateOrderStatusRequest:
+      type: object
+      required: [ status ]
+      properties:
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        reason:
+          description: Required to reject or cancel
+          anyOf:
+            - { $ref: '#/components/schemas/CancellationReason' }
+            - { type: 'null' }
+        reasonText: { type: [ string, 'null' ], description: Required when the reason is `OTHER`, maxLength: 200 }
+        confirmPayment:
+          type: boolean
+          description: Also confirms the payment, for cash and card received on handover
+          default: false
+    UpdatePaymentStatusRequest:
+      type: object
+      required: [ status ]
+      properties: { status: { $ref: '#/components/schemas/PaymentStatus' } }
+    DailySummary:
+      type: object
+      required: [ date, currency, orderCount, total ]
+      properties:
+        date: { type: string, format: date }
+        currency: { type: string, pattern: '^[A-Z]{3}$' }
+        orderCount: { type: integer }
+        total: { $ref: '#/components/schemas/Money' }
+    PushDeviceRequest:
+      type: object
+      required: [ platform, token ]
+      properties:
+        platform: { type: string, enum: [ ANDROID ] }
+        token: { type: string, minLength: 1, maxLength: 4096 }

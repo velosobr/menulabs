@@ -1,0 +1,9 @@
+{
+  "summary": "The Pix is still pending",
+  "value": {
+    "status": 409,
+    "title": "Conflict",
+    "code": "ORDER_CONFLICT",
+    "errors": [ { "code": "PAYMENT_NOT_CONFIRMED" } ]
+  }
+}

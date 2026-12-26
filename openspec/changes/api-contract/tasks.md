@@ -16,7 +16,7 @@
 
 ## 3. Operação
 
-- [ ] 3.1 Descrever fila, mudanças, histórico, detalhe, pedido manual, total do dia e push; verificar os totais
+- [x] 3.1 Descrever fila, mudanças, histórico, detalhe, pedido manual, total do dia e push; verificar os totais
 
 ## 4. Loja, configuração e privacidade
 

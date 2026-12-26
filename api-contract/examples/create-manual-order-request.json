@@ -1,0 +1,10 @@
+{
+  "summary": "Same input as the domain example pickup-below-minimum",
+  "value": {
+    "fulfillment": "PICKUP",
+    "items": [ { "quantity": 1, "productId": "water", "options": [] } ],
+    "payment": { "method": "CASH" },
+    "expectedTotal": 400,
+    "customer": { "name": "Cliente do balcão" }
+  }
+}

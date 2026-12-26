@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "illustrative-acai",
+      "description": "Dark purple used by the illustrative store",
+      "input": {
+        "brandColor": "#5A1846",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#5A1846", "text": "#FFFFFF", "pressedBackground": "#4F153E" },
+        "selectedBackground": "#F2EDF0",
+        "light": { "text": "#5A1846", "buttonBorder": null },
+        "dark": { "text": "#A6829B", "buttonBorder": "#8F6281" }
+      }
+    },
+    {
+      "id": "default-color",
+      "description": "A store without a color uses the default",
+      "input": {
+        "brandColor": null,
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#17202A", "text": "#FFFFFF", "pressedBackground": "#141C25" },
+        "selectedBackground": "#ECEDEE",
+        "light": { "text": "#17202A", "buttonBorder": null },
+        "dark": { "text": "#898D92", "buttonBorder": "#6B7077" }
+      }
+    },
+    {
+      "id": "lowercase",
+      "description": "Lowercase input gives the same result",
+      "input": {
+        "brandColor": "#5a1846",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#5A1846", "text": "#FFFFFF", "pressedBackground": "#4F153E" },
+        "selectedBackground": "#F2EDF0",
+        "light": { "text": "#5A1846", "buttonBorder": null },
+        "dark": { "text": "#A6829B", "buttonBorder": "#8F6281" }
+      }
+    },
+    {
+      "id": "white",
+      "description": "White needs a border and dark text",
+      "input": {
+        "brandColor": "#FFFFFF",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#FFFFFF", "text": "#000000", "pressedBackground": "#FFFFFF" },
+        "selectedBackground": "#FFFFFF",
+        "light": { "text": "#6E6E6E", "buttonBorder": "#8C8C8C" },
+        "dark": { "text": "#FFFFFF", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "black",
+      "description": "Black",
+      "input": {
+        "brandColor": "#000000",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#000000", "text": "#FFFFFF", "pressedBackground": "#000000" },
+        "selectedBackground": "#EBEBEB",
+        "light": { "text": "#000000", "buttonBorder": null },
+        "dark": { "text": "#8C8C8C", "buttonBorder": "#707070" }
+      }
+    },
+    {
+      "id": "yellow",
+      "description": "Yellow keeps its color on the button and is darkened as text",
+      "input": {
+        "brandColor": "#FFD600",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#FFD600", "text": "#000000", "pressedBackground": "#FFDB1F" },
+        "selectedBackground": "#FFFCEB",
+        "light": { "text": "#826D00", "buttonBorder": "#A68B00" },
+        "dark": { "text": "#FFD600", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "light-green",
+      "description": "Light green",
+      "input": {
+        "brandColor": "#7ED957",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#7ED957", "text": "#000000", "pressedBackground": "#8DDE6B" },
+        "selectedBackground": "#F5FCF2",
+        "light": { "text": "#487C32", "buttonBorder": "#5B9C3F" },
+        "dark": { "text": "#7ED957", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "pure-red",
+      "description": "White on pure red is below 4.5, so the text is black",
+      "input": {
+        "brandColor": "#FF0000",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#FF0000", "text": "#000000", "pressedBackground": "#FF1F1F" },
+        "selectedBackground": "#FFEBEB",
+        "light": { "text": "#E00000", "buttonBorder": null },
+        "dark": { "text": "#FF4545", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "same-as-error",
+      "description": "The color of errors is not changed",
+      "input": {
+        "brandColor": "#B3261E",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#B3261E", "text": "#FFFFFF", "pressedBackground": "#9E211A" },
+        "selectedBackground": "#F9EEED",
+        "light": { "text": "#B3261E", "buttonBorder": null },
+        "dark": { "text": "#CE726D", "buttonBorder": "#BE4740" }
+      }
+    },
+    {
+      "id": "gray-last-white-text",
+      "description": "Last gray that accepts white text",
+      "input": {
+        "brandColor": "#767676",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#767676", "text": "#FFFFFF", "pressedBackground": "#686868" },
+        "selectedBackground": "#F4F4F4",
+        "light": { "text": "#6F6F6F", "buttonBorder": null },
+        "dark": { "text": "#8C8C8C", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "gray-first-black-text",
+      "description": "First gray that needs black text",
+      "input": {
+        "brandColor": "#777777",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#777777", "text": "#000000", "pressedBackground": "#878787" },
+        "selectedBackground": "#F4F4F4",
+        "light": { "text": "#6F6F6F", "buttonBorder": null },
+        "dark": { "text": "#8D8D8D", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "gray-medium",
+      "description": "Medium gray",
+      "input": {
+        "brandColor": "#808080",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "button": { "background": "#808080", "text": "#000000", "pressedBackground": "#8F8F8F" },
+        "selectedBackground": "#F5F5F5",
+        "light": { "text": "#6F6F6F", "buttonBorder": null },
+        "dark": { "text": "#8D8D8D", "buttonBorder": null }
+      }
+    },
+    {
+      "id": "invalid-short",
+      "description": "Three digits are not accepted",
+      "input": {
+        "brandColor": "#FFF",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "errors": [
+          { "code": "BRAND_COLOR_INVALID", "path": "brandColor" }
+        ]
+      }
+    },
+    {
+      "id": "invalid-name",
+      "description": "Color names are not accepted",
+      "input": {
+        "brandColor": "purple",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "errors": [
+          { "code": "BRAND_COLOR_INVALID", "path": "brandColor" }
+        ]
+      }
+    },
+    {
+      "id": "invalid-alpha",
+      "description": "Transparency is not accepted",
+      "input": {
+        "brandColor": "#5A184680",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "errors": [
+          { "code": "BRAND_COLOR_INVALID", "path": "brandColor" }
+        ]
+      }
+    },
+    {
+      "id": "invalid-digit",
+      "description": "Not a hexadecimal digit",
+      "input": {
+        "brandColor": "#5A184G",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "errors": [
+          { "code": "BRAND_COLOR_INVALID", "path": "brandColor" }
+        ]
+      }
+    },
+    {
+      "id": "invalid-empty",
+      "description": "An empty text is not the same as no color",
+      "input": {
+        "brandColor": "",
+        "surfaces": {
+          "light": ["#FFFFFF", "#F2F4F5"],
+          "dark": ["#14181D", "#1F262D"]
+        }
+      },
+      "expected": {
+        "errors": [
+          { "code": "BRAND_COLOR_INVALID", "path": "brandColor" }
+        ]
+      }
+    }
+  ]
+}

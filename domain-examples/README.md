@@ -14,6 +14,8 @@ The menu, prices and hours are **illustrative**. They are not the real data of a
 | `payment-next-states.json` | Payment state and order state | Every state the payment can go to, and whether a refund is due |
 | `store-hours.json` | Weekly hours, time zone, pause and an instant | Open, or the reason and the next opening |
 | `store-hours-validation.json` | Weekly hours | Whether the hours are valid |
+| `store-brand.json` | Store color and page surfaces | Accessible colors for buttons, text and selection, or errors |
+| `store-monogram.json` | Store name | Initials shown when there is no logo |
 
 ## Format
 
@@ -26,6 +28,10 @@ Each file has a `schemaVersion` and a list of `cases` with a unique `id`, a `des
 - **Selection:** entries of the same option are added together.
 - **`delivery`:** `null` when the store does not deliver.
 - **`paymentTiming`:** `UPFRONT` for payment before the preparation, `ON_HANDOVER` for payment on delivery or pickup.
+- **Colors:** `#RRGGBB`, with uppercase letters in the results. `brandColor` is `null` when the store has not chosen one.
+- **`surfaces`:** the page backgrounds of each theme. Every result reaches the required contrast on all of them.
+- **`buttonBorder`:** `null` when the button does not need a border.
+- **`monogram`:** `null` when the name has no letter or digit.
 - **Errors:** `code`, `path` of the field in the input and optional `params`. Their order does not matter.
 
 `expectedTotal` in the input is the total the customer saw. It is only compared, never used in the calculation.

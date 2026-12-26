@@ -13,6 +13,7 @@ MenuLabs uses two licenses, depending on the area of the repository.
 | Dashboard app | `app/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | Shared module | `shared/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | Domain examples | `domain-examples/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
+| Design tokens | `design/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | API contract | `api-contract/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 
 Some of these directories do not exist yet. They are listed so the license is clear from their first commit.
@@ -22,6 +23,8 @@ Some of these directories do not exist yet. They are listed so the license is cl
 Files outside these areas are licensed under [AGPL-3.0-only](LICENSE), unless the file or its directory states another license.
 
 The OpenSpec skills in `.agents/skills/` come from [OpenSpec](https://github.com/Fission-AI/OpenSpec) and keep their MIT license.
+
+The Apache-2.0 license of `design/` does not grant permission to use the MenuLabs name or symbol as a trademark.
 
 ## Dependencies between areas
 

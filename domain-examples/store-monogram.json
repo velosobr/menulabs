@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "first-and-last-word",
+      "description": "Initials of the first and the last word",
+      "input": { "storeName": "Açaí do Brunão" },
+      "expected": { "monogram": "AB" }
+    },
+    {
+      "id": "single-word",
+      "description": "One word gives one letter",
+      "input": { "storeName": "Sabor" },
+      "expected": { "monogram": "S" }
+    },
+    {
+      "id": "lowercase",
+      "description": "The monogram is always uppercase",
+      "input": { "storeName": "casa da pizza" },
+      "expected": { "monogram": "CP" }
+    },
+    {
+      "id": "accent",
+      "description": "Accents are kept",
+      "input": { "storeName": "Água de Coco" },
+      "expected": { "monogram": "ÁC" }
+    },
+    {
+      "id": "symbol-between-words",
+      "description": "A word without a letter or digit is ignored",
+      "input": { "storeName": "Bar & Lanches &" },
+      "expected": { "monogram": "BL" }
+    },
+    {
+      "id": "starts-with-symbol",
+      "description": "The first letter of the word is used, even after a symbol",
+      "input": { "storeName": "(Novo) 'Sabor" },
+      "expected": { "monogram": "NS" }
+    },
+    {
+      "id": "digit",
+      "description": "Digits count",
+      "input": { "storeName": "4 Queijos" },
+      "expected": { "monogram": "4Q" }
+    },
+    {
+      "id": "extra-spaces",
+      "description": "Extra spaces are ignored",
+      "input": { "storeName": "  Açaí   Mix  " },
+      "expected": { "monogram": "AM" }
+    },
+    {
+      "id": "no-letters",
+      "description": "Without a letter or digit there is no monogram",
+      "input": { "storeName": "🍕 !!!" },
+      "expected": { "monogram": null }
+    }
+  ]
+}

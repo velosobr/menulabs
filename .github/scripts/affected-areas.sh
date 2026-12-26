@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-all='build-logic backend bff app shared api-contract storefront web local-environment'
+all='build-logic backend bff app shared api-contract design storefront web local-environment'
 affected=' '
 
 add() {
@@ -20,6 +20,7 @@ affected_by() {
     shared/*) add shared backend bff app ;;
     api-contract/*) add api-contract backend bff app storefront web ;;
     domain-examples/*) add shared backend bff app storefront web ;;
+    design/*) add design bff app storefront web ;;
     storefront/*) add storefront bff ;;
     web/*) add web ;;
     compose.yaml) add local-environment backend ;;

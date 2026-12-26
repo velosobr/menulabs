@@ -1,0 +1,4 @@
+{
+  "summary": "Browser",
+  "value": { "email": "dono@example.com", "password": "example-password", "refreshTokenDelivery": "COOKIE" }
+}

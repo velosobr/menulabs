@@ -1,0 +1,4 @@
+{
+  "summary": "Browser, with the refresh token in the cookie",
+  "value": { "accessToken": "example-access-token", "expiresInSeconds": 900, "refreshToken": null }
+}

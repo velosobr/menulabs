@@ -1,0 +1,4 @@
+{
+  "summary": "App",
+  "value": { "email": "dono@example.com", "password": "example-password", "refreshTokenDelivery": "BODY" }
+}

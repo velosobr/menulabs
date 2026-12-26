@@ -1,0 +1,9 @@
+{
+  "summary": "Owner of one store",
+  "value": {
+    "id": "user-1",
+    "name": "Pessoa Exemplo",
+    "email": "dono@example.com",
+    "stores": [ { "id": "store-1", "name": "Açaí do Brunão", "role": "OWNER" } ]
+  }
+}

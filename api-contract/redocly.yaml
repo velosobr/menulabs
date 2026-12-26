@@ -1,0 +1,9 @@
+telemetry: 'off'
+apis:
+  client:
+    root: openapi.yaml
+extends: [recommended-strict]
+rules:
+  operation-4xx-response: off
+  no-invalid-media-type-examples: { severity: error, allowAdditionalProperties: false }
+  no-server-example.com: off

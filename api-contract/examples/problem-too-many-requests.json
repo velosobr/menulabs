@@ -1,0 +1,4 @@
+{
+  "summary": "Too many attempts",
+  "value": { "status": 429, "title": "Too Many Requests", "code": "TOO_MANY_REQUESTS" }
+}

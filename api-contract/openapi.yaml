@@ -1,0 +1,424 @@
+openapi: 3.1.1
+info:
+  title: MenuLabs client API
+  version: 0.1.0
+  license: { name: Apache-2.0, identifier: Apache-2.0 }
+  description: |
+    The API between the MenuLabs clients (storefront, web dashboard and dashboard app) and the BFF.
+
+    - **Money** is an integer in the minor unit of the store currency: `1500` is R$ 15,00.
+    - **Instants** are ISO 8601 in UTC. **Opening hours** are local times in the time zone of the store.
+    - **IDs** are opaque. Never parse, sort or build them, except where the client creates one.
+    - **Responses** always carry every field. `null` means "no value". A field that may be missing says so.
+    - **Requests** may omit a nullable field, which is the same as sending `null`.
+    - **Clients** must ignore unknown fields and must have a fallback for unknown enum values.
+    - **Personal data** never goes in a URL, except the tracking code, which must not be logged.
+    - **Errors** follow RFC 9457 and carry codes, never text for the user.
+    - **The app** sends `Client-Version: android/1.4.0` in every request, so an unsupported version gets 410.
+servers:
+  - { url: /api }
+security:
+  - { session: [] }
+tags:
+  - name: Session
+    description: Sign-up, sign-in and access recovery. The transport is confirmed in be-auth and bff-auth.
+  - { name: Account, description: The signed-in user. }
+
+paths:
+  /auth/registrations:
+    post:
+      operationId: registerUser
+      tags: [ Session ]
+      summary: Create an account and sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            examples: { owner: { $ref: 'examples/register-request.json' } }
+      responses:
+        '201':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+              examples: { cookie: { $ref: 'examples/session-cookie.json' } }
+        '409':
+          description: The e-mail cannot be used
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { emailUnavailable: { $ref: 'examples/problem-email-unavailable.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /auth/sessions:
+    post:
+      operationId: signIn
+      tags: [ Session ]
+      summary: Sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignInRequest' }
+            examples:
+              web: { $ref: 'examples/sign-in-request-web.json' }
+              app: { $ref: 'examples/sign-in-request-app.json' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+              examples:
+                cookie: { $ref: 'examples/session-cookie.json' }
+                body: { $ref: 'examples/session-body.json' }
+        '422': { $ref: '#/components/responses/InvalidCredentials' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [ Session ]
+      summary: Replace the access token and rotate the refresh token
+      description: The app sends the refresh token in the body. The web sends an empty object, and the cookie carries it.
+      security: []
+      requestBody: { $ref: '#/components/requestBodies/RefreshToken' }
+      responses:
+        '200':
+          description: A new session, delivered the same way as the previous one
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+              examples:
+                cookie: { $ref: 'examples/session-cookie.json' }
+                body: { $ref: 'examples/session-body.json' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /auth/sign-out:
+    post:
+      operationId: signOut
+      tags: [ Session ]
+      summary: End the session of this device
+      security: []
+      requestBody: { $ref: '#/components/requestBodies/RefreshToken' }
+      responses:
+        '204': { description: 'Ended, or already ended' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /auth/reauthentication:
+    post:
+      operationId: reauthenticate
+      tags: [ Session ]
+      summary: Confirm the password before a sensitive action
+      description: After a 403 with `REAUTHENTICATION_REQUIRED`, call this, keep the new access token and repeat the action.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReauthenticateRequest' }
+            examples: { password: { $ref: 'examples/reauthenticate-request.json' } }
+      responses:
+        '200':
+          description: An access token that sensitive actions accept for a few minutes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+              examples: { cookie: { $ref: 'examples/session-cookie.json' } }
+        '422': { $ref: '#/components/responses/InvalidCredentials' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /auth/password-reset-requests:
+    post:
+      operationId: requestPasswordReset
+      tags: [ Session ]
+      summary: Send an e-mail to recover the access
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PasswordResetEmailRequest' }
+            examples: { owner: { $ref: 'examples/password-reset-email-request.json' } }
+      responses:
+        '202': { description: 'Always the same answer, whether the account exists or not' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /auth/password-resets:
+    post:
+      operationId: resetPassword
+      tags: [ Session ]
+      summary: Set a new password with the token of the e-mail
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetPasswordRequest' }
+            examples: { token: { $ref: 'examples/reset-password-request.json' } }
+      responses:
+        '204': { description: Changed. Every session of the account ended }
+        '422':
+          description: The token is invalid, expired or already used
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { resetTokenInvalid: { $ref: 'examples/problem-reset-token-invalid.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /account:
+    get:
+      operationId: getAccount
+      tags: [ Account ]
+      summary: The signed-in user and their stores
+      responses:
+        '200':
+          description: The account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+              examples:
+                owner: { $ref: 'examples/account.json' }
+                withoutStore: { $ref: 'examples/account-without-store.json' }
+        default: { $ref: '#/components/responses/Failure' }
+    delete:
+      operationId: deleteAccount
+      tags: [ Account ]
+      summary: Delete the account and its stores
+      responses:
+        '204': { description: Deleted. Every session ended }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/OpenOrders' }
+        default: { $ref: '#/components/responses/Failure' }
+
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: The access token of `Session`. Its content and lifetime belong to be-auth.
+
+  requestBodies:
+    RefreshToken:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/RefreshTokenRequest' }
+          examples:
+            web: { $ref: 'examples/refresh-token-request-web.json' }
+            app: { $ref: 'examples/refresh-token-request-app.json' }
+
+  responses:
+    Forbidden:
+      description: The role does not allow it, or the password must be confirmed first
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples: { reauthentication: { $ref: 'examples/problem-reauthentication-required.json' } }
+    InvalidCredentials:
+      description: Wrong e-mail or password, without saying which
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples: { invalidCredentials: { $ref: 'examples/problem-invalid-credentials.json' } }
+    OpenOrders:
+      description: There are orders in progress
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples: { openOrders: { $ref: 'examples/problem-open-orders.json' } }
+    Failure:
+      description: |
+        Any other error. The common ones are not repeated in each operation: 400 for a malformed request, 401 for a
+        session that ended, 404 for what does not exist or belongs to another store, 410 for a retired app version,
+        429 with `Retry-After`, 500, and 503 with `Retry-After` when the backend does not answer.
+      headers:
+        Retry-After: { description: Seconds to wait. Only in 429 and 503, schema: { type: integer, minimum: 1 } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            validation: { $ref: 'examples/problem-validation.json' }
+            unauthorized: { $ref: 'examples/problem-unauthorized.json' }
+            notFound: { $ref: 'examples/problem-not-found.json' }
+            appUpdateRequired: { $ref: 'examples/problem-app-update-required.json' }
+            tooManyRequests: { $ref: 'examples/problem-too-many-requests.json' }
+            serviceUnavailable: { $ref: 'examples/problem-service-unavailable.json' }
+
+  schemas:
+    Id:
+      type: string
+      description: Opaque. The server creates UUIDs, and the examples use readable names.
+      pattern: '^[A-Za-z0-9_-]{1,64}$'
+    Email: { type: string, format: email, maxLength: 254 }
+    Password:
+      type: string
+      format: password
+      description: The strength rule belongs to be-auth.
+      minLength: 8
+      maxLength: 128
+    Problem:
+      type: object
+      description: RFC 9457, without `type`, `detail` and `instance`. Clients read `code` and own the text.
+      required: [ status, title, code ]
+      properties:
+        status: { type: integer }
+        title: { type: string, description: 'Standard name of the status, for people reading logs' }
+        code: { $ref: '#/components/schemas/ProblemCode' }
+        errors:
+          type: array
+          description: Absent when `code` says everything
+          items: { $ref: '#/components/schemas/ProblemError' }
+    ProblemError:
+      type: object
+      required: [ code ]
+      properties:
+        code: { $ref: '#/components/schemas/ErrorCode' }
+        path:
+          type: string
+          description: 'Field of the request, such as `items[0].options.toppings.kiwi`. Absent when no field is to blame'
+        params:
+          type: object
+          description: Numbers for the message, such as `min` and `actual`. Absent when empty
+          additionalProperties: { type: integer }
+    ProblemCode:
+      type: string
+      description: |
+        | Status | Codes |
+        |---|---|
+        | 400 | `BAD_REQUEST` (unreadable), `VALIDATION_FAILED` (with `errors`) |
+        | 401 | `UNAUTHORIZED` |
+        | 403 | `FORBIDDEN`, `REAUTHENTICATION_REQUIRED` |
+        | 404, 405, 406 | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `NOT_ACCEPTABLE` |
+        | 409 | `ORDER_CONFLICT` (with `errors`), `REQUEST_IN_PROGRESS`, `EDIT_CONFLICT`, `SLUG_UNAVAILABLE`, `EMAIL_UNAVAILABLE`, `CATEGORY_NOT_EMPTY`, `OPEN_ORDERS` |
+        | 410 | `CURSOR_EXPIRED`, `APP_UPDATE_REQUIRED` |
+        | 413, 415 | `CONTENT_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE` |
+        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED` |
+        | 429 | `TOO_MANY_REQUESTS` |
+        | 500, 503 | `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE` |
+      enum:
+        - BAD_REQUEST
+        - VALIDATION_FAILED
+        - UNAUTHORIZED
+        - FORBIDDEN
+        - REAUTHENTICATION_REQUIRED
+        - NOT_FOUND
+        - METHOD_NOT_ALLOWED
+        - NOT_ACCEPTABLE
+        - ORDER_CONFLICT
+        - REQUEST_IN_PROGRESS
+        - EDIT_CONFLICT
+        - SLUG_UNAVAILABLE
+        - EMAIL_UNAVAILABLE
+        - CATEGORY_NOT_EMPTY
+        - OPEN_ORDERS
+        - CURSOR_EXPIRED
+        - APP_UPDATE_REQUIRED
+        - CONTENT_TOO_LARGE
+        - UNSUPPORTED_MEDIA_TYPE
+        - RULE_VIOLATION
+        - IDEMPOTENCY_KEY_REUSED
+        - INVALID_CREDENTIALS
+        - RESET_TOKEN_INVALID
+        - IMAGE_INVALID
+        - IMAGE_LIMIT_REACHED
+        - TOO_MANY_REQUESTS
+        - INTERNAL_ERROR
+        - SERVICE_UNAVAILABLE
+    ErrorCode:
+      type: string
+      description: '`INVALID_FIELD` is about format. The others are the domain rules'
+      enum:
+        - INVALID_FIELD
+        - STORE_CLOSED
+        - STORE_PAUSED
+        - FULFILLMENT_NOT_AVAILABLE
+        - NEIGHBORHOOD_NOT_SERVED
+        - BELOW_MINIMUM_ORDER
+        - EMPTY_ORDER
+        - TOO_MANY_ITEMS
+        - INVALID_QUANTITY
+        - INVALID_SUBTOTAL
+        - PRODUCT_UNAVAILABLE
+        - VARIANT_REQUIRED
+        - VARIANT_UNAVAILABLE
+        - OPTION_UNAVAILABLE
+        - OPTION_NOT_REPEATABLE
+        - GROUP_BELOW_MIN
+        - GROUP_ABOVE_MAX
+        - TOTAL_CHANGED
+        - PAYMENT_METHOD_NOT_AVAILABLE
+        - CHANGE_BELOW_TOTAL
+        - CHANGE_NOT_APPLICABLE
+        - BRAND_COLOR_INVALID
+        - INVALID_ORDER_TRANSITION
+        - INVALID_PAYMENT_TRANSITION
+        - PAYMENT_NOT_CONFIRMED
+        - REASON_REQUIRED
+
+    RefreshTokenDelivery:
+      type: string
+      description: '`COOKIE` is for browsers, in an HttpOnly cookie. `BODY` is for the app, which has secure storage'
+      enum: [ COOKIE, BODY ]
+    RegisterRequest:
+      type: object
+      required: [ name, email, password, refreshTokenDelivery ]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        email: { $ref: '#/components/schemas/Email' }
+        password: { $ref: '#/components/schemas/Password' }
+        refreshTokenDelivery: { $ref: '#/components/schemas/RefreshTokenDelivery' }
+    SignInRequest:
+      type: object
+      required: [ email, password, refreshTokenDelivery ]
+      properties:
+        email: { $ref: '#/components/schemas/Email' }
+        password: { type: string, format: password, maxLength: 128 }
+        refreshTokenDelivery: { $ref: '#/components/schemas/RefreshTokenDelivery' }
+    ReauthenticateRequest:
+      type: object
+      required: [ password ]
+      properties: { password: { type: string, format: password, maxLength: 128 } }
+    RefreshTokenRequest:
+      type: object
+      properties:
+        refreshToken: { type: [ string, 'null' ], description: Only when the session was delivered with `BODY` }
+    Session:
+      type: object
+      required: [ accessToken, expiresInSeconds, refreshToken ]
+      properties:
+        accessToken: { type: string, description: Opaque to the client }
+        expiresInSeconds: { type: integer, minimum: 1 }
+        refreshToken:
+          type: [ string, 'null' ]
+          description: '`null` when it is in the cookie, or when it did not change'
+    PasswordResetEmailRequest:
+      type: object
+      required: [ email ]
+      properties: { email: { $ref: '#/components/schemas/Email' } }
+    ResetPasswordRequest:
+      type: object
+      required: [ token, newPassword ]
+      properties:
+        token: { type: string, maxLength: 200 }
+        newPassword: { $ref: '#/components/schemas/Password' }
+    Account:
+      type: object
+      required: [ id, name, email, stores ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        email: { $ref: '#/components/schemas/Email' }
+        stores:
+          type: array
+          description: Empty until the first store is created
+          items: { $ref: '#/components/schemas/AccountStore' }
+    AccountStore:
+      type: object
+      required: [ id, name, role ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        role: { type: string, enum: [ OWNER ] }

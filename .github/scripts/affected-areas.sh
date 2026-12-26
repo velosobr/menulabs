@@ -13,13 +13,13 @@ add() {
 affected_by() {
   case $1 in
     build-logic/* | gradle/* | gradle.properties | gradlew | gradlew.bat | build.gradle.kts | settings.gradle.kts)
-      add build-logic backend bff app shared api-contract ;;
+      add build-logic backend bff app shared ;;
     backend/*) add backend ;;
     bff/*) add bff ;;
     app/*) add app ;;
     shared/*) add shared backend bff app ;;
     api-contract/*) add api-contract backend bff app storefront web ;;
-    domain-examples/*) add shared backend bff app storefront web ;;
+    domain-examples/*) add shared backend bff app api-contract storefront web ;;
     design/*) add design bff app storefront web ;;
     storefront/*) add storefront bff ;;
     web/*) add web ;;

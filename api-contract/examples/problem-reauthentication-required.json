@@ -1,0 +1,4 @@
+{
+  "summary": "The password must be confirmed",
+  "value": { "status": 403, "title": "Forbidden", "code": "REAUTHENTICATION_REQUIRED" }
+}

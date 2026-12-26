@@ -1,0 +1,12 @@
+{
+  "summary": "Two invalid fields",
+  "value": {
+    "status": 400,
+    "title": "Bad Request",
+    "code": "VALIDATION_FAILED",
+    "errors": [
+      { "code": "INVALID_FIELD", "path": "customer.phone" },
+      { "code": "INVALID_FIELD", "path": "address.street" }
+    ]
+  }
+}

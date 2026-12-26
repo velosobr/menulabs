@@ -1,0 +1,4 @@
+{
+  "summary": "The backend does not answer",
+  "value": { "status": 503, "title": "Service Unavailable", "code": "SERVICE_UNAVAILABLE" }
+}

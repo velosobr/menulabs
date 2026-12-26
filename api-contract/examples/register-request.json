@@ -1,0 +1,9 @@
+{
+  "summary": "New store owner in the browser",
+  "value": {
+    "name": "Pessoa Exemplo",
+    "email": "dono@example.com",
+    "password": "example-password",
+    "refreshTokenDelivery": "COOKIE"
+  }
+}

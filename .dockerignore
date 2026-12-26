@@ -1,0 +1,13 @@
+.git
+.gradle
+.kotlin
+**/.gradle
+**/.kotlin
+**/build
+**/node_modules
+.agents
+.claude
+.github
+.idea
+docs
+openspec

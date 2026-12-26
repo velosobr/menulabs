@@ -23,10 +23,10 @@
 
 ## 4. Imagem e CI
 
-- [ ] 4.1 Criar a imagem e o perfil `full`; verificar em um clone novo que um comando sobe tudo sem Java na máquina
+- [x] 4.1 Criar a imagem e o perfil `full`; verificar em um clone novo que um comando sobe tudo sem Java na máquina
 - [ ] 4.2 Subir o perfil `full` no CI; verificar que o log mostra a prontidão e a migração e que um endereço errado do banco faz o comando falhar
-- [ ] 4.3 Acrescentar Kotlin ao CodeQL e a imagem ao Dependabot; verificar a sintaxe e registrar a validação pendente até o repositório ser público
-- [ ] 4.4 Atualizar `README.md` e `CONTRIBUTING.md`; verificar rodando os comandos como estão escritos
+- [ ] 4.3 Acrescentar Kotlin ao CodeQL e a imagem ao Dependabot; verificar que a análise de Kotlin roda no PR
+- [x] 4.4 Atualizar `README.md` e `CONTRIBUTING.md`; verificar rodando os comandos como estão escritos
 
 ## 5. Entrega
 

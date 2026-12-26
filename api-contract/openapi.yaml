@@ -20,11 +20,113 @@ servers:
 security:
   - { session: [] }
 tags:
+  - { name: Storefront, description: 'Public. Used by customers, without an account.' }
   - name: Session
     description: Sign-up, sign-in and access recovery. The transport is confirmed in be-auth and bff-auth.
   - { name: Account, description: The signed-in user. }
 
 paths:
+  /storefront/stores/{slug}:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    get:
+      operationId: getStorefront
+      tags: [ Storefront ]
+      summary: Everything the storefront needs to show and price the menu
+      security: []
+      responses:
+        '200':
+          description: The store and its menu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Storefront' }
+              examples:
+                open: { $ref: 'examples/storefront-open.json' }
+                paused: { $ref: 'examples/storefront-paused.json' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /storefront/stores/{slug}/orders:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    post:
+      operationId: placeOrder
+      tags: [ Storefront ]
+      summary: Place an order
+      description: |
+        The server recalculates every price. Repeat with the same `Idempotency-Key` after a network failure or a 5xx.
+        A rejected order does not consume the key.
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaceOrderRequest' }
+            examples:
+              delivery: { $ref: 'examples/place-order-request-delivery.json' }
+              pickup: { $ref: 'examples/place-order-request-pickup.json' }
+      responses:
+        '201':
+          description: The order was saved, now or by an earlier request with the same key
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackedOrder' }
+              examples: { pix: { $ref: 'examples/tracked-order-pix.json' } }
+        '409':
+          description: Another request with the same key is still running
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { inProgress: { $ref: 'examples/problem-request-in-progress.json' } }
+        '422':
+          description: The order breaks a rule, or the key was used with a different body
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples:
+                totalChanged: { $ref: 'examples/problem-total-changed.json' }
+                itemsUnavailable: { $ref: 'examples/problem-items-unavailable.json' }
+                storeClosed: { $ref: 'examples/problem-store-closed.json' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /storefront/orders/{trackingCode}:
+    parameters:
+      - { $ref: '#/components/parameters/TrackingCode' }
+    get:
+      operationId: getTrackedOrder
+      tags: [ Storefront ]
+      summary: Follow an order without an account
+      security: []
+      responses:
+        '200':
+          description: The order as the customer may see it, without name, phone or address
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackedOrder' }
+              examples:
+                pix: { $ref: 'examples/tracked-order-pix.json' }
+                outForDelivery: { $ref: 'examples/tracked-order-out-for-delivery.json' }
+                rejected: { $ref: 'examples/tracked-order-rejected.json' }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /storefront/stores/{slug}/events:
+    parameters:
+      - { $ref: '#/components/parameters/Slug' }
+    post:
+      operationId: recordStorefrontEvents
+      tags: [ Storefront ]
+      summary: Record anonymous funnel events
+      description: Unknown event names are ignored. The list of names is closed in be-metrics.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StorefrontEventsRequest' }
+            examples: { visit: { $ref: 'examples/storefront-events-request.json' } }
+      responses: { '204': { description: Accepted }, default: { $ref: '#/components/responses/Failure' } }
+
   /auth/registrations:
     post:
       operationId: registerUser
@@ -200,6 +302,29 @@ components:
       scheme: bearer
       description: The access token of `Session`. Its content and lifetime belong to be-auth.
 
+  parameters:
+    Slug:
+      name: slug
+      in: path
+      required: true
+      description: The address of the store
+      schema: { $ref: '#/components/schemas/Slug' }
+      example: acai-do-brunao
+    TrackingCode:
+      name: trackingCode
+      in: path
+      required: true
+      description: Random, with at least 128 bits. Whoever has it can see the order
+      schema: { $ref: '#/components/schemas/TrackingCode' }
+      example: V7k2mQ9xT4bN8wR1cY6zLA
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: A random UUID, created when the form opens and kept until the order is saved
+      schema: { type: string, format: uuid }
+      example: 0b9f6f0e-6d0c-4a53-9a55-3f1f1f0c7a11
+
   requestBodies:
     RefreshToken:
       required: true
@@ -252,6 +377,21 @@ components:
       type: string
       description: Opaque. The server creates UUIDs, and the examples use readable names.
       pattern: '^[A-Za-z0-9_-]{1,64}$'
+    Slug:
+      type: string
+      description: Address of the store in the public link
+      minLength: 3
+      maxLength: 40
+      pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    TrackingCode: { type: string, pattern: '^[A-Za-z0-9_-]{22,64}$' }
+    Money: { type: integer, description: Minor unit of the store currency, minimum: 0 }
+    Price:
+      type: integer
+      description: A price or fee, in the minor unit of the store currency
+      minimum: 0
+      maximum: 9999999
+    Color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    Phone: { type: string, description: 'E.164, with the country code', pattern: '^\+[1-9][0-9]{7,14}$' }
     Email: { type: string, format: email, maxLength: 254 }
     Password:
       type: string
@@ -259,6 +399,31 @@ components:
       description: The strength rule belongs to be-auth.
       minLength: 8
       maxLength: 128
+    LocalTime:
+      type: string
+      description: Hours and minutes in the time zone of the store
+      pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+
+    FulfillmentType: { type: string, enum: [ DELIVERY, PICKUP ] }
+    PaymentMethod: { type: string, enum: [ PIX, CASH, CARD ] }
+    PaymentStatus: { type: string, enum: [ PENDING, CONFIRMED, REFUNDED ] }
+    OrderStatus:
+      type: string
+      enum: [ RECEIVED, ACCEPTED, PREPARING, READY, OUT_FOR_DELIVERY, COMPLETED, REJECTED, CANCELLED ]
+    CancellationReason:
+      type: string
+      description: '`OTHER` requires a text'
+      enum: [ CUSTOMER_REQUEST, ITEM_UNAVAILABLE, STORE_OVERLOADED, OUT_OF_DELIVERY_AREA, NOT_PAID, OTHER ]
+    AssemblyTemplate: { type: string, description: The animated drawing of a product, enum: [ ACAI_CUP ] }
+    AssemblyRole:
+      type: string
+      description: |
+        What the choices of the group draw. `BASE` changes the color of the base and `TOPPINGS` adds shapes.
+        `null` draws nothing.
+      enum: [ BASE, TOPPINGS ]
+    OptionShape: { type: string, enum: [ POWDER, GRAIN, SLICE, BALL, SAUCE ] }
+    DayOfWeek: { type: string, enum: [ MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY ] }
+
     Problem:
       type: object
       description: RFC 9457, without `type`, `detail` and `instance`. Clients read `code` and own the text.
@@ -357,6 +522,373 @@ components:
         - INVALID_PAYMENT_TRANSITION
         - PAYMENT_NOT_CONFIRMED
         - REASON_REQUIRED
+
+    Image:
+      type: object
+      required: [ id, sources ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        sources:
+          type: array
+          description: The same image in one or more widths, from the smallest to the largest
+          minItems: 1
+          items: { $ref: '#/components/schemas/ImageSource' }
+    ImageSource:
+      type: object
+      required: [ url, width, height ]
+      properties: { url: { type: string, format: uri }, width: { type: integer }, height: { type: integer } }
+
+    StoreAddress:
+      type: object
+      description: Where customers pick up. The city also completes the delivery address on the map
+      required: [ street, number, neighborhood, city, state ]
+      properties:
+        street: { type: string, minLength: 1, maxLength: 120 }
+        number: { type: string, minLength: 1, maxLength: 20 }
+        neighborhood: { type: string, minLength: 1, maxLength: 80 }
+        city: { type: string, minLength: 1, maxLength: 80 }
+        state: { type: string, minLength: 1, maxLength: 40 }
+    OpeningHours:
+      type: object
+      description: The start is included and the end is not. An end up to the start is on the next day
+      required: [ day, opens, closes ]
+      properties:
+        day: { $ref: '#/components/schemas/DayOfWeek' }
+        opens: { $ref: '#/components/schemas/LocalTime' }
+        closes: { $ref: '#/components/schemas/LocalTime' }
+    DeliverySettings:
+      oneOf:
+        - { $ref: '#/components/schemas/FixedDelivery' }
+        - { $ref: '#/components/schemas/NeighborhoodDelivery' }
+      discriminator:
+        propertyName: mode
+        mapping:
+          FIXED: '#/components/schemas/FixedDelivery'
+          BY_NEIGHBORHOOD: '#/components/schemas/NeighborhoodDelivery'
+    FixedDelivery:
+      type: object
+      required: [ mode, fee ]
+      properties: { mode: { type: string, const: FIXED }, fee: { $ref: '#/components/schemas/Price' } }
+    NeighborhoodDelivery:
+      type: object
+      required: [ mode, areas ]
+      properties:
+        mode: { type: string, const: BY_NEIGHBORHOOD }
+        areas: { type: array, minItems: 1, maxItems: 200, items: { $ref: '#/components/schemas/DeliveryArea' } }
+    DeliveryArea:
+      type: object
+      required: [ id, name, fee ]
+      properties:
+        id: { description: Created by the dashboard for a new area, $ref: '#/components/schemas/Id' }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        fee: { $ref: '#/components/schemas/Price' }
+    FulfillmentSettings:
+      type: object
+      required: [ delivery, pickupEnabled, minimumOrder, address ]
+      properties:
+        delivery:
+          description: '`null` when the store does not deliver'
+          anyOf:
+            - { $ref: '#/components/schemas/DeliverySettings' }
+            - { type: 'null' }
+        pickupEnabled: { type: boolean }
+        minimumOrder: { $ref: '#/components/schemas/Price' }
+        address:
+          description: Required when pickup is enabled
+          anyOf:
+            - { $ref: '#/components/schemas/StoreAddress' }
+            - { type: 'null' }
+
+    Storefront:
+      type: object
+      required: [ store, availability, hours, fulfillment, paymentMethods, assemblyAnimationEnabled, menu ]
+      properties:
+        store: { $ref: '#/components/schemas/PublicStore' }
+        availability: { $ref: '#/components/schemas/StoreAvailability' }
+        hours: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
+        fulfillment: { $ref: '#/components/schemas/FulfillmentSettings' }
+        paymentMethods: { type: array, items: { $ref: '#/components/schemas/PaymentMethod' } }
+        assemblyAnimationEnabled:
+          type: boolean
+          description: When false, every product uses the simple assembly, with the same options and prices
+        menu: { $ref: '#/components/schemas/Menu' }
+    PublicStore:
+      type: object
+      required: [ name, slug, url, currency, timeZone, brandColor, logo, whatsappPhone ]
+      properties:
+        name: { type: string }
+        slug: { $ref: '#/components/schemas/Slug' }
+        url: { type: string, format: uri, description: The public link. Clients never build it }
+        currency: { type: string, description: ISO 4217, pattern: '^[A-Z]{3}$' }
+        timeZone: { type: string, description: IANA name }
+        brandColor:
+          description: '`null` uses the default color'
+          anyOf:
+            - { $ref: '#/components/schemas/Color' }
+            - { type: 'null' }
+        logo:
+          description: '`null` uses the monogram'
+          anyOf:
+            - { $ref: '#/components/schemas/Image' }
+            - { type: 'null' }
+        whatsappPhone: { anyOf: [ { $ref: '#/components/schemas/Phone' }, { type: 'null' } ] }
+    StoreAvailability:
+      type: object
+      required: [ open, reason, nextOpening ]
+      properties:
+        open: { type: boolean }
+        reason: { type: [ string, 'null' ], enum: [ STORE_CLOSED, STORE_PAUSED, null ] }
+        nextOpening:
+          type: [ string, 'null' ]
+          format: date-time
+          description: '`null` when open, paused or without hours'
+
+    Menu:
+      type: object
+      required: [ categories ]
+      properties: { categories: { type: array, items: { $ref: '#/components/schemas/Category' } } }
+    Category:
+      type: object
+      required: [ id, name, products ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        products: { type: array, items: { $ref: '#/components/schemas/Product' } }
+    Product:
+      type: object
+      description: Has either `price` or `variants`
+      required: [ id, version, name, description, allergens, image, assemblyTemplate, available, price, variants, groups ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        version: { $ref: '#/components/schemas/Version' }
+        name: { type: string }
+        description: { type: [ string, 'null' ] }
+        allergens: { type: [ string, 'null' ] }
+        image: { anyOf: [ { $ref: '#/components/schemas/Image' }, { type: 'null' } ] }
+        assemblyTemplate:
+          description: '`null` always uses the simple assembly'
+          anyOf:
+            - { $ref: '#/components/schemas/AssemblyTemplate' }
+            - { type: 'null' }
+        available: { type: boolean }
+        price: { anyOf: [ { $ref: '#/components/schemas/Price' }, { type: 'null' } ] }
+        variants:
+          type: array
+          description: From the smallest to the largest. The position sets the size of the drawing
+          items: { $ref: '#/components/schemas/ProductVariant' }
+        groups: { type: array, items: { $ref: '#/components/schemas/OptionGroup' } }
+    Version: { type: integer, description: Grows with every change, minimum: 1 }
+    ProductVariant:
+      type: object
+      required: [ id, name, price, available, groupOverrides ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        price: { $ref: '#/components/schemas/Price' }
+        available: { type: boolean }
+        groupOverrides: { $ref: '#/components/schemas/GroupOverrides' }
+    GroupOverrides:
+      type: object
+      description: By group ID. Each entry has only the limits that this variant changes
+      additionalProperties: { $ref: '#/components/schemas/GroupOverride' }
+    GroupOverride:
+      type: object
+      properties:
+        min: { $ref: '#/components/schemas/GroupMinimum' }
+        max: { $ref: '#/components/schemas/GroupMaximum' }
+        includedQuantity: { $ref: '#/components/schemas/GroupMinimum' }
+    GroupMinimum: { type: integer, minimum: 0, maximum: 30 }
+    GroupMaximum: { type: integer, minimum: 1, maximum: 30 }
+    OptionGroup:
+      type: object
+      required: [ id, name, min, max, includedQuantity, allowRepeat, assemblyRole, options ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        min: { $ref: '#/components/schemas/GroupMinimum' }
+        max: { $ref: '#/components/schemas/GroupMaximum' }
+        includedQuantity: { $ref: '#/components/schemas/GroupMinimum' }
+        allowRepeat: { type: boolean }
+        assemblyRole: { anyOf: [ { $ref: '#/components/schemas/AssemblyRole' }, { type: 'null' } ] }
+        options: { type: array, items: { $ref: '#/components/schemas/Option' } }
+    Option:
+      type: object
+      required: [ id, name, price, available, drawing ]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        price: { $ref: '#/components/schemas/Price' }
+        available: { type: boolean }
+        drawing:
+          description: '`null` uses a neutral ball'
+          anyOf:
+            - { $ref: '#/components/schemas/OptionDrawing' }
+            - { type: 'null' }
+    OptionDrawing:
+      type: object
+      required: [ shape, color ]
+      properties:
+        shape: { description: Ignored in a `BASE` group, $ref: '#/components/schemas/OptionShape' }
+        color: { $ref: '#/components/schemas/Color' }
+
+    PlaceOrderRequest:
+      type: object
+      required: [ items, fulfillment, payment, expectedTotal, customer ]
+      properties:
+        items: { $ref: '#/components/schemas/OrderRequestItems' }
+        fulfillment: { $ref: '#/components/schemas/FulfillmentType' }
+        neighborhoodId: { $ref: '#/components/schemas/NeighborhoodId' }
+        address: { $ref: '#/components/schemas/OrderAddress' }
+        payment: { $ref: '#/components/schemas/PaymentRequest' }
+        expectedTotal: { $ref: '#/components/schemas/ExpectedTotal' }
+        customer: { $ref: '#/components/schemas/Customer' }
+    OrderRequestItems:
+      type: array
+      description: From 1 to 50 lines. Outside that, the answer is 422 with `EMPTY_ORDER` or `TOO_MANY_ITEMS`
+      items: { $ref: '#/components/schemas/OrderRequestItem' }
+    OrderRequestItem:
+      type: object
+      required: [ productId, options, quantity ]
+      properties:
+        productId: { $ref: '#/components/schemas/Id' }
+        variantId:
+          description: Required when the product has variants
+          anyOf:
+            - { $ref: '#/components/schemas/Id' }
+            - { type: 'null' }
+        options: { type: array, items: { $ref: '#/components/schemas/SelectedOption' } }
+        quantity:
+          type: integer
+          description: From 1 to 50. Outside that, the answer is 422 with `INVALID_QUANTITY`
+        note: { type: [ string, 'null' ], maxLength: 200 }
+    SelectedOption:
+      type: object
+      required: [ groupId, optionId, quantity ]
+      properties:
+        groupId: { $ref: '#/components/schemas/Id' }
+        optionId: { $ref: '#/components/schemas/Id' }
+        quantity: { type: integer }
+    NeighborhoodId:
+      description: Required for delivery in a store that charges by neighborhood
+      anyOf:
+        - { $ref: '#/components/schemas/Id' }
+        - { type: 'null' }
+    OrderAddress:
+      description: Required for delivery
+      anyOf:
+        - { $ref: '#/components/schemas/DeliveryAddress' }
+        - { type: 'null' }
+    DeliveryAddress:
+      type: object
+      required: [ street, number ]
+      properties:
+        street: { type: string, minLength: 1, maxLength: 120 }
+        number: { type: string, description: 'Text, to accept "s/n"', minLength: 1, maxLength: 20 }
+        complement: { type: [ string, 'null' ], maxLength: 80 }
+        neighborhood:
+          type: [ string, 'null' ]
+          description: Typed by the customer when the fee is fixed. Otherwise, the server copies the name of the area
+          maxLength: 80
+        reference: { type: [ string, 'null' ], maxLength: 200 }
+    PaymentRequest:
+      type: object
+      required: [ method ]
+      properties:
+        method: { $ref: '#/components/schemas/PaymentMethod' }
+        changeFor:
+          description: Cash only. The note the customer will pay with
+          anyOf:
+            - { $ref: '#/components/schemas/Money' }
+            - { type: 'null' }
+    ExpectedTotal:
+      description: The total on the screen. Only compared, never used in the calculation
+      $ref: '#/components/schemas/Money'
+    Customer:
+      type: object
+      required: [ name, phone ]
+      properties:
+        name: { $ref: '#/components/schemas/CustomerName' }
+        phone: { $ref: '#/components/schemas/Phone' }
+    CustomerName: { type: string, minLength: 1, maxLength: 80 }
+
+    TrackedOrder:
+      type: object
+      required: [ trackingCode, trackingUrl, number, status, cancellationReason, fulfillment, placedAt, items, subtotal, deliveryFee, total, payment, store ]
+      properties:
+        trackingCode: { $ref: '#/components/schemas/TrackingCode' }
+        trackingUrl: { type: string, format: uri }
+        number: { type: integer, description: Short number of the order in the store }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        cancellationReason:
+          description: Set when rejected or cancelled. The text written by the store is not shown
+          anyOf:
+            - { $ref: '#/components/schemas/CancellationReason' }
+            - { type: 'null' }
+        fulfillment: { $ref: '#/components/schemas/FulfillmentType' }
+        placedAt: { type: string, format: date-time }
+        items: { type: array, items: { $ref: '#/components/schemas/OrderItem' } }
+        subtotal: { $ref: '#/components/schemas/Money' }
+        deliveryFee: { $ref: '#/components/schemas/Money' }
+        total: { $ref: '#/components/schemas/Money' }
+        payment: { $ref: '#/components/schemas/TrackedPayment' }
+        store: { $ref: '#/components/schemas/PublicStore' }
+    TrackedPayment:
+      type: object
+      required: [ method, status, changeFor, pixCopyPaste ]
+      properties:
+        method: { $ref: '#/components/schemas/PaymentMethod' }
+        status: { $ref: '#/components/schemas/PaymentStatus' }
+        changeFor: { anyOf: [ { $ref: '#/components/schemas/Money' }, { type: 'null' } ] }
+        pixCopyPaste:
+          type: [ string, 'null' ]
+          description: The code to pay, also used to draw the QR code. `null` when there is no Pix to pay
+    OrderItem:
+      type: object
+      description: A copy of names and prices at the moment of the purchase
+      required: [ productName, variantName, quantity, unitPrice, total, note, groups ]
+      properties:
+        productName: { type: string }
+        variantName: { type: [ string, 'null' ] }
+        quantity: { type: integer }
+        unitPrice: { $ref: '#/components/schemas/Money' }
+        total: { $ref: '#/components/schemas/Money' }
+        note: { type: [ string, 'null' ] }
+        groups:
+          type: array
+          description: Only the groups with a choice
+          items: { $ref: '#/components/schemas/OrderItemGroup' }
+    OrderItemGroup:
+      type: object
+      required: [ name, includedQuantity, charge, options ]
+      properties:
+        name: { type: string }
+        includedQuantity: { type: integer, description: Units that came free }
+        charge: { $ref: '#/components/schemas/Money' }
+        options: { type: array, items: { $ref: '#/components/schemas/OrderItemOption' } }
+    OrderItemOption:
+      type: object
+      required: [ name, quantity, price ]
+      properties:
+        name: { type: string }
+        quantity: { type: integer }
+        price: { $ref: '#/components/schemas/Price' }
+
+    StorefrontEventsRequest:
+      type: object
+      required: [ visitId, events ]
+      properties:
+        visitId:
+          type: string
+          format: uuid
+          description: Random, for one visit. Never linked to a person or an order
+        events: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/StorefrontEvent' } }
+    StorefrontEvent:
+      type: object
+      required: [ name, at ]
+      properties:
+        name: { type: string, maxLength: 40 }
+        at: { type: string, format: date-time }
+        animated: { type: [ boolean, 'null' ], description: Whether the animated assembly was on screen }
 
     RefreshTokenDelivery:
       type: string

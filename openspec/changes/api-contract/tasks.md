@@ -11,8 +11,8 @@
 
 ## 2. Loja pública e pedido
 
-- [ ] 2.1 Descrever as operações do site; verificar que o cardápio e os totais batem com `domain-examples/`
-- [ ] 2.2 Acrescentar WhatsApp e endereço da loja às regras de domínio
+- [x] 2.1 Descrever as operações do site; verificar que o cardápio e os totais batem com `domain-examples/`
+- [x] 2.2 Acrescentar WhatsApp e endereço da loja às regras de domínio
 
 ## 3. Operação
 

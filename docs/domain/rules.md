@@ -152,6 +152,11 @@ Cancelar não muda o pagamento. Um pedido recusado ou cancelado com pagamento `C
 | Subtotal | maior que 0 |
 | Observação do item | até 200 caracteres |
 
+## Contato e endereço da loja
+
+- **WhatsApp:** opcional, no formato internacional. Sem ele, o site não mostra a conversa.
+- **Endereço:** obrigatório para oferecer retirada. O cliente o vê no site.
+
 ## Marca da loja
 
 A loja informa um nome, uma cor em `#RRGGBB` e, se tiver, um logo. Sem cor, vale `#17202A`.

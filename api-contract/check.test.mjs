@@ -4,6 +4,8 @@ import { test } from 'node:test'
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url)))
 const domainFolder = '../domain-examples/'
+const domain = name => read(`${domainFolder}${name}.json`)
+const example = name => read(`examples/${name}.json`).value
 const contract = read('dist/openapi.json')
 
 const errorCodesIn = value => {
@@ -19,3 +21,38 @@ test('every domain error has a code in the contract', () => {
   assert.ok(used.length > 0)
   assert.deepEqual(used.filter(code => !known.includes(code)), [])
 })
+
+const withoutPresentation = ({ id, name, available, price, variants, groups }) => ({
+  id,
+  name,
+  available,
+  ...(price === null ? { variants } : { price }),
+  groups: groups.map(({ assemblyRole, options, ...group }) => ({
+    ...group,
+    options: options.map(({ drawing, ...option }) => option),
+  })),
+})
+const byId = (a, b) => a.id.localeCompare(b.id)
+
+const menus = { 'storefront-open': storefront => storefront.menu }
+for (const [name, menuOf] of Object.entries(menus)) {
+  test(`the menu of ${name} is the catalog of the domain examples`, () => {
+    const products = menuOf(example(name)).categories.flatMap(category => category.products)
+    assert.deepEqual(products.map(withoutPresentation).sort(byId), domain('catalog').products.sort(byId))
+  })
+}
+
+const orders = [
+  ['delivery-with-fixed-fee', 'place-order-request-delivery', 'tracked-order-pix'],
+]
+for (const [id, requestName, responseName] of orders) {
+  test(`${requestName} and ${responseName} follow the case ${id}`, () => {
+    const { input, expected } = domain('order-total').cases.find(entry => entry.id === id)
+    const request = example(requestName)
+    const response = example(responseName)
+    assert.deepEqual(request.items, input.items)
+    assert.equal(request.expectedTotal, expected.total)
+    assert.deepEqual(response.items.map(({ unitPrice, total }) => ({ unitPrice, total })), expected.items)
+    for (const field of ['subtotal', 'deliveryFee', 'total']) assert.equal(response[field], expected[field])
+  })
+}

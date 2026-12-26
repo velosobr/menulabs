@@ -16,4 +16,4 @@
 
 ## 3. Entrega
 
-- [ ] 3.1 Produzir o entregável: página com as três direções comparadas e a escolhida aplicada ao site do Açaí do Brunão e ao painel, com prints no PR; verificar que o CI passou
+- [x] 3.1 Produzir o entregável: página com as três direções comparadas e a escolhida aplicada ao site do Açaí do Brunão e ao painel, com prints no PR; verificar que o CI passou

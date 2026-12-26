@@ -12,13 +12,13 @@
 
 ## 2. PR 2: build e ambiente local
 
-- [ ] 2.1 Escolher as versões estáveis de Gradle, Kotlin e Postgres e conferir na documentação oficial se são compatíveis entre si e com Java 25 e se o CodeQL suporta o Kotlin escolhido; verificar que as fontes estão na descrição do PR
-- [ ] 2.2 Criar wrapper, `settings.gradle.kts`, `gradle.properties` e `gradle/libs.versions.toml`; verificar que `./gradlew build` passa e que a segunda execução reutiliza o configuration cache
-- [ ] 2.3 Criar em `build-logic` o plugin `menulabs.kotlin.jvm`, com teste em TestKit escrito antes; verificar que um projeto de exemplo compila e roda um teste com Java 25
-- [ ] 2.4 Criar o settings plugin de fronteiras, com testes em TestKit escritos antes para cada cenário de `module-boundaries`; verificar que todos passam, com configuration cache ligado
-- [ ] 2.5 Criar `compose.yaml` com o Postgres; verificar que `docker compose up --wait` termina com sucesso em um clone novo, que a porta pode ser trocada, que ela só escuta em `127.0.0.1` e que os dados sobrevivem a um reinício
-- [ ] 2.6 Registrar o ADR 0005, sobre o build Gradle único, em `docs/decisions/` e no índice; verificar que ele traz alternativas, consequências e critérios de revisão
-- [ ] 2.7 Documentar no README o ambiente local, a troca de porta, a limpeza dos dados e o build; verificar rodando cada comando como está escrito
+- [x] 2.1 Escolher as versões estáveis de Gradle, Kotlin e Postgres e conferir na documentação oficial se são compatíveis entre si e com Java 25 e se o CodeQL suporta o Kotlin escolhido; verificar que as fontes estão na descrição do PR
+- [x] 2.2 Criar wrapper, `settings.gradle.kts`, `gradle.properties` e `gradle/libs.versions.toml`; verificar que `./gradlew build` passa e que a segunda execução reutiliza o configuration cache
+- [x] 2.3 Criar em `build-logic` o plugin `menulabs.kotlin.jvm`, com teste em TestKit escrito antes; verificar que um projeto de exemplo compila e roda um teste com Java 25
+- [x] 2.4 Criar o settings plugin de fronteiras, com testes em TestKit escritos antes para cada cenário de `module-boundaries`; verificar que todos passam, com configuration cache ligado
+- [x] 2.5 Criar `compose.yaml` com o Postgres; verificar que `docker compose up --wait` termina com sucesso em um clone novo, que a porta pode ser trocada, que ela só escuta em `127.0.0.1` e que os dados sobrevivem a um reinício
+- [x] 2.6 Registrar o ADR 0005, sobre o build Gradle único, em `docs/decisions/` e no índice; verificar que ele traz alternativas, consequências e critérios de revisão
+- [x] 2.7 Documentar no README o ambiente local, a troca de porta, a limpeza dos dados e o build; verificar rodando cada comando como está escrito
 - [ ] 2.8 Abrir o PR 2 com o log do ambiente subindo com um comando e o tempo do build com e sem cache; verificar que ambos estão na descrição
 
 ## 3. Abertura do repositório

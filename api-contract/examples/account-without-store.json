@@ -1,0 +1,4 @@
+{
+  "summary": "Signed up, but has not created the store",
+  "value": { "id": "user-1", "name": "Pessoa Exemplo", "email": "dono@example.com", "stores": [] }
+}

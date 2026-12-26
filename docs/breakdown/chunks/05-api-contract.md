@@ -14,11 +14,11 @@
 - Nenhuma.
 
 ## Objetivo
-Contratos entre clientes e BFF e entre BFF e backend, modelo de erros, versionamento e dados de exemplo para stubs.
+Contrato entre clientes e BFF, regras para o contrato entre BFF e backend, modelo de erros, versionamento e dados de exemplo para stubs.
 
 ## Dentro do escopo
 - Contrato entre clientes e BFF
-- Contrato entre BFF e backend
+- Regras do contrato entre BFF e backend, que nasce do código de cada `be-*`
 - Modelo de erros com códigos estáveis
 - Política de versionamento
 - Dados de exemplo do Açaí do Brunão para stubs
@@ -34,7 +34,7 @@ Contratos entre clientes e BFF e entre BFF e backend, modelo de erros, versionam
 - Contratos, modelo de erros e dados de exemplo.
 
 ## Pronto quando
-- Contrato validado no formato escolhido, com exemplos para todas as unidades do inventário.
+- Contrato validado no formato escolhido, com exemplos para todas as unidades do inventário que têm tela.
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR
@@ -45,7 +45,7 @@ Contratos entre clientes e BFF e entre BFF e backend, modelo de erros, versionam
 - Um BFF único atende site, app e web. O backend só fala com o BFF.
 - As telas são feitas sobre o contrato com stubs, para avançar em paralelo ao backend.
 
-## Perguntas em aberto para a sessão do chunk
-- Contrato escrito antes (OpenAPI) ou gerado do código?
-- Como gerar os tipos para React e Kotlin?
-- Como o app antigo convive com uma API nova?
+## Decisões da sessão do chunk
+- O contrato dos clientes é escrito antes, em OpenAPI. O do backend é gerado do código.
+- Tipos TypeScript são gerados no build de cada área. Os DTOs em Kotlin são escritos à mão.
+- O contrato só cresce, e o app antigo recebe 410 quando perde o suporte (ADR 6).

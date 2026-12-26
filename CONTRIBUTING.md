@@ -40,6 +40,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `dependency-graph` | A Gradle area is affected | The dependencies cannot be sent to GitHub |
 | `dependency-review` | Always | A new dependency has a high or critical vulnerability |
 | `design` | `design/` changes | A token is invalid, a color has low contrast, or `tokens.css` is out of date |
+| `api-contract` | `api-contract/` or `domain-examples/` changes | The contract or an example is invalid, or a change breaks the clients |
 | `local-environment` | The backend, `compose.yaml` or `.dockerignore` is affected | An image does not build, or a service does not become healthy |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
@@ -54,6 +55,21 @@ Colors, sizes and times live in `design/menulabs.tokens.json`. After changing it
 node design/build.mjs
 node --test design/build.test.mjs
 ```
+
+## API contract
+
+`api-contract/openapi.yaml` describes the API between the clients and the BFF, and is written before the code. With Node 22.13 or later:
+
+```sh
+cd api-contract
+npm ci
+npm run check
+npm run docs
+```
+
+The last command creates `dist/index.html`, a Swagger page that opens without a server.
+
+Only add to the contract. A change that breaks clients needs a new minor version while the contract is `0.x`. The rules are in [ADR 6](docs/decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md).
 
 ## Personal data
 

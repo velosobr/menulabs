@@ -41,7 +41,7 @@ jobs:
           if grep -qx build-logic <<<"$areas"; then
             gradle=.
           else
-            for area in backend bff app shared api-contract; do
+            for area in backend bff app shared; do
               if grep -qx "$area" <<<"$areas" && [ -d "$area" ]; then
                 gradle="$gradle $area"
               fi
@@ -154,6 +154,43 @@ jobs:
       - name: Check the generated CSS
         run: node design/build.mjs --check
 
+  api-contract:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.areas), 'api-contract')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: api-contract
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: npm ci
+      - name: Check the contract and its examples
+        run: npm run check
+      - name: Find breaking changes
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git cat-file -e HEAD^1:api-contract/openapi.yaml; then
+            echo 'The base has no contract yet.'
+            exit 0
+          fi
+          git -C .. archive HEAD^1 api-contract | tar -x -C "$RUNNER_TEMP"
+          docker run --rm --network none \
+            --volume "$RUNNER_TEMP/api-contract:/base:ro" --volume "$PWD:/revision:ro" --workdir /revision \
+            tufin/oasdiff:v1.46.0@sha256:67581554d27e2ea46d16723da327be473d4d5480541f57dabb91fee8a7ae06cf \
+            breaking /base/openapi.yaml /revision/openapi.yaml --config /revision/.oasdiff.yaml --format githubactions
+      - name: Build the documentation
+        run: npm run docs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-docs
+          path: api-contract/dist/index.html
+
   local-environment:
     needs: changes
     if: >-
@@ -176,7 +213,7 @@ jobs:
           docker compose --profile full logs --tail 50
 
   ci-ok:
-    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, design, local-environment]
+    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, design, api-contract, local-environment]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

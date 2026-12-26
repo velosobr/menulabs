@@ -1,0 +1,4 @@
+{
+  "summary": "App, with the refresh token in the body",
+  "value": { "accessToken": "example-access-token", "expiresInSeconds": 900, "refreshToken": "example-refresh-token" }
+}

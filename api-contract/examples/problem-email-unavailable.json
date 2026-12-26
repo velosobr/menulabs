@@ -1,0 +1,4 @@
+{
+  "summary": "E-mail already in use",
+  "value": { "status": 409, "title": "Conflict", "code": "EMAIL_UNAVAILABLE" }
+}

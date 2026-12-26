@@ -1,0 +1,16 @@
+{
+  "name": "@menulabs/api-contract",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "check": "redocly lint client && npm run bundle && node --test",
+    "bundle": "redocly bundle client --output dist/openapi.json",
+    "docs": "npm run bundle && node docs.mjs"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.99.0",
+    "swagger-ui-dist": "5.36.0"
+  }
+}

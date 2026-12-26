@@ -1,0 +1,4 @@
+{
+  "summary": "The session ended",
+  "value": { "status": 401, "title": "Unauthorized", "code": "UNAUTHORIZED" }
+}

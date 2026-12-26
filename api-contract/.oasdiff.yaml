@@ -1,0 +1,3 @@
+fail-on: MISSING-VERSION-BUMP
+deprecation-days-stable: 90
+severity-levels: severity-levels.txt

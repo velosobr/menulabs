@@ -1,0 +1,84 @@
+# Design brief: MenuLabs
+
+Status: fase 1, esperando a aprovação do brief
+Artefatos: nenhum ainda
+
+## Produto
+- **O que é:** delivery próprio, gratuito e open source para pequenos negócios de comida. Cada loja usa a sua marca.
+- **Três produtos:** site da loja (cliente final), painel web (lojista, 16 telas) e app do painel (lojista, só a operação do dia).
+- **Cliente final:** recebe um link no WhatsApp, abre no celular pelo 4G, pede sem conta.
+- **Lojista:** começa vendendo pelo WhatsApp, muitas vezes sozinho e pelo celular.
+- **Plataformas:** site no celular e no computador; painel web responsivo; app em Android e desktop. O iOS fica para o M2.
+- **Acessibilidade:** WCAG 2.2 AA, leitor de tela e fonte ampliada.
+- **Implementação:** HTML com TypeScript no site, React no painel, Compose no app.
+
+## Clima e marca
+- **Site da loja:** apetitoso e alegre. Cor viva, formas arredondadas e comida em destaque.
+- **Fotos:** quase todas as lojas do piloto terão fotos boas, então a foto pode ser protagonista. A foto continua opcional no produto, então a página sem foto também precisa funcionar.
+- **Uso do painel:** celular na mão e computador no balcão. Tablet não é prioridade.
+- **Painel e app:** mesma família do site, mais calmos. Na fila, a cor forte fica só para o que precisa de ação.
+- **Personalização da loja:** logo, cor e foto de capa. A capa é nova e precisa entrar no domínio e no contrato.
+- **Temas:** painel e app em claro e escuro, seguindo o sistema; site só claro.
+- **Marcas fixas:** nenhuma. O símbolo e o azul atuais da MenuLabs não foram escolha do usuário e saem.
+- **Referências:** iFood e Uber Eats. O que agrada em cada um não foi detalhado.
+
+## Identidade da MenuLabs
+- **Transmite:** parceira do pequeno negócio, independência e tecnologia confiável.
+- **Logo:** símbolo e nome. O símbolo sozinho vira o ícone do app e do navegador.
+- **Ideias a explorar:** montagem em camadas e cardápio.
+- **Entrega:** símbolo, nome desenhado, versões em uma cor e em fundo escuro, tamanho mínimo e ícone do app.
+
+## Conteúdo
+- **Idioma:** pt-BR, com textos preparados para inglês e espanhol. Moeda: real.
+- **Dados de exemplo:** quatro lojas fictícias: hamburgueria, marmitaria, açaí e sorvetes, e pizzaria. Nunca uma loja só. Pizza meio a meio é do M2 e não aparece. Preços ilustrativos.
+
+- **Tom:** próximo e claro, sem gíria. "Seu pedido foi aceito. Já vamos começar o preparo."
+
+## Restrições
+- Site utilizável em até 3 s em um Android intermediário com 4G.
+- A montagem animada é opcional; a simples é uma experiência completa.
+- Regras, limites e estados do pedido em `docs/domain/rules.md`.
+
+## Telas
+
+### Etapa 1: site da loja
+| Tela | O que a pessoa faz |
+|---|---|
+| Página da loja | Escolher um produto |
+| Montagem do produto, animada e simples | Montar e adicionar ao pedido |
+| Carrinho | Revisar e continuar |
+| Checkout | Informar contato, entrega e pagamento, e confirmar |
+| Acompanhamento | Pagar o Pix e saber o status |
+
+### Etapa 2: operação (painel web e app)
+| Tela | O que a pessoa faz |
+|---|---|
+| Entrar; na web, também criar conta e recuperar acesso | Acessar a loja |
+| Fila de pedidos | Ver e aceitar o próximo pedido |
+| Detalhe do pedido | Avançar o status e confirmar o pagamento |
+| Pedido manual | Lançar um pedido da conversa |
+| Histórico e total do dia | Conferir as vendas |
+| Esgotado e pausa; na web, na lista do cardápio e nos horários | Parar de vender um item ou a loja |
+
+### Etapa 3: configuração (só painel web)
+| Tela | O que a pessoa faz |
+|---|---|
+| Assistente de criação da loja | Publicar a loja |
+| Lista do cardápio | Organizar e marcar esgotado |
+| Editor de produto | Salvar um produto |
+| Editor de grupos de opções | Definir escolhas e limites |
+| Marca da loja | Definir logo, cor e capa |
+| Compartilhar | Copiar o link ou baixar o QR code |
+| Horários e pausa | Definir quando a loja abre |
+| Entrega | Definir taxa e bairros |
+| Pagamento | Informar a chave Pix e os meios aceitos |
+| Conta e dados | Exportar ou excluir |
+
+## Proposto, a confirmar
+- Celular em pé e computador. Celular deitado funciona, sem desenho próprio.
+
+## Decisões
+- 2026-12-26: o usuário pediu para refazer a direção visual com `/design`. A "Comanda" passa a ser uma opção, não uma decisão.
+- 2026-12-26: o produto não é montado em torno do cliente piloto. Nenhuma tela, cor ou texto pode depender do Açaí do Brunão.
+- 2026-12-26: desenhar por etapas, com o site primeiro. Cada etapa é aprovada antes da próxima.
+- 2026-12-26: a identidade da MenuLabs, com logo, entra neste trabalho.

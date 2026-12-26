@@ -9,10 +9,10 @@
 
 ## 2. Backend e ambiente
 
-- [ ] 2.1 Traduzir as falhas do backend; verificar tempo limite, resposta inválida e que nada é repetido
-- [ ] 2.2 Cobrir logs, rastreamento e métricas com o teste de vazamento
-- [ ] 2.3 Subir o BFF no ambiente local; verificar que um endereço errado faz o comando falhar
-- [ ] 2.4 Atualizar CI, Dependabot, README, guia de contribuição e chunk
+- [x] 2.1 Traduzir as falhas do backend; verificar tempo limite, resposta inválida e que nada é repetido
+- [x] 2.2 Cobrir logs, rastreamento e métricas com o teste de vazamento
+- [x] 2.3 Subir o BFF no ambiente local; verificar que um endereço errado faz o comando falhar
+- [x] 2.4 Atualizar CI, Dependabot, README, guia de contribuição e chunk
 
 ## 3. Entrega
 

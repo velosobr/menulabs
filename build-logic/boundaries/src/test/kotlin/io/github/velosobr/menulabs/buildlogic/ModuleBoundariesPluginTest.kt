@@ -51,6 +51,7 @@ class ModuleBoundariesPluginTest {
         ":app:core, :bff",
         ":shared, :backend:catalog",
         ":shared, :bff",
+        ":shared, :app:core",
         ":api-contract, :backend:catalog",
         ":api-contract, :bff",
     )
@@ -97,6 +98,18 @@ class ModuleBoundariesPluginTest {
         val result = runner("check").buildAndFail()
 
         assertOutputContains(result, ":bff must not depend on :backend:catalog")
+    }
+
+    @Test
+    fun `links that the Kotlin plugin creates between modules are ignored`() {
+        val configuration = "swiftPMDependenciesForLockFilesMetadataClasspathDependencies"
+        givenModules(":shared" to ":app:core", configuration)
+        val buildFile = projectDir.resolve("shared/build.gradle.kts")
+        buildFile.writeText(buildFile.readText().replace("dependencies {", "val $configuration by configurations.creating\ndependencies {"))
+
+        val result = runner(":shared:check").build()
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":shared:checkModuleBoundaries")?.outcome)
     }
 
     @Test

@@ -10,8 +10,8 @@
 
 ## 2. Pedido e pagamento
 
-- [ ] 2.1 Criar o total do pedido; verificar todos os casos de `order-total.json`
-- [ ] 2.2 Criar os estados do pedido e do pagamento; verificar todos os casos dos três arquivos
+- [x] 2.1 Criar o total do pedido; verificar todos os casos de `order-total.json`
+- [x] 2.2 Criar os estados do pedido e do pagamento; verificar todos os casos dos três arquivos
 
 ## 3. Entrega
 

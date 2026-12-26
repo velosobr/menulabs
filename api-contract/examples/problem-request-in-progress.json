@@ -1,0 +1,4 @@
+{
+  "summary": "The first request is still running",
+  "value": { "status": 409, "title": "Conflict", "code": "REQUEST_IN_PROGRESS" }
+}

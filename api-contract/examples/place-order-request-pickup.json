@@ -1,0 +1,28 @@
+{
+  "summary": "Same input as the domain example several-lines, but for pickup",
+  "value": {
+    "fulfillment": "PICKUP",
+    "items": [
+      {
+        "quantity": 1,
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+        ]
+      },
+      {
+        "quantity": 1,
+        "productId": "smoothie",
+        "options": [ { "groupId": "fruit", "optionId": "mango", "quantity": 1 } ]
+      },
+      { "quantity": 3, "productId": "water", "options": [] }
+    ],
+    "payment": { "method": "PIX" },
+    "expectedTotal": 4700,
+    "customer": { "name": "Cliente Exemplo", "phone": "+5511900000001" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "summary": "Same input as the domain example delivery-with-fixed-fee",
+  "value": {
+    "fulfillment": "DELIVERY",
+    "items": [
+      {
+        "quantity": 2,
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+        ]
+      }
+    ],
+    "payment": { "method": "PIX" },
+    "expectedTotal": 4900,
+    "address": {
+      "street": "Rua das Flores",
+      "number": "25",
+      "complement": "Casa 2",
+      "neighborhood": "Centro",
+      "reference": null
+    },
+    "customer": { "name": "Cliente Exemplo", "phone": "+5511900000001" }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "summary": "One visit that opened a product",
+  "value": {
+    "visitId": "3f0c2a52-7a0e-4b57-9a86-0d6f1f5f2b10",
+    "events": [
+      { "name": "STORE_VIEWED", "at": "2026-12-18T21:38:00Z", "animated": null },
+      { "name": "PRODUCT_OPENED", "at": "2026-12-18T21:38:20Z", "animated": true }
+    ]
+  }
+}

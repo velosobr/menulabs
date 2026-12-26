@@ -1,0 +1,9 @@
+{
+  "summary": "The store closed during the purchase",
+  "value": {
+    "status": 422,
+    "title": "Unprocessable Content",
+    "code": "RULE_VIOLATION",
+    "errors": [ { "code": "STORE_CLOSED" } ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "summary": "Cash with change, on the way",
+  "value": {
+    "trackingCode": "V7k2mQ9xT4bN8wR1cY6zLA",
+    "trackingUrl": "https://menulabs.example/acai-do-brunao/orders/V7k2mQ9xT4bN8wR1cY6zLA",
+    "number": 128,
+    "status": "OUT_FOR_DELIVERY",
+    "cancellationReason": null,
+    "fulfillment": "DELIVERY",
+    "placedAt": "2026-12-18T21:42:00Z",
+    "items": [
+      {
+        "productName": "Copo de açaí",
+        "variantName": "500 ml",
+        "quantity": 2,
+        "unitPrice": 2200,
+        "total": 4400,
+        "note": null,
+        "groups": [
+          {
+            "name": "Acompanhamentos",
+            "includedQuantity": 3,
+            "charge": 200,
+            "options": [
+              { "name": "Granola", "quantity": 1, "price": 200 },
+              { "name": "Banana", "quantity": 1, "price": 200 },
+              { "name": "Morango", "quantity": 1, "price": 300 },
+              { "name": "Creme de avelã", "quantity": 1, "price": 500 }
+            ]
+          }
+        ]
+      }
+    ],
+    "subtotal": 4400,
+    "deliveryFee": 500,
+    "total": 4900,
+    "payment": { "method": "CASH", "status": "PENDING", "changeFor": 10000, "pixCopyPaste": null },
+    "store": {
+      "name": "Açaí do Brunão",
+      "slug": "acai-do-brunao",
+      "url": "https://menulabs.example/acai-do-brunao",
+      "currency": "BRL",
+      "timeZone": "America/Sao_Paulo",
+      "brandColor": "#5A1846",
+      "logo": null,
+      "whatsappPhone": "+5511900000000"
+    }
+  }
+}

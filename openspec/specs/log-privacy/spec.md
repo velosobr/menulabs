@@ -62,3 +62,10 @@ O rastreamento SHALL registrar que houve erro e MUST NOT guardar a mensagem nem 
 #### Scenario: Exceção em um filtro
 - **WHEN** um filtro lança uma exceção com um e-mail na mensagem
 - **THEN** o rastreamento mostra o erro sem o e-mail
+
+### Requirement: Mesma proteção no BFF
+O BFF SHALL seguir os requisitos de máscara, requisição não registrada, verificação de vazamento e saída pelo log que valem para o backend.
+
+#### Scenario: Erro do backend que repete a requisição
+- **WHEN** o backend responde um erro com dados pessoais no corpo
+- **THEN** nada disso aparece em logs, métricas ou rastreamento do BFF

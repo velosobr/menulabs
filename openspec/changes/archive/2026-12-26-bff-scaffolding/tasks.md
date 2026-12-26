@@ -16,4 +16,4 @@
 
 ## 3. Entrega
 
-- [ ] 3.1 Produzir o entregável: log de uma requisição com o mesmo rastreamento nas duas aplicações e respostas com o backend fora do ar; verificar que o CI passou
+- [x] 3.1 Produzir o entregável: log de uma requisição com o mesmo rastreamento nas duas aplicações e respostas com o backend fora do ar; verificar que o CI passou

@@ -1,0 +1,9 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+menulabs:
+  backend:
+    url: http://127.0.0.1:${MENULABS_BACKEND_PORT:8080}

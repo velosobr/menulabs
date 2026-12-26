@@ -1,0 +1,54 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+version=$(cat .githooks/gitleaks-version)
+leak_status=3
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/staged"
+
+git show :.gitleaks.toml > "$work/gitleaks.toml"
+git diff --cached --name-only --diff-filter=d -z |
+  git checkout-index -z --stdin --prefix="$work/staged/"
+
+scan() {
+  "$@" dir . --config "$config" --exit-code "$leak_status" \
+    --redact --verbose --no-banner --no-color --log-level warn
+}
+
+status=0
+if command -v gitleaks >/dev/null 2>&1; then
+  installed=$(gitleaks version)
+  if [ "$installed" != "$version" ]; then
+    echo "pre-commit: gitleaks $installed is installed, but CI uses $version." >&2
+  fi
+  config="$work/gitleaks.toml"
+  cd "$work/staged"
+  scan gitleaks || status=$?
+  cd "$root"
+elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  config=/work/gitleaks.toml
+  scan docker run --rm --network none --user "$(id -u):$(id -g)" \
+    --volume "$work:/work:ro" --workdir /work/staged \
+    "ghcr.io/gitleaks/gitleaks:v$version" || status=$?
+else
+  cat >&2 <<MESSAGE
+pre-commit: commit blocked, because the secret scan could not run.
+Install gitleaks (https://github.com/gitleaks/gitleaks#installing) or start Docker, then commit again.
+MESSAGE
+  exit 1
+fi
+
+if [ "$status" -eq "$leak_status" ]; then
+  cat >&2 <<MESSAGE
+pre-commit: commit blocked, because the staged content contains a secret.
+Remove it and stage the file again. For a false positive, add an exception to .gitleaks.toml.
+MESSAGE
+  exit 1
+elif [ "$status" -ne 0 ]; then
+  echo "pre-commit: commit blocked, because the secret scan failed (exit code $status)." >&2
+  exit 1
+fi

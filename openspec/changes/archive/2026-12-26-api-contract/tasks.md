@@ -29,4 +29,4 @@
 
 ## 6. Entrega
 
-- [ ] 6.1 Produzir o entregável: Swagger com as 43 operações e seus exemplos; verificar que o CI passou
+- [x] 6.1 Produzir o entregável: Swagger com as 43 operações e seus exemplos; verificar que o CI passou

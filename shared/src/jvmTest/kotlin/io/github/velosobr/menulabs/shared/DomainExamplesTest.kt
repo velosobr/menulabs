@@ -1,5 +1,7 @@
 package io.github.velosobr.menulabs.shared
 
+import com.fasterxml.jackson.annotation.JsonSubTypes
+import com.fasterxml.jackson.annotation.JsonTypeInfo
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.Test
@@ -13,18 +15,45 @@ import java.io.File
 
 private val examples = File(System.getProperty("menulabs.domain-examples"))
 
-private val coveredHere = setOf("catalog", "product-price")
+private val coveredHere =
+    setOf("catalog", "product-price", "order-total", "order-next-states", "order-transitions", "payment-next-states")
 
 private val coveredElsewhere = setOf("store-hours", "store-hours-validation", "store-brand", "store-monogram")
 
-private val notCoveredYet = setOf("order-total", "order-next-states", "order-transitions", "payment-next-states")
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "mode")
+@JsonSubTypes(
+    JsonSubTypes.Type(DeliveryPricing.Fixed::class, name = "FIXED"),
+    JsonSubTypes.Type(DeliveryPricing.ByNeighborhood::class, name = "BY_NEIGHBORHOOD"),
+)
+private interface DeliveryPricingMixin
 
 private val mapper = jsonMapper {
     addModule(kotlinModule())
     enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+    addMixIn(DeliveryPricing::class.java, DeliveryPricingMixin::class.java)
 }
 
 private data class ProductPriceInput(val productId: String, val variantId: String?, val options: List<SelectedOption>)
+
+private data class ItemInput(
+    val productId: String,
+    val variantId: String?,
+    val options: List<SelectedOption>,
+    val quantity: Int,
+)
+
+private data class OrderTotalInput(
+    val store: OrderSettings,
+    val items: List<ItemInput>,
+    val fulfillment: Fulfillment,
+    val neighborhoodId: String?,
+    val payment: PaymentChoice,
+    val expectedTotal: Money?,
+)
+
+private data class OrderNextStatesInput(val from: OrderStatus, val fulfillment: Fulfillment)
+
+private data class PaymentNextStatesInput(val from: PaymentStatus, val orderStatus: OrderStatus)
 
 class DomainExamplesTest {
 
@@ -42,11 +71,46 @@ class DomainExamplesTest {
             }
     }
 
+    @TestFactory
+    fun `order-total`() = cases<OrderTotalInput>("order-total") { input ->
+        val draft = OrderDraft(
+            items = input.items.map { OrderDraftItem(it.productId, ProductSelection(it.variantId, it.options), it.quantity) },
+            fulfillment = input.fulfillment,
+            neighborhoodId = input.neighborhoodId,
+            payment = input.payment,
+            expectedTotal = input.expectedTotal,
+        )
+        priceOrder(draft, input.store, products).toJson { price ->
+            buildMap {
+                put("items", price.items.map { mapOf("unitPrice" to it.unitPrice.minorUnits, "total" to it.total.minorUnits) })
+                put("subtotal", price.subtotal.minorUnits)
+                put("deliveryFee", price.deliveryFee.minorUnits)
+                put("total", price.total.minorUnits)
+                price.change?.let { put("change", it.minorUnits) }
+            }
+        }
+    }
+
+    @TestFactory
+    fun `order-next-states`() = cases<OrderNextStatesInput>("order-next-states") {
+        mapOf("nextStates" to it.from.nextStatuses(it.fulfillment))
+    }
+
+    @TestFactory
+    fun `order-transitions`() = cases<OrderStatusChange>("order-transitions") { change ->
+        checkOrderStatusChange(change).toJson { mapOf("result" to it) }
+    }
+
+    @TestFactory
+    fun `payment-next-states`() = cases<PaymentNextStatesInput>("payment-next-states") {
+        mapOf("nextStates" to it.from.nextStatuses(it.orderStatus), "refundDue" to isRefundDue(it.from, it.orderStatus))
+    }
+
     @Test
     fun `every example file is covered or belongs to another module`() {
         val files = examples.listFiles { file -> file.extension == "json" }.orEmpty().map { it.nameWithoutExtension }.toSet()
 
-        assertEquals(coveredHere + coveredElsewhere + notCoveredYet, files)
+        assertEquals(coveredHere + coveredElsewhere, files)
     }
 
     private inline fun <reified T> cases(file: String, crossinline evaluate: (T) -> Any): List<DynamicTest> =

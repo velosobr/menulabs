@@ -1,0 +1,60 @@
+# local-environment Specification
+
+## Purpose
+
+Permite que qualquer pessoa suba o que o projeto precisa na própria máquina com um comando documentado, sem configuração prévia.
+
+## Requirements
+
+### Requirement: Infraestrutura sobe com um comando
+O projeto SHALL subir toda a infraestrutura local com um único comando documentado no README, sem exigir a criação prévia de arquivos de configuração.
+
+#### Scenario: Primeiro uso após o clone
+- **GIVEN** um clone novo e o Docker em execução
+- **WHEN** a pessoa roda o comando documentado
+- **THEN** o banco de dados sobe e aceita conexões com as credenciais locais documentadas
+
+### Requirement: Comando só termina com o ambiente pronto
+O comando SHALL terminar com sucesso somente quando todos os serviços iniciados estiverem prontos para uso, e SHALL terminar com erro se algum não ficar pronto.
+
+#### Scenario: Ambiente saudável
+- **WHEN** todos os serviços ficam prontos
+- **THEN** o comando termina com código de sucesso
+
+#### Scenario: Serviço que não fica pronto
+- **WHEN** um serviço falha ao iniciar
+- **THEN** o comando termina com código de erro
+
+### Requirement: Serviços restritos à máquina local
+Os serviços do ambiente local MUST aceitar conexões somente da própria máquina.
+
+#### Scenario: Acesso por outra máquina da rede
+- **WHEN** outra máquina da rede tenta conectar ao banco local
+- **THEN** a conexão é recusada
+
+### Requirement: Porta configurável
+O projeto SHALL permitir trocar a porta local do banco sem editar arquivos versionados.
+
+#### Scenario: Porta padrão ocupada
+- **GIVEN** a porta padrão em uso por outro programa
+- **WHEN** a pessoa informa outra porta pela variável documentada
+- **THEN** o banco sobe na porta informada
+
+### Requirement: Dados preservados entre execuções
+O ambiente local SHALL preservar os dados do banco ao parar e subir de novo, e o README SHALL documentar como apagá-los.
+
+#### Scenario: Reinício
+- **GIVEN** dados gravados no banco local
+- **WHEN** a pessoa para o ambiente e o sobe de novo
+- **THEN** os dados continuam disponíveis
+
+#### Scenario: Recomeço do zero
+- **WHEN** a pessoa roda o comando documentado para apagar os dados
+- **THEN** a próxima execução começa com o banco vazio
+
+### Requirement: Credenciais exclusivas do ambiente local
+As credenciais versionadas MUST servir somente ao ambiente local e estar identificadas assim no arquivo que as define.
+
+#### Scenario: Leitura da configuração
+- **WHEN** alguém lê o arquivo do ambiente local
+- **THEN** encontra o aviso de que as credenciais valem só para uso local

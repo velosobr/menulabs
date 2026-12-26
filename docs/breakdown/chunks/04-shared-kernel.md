@@ -14,16 +14,18 @@
 - Nenhuma.
 
 ## Objetivo
-Código Kotlin comum a backend, BFF e app: dinheiro, validações, grupos de opções, prévia do carrinho e transições de estado.
+Código Kotlin comum a backend e app: dinheiro, validações, grupos de opções, prévia do carrinho e transições de estado.
 
 ## Dentro do escopo
-- Módulo KMP com alvos JVM, Android e iOS
+- Módulo KMP com alvos JVM e iOS. O Android usa o artefato JVM
 - Dinheiro em inteiros, validações e grupos de opções
 - Prévia do total do carrinho
 - Transições de estado do pedido
 
 ## Fora do escopo
 - Persistência e transporte
+- Horário da loja (`be-store-settings`)
+- Cor da loja e monograma (`site-foundation`, `web-store-identity`)
 - Regras em TypeScript do site (`site-assembly`, `site-cart`)
 - Total oficial, que é sempre do servidor (`be-orders`)
 
@@ -32,10 +34,10 @@ Código Kotlin comum a backend, BFF e app: dinheiro, validações, grupos de op�
 - `repo-foundation`: monorepo, ambiente local e CI.
 
 ## Entrega para os próximos
-- Código Kotlin das regras, comum a backend, BFF e app.
+- Código Kotlin das regras, comum a backend e app.
 
 ## Pronto quando
-- Os exemplos de domain-rules passam como testes na JVM, e os alvos Android e iOS compilam.
+- Os exemplos de preço, total e estados passam como testes na JVM, e o alvo iOS compila. O uso no Android é verificado em `app-scaffolding`.
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR
@@ -46,5 +48,5 @@ Código Kotlin comum a backend, BFF e app: dinheiro, validações, grupos de op�
 - O servidor sempre recalcula o total. A prévia no cliente é só conveniência.
 - Dinheiro em inteiros na menor unidade da moeda, para evitar erro de arredondamento.
 
-## Perguntas em aberto para a sessão do chunk
-- Quais regras o BFF realmente precisa, já que não tem regra de negócio?
+## Decisões da sessão do chunk
+- O BFF não usa o módulo: ele repassa o que o backend calcula.

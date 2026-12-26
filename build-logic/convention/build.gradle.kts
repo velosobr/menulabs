@@ -19,6 +19,10 @@ gradlePlugin {
             id = "menulabs.kotlin.jvm"
             implementationClass = "io.github.velosobr.menulabs.buildlogic.KotlinJvmPlugin"
         }
+        register("kotlinMultiplatform") {
+            id = "menulabs.kotlin.multiplatform"
+            implementationClass = "io.github.velosobr.menulabs.buildlogic.KotlinMultiplatformPlugin"
+        }
         register("springModule") {
             id = "menulabs.spring.module"
             implementationClass = "io.github.velosobr.menulabs.buildlogic.SpringModulePlugin"

@@ -19,6 +19,9 @@ class ModuleBoundariesPluginTest {
     @ParameterizedTest
     @CsvSource(
         ":backend:order, :backend:common",
+        ":backend:app, :backend:order",
+        ":backend:app, :backend:common",
+        ":backend:common, :shared",
         ":backend:order, :shared",
         ":backend:order, :api-contract",
         ":bff, :shared",
@@ -38,6 +41,10 @@ class ModuleBoundariesPluginTest {
     @ParameterizedTest
     @CsvSource(
         ":bff, :backend:catalog",
+        ":backend:order, :backend:catalog",
+        ":backend:order, :backend:app",
+        ":backend:common, :backend:order",
+        ":backend:common, :backend:app",
         ":backend:order, :bff",
         ":backend:order, :app:core",
         ":app:core, :backend:catalog",
@@ -63,6 +70,15 @@ class ModuleBoundariesPluginTest {
         val result = runner("check").buildAndFail()
 
         assertOutputContains(result, "Allowed areas for bff: api-contract, bff, shared")
+    }
+
+    @Test
+    fun `failure between backend modules lists the allowed modules`() {
+        givenModules(":backend:order" to ":backend:catalog")
+
+        val result = runner("check").buildAndFail()
+
+        assertOutputContains(result, "Allowed backend modules: :backend:common")
     }
 
     @Test

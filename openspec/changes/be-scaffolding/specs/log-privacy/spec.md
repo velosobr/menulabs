@@ -1,0 +1,57 @@
+# Spec Delta
+
+## Purpose
+
+Impede que dados pessoais cheguem a logs, métricas e rastreamento, com verificação automática em vez de orientação.
+
+## ADDED Requirements
+
+### Requirement: Máscara na saída do log
+O backend SHALL mascarar e-mail, CPF e telefone em todo registro de log, inclusive em exceções, em todos os ambientes.
+
+#### Scenario: Dado na mensagem de uma exceção
+- **WHEN** uma exceção registrada contém um e-mail
+- **THEN** o log mostra o e-mail mascarado
+
+#### Scenario: Identificadores preservados
+- **WHEN** o registro contém um UUID ou um identificador de rastreamento
+- **THEN** eles aparecem sem alteração
+
+### Requirement: Requisição não registrada
+Corpo, cabeçalhos, parâmetros de consulta e caminho real da requisição MUST NOT aparecer em logs, métricas ou rastreamento.
+
+#### Scenario: Caminho com valor secreto
+- **WHEN** a requisição usa um caminho com um código secreto
+- **THEN** métricas e rastreamento mostram só o modelo do caminho
+
+### Requirement: Erro do banco sem valores
+Um erro do banco SHALL ser registrado sem os valores gravados.
+
+#### Scenario: Valor repetido
+- **WHEN** uma gravação viola uma regra de unicidade com um nome de pessoa
+- **THEN** o log mostra a regra violada e não mostra o nome
+
+### Requirement: Verificação automática de vazamento
+Um teste SHALL enviar valores pessoais falsos por todas as entradas de uma requisição e falhar se algum aparecer em logs, métricas ou rastreamento.
+
+#### Scenario: Registro de requisições ligado por engano
+- **WHEN** alguém liga o registro do conteúdo das requisições
+- **THEN** o build falha
+
+### Requirement: Toda saída passa pelo log
+O build SHALL falhar quando o código de produção escrever direto na saída padrão.
+
+#### Scenario: Escrita direta
+- **WHEN** alguém usa `println` no código de produção
+- **THEN** o build falha
+
+### Requirement: Rastreamento entre aplicações
+O backend SHALL continuar o rastreamento recebido no cabeçalho `traceparent` e incluir seu identificador nos logs, sem exigir um coletor.
+
+#### Scenario: Chamada com rastreamento
+- **WHEN** a requisição traz um `traceparent`
+- **THEN** os logs dela mostram o mesmo identificador
+
+#### Scenario: Sem coletor
+- **WHEN** nenhum coletor está configurado
+- **THEN** o backend funciona sem registrar erros de envio

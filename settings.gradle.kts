@@ -19,3 +19,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "menulabs"
+
+include(":backend:app")
+include(":backend:common")

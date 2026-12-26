@@ -35,7 +35,7 @@
 - [ ] 4.4 Criar `codeql.yml` com a linguagem dos workflows; verificar que a análise aparece na aba de segurança
 - [ ] 4.5 Criar `.github/dependabot.yml` para Gradle, GitHub Actions e Docker; verificar que o GitHub aceita a configuração
 - [x] 4.6 Documentar no `CONTRIBUTING.md` o que bloqueia o merge e como uma área nova entra no CI; verificar que o texto bate com o workflow
-- [ ] 4.7 Abrir o PR 3 com o link da execução do CI; verificar que `ci-ok` passou
+- [x] 4.7 Abrir o PR 3 com o link da execução do CI; verificar que `ci-ok` passou
 
 ## 5. Regras ativas e entregável do chunk
 

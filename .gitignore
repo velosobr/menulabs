@@ -8,3 +8,8 @@ node_modules/
 .DS_Store
 local.properties
 .env
+/web/dist/
+/web/dist-screenshots/
+/web/src/app/routeTree.gen.ts
+/web/src/core/api/generated/
+/web/.tanstack/

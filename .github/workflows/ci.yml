@@ -216,6 +216,27 @@ jobs:
           name: api-docs
           path: api-contract/dist/index.html
 
+  web:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.areas), 'web')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+      - run: npm ci
+      # The last step of the check uses the Chrome of the runner.
+      - run: npm run check
+
   local-environment:
     needs: changes
     if: >-
@@ -239,7 +260,7 @@ jobs:
           docker compose --profile full logs --tail 50
 
   ci-ok:
-    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, design, api-contract, local-environment]
+    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, design, api-contract, web, local-environment]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

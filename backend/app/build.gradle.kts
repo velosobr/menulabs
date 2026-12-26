@@ -1,0 +1,26 @@
+plugins {
+    id("menulabs.spring.application")
+}
+
+dependencies {
+    implementation(project(":backend:common"))
+    implementation(libs.flyway.database.postgresql)
+    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.springdoc.openapi)
+    runtimeOnly(libs.postgresql)
+
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.testcontainers)
+    testImplementation(libs.testcontainers.postgresql)
+}
+
+tasks.test {
+    val composeFile = rootProject.layout.projectDirectory.file("compose.yaml")
+    val postgresImage = providers.fileContents(composeFile).asText.map { compose ->
+        requireNotNull(Regex("""image: (postgres:\S+)""").find(compose)) { "compose.yaml has no postgres image" }.groupValues[1]
+    }
+    systemProperty("menulabs.postgres.image", postgresImage.get())
+}

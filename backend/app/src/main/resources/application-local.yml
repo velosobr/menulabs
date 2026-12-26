@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${MENULABS_POSTGRES_PORT:5432}/menulabs
+    # Local development only. Never reuse these credentials anywhere else.
+    username: menulabs
+    password: menulabs
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+
+springdoc:
+  api-docs:
+    enabled: true
+  paths-to-exclude: /error
+  show-actuator: true
+  swagger-ui:
+    enabled: true

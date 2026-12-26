@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "pending-when-received",
+      "description": "A pending payment of an order in RECEIVED",
+      "input": { "from": "PENDING", "orderStatus": "RECEIVED" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-accepted",
+      "description": "A pending payment of an order in ACCEPTED",
+      "input": { "from": "PENDING", "orderStatus": "ACCEPTED" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-preparing",
+      "description": "A pending payment of an order in PREPARING",
+      "input": { "from": "PENDING", "orderStatus": "PREPARING" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-ready",
+      "description": "A pending payment of an order in READY",
+      "input": { "from": "PENDING", "orderStatus": "READY" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-out-for-delivery",
+      "description": "A pending payment of an order in OUT_FOR_DELIVERY",
+      "input": { "from": "PENDING", "orderStatus": "OUT_FOR_DELIVERY" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-completed",
+      "description": "A pending payment of an order in COMPLETED",
+      "input": { "from": "PENDING", "orderStatus": "COMPLETED" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-rejected",
+      "description": "A pending payment of an order in REJECTED",
+      "input": { "from": "PENDING", "orderStatus": "REJECTED" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "pending-when-cancelled",
+      "description": "A pending payment of an order in CANCELLED",
+      "input": { "from": "PENDING", "orderStatus": "CANCELLED" },
+      "expected": {
+        "nextStates": ["CONFIRMED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-received",
+      "description": "A confirmed payment of an order in RECEIVED",
+      "input": { "from": "CONFIRMED", "orderStatus": "RECEIVED" },
+      "expected": {
+        "nextStates": ["PENDING"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-accepted",
+      "description": "A confirmed payment of an order in ACCEPTED",
+      "input": { "from": "CONFIRMED", "orderStatus": "ACCEPTED" },
+      "expected": {
+        "nextStates": ["PENDING"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-preparing",
+      "description": "A confirmed payment of an order in PREPARING",
+      "input": { "from": "CONFIRMED", "orderStatus": "PREPARING" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-ready",
+      "description": "A confirmed payment of an order in READY",
+      "input": { "from": "CONFIRMED", "orderStatus": "READY" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-out-for-delivery",
+      "description": "A confirmed payment of an order in OUT_FOR_DELIVERY",
+      "input": { "from": "CONFIRMED", "orderStatus": "OUT_FOR_DELIVERY" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-completed",
+      "description": "A confirmed payment of an order in COMPLETED",
+      "input": { "from": "CONFIRMED", "orderStatus": "COMPLETED" },
+      "expected": {
+        "nextStates": ["REFUNDED"],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "confirmed-when-rejected",
+      "description": "A confirmed payment of an order in REJECTED",
+      "input": { "from": "CONFIRMED", "orderStatus": "REJECTED" },
+      "expected": {
+        "nextStates": ["PENDING", "REFUNDED"],
+        "refundDue": true
+      }
+    },
+    {
+      "id": "confirmed-when-cancelled",
+      "description": "A confirmed payment of an order in CANCELLED",
+      "input": { "from": "CONFIRMED", "orderStatus": "CANCELLED" },
+      "expected": {
+        "nextStates": ["PENDING", "REFUNDED"],
+        "refundDue": true
+      }
+    },
+    {
+      "id": "refunded-when-received",
+      "description": "A refunded payment of an order in RECEIVED",
+      "input": { "from": "REFUNDED", "orderStatus": "RECEIVED" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-accepted",
+      "description": "A refunded payment of an order in ACCEPTED",
+      "input": { "from": "REFUNDED", "orderStatus": "ACCEPTED" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-preparing",
+      "description": "A refunded payment of an order in PREPARING",
+      "input": { "from": "REFUNDED", "orderStatus": "PREPARING" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-ready",
+      "description": "A refunded payment of an order in READY",
+      "input": { "from": "REFUNDED", "orderStatus": "READY" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-out-for-delivery",
+      "description": "A refunded payment of an order in OUT_FOR_DELIVERY",
+      "input": { "from": "REFUNDED", "orderStatus": "OUT_FOR_DELIVERY" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-completed",
+      "description": "A refunded payment of an order in COMPLETED",
+      "input": { "from": "REFUNDED", "orderStatus": "COMPLETED" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-rejected",
+      "description": "A refunded payment of an order in REJECTED",
+      "input": { "from": "REFUNDED", "orderStatus": "REJECTED" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    },
+    {
+      "id": "refunded-when-cancelled",
+      "description": "A refunded payment of an order in CANCELLED",
+      "input": { "from": "REFUNDED", "orderStatus": "CANCELLED" },
+      "expected": {
+        "nextStates": [],
+        "refundDue": false
+      }
+    }
+  ]
+}

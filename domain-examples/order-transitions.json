@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "accept-with-pending-payment",
+      "description": "Accepting does not depend on the payment",
+      "input": {
+        "from": "RECEIVED",
+        "to": "ACCEPTED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "PENDING"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "prepare-with-pending-upfront-payment",
+      "description": "An upfront payment is confirmed before preparing",
+      "input": {
+        "from": "ACCEPTED",
+        "to": "PREPARING",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "PENDING"
+      },
+      "expected": {
+        "errors": [
+          { "code": "PAYMENT_NOT_CONFIRMED", "path": "paymentStatus" }
+        ]
+      }
+    },
+    {
+      "id": "prepare-with-refunded-payment",
+      "description": "A refunded payment is not a confirmed one",
+      "input": {
+        "from": "ACCEPTED",
+        "to": "PREPARING",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "REFUNDED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "PAYMENT_NOT_CONFIRMED", "path": "paymentStatus" }
+        ]
+      }
+    },
+    {
+      "id": "prepare-with-confirmed-upfront-payment",
+      "description": "The confirmed payment releases the preparation",
+      "input": {
+        "from": "ACCEPTED",
+        "to": "PREPARING",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "prepare-with-payment-on-handover",
+      "description": "Payment on handover can be pending while preparing",
+      "input": {
+        "from": "ACCEPTED",
+        "to": "PREPARING",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "ON_HANDOVER",
+        "paymentStatus": "PENDING"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "dispatch-with-payment-on-handover",
+      "description": "Payment on handover can be pending on the way",
+      "input": {
+        "from": "READY",
+        "to": "OUT_FOR_DELIVERY",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "ON_HANDOVER",
+        "paymentStatus": "PENDING"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "complete-delivery-without-payment",
+      "description": "Completing needs a confirmed payment",
+      "input": {
+        "from": "OUT_FOR_DELIVERY",
+        "to": "COMPLETED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "ON_HANDOVER",
+        "paymentStatus": "PENDING"
+      },
+      "expected": {
+        "errors": [
+          { "code": "PAYMENT_NOT_CONFIRMED", "path": "paymentStatus" }
+        ]
+      }
+    },
+    {
+      "id": "complete-delivery",
+      "description": "A paid delivery is completed",
+      "input": {
+        "from": "OUT_FOR_DELIVERY",
+        "to": "COMPLETED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "ON_HANDOVER",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "complete-pickup",
+      "description": "A paid pickup goes from ready to completed",
+      "input": {
+        "from": "READY",
+        "to": "COMPLETED",
+        "fulfillment": "PICKUP",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "complete-pickup-without-payment",
+      "description": "A pickup also needs a confirmed payment",
+      "input": {
+        "from": "READY",
+        "to": "COMPLETED",
+        "fulfillment": "PICKUP",
+        "paymentTiming": "ON_HANDOVER",
+        "paymentStatus": "PENDING"
+      },
+      "expected": {
+        "errors": [
+          { "code": "PAYMENT_NOT_CONFIRMED", "path": "paymentStatus" }
+        ]
+      }
+    },
+    {
+      "id": "complete-delivery-before-dispatch",
+      "description": "A delivery cannot skip the dispatch",
+      "input": {
+        "from": "READY",
+        "to": "COMPLETED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_ORDER_TRANSITION", "path": "to" }
+        ]
+      }
+    },
+    {
+      "id": "dispatch-pickup",
+      "description": "A pickup is never dispatched",
+      "input": {
+        "from": "READY",
+        "to": "OUT_FOR_DELIVERY",
+        "fulfillment": "PICKUP",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_ORDER_TRANSITION", "path": "to" }
+        ]
+      }
+    },
+    {
+      "id": "skip-a-step",
+      "description": "Steps cannot be skipped",
+      "input": {
+        "from": "RECEIVED",
+        "to": "READY",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_ORDER_TRANSITION", "path": "to" }
+        ]
+      }
+    },
+    {
+      "id": "go-back",
+      "description": "The order never goes back",
+      "input": {
+        "from": "READY",
+        "to": "PREPARING",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_ORDER_TRANSITION", "path": "to" }
+        ]
+      }
+    },
+    {
+      "id": "reject-with-reason",
+      "description": "A received order is rejected with a reason",
+      "input": {
+        "from": "RECEIVED",
+        "to": "REJECTED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED",
+        "reason": "STORE_OVERLOADED"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "reject-without-reason",
+      "description": "Rejecting needs a reason",
+      "input": {
+        "from": "RECEIVED",
+        "to": "REJECTED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "REASON_REQUIRED", "path": "reason" }
+        ]
+      }
+    },
+    {
+      "id": "cancel-on-the-way",
+      "description": "A delivery on the way can be cancelled",
+      "input": {
+        "from": "OUT_FOR_DELIVERY",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "ON_HANDOVER",
+        "paymentStatus": "PENDING",
+        "reason": "NOT_PAID"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "cancel-without-reason",
+      "description": "Cancelling needs a reason",
+      "input": {
+        "from": "PREPARING",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": {
+        "errors": [
+          { "code": "REASON_REQUIRED", "path": "reason" }
+        ]
+      }
+    },
+    {
+      "id": "cancel-other-without-text",
+      "description": "The reason OTHER needs a text",
+      "input": {
+        "from": "PREPARING",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED",
+        "reason": "OTHER"
+      },
+      "expected": {
+        "errors": [
+          { "code": "REASON_REQUIRED", "path": "reasonText" }
+        ]
+      }
+    },
+    {
+      "id": "cancel-other-with-text",
+      "description": "The reason OTHER with a text",
+      "input": {
+        "from": "PREPARING",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED",
+        "reason": "OTHER",
+        "reasonText": "Faltou energia"
+      },
+      "expected": { "result": "CHANGED" }
+    },
+    {
+      "id": "cancel-received",
+      "description": "A received order is rejected, not cancelled",
+      "input": {
+        "from": "RECEIVED",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED",
+        "reason": "CUSTOMER_REQUEST"
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_ORDER_TRANSITION", "path": "to" }
+        ]
+      }
+    },
+    {
+      "id": "cancel-completed",
+      "description": "A completed order is final",
+      "input": {
+        "from": "COMPLETED",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED",
+        "reason": "CUSTOMER_REQUEST"
+      },
+      "expected": {
+        "errors": [
+          { "code": "INVALID_ORDER_TRANSITION", "path": "to" }
+        ]
+      }
+    },
+    {
+      "id": "same-state",
+      "description": "Asking for the current state changes nothing",
+      "input": {
+        "from": "ACCEPTED",
+        "to": "ACCEPTED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": { "result": "UNCHANGED" }
+    },
+    {
+      "id": "same-final-state",
+      "description": "Asking for the current final state needs no reason",
+      "input": {
+        "from": "CANCELLED",
+        "to": "CANCELLED",
+        "fulfillment": "DELIVERY",
+        "paymentTiming": "UPFRONT",
+        "paymentStatus": "CONFIRMED"
+      },
+      "expected": { "result": "UNCHANGED" }
+    }
+  ]
+}

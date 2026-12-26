@@ -181,6 +181,12 @@ O primeiro modelo, no M1, é o copo de açaí com toppings. **[DECIDIDO]**
 - Preço e regras não dependem da animação. Se ela falhar, o pedido continua funcionando.
 - Os desenhos são originais ou têm licença compatível com o projeto.
 
+**Regras das opções [PROPOSTA]** (detalhes em `docs/domain/rules.md`):
+
+- Um produto pode ter tamanhos, cada um com preço e limites próprios.
+- Um grupo pode incluir unidades sem custo. As mais caras escolhidas são as inclusas.
+- Um grupo pode permitir repetir a mesma opção.
+
 ### 7.3 Pedido (PED)
 
 | ID | Requisito | Prioridade |
@@ -204,6 +210,11 @@ O primeiro modelo, no M1, é o copo de açaí com toppings. **[DECIDIDO]**
 - `ACEITO`, `EM_PREPARO`, `PRONTO` e `SAIU_PARA_ENTREGA` podem ir para `CANCELADO`, com motivo.
 - O pagamento tem estado próprio: `PENDENTE`, `CONFIRMADO` ou `DEVOLVIDO`.
 - Toda mudança registra quem fez e quando.
+- Só a loja muda o estado. O cliente pede o cancelamento pela conversa. **[PROPOSTA]**
+- Pix precisa estar confirmado antes de `EM_PREPARO`, e todo pagamento, antes de `CONCLUIDO`. **[PROPOSTA]**
+- Pedido pago e cancelado fica com devolução pendente, até a loja marcar `DEVOLVIDO`. **[PROPOSTA]**
+
+Regras completas, nomes em inglês e exemplos em `docs/domain/rules.md`.
 
 ### 7.4 Pagamento (PAG)
 

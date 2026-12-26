@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "note": "Illustrative menu, prices and hours. They are not the real data of any store.",
+  "cases": [
+    {
+      "id": "variant-without-options",
+      "description": "The variant alone defines the price",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": []
+      },
+      "expected": {
+        "unitPrice": 2000,
+        "groupCharges": { "toppings": 0, "extras": 0 }
+      }
+    },
+    {
+      "id": "within-included",
+      "description": "Units within the included quantity are free",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 2000,
+        "groupCharges": { "toppings": 0, "extras": 0 }
+      }
+    },
+    {
+      "id": "most-expensive-included",
+      "description": "The most expensive units are the included ones",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 2200,
+        "groupCharges": { "toppings": 200, "extras": 0 }
+      }
+    },
+    {
+      "id": "selection-order-is-irrelevant",
+      "description": "The same units in another order cost the same",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "strawberry", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "banana", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 2200,
+        "groupCharges": { "toppings": 200, "extras": 0 }
+      }
+    },
+    {
+      "id": "cheap-option-never-adds-more-than-its-price",
+      "description": "Adding a cheap unit after the limit adds only its own price",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "small",
+        "options": [
+          { "groupId": "toppings", "optionId": "hazelnut-cream", "quantity": 2 },
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 1700,
+        "groupCharges": { "toppings": 200, "extras": 0 }
+      }
+    },
+    {
+      "id": "repeated-option",
+      "description": "Repeated units count one by one",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "powdered-milk", "quantity": 2 },
+          { "groupId": "toppings", "optionId": "granola", "quantity": 2 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 2200,
+        "groupCharges": { "toppings": 200, "extras": 0 }
+      }
+    },
+    {
+      "id": "repeated-option-in-two-entries",
+      "description": "Two entries of the same option are added together",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "powdered-milk", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "powdered-milk", "quantity": 1 },
+          { "groupId": "toppings", "optionId": "granola", "quantity": 2 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 2200,
+        "groupCharges": { "toppings": 200, "extras": 0 }
+      }
+    },
+    {
+      "id": "group-without-included",
+      "description": "A group without included units charges everything",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 1 },
+          { "groupId": "extras", "optionId": "ice-cream", "quantity": 1 },
+          { "groupId": "extras", "optionId": "brownie", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 3300,
+        "groupCharges": { "toppings": 0, "extras": 1300 }
+      }
+    },
+    {
+      "id": "variant-raises-max",
+      "description": "The large variant allows 10 toppings and includes 4",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "large",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 4 },
+          { "groupId": "toppings", "optionId": "banana", "quantity": 4 },
+          { "groupId": "toppings", "optionId": "strawberry", "quantity": 2 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 3800,
+        "groupCharges": { "toppings": 1200, "extras": 0 }
+      }
+    },
+    {
+      "id": "group-max-without-override",
+      "description": "The medium variant keeps the group maximum",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 6 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 2600,
+        "groupCharges": { "toppings": 600, "extras": 0 }
+      }
+    },
+    {
+      "id": "required-group",
+      "description": "A required group with a paid option",
+      "input": {
+        "productId": "smoothie",
+        "options": [
+          { "groupId": "fruit", "optionId": "mango", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 1300,
+        "groupCharges": { "fruit": 100 }
+      }
+    },
+    {
+      "id": "zero-base-price",
+      "description": "The price can come only from the options",
+      "input": {
+        "productId": "build-your-bowl",
+        "options": [
+          { "groupId": "base", "optionId": "cupuacu", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 1900,
+        "groupCharges": { "base": 1900 }
+      }
+    },
+    {
+      "id": "no-groups",
+      "description": "A product without variants or groups",
+      "input": {
+        "productId": "water",
+        "options": []
+      },
+      "expected": {
+        "unitPrice": 400,
+        "groupCharges": {}
+      }
+    },
+    {
+      "id": "required-group-with-repeat",
+      "description": "One available option is enough when it can repeat",
+      "input": {
+        "productId": "fruit-double",
+        "options": [
+          { "groupId": "fruits", "optionId": "banana", "quantity": 2 }
+        ]
+      },
+      "expected": {
+        "unitPrice": 1000,
+        "groupCharges": { "fruits": 0 }
+      }
+    },
+    {
+      "id": "variant-required",
+      "description": "A product with variants needs one",
+      "input": {
+        "productId": "acai-cup",
+        "options": [
+          { "groupId": "toppings", "optionId": "kiwi", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          { "code": "VARIANT_REQUIRED", "path": "variantId" }
+        ]
+      }
+    },
+    {
+      "id": "variant-sold-out",
+      "description": "A sold out variant is refused",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "family",
+        "options": []
+      },
+      "expected": {
+        "errors": [
+          { "code": "VARIANT_UNAVAILABLE", "path": "variantId" }
+        ]
+      }
+    },
+    {
+      "id": "variant-unknown",
+      "description": "A variant that does not exist is unavailable",
+      "input": {
+        "productId": "water",
+        "variantId": "large",
+        "options": []
+      },
+      "expected": {
+        "errors": [
+          { "code": "VARIANT_UNAVAILABLE", "path": "variantId" }
+        ]
+      }
+    },
+    {
+      "id": "product-sold-out",
+      "description": "A sold out product is refused",
+      "input": {
+        "productId": "juice",
+        "options": []
+      },
+      "expected": {
+        "errors": [
+          { "code": "PRODUCT_UNAVAILABLE", "path": "productId" }
+        ]
+      }
+    },
+    {
+      "id": "product-unknown",
+      "description": "A product that does not exist is unavailable",
+      "input": {
+        "productId": "pizza",
+        "options": []
+      },
+      "expected": {
+        "errors": [
+          { "code": "PRODUCT_UNAVAILABLE", "path": "productId" }
+        ]
+      }
+    },
+    {
+      "id": "required-group-cannot-be-filled",
+      "description": "Too few options available for the minimum",
+      "input": {
+        "productId": "fruit-duo",
+        "options": [
+          { "groupId": "fruits", "optionId": "banana", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          { "code": "PRODUCT_UNAVAILABLE", "path": "productId" }
+        ]
+      }
+    },
+    {
+      "id": "option-sold-out",
+      "description": "A sold out option is refused",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "kiwi", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          { "code": "OPTION_UNAVAILABLE", "path": "options.toppings.kiwi" }
+        ]
+      }
+    },
+    {
+      "id": "option-unknown",
+      "description": "An option from another group is unavailable",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "extras", "optionId": "granola", "quantity": 1 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          { "code": "OPTION_UNAVAILABLE", "path": "options.extras.granola" }
+        ]
+      }
+    },
+    {
+      "id": "option-not-repeatable",
+      "description": "The group does not allow repeated units",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "extras", "optionId": "ice-cream", "quantity": 2 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          { "code": "OPTION_NOT_REPEATABLE", "path": "options.extras.ice-cream" }
+        ]
+      }
+    },
+    {
+      "id": "option-quantity-zero",
+      "description": "An option needs at least one unit",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "medium",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 0 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "INVALID_QUANTITY",
+            "path": "options.toppings.granola",
+            "params": { "min": 1, "actual": 0 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "below-min",
+      "description": "The required group is empty",
+      "input": {
+        "productId": "smoothie",
+        "options": []
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "GROUP_BELOW_MIN",
+            "path": "options.fruit",
+            "params": { "min": 1, "actual": 0 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "above-max",
+      "description": "The small variant allows 4 toppings",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "small",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 5 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          {
+            "code": "GROUP_ABOVE_MAX",
+            "path": "options.toppings",
+            "params": { "max": 4, "actual": 5 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "several-errors",
+      "description": "Every problem is reported at once",
+      "input": {
+        "productId": "acai-cup",
+        "variantId": "small",
+        "options": [
+          { "groupId": "toppings", "optionId": "granola", "quantity": 5 },
+          { "groupId": "toppings", "optionId": "kiwi", "quantity": 1 },
+          { "groupId": "extras", "optionId": "brownie", "quantity": 2 }
+        ]
+      },
+      "expected": {
+        "errors": [
+          { "code": "OPTION_UNAVAILABLE", "path": "options.toppings.kiwi" },
+          {
+            "code": "GROUP_ABOVE_MAX",
+            "path": "options.toppings",
+            "params": { "max": 4, "actual": 6 }
+          },
+          { "code": "OPTION_NOT_REPEATABLE", "path": "options.extras.brownie" }
+        ]
+      }
+    }
+  ]
+}

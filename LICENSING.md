@@ -12,6 +12,7 @@ MenuLabs uses two licenses, depending on the area of the repository.
 | Web dashboard | `web/` | [AGPL-3.0-only](LICENSE) |
 | Dashboard app | `app/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | Shared module | `shared/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
+| Domain examples | `domain-examples/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 | API contract | `api-contract/` | [Apache-2.0](LICENSES/Apache-2.0.txt) |
 
 Some of these directories do not exist yet. They are listed so the license is clear from their first commit.

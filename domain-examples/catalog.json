@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "note": "Illustrative menu, prices and hours. They are not the real data of any store.",
+  "currency": "BRL",
+  "products": [
+    {
+      "id": "acai-cup",
+      "name": "Copo de açaí",
+      "available": true,
+      "variants": [
+        {
+          "id": "small",
+          "name": "300 ml",
+          "price": 1500,
+          "available": true,
+          "groupOverrides": {
+            "toppings": { "max": 4, "includedQuantity": 2 }
+          }
+        },
+        {
+          "id": "medium",
+          "name": "500 ml",
+          "price": 2000,
+          "available": true,
+          "groupOverrides": {
+            "toppings": { "includedQuantity": 3 }
+          }
+        },
+        {
+          "id": "large",
+          "name": "700 ml",
+          "price": 2600,
+          "available": true,
+          "groupOverrides": {
+            "toppings": { "max": 10, "includedQuantity": 4 }
+          }
+        },
+        {
+          "id": "family",
+          "name": "1 litro",
+          "price": 3800,
+          "available": false,
+          "groupOverrides": {}
+        }
+      ],
+      "groups": [
+        {
+          "id": "toppings",
+          "name": "Acompanhamentos",
+          "min": 0,
+          "max": 6,
+          "includedQuantity": 0,
+          "allowRepeat": true,
+          "options": [
+            { "id": "granola", "name": "Granola", "price": 200, "available": true },
+            { "id": "banana", "name": "Banana", "price": 200, "available": true },
+            { "id": "strawberry", "name": "Morango", "price": 300, "available": true },
+            { "id": "powdered-milk", "name": "Leite em pó", "price": 300, "available": true },
+            { "id": "hazelnut-cream", "name": "Creme de avelã", "price": 500, "available": true },
+            { "id": "kiwi", "name": "Kiwi", "price": 300, "available": false }
+          ]
+        },
+        {
+          "id": "extras",
+          "name": "Especiais",
+          "min": 0,
+          "max": 2,
+          "includedQuantity": 0,
+          "allowRepeat": false,
+          "options": [
+            { "id": "ice-cream", "name": "Sorvete", "price": 600, "available": true },
+            { "id": "brownie", "name": "Brownie", "price": 700, "available": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smoothie",
+      "name": "Vitamina",
+      "available": true,
+      "price": 1200,
+      "groups": [
+        {
+          "id": "fruit",
+          "name": "Fruta",
+          "min": 1,
+          "max": 1,
+          "includedQuantity": 0,
+          "allowRepeat": false,
+          "options": [
+            { "id": "banana", "name": "Banana", "price": 0, "available": true },
+            { "id": "mango", "name": "Manga", "price": 100, "available": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "build-your-bowl",
+      "name": "Monte sua tigela",
+      "available": true,
+      "price": 0,
+      "groups": [
+        {
+          "id": "base",
+          "name": "Base",
+          "min": 1,
+          "max": 1,
+          "includedQuantity": 0,
+          "allowRepeat": false,
+          "options": [
+            { "id": "acai", "name": "Açaí", "price": 1800, "available": true },
+            { "id": "cupuacu", "name": "Cupuaçu", "price": 1900, "available": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fruit-duo",
+      "name": "Dupla de frutas",
+      "available": true,
+      "price": 1000,
+      "groups": [
+        {
+          "id": "fruits",
+          "name": "Frutas",
+          "min": 2,
+          "max": 2,
+          "includedQuantity": 0,
+          "allowRepeat": false,
+          "options": [
+            { "id": "banana", "name": "Banana", "price": 0, "available": true },
+            { "id": "mango", "name": "Manga", "price": 0, "available": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fruit-double",
+      "name": "Fruta em dobro",
+      "available": true,
+      "price": 1000,
+      "groups": [
+        {
+          "id": "fruits",
+          "name": "Frutas",
+          "min": 2,
+          "max": 2,
+          "includedQuantity": 0,
+          "allowRepeat": true,
+          "options": [
+            { "id": "banana", "name": "Banana", "price": 0, "available": true },
+            { "id": "mango", "name": "Manga", "price": 0, "available": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Água",
+      "available": true,
+      "price": 400,
+      "groups": []
+    },
+    {
+      "id": "napkins",
+      "name": "Guardanapos",
+      "available": true,
+      "price": 0,
+      "groups": []
+    },
+    {
+      "id": "juice",
+      "name": "Suco",
+      "available": false,
+      "price": 900,
+      "groups": []
+    }
+  ]
+}

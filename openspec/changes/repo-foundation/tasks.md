@@ -8,7 +8,7 @@
 - [x] 1.4 Criar `.githooks/pre-commit` com Gitleaks instalado ou em contêiner; verificar que o teste de 1.3 passa nos dois modos e em um worktree
 - [x] 1.5 Criar `SECURITY.md` com o relato privado do GitHub e `CONTRIBUTING.md` só com issues; verificar que nenhum expõe e-mail pessoal
 - [x] 1.6 Criar o `README.md` em inglês com projeto, estado atual, ativação do hook, licenças e decisões; verificar que os links funcionam e que o comando ativa o hook em um clone novo
-- [ ] 1.7 Abrir o PR 1 com o log do hook barrando um segredo falso; verificar que o log está na descrição, com o valor oculto
+- [x] 1.7 Abrir o PR 1 com o log do hook barrando um segredo falso; verificar que o log está na descrição, com o valor oculto
 
 ## 2. PR 2: build e ambiente local
 

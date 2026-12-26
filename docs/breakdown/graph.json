@@ -49,7 +49,8 @@
       "size": "M",
       "summary": "Glossário, entidades, estados do pedido e do pagamento, dinheiro, grupos de opções, cálculo do total e regras de entrega.",
       "doneWhen": "Regras documentadas com exemplos de entrada e saída que servem de casos de teste.",
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "done"
     },
     {
       "id": "design-direction",
@@ -58,7 +59,8 @@
       "size": "M",
       "summary": "Direção visual da plataforma, tokens para os três códigos de interface e regra de aplicação da marca de cada loja.",
       "doneWhen": "Tokens e referência visual aprovados para site, app e web.",
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "done"
     },
     {
       "id": "repo-foundation",
@@ -67,7 +69,8 @@
       "size": "M",
       "summary": "Estrutura do monorepo, ambiente local com um comando, CI com varredura de segredos, dependências e código, SECURITY.md e licenças.",
       "doneWhen": "Um comando sobe o ambiente local vazio e o CI passa, bloqueando um segredo de teste.",
-      "dependsOn": []
+      "dependsOn": [],
+      "status": "done"
     },
     {
       "id": "shared-kernel",
@@ -79,7 +82,8 @@
       "dependsOn": [
         "domain-rules",
         "repo-foundation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "api-contract",
@@ -90,7 +94,8 @@
       "doneWhen": "Contrato validado no formato escolhido, com exemplos para todas as unidades do inventário.",
       "dependsOn": [
         "domain-rules"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-scaffolding",
@@ -101,7 +106,8 @@
       "doneWhen": "A aplicação sobe localmente e no CI com health check e migração inicial.",
       "dependsOn": [
         "repo-foundation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "bff-scaffolding",
@@ -112,7 +118,8 @@
       "doneWhen": "O BFF sobe localmente e responde a um health check que consulta o backend simulado.",
       "dependsOn": [
         "repo-foundation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "site-foundation",
@@ -124,7 +131,8 @@
       "dependsOn": [
         "bff-scaffolding",
         "design-direction"
-      ]
+      ],
+      "status": "waiting-design"
     },
     {
       "id": "app-scaffolding",
@@ -132,22 +140,24 @@
       "area": "app",
       "size": "M",
       "summary": "Módulos KMP, injeção, navegação e cliente HTTP para Android e desktop, com iOS compilando.",
-      "doneWhen": "O app vazio abre em Android e desktop, e o alvo iOS compila no CI.",
+      "doneWhen": "O app abre em Android e desktop, e o alvo iOS compila no CI.",
       "dependsOn": [
         "repo-foundation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "app-design-system",
       "title": "Design system do app",
       "area": "app",
       "size": "M",
-      "summary": "Tema, componentes base e layouts adaptativos em Compose, com textos traduzíveis.",
+      "summary": "Componentes base e layouts adaptativos em Compose, com textos traduzíveis.",
       "doneWhen": "O catálogo de componentes abre em Android e desktop nos tamanhos previstos.",
       "dependsOn": [
         "app-scaffolding",
         "design-direction"
-      ]
+      ],
+      "status": "waiting-design"
     },
     {
       "id": "web-scaffolding",
@@ -158,19 +168,21 @@
       "doneWhen": "A SPA vazia abre, e um teste com API simulada passa no CI.",
       "dependsOn": [
         "repo-foundation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "web-design-system",
       "title": "Design system da web",
       "area": "web",
       "size": "M",
-      "summary": "Tema, componentes base, formulários e layout responsivo que funcione no celular.",
+      "summary": "Componentes base, formulários e layout responsivo que funcione no celular.",
       "doneWhen": "O catálogo de componentes passa na verificação de acessibilidade.",
       "dependsOn": [
         "web-scaffolding",
         "design-direction"
-      ]
+      ],
+      "status": "waiting-design"
     },
     {
       "id": "be-tenant-isolation",
@@ -181,7 +193,8 @@
       "doneWhen": "Testes que tentam ler e gravar dados de outra loja falham, mesmo sem filtro na consulta.",
       "dependsOn": [
         "be-scaffolding"
-      ]
+      ],
+      "status": "next"
     },
     {
       "id": "be-auth",

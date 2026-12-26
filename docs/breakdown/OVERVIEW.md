@@ -112,8 +112,9 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Isolamento entre lojas (ADR 3) | Direção decidida; detalhes em `be-tenant-isolation` |
 | Autenticação (ADR 4) | Direção decidida; detalhes em `be-auth` |
 | Tempo real e notificações (ADR 5) | Sai de `be-order-slice` |
-| Contrato e versionamento (ADR 6) | Sai de `api-contract` |
-| Hospedagem (ADR 7) | Sai de `deploy` |
+| Contrato e versionamento (ADR 6 do PRD) | [0006](../decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md) |
+| App no build só com o SDK do Android | [0007](../decisions/0007-build-the-app-only-when-the-android-sdk-is-present.md) |
+| Hospedagem (ADR 7 do PRD) | Sai de `deploy` |
 | Fronteira entre núcleo aberto e Pro (ADR 8) | Em aberto; não bloqueia o M1 |
 
 ## Ondas
@@ -225,7 +226,9 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 ## Ver o grafo
 Abra `graph.html` no navegador. Depois de editar `graph.json`, gere de novo, a partir da raiz do repositório:
 
-    python3 ~/dev/privado/.agents/skills/project-breakdown/scripts/build_graph.py docs/breakdown/graph.json
+    python3 docs/breakdown/render.py
+
+O andamento fica no campo `status` de cada chunk: `done` (pronto), `next` (o próximo), `waiting-design` (espera a aprovação da direção visual) ou ausente (não começou). Atualize-o no PR que termina o chunk.
 
 ## Começar a sessão de um chunk
 Use este prompt em uma sessão nova:

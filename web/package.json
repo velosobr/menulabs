@@ -1,0 +1,57 @@
+{
+  "name": "@menulabs/web",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "generate": "openapi-ts --silent",
+    "dev": "npm run generate && vite",
+    "dev:stub": "npm run generate && vite --mode stub",
+    "build": "npm run generate && vite build && tsc",
+    "preview": "vite preview",
+    "lint": "oxlint --deny-warnings",
+    "test": "npm run generate && vitest run",
+    "test:build": "node --test build.test.mjs",
+    "check": "npm run lint && npm run build && npm test && npm run test:build"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.10",
+    "@tanstack/react-router": "1.172.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/router-plugin": "1.170.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "axe-core": "4.14.1",
+    "jsdom": "31.3.0",
+    "msw": "3.0.13",
+    "oxlint": "1.99.0",
+    "playwright-core": "1.66.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "@hey-api/json-schema-ref-parser": {
+      "js-yaml": "4.3.2"
+    },
+    "@hey-api/shared": {
+      "cross-spawn": "7.1.1",
+      "semver": "7.8.6"
+    }
+  }
+}

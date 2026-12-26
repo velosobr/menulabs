@@ -1,0 +1,62 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import", "oxc", "vitest"],
+  "categories": { "correctness": "error" },
+  "ignorePatterns": ["dist", "src/core/api/generated", "src/app/routeTree.gen.ts"],
+  "rules": {
+    "import/no-cycle": "error",
+    "no-console": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-danger": "error",
+    "react/rules-of-hooks": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          { "name": "fetch", "message": "Use requestJson." },
+          { "name": "localStorage", "message": "Browser storage must not hold tokens or personal data." },
+          { "name": "sessionStorage", "message": "Browser storage must not hold tokens or personal data." }
+        ]
+      }
+    },
+    {
+      "files": ["src/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "regex": "^@/(app|features|mocks)/|^(\\.\\./){2}|^\\.\\./(app|features|mocks)/|^msw", "message": "core must not depend on app, features or mocks." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "regex": "^@/(app|features|mocks)/|^(\\.\\./){2}|^msw", "message": "A feature may only use itself, through relative imports, and core." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          { "patterns": [{ "regex": "^@/(app|features|mocks)/|^\\.\\./|^msw", "message": "A feature may only use itself, through relative imports, and core." }] }
+        ]
+      }
+    },
+    {
+      "files": ["src/app/**"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [{ "regex": "^@/mocks/|^msw", "message": "Stubs are only for development and tests." }] }]
+      }
+    },
+    { "files": ["src/core/api/requestJson.ts"], "rules": { "no-restricted-globals": "off" } },
+    { "files": ["src/**/*.test.*", "src/testSetup.ts"], "rules": { "no-restricted-imports": "off" } }
+  ]
+}

@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+@import '../../design/tokens.css';
+
+@theme inline {
+  --*: initial;
+
+  --color-surface-base: var(--ml-color-surface-base);
+  --color-surface-raised: var(--ml-color-surface-raised);
+  --color-text-primary: var(--ml-color-text-primary);
+  --color-text-secondary: var(--ml-color-text-secondary);
+  --color-border-control: var(--ml-color-border-control);
+  --color-border-divider: var(--ml-color-border-divider);
+  --color-action-background: var(--ml-color-action-background);
+  --color-action-pressed: var(--ml-color-action-pressed);
+  --color-action-text: var(--ml-color-action-text);
+  --color-selected-background: var(--ml-color-selected-background);
+  --color-focus: var(--ml-color-focus);
+  --color-attention-background: var(--ml-color-attention-background);
+  --color-success-text: var(--ml-color-success-text);
+  --color-success-background: var(--ml-color-success-background);
+  --color-warning-text: var(--ml-color-warning-text);
+  --color-warning-background: var(--ml-color-warning-background);
+  --color-error-text: var(--ml-color-error-text);
+  --color-error-background: var(--ml-color-error-background);
+
+  --font-weight-regular: var(--ml-font-weight-regular);
+  --font-weight-semibold: var(--ml-font-weight-semibold);
+  --font-weight-bold: var(--ml-font-weight-bold);
+
+  --text-caption: var(--ml-text-caption-size);
+  --text-caption--line-height: var(--ml-text-caption-line);
+  --text-body: var(--ml-text-body-size);
+  --text-body--line-height: var(--ml-text-body-line);
+  --text-subtitle: var(--ml-text-subtitle-size);
+  --text-subtitle--line-height: var(--ml-text-subtitle-line);
+  --text-title: var(--ml-text-title-size);
+  --text-title--line-height: var(--ml-text-title-line);
+  --text-display: var(--ml-text-display-size);
+  --text-display--line-height: var(--ml-text-display-line);
+
+  --spacing-0: 0px;
+  --spacing-1: var(--ml-space-1);
+  --spacing-2: var(--ml-space-2);
+  --spacing-3: var(--ml-space-3);
+  --spacing-4: var(--ml-space-4);
+  --spacing-5: var(--ml-space-5);
+  --spacing-6: var(--ml-space-6);
+  --spacing-7: var(--ml-space-7);
+  --spacing-touch: var(--ml-size-touch);
+
+  --radius-tag: var(--ml-radius-tag);
+  --radius-control: var(--ml-radius-control);
+  --shadow-floating: var(--ml-shadow-floating);
+  --ease-standard: var(--ml-motion-easing);
+}
+
+@layer base {
+  body {
+    background: var(--ml-color-surface-base);
+    color: var(--ml-color-text-primary);
+    font: var(--ml-font-weight-regular) var(--ml-text-body-size) / var(--ml-text-body-line) var(--ml-font-family);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ml-color-focus);
+    outline-offset: 2px;
+  }
+}

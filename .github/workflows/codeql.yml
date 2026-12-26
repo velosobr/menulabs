@@ -11,8 +11,6 @@ permissions: {}
 
 jobs:
   analyze:
-    # GitHub offers code scanning for free only in public repositories.
-    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

@@ -24,8 +24,8 @@
 ## 3. Abertura do repositório
 
 - [x] 3.1 Varrer o histórico completo de todas as branches e revisar o que ficará público; verificar que o relatório sai sem segredos
-- [ ] 3.2 Pedir a confirmação explícita do mantenedor e tornar o repositório público; verificar a visibilidade pela API do GitHub
-- [ ] 3.3 Ativar varredura de segredos, bloqueio de push, relato privado de vulnerabilidades, grafo de dependências e alertas do Dependabot; verificar cada um pela API ou nas configurações do repositório
+- [x] 3.2 Pedir a confirmação explícita do mantenedor e tornar o repositório público; verificar a visibilidade pela API do GitHub
+- [x] 3.3 Ativar varredura de segredos, bloqueio de push, relato privado de vulnerabilidades, grafo de dependências e alertas do Dependabot; verificar cada um pela API ou nas configurações do repositório
 
 ## 4. PR 3: CI e regras da main
 

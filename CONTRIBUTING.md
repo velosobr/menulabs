@@ -38,10 +38,10 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `secrets` | Always | Any commit of the pull request contains a secret, even if a later commit removes it |
 | `gradle-build` | A Gradle area is affected | The build or a test fails, or a module crosses a boundary |
 | `dependency-graph` | A Gradle area is affected | The dependencies cannot be sent to GitHub |
-| `dependency-review` | Always, in the public repository | A new dependency has a high or critical vulnerability |
+| `dependency-review` | Always | A new dependency has a high or critical vulnerability |
 | `local-environment` | `compose.yaml` changes | A service does not become healthy |
 
-CodeQL runs separately on every pull request of the public repository. Medium and low severity findings are shown, but do not block.
+CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
 
 On `main`, every area is verified.
 

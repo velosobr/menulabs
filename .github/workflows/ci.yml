@@ -98,8 +98,7 @@ jobs:
 
   dependency-review:
     needs: dependency-graph
-    # GitHub offers dependency review for free only in public repositories.
-    if: ${{ !cancelled() && github.event_name == 'pull_request' && !github.event.repository.private }}
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

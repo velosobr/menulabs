@@ -7,7 +7,7 @@
 | Tamanho | S |
 | Onda | 18 |
 | Depende de | `backup` (backup com restauração testada) |
-| Libera | nenhum |
+| Libera | `app-order-printing` |
 | Requisitos do PRD | NF-01, NF-02 |
 
 ## Unidades do inventário

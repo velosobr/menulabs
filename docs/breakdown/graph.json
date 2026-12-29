@@ -60,7 +60,7 @@
       "summary": "Direção visual da plataforma, tokens para os três códigos de interface e regra de aplicação da marca de cada loja.",
       "doneWhen": "Tokens e referência visual aprovados para site, app e web.",
       "dependsOn": [],
-      "status": "done"
+      "status": "doing"
     },
     {
       "id": "repo-foundation",
@@ -903,6 +903,18 @@
       "dependsOn": [
         "backup"
       ]
+    },
+    {
+      "id": "app-order-printing",
+      "title": "Impressão do pedido (M2)",
+      "area": "app",
+      "size": "M",
+      "summary": "Impressão do pedido na impressora térmica da cozinha, pelo app no computador. Fica para o M2.",
+      "doneWhen": "Um pedido sai impresso em uma impressora térmica real, pelo app no computador.",
+      "dependsOn": [
+        "pilot-readiness"
+      ],
+      "status": "m2"
     }
   ]
 }

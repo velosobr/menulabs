@@ -21,6 +21,7 @@ A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio del
 - Itens P1 e P2 do PRD.
 - Painel em iOS e app do entregador: M2.
 - Modelos de montagem de hambúrguer e pizza: M2.
+- Impressão do pedido na cozinha (PAI-07): M2, já no grafo como `app-order-printing`.
 - App para o cliente final: no máximo uma possibilidade para o M3.
 
 ## Stack
@@ -46,7 +47,7 @@ A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio del
 | Backend | Monólito modular, banco e integrações | 17 |
 | BFF | Porta de entrada única para os clientes e HTML do site | 6 |
 | Site da loja | Compra pelo cliente final | 9 |
-| App do painel (Compose) | Operação do dia em Android e desktop | 12 |
+| App do painel (Compose) | Operação do dia em Android e desktop | 13 |
 | Painel web (React) | Painel completo do lojista no navegador | 17 |
 
 ## Inventário de superfícies
@@ -216,7 +217,8 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | 68 | [Verificação completa local](chunks/68-release-e2e.md) | Infraestrutura e qualidade | M | 15 | `site-integration`, `app-integration`, `web-operations-integration`, `web-config-integration`, `be-admin` | `deploy` |
 | 69 | [Publicação](chunks/69-deploy.md) | Infraestrutura e qualidade | M | 16 | `release-e2e` | `backup` |
 | 70 | [Backup e restauração](chunks/70-backup.md) | Infraestrutura e qualidade | S | 17 | `deploy` | `pilot-readiness` |
-| 71 | [Prontidão para o piloto](chunks/71-pilot-readiness.md) | Infraestrutura e qualidade | S | 18 | `backup` | nenhum |
+| 71 | [Prontidão para o piloto](chunks/71-pilot-readiness.md) | Infraestrutura e qualidade | S | 18 | `backup` | `app-order-printing` |
+| 72 | [Impressão do pedido (M2)](chunks/72-app-order-printing.md) | App do painel (Compose) | M | 19 | `pilot-readiness` | nenhum |
 
 ## Perguntas globais em aberto
 - O modelo de licenças da seção 9.2 do PRD está aprovado?

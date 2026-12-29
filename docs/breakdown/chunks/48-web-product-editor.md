@@ -8,7 +8,7 @@
 | Onda | 8 |
 | Depende de | `m0-gate` (arquitetura provada e teste da fatia), `web-design-system` (tema e componentes React responsivos) |
 | Libera | `web-onboarding` |
-| Requisitos do PRD | CAR-01, CAR-04, CAR-05, CAR-06 |
+| Requisitos do PRD | CAR-01, CAR-04, CAR-05, CAR-06, CAR-09 |
 
 ## Unidades do inventário
 - Editor de produto
@@ -19,6 +19,7 @@ Foto, descrição, preço, alergênicos e modelo visual.
 ## Dentro do escopo
 - Foto, descrição, preço e alergênicos
 - Escolha do modelo visual
+- Destacar o produto na categoria, com aviso ao substituir o destaque atual
 
 ## Fora do escopo
 - Grupos de opções (`web-option-groups`)

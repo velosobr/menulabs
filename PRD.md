@@ -149,7 +149,7 @@ Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois.
 | ID | Requisito | Prioridade |
 |---|---|---|
 | LOJ-01 | Criar conta e loja, com recuperação de acesso | P0 |
-| LOJ-02 | Personalizar nome, logo, cor e link | P0 |
+| LOJ-02 | Personalizar nome, logo, cor, foto de capa e link | P0 |
 | LOJ-03 | Definir horários e pausar a loja manualmente | P0 |
 | LOJ-04 | Definir taxa de entrega por bairro ou valor fixo, e pedido mínimo | P0 |
 | LOJ-05 | Exportar os dados da loja e excluir a conta | P0 |
@@ -168,6 +168,7 @@ Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois.
 | CAR-06 | Informar alergênicos em texto | P0 |
 | CAR-07 | Oferecer mais modelos além do copo de açaí: hambúrguer e pizza primeiro, depois compartimentos | P1 |
 | CAR-08 | Ligar ou desligar a montagem animada da loja inteira, nas configurações do painel | P0 |
+| CAR-09 | Destacar um produto por categoria, escolhido pela loja | P0 |
 
 O primeiro modelo, no M1, é o copo de açaí com toppings. **[DECIDIDO]**
 

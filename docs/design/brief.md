@@ -1,7 +1,7 @@
 # Design brief: MenuLabs
 
-Status: fase 2, fase 3, esperando a aprovação do plano do site
-Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt (privados)
+Status: fase 2, fase 3, etapa 1 (site) desenhada, esperando a revisão
+Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt, design do site em https://claude.ai/artifact/WWuQn72Ai296rRdDUbD9WW (privados)
 
 ## Produto
 - **O que é:** delivery próprio, gratuito e open source para pequenos negócios de comida. Cada loja usa a sua marca.
@@ -102,3 +102,5 @@ T1 a T6 são os níveis de erro da skill: campo, resumo do formulário, aviso r�
 - 2026-12-28: manga sobre verde foi recusada no logo. As cores do logo dependem do fundo, nunca do tema.
 - 2026-12-28: logo em dois verdes. Arquivos em `logo/`, um por fundo. Tokens finais em `tokens.json`.
 - Pendente: contrato da API ainda sem o destaque e a foto de capa.
+- 2026-12-29: site desenhado com quatro padrões ainda não confirmados um a um: com a loja fechada, o cliente monta o carrinho e envia quando abrir; "Lembrar meus dados" começa desmarcado; bairro vem de uma lista, sem busca por CEP; na recusa, o cliente vê só o motivo padrão.
+- 2026-12-29: impressão do pedido na cozinha fica para o M2 (`app-order-printing`). Sai do app no computador.

@@ -1,7 +1,7 @@
 # Design brief: MenuLabs
 
-Status: fase 1, esperando a aprovação do brief
-Artefatos: nenhum ainda
+Status: fase 2, direção escolhida, esperando a cor do logo
+Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt (privados)
 
 ## Produto
 - **O que é:** delivery próprio, gratuito e open source para pequenos negócios de comida. Cada loja usa a sua marca.
@@ -74,7 +74,7 @@ Artefatos: nenhum ainda
 | Pagamento | Informar a chave Pix e os meios aceitos |
 | Conta e dados | Exportar ou excluir |
 
-## Proposto, a confirmar
+## Formatos
 - Celular em pé e computador. Celular deitado funciona, sem desenho próprio.
 
 ## Decisões
@@ -82,3 +82,10 @@ Artefatos: nenhum ainda
 - 2026-12-26: o produto não é montado em torno do cliente piloto. Nenhuma tela, cor ou texto pode depender do Açaí do Brunão.
 - 2026-12-26: desenhar por etapas, com o site primeiro. Cada etapa é aprovada antes da próxima.
 - 2026-12-26: a identidade da MenuLabs, com logo, entra neste trabalho.
+- 2026-12-26: brief aprovado, com foto de capa e sem desenho próprio para o celular deitado.
+- 2026-12-26, rodada 1: A Quitanda (segura, foto grande), B Letreiro (ousada, blocos de cor) e C Comanda revista (compacta). Cada uma com uma proposta de logo. Fotos do Unsplash, só para a comparação.
+- 2026-12-27: escolhida a direção A, Quitanda, com o painel de computador dela e o símbolo da B (cardápio aberto) nas cores da A. A rodada 2 mostra a mistura.
+- 2026-12-28: o nome no logo usa Gabarito, a letra do design system.
+- 2026-12-28: a loja escolhe um produto em destaque por categoria (CAR-09). Regras em `docs/domain/rules.md`.
+- 2026-12-28: manga sobre verde foi recusada no logo. As cores do logo dependem do fundo, nunca do tema.
+- Em aberto: cor do logo. Contrato da API ainda sem o destaque e a foto de capa.

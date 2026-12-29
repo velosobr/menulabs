@@ -1,6 +1,6 @@
 # Design brief: MenuLabs
 
-Status: fase 2, direção escolhida, esperando a cor do logo
+Status: fase 2, fase 3, esperando a aprovação do plano do site
 Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt (privados)
 
 ## Produto
@@ -77,6 +77,18 @@ Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodad
 ## Formatos
 - Celular em pé e computador. Celular deitado funciona, sem desenho próprio.
 
+## Estados do site
+
+T1 a T6 são os níveis de erro da skill: campo, resumo do formulário, aviso rápido, aviso fixo, tela inteira e diálogo.
+
+- **Página da loja:** Aberta; Com itens no carrinho; Sem produto em destaque; Sem nenhuma foto; Produto esgotado; Fechada, com o próximo horário (T4); Pausada (T4); Cardápio ainda vazio; Nomes longos e muitas categorias; Foto que não carregou; Loja não encontrada (T5); Erro ao abrir (T5).
+- **Montagem do produto:** Animada, no início; Animada, em andamento; Simples, com tamanhos e grupos; Simples, sem opções; Inclusos e adicionais cobrados; Opção repetida, com quantidade; Limite do grupo atingido; Falta escolher (T1); Opção esgotada; Produto esgotou durante a montagem (T4); Muitas opções e nomes longos; Edição de um item do carrinho.
+- **Carrinho:** Com itens; Vazio; Um item só; Abaixo do pedido mínimo (T4); Item removido, com desfazer (T3); Item esgotou (T4); Preço mudou (T4); Loja fechou (T4); Muitos itens e nomes longos.
+- **Checkout:** Entrega; Retirada; Pix; Dinheiro com troco; Cartão na entrega; Dados lembrados neste aparelho; Campos com erro (T1 e T2); Bairro não atendido (T4); Enviando; Sem internet ao enviar (T4); Total mudou (T6); Loja fechou antes do envio (T6); Muitas tentativas seguidas (T4).
+- **Acompanhamento:** Recebido, Pix a pagar; Código Pix copiado (T3); Recebido, dinheiro ou cartão; Aceito, Pix confirmado; Em preparo; Pronto para retirada, com endereço; Saiu para entrega; Concluído; Recusado, com motivo; Cancelado, com devolução a receber; Loja sem WhatsApp; Sem internet, com o último status (T4); Pedido não encontrado (T5).
+
+**Fluxo clicável:** página da loja, montagem, carrinho, checkout e acompanhamento.
+
 ## Decisões
 - 2026-12-26: o usuário pediu para refazer a direção visual com `/design`. A "Comanda" passa a ser uma opção, não uma decisão.
 - 2026-12-26: o produto não é montado em torno do cliente piloto. Nenhuma tela, cor ou texto pode depender do Açaí do Brunão.
@@ -88,4 +100,5 @@ Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodad
 - 2026-12-28: o nome no logo usa Gabarito, a letra do design system.
 - 2026-12-28: a loja escolhe um produto em destaque por categoria (CAR-09). Regras em `docs/domain/rules.md`.
 - 2026-12-28: manga sobre verde foi recusada no logo. As cores do logo dependem do fundo, nunca do tema.
-- Em aberto: cor do logo. Contrato da API ainda sem o destaque e a foto de capa.
+- 2026-12-28: logo em dois verdes. Arquivos em `logo/`, um por fundo. Tokens finais em `tokens.json`.
+- Pendente: contrato da API ainda sem o destaque e a foto de capa.

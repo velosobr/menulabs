@@ -12,6 +12,7 @@
     "types": "tsc",
     "test": "node --test build.test.mjs",
     "test:pages": "node --test pages.test.mjs",
+    "test:local-order": "node --test local-order.test.mjs",
     "check": "npm run lint && npm run types && npm run build && npm test"
   },
   "devDependencies": {

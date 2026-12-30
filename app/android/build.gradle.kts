@@ -23,10 +23,13 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "API_URL", "\"http://localhost:8081/api\"")
+            // TODO(app-auth): use the store of the session.
+            buildConfigField("String", "STORE_ID", "\"${providers.gradleProperty("menulabs.store-id").get()}\"")
         }
         release {
             // TODO(deploy): use the public address of the BFF.
             buildConfigField("String", "API_URL", "\"https://menulabs.invalid/api\"")
+            buildConfigField("String", "STORE_ID", "\"\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

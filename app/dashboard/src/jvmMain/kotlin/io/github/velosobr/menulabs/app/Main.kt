@@ -23,7 +23,7 @@ fun main() {
             title = stringResource(Res.string.app_name),
             icon = painterResource(Res.drawable.symbol),
         ) {
-            DashboardApp()
+            DashboardApp(storeId = System.getProperty("menulabs.store-id"))
         }
     }
 }

@@ -68,7 +68,12 @@ kotlin {
 
 compose.desktop.application {
     mainClass = "io.github.velosobr.menulabs.app.MainKt"
-    jvmArgs("-Dmenulabs.api-url=http://localhost:8081/api", "-Dmenulabs.version=0.1.0")
+    jvmArgs("-Dmenulabs.api-url=${providers.gradleProperty("menulabs.api-url").get()}", "-Dmenulabs.version=0.1.0")
+}
+
+// TODO(app-auth): use the store of the session.
+tasks.withType<JavaExec>().named { it == "run" }.configureEach {
+    systemProperty("menulabs.store-id", providers.gradleProperty("menulabs.store-id").get())
 }
 
 tasks.named<Test>("jvmTest") {

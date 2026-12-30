@@ -43,7 +43,7 @@ Chosen option: "Close the connection and continue from the last cursor", because
 ### Confirmation
 
 - `OrderFeedTest` covers the return after seconds and after an hour, with orders that arrived in between.
-- `OrdersTest` covers the screen that stops and starts again.
+- `OrdersViewModelTest` covers the screen that stops and starts again, and the device that is turned.
 
 ## Pros and Cons of the Options
 

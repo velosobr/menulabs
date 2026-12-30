@@ -120,21 +120,25 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 
 The app needs the Android SDK, found through `ANDROID_HOME` or `local.properties`. Without it, the build leaves the app out and builds everything else ([ADR 7](docs/decisions/0007-build-the-app-only-when-the-android-sdk-is-present.md)).
 
-Start an API that answers with the examples of the contract, and leave it running:
+Start the local environment, and open the app on the desktop, or on an Android device or emulator:
+
+```sh
+docker compose --profile full up --build --wait
+
+./gradlew :app:dashboard:run
+
+adb reverse tcp:8081 tcp:8081
+./gradlew :app:android:installDebug
+```
+
+There is no sign-in yet, so the development app opens the queue of Brasa 27. Add `-Pmenulabs.store-id=b0a5a270-0000-4000-8000-000000000028` to open Massa da Praça, and, on the desktop, `-Pmenulabs.api-url` to use another address. A published app has no store. The app closes the connection when it leaves the screen ([ADR 14](docs/decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md)).
+
+To work without a backend, use the examples of the contract instead. The live channel sends one order and then stays silent, so the app reconnects every few seconds:
 
 ```sh
 cd api-contract
 npm ci
 npm run stub
-```
-
-In another terminal, open the app on the desktop, or on an Android device or emulator:
-
-```sh
-./gradlew :app:dashboard:run
-
-adb reverse tcp:8081 tcp:8081
-./gradlew :app:android:installDebug
 ```
 
 `./gradlew --project-dir app build` runs what CI runs.

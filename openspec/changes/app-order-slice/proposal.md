@@ -16,7 +16,7 @@ O pedido já chega ao BFF em tempo real, mas nenhum app o recebe. Falta provar q
 - O app de desenvolvimento abre direto a fila de uma loja local.
 - ADR 0014: quando o app mantém a conexão aberta.
 
-São quatro PRs empilhados: leitura da fila e do canal; recuperação; lista de pedidos; arquivamento.
+São seis PRs empilhados: leitura da fila e do canal; recuperação; tema escuro; partes da lista; lista de pedidos; arquivamento.
 
 ### Provisório nesta fatia
 

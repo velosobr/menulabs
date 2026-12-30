@@ -2,7 +2,10 @@ package io.github.velosobr.menulabs.bff.logging
 
 import com.sun.net.httpserver.HttpExchange
 import io.github.velosobr.menulabs.bff.BffTest
+import io.github.velosobr.menulabs.bff.StubOrderFeed
+import io.github.velosobr.menulabs.bff.backendChange
 import io.github.velosobr.menulabs.bff.backendOrder
+import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
 import io.micrometer.core.instrument.MeterRegistry
@@ -106,6 +109,23 @@ class PersonalDataLeakTest : BffTest() {
 
         assertTrue(checkNotNull(queue).contains(NAME))
         assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `live channel of the dashboard`(output: CapturedOutput) {
+        val feed = StubOrderFeed()
+        backend.answer = feed
+
+        OrderStreamConsumer(baseUrl, sampleStore.id, cursor = "0").use { dashboard ->
+            feed.placeOrder { backendChange(it, backendOrder(customerName = NAME, customerPhone = PHONE)) }
+            assertTrue(dashboard.nextChange().data.contains(NAME))
+            feed.placeOrder { """{"cursor":"$it","order":{"number":"$NAME, $PHONE"}}""" }
+            assertTrue(dashboard.awaitEnd(timeoutSeconds = 5))
+        }
+        awaitSpan("http get /")
+
+        assertNothingLeaked(output, expectedLog = "Backend order stream interrupted")
+        assertEquals(1, spans.finishedSpanItems.map { it.traceId }.toSet().size) { spans.finishedSpanItems.toString() }
     }
 
     @Test

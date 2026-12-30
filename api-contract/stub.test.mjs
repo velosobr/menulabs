@@ -6,14 +6,18 @@ import { createStub } from './stub.mjs'
 
 const example = name => JSON.parse(readFileSync(new URL(`examples/${name}.json`, import.meta.url))).value
 
-async function ask(context, method, path, problemCode) {
+async function request(context, method, path, problemCode) {
   const server = createStub(problemCode).listen(0, '127.0.0.1')
   context.after(() => {
     server.close()
     server.closeAllConnections()
   })
   await once(server, 'listening')
-  const response = await fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { method })
+  return fetch(`http://127.0.0.1:${server.address().port}/api${path}`, { method })
+}
+
+async function ask(...args) {
+  const response = await request(...args)
   const text = await response.text()
   return { status: response.status, body: text && JSON.parse(text) }
 }
@@ -41,4 +45,13 @@ test('fails every request with the chosen problem', async context => {
   const { status, body } = await ask(context, 'GET', '/account', 'APP_UPDATE_REQUIRED')
 
   assert.deepEqual([status, body.code], [410, 'APP_UPDATE_REQUIRED'])
+})
+
+test('keeps the live channel open after the example', async context => {
+  const response = await request(context, 'GET', '/stores/store-1/order-changes/stream?after=11')
+  const { value, done } = await response.body.getReader().read()
+
+  assert.equal(response.headers.get('content-type'), 'text/event-stream')
+  assert.equal(new TextDecoder().decode(value), example('order-changes-stream'))
+  assert.equal(done, false)
 })

@@ -622,8 +622,9 @@ paths:
       tags: [ Orders ]
       summary: What changed since a cursor
       description: |
-        Recovers what a client missed while offline. The live channel is decided in be-order-slice (ADR 5) and sends
-        the same `OrderChange`. The same change may arrive twice: keep the order with the highest `version`.
+        Recovers what a client missed while offline, for networks that cut long connections. The live channel,
+        `streamOrderChanges`, sends the same `OrderChange` and uses the same cursor. The same change may arrive twice:
+        keep the order with the highest `version`.
       parameters:
         - name: after
           in: query
@@ -637,6 +638,47 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/OrderChanges' }
               examples: { accepted: { $ref: 'examples/order-changes.json' } }
+        '410':
+          description: The cursor is too old. Load the queue again
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { cursorExpired: { $ref: 'examples/problem-cursor-expired.json' } }
+        default: { $ref: '#/components/responses/Failure' }
+
+  /stores/{storeId}/order-changes/stream:
+    parameters:
+      - { $ref: '#/components/parameters/StoreId' }
+    get:
+      operationId: streamOrderChanges
+      tags: [ Orders ]
+      summary: Follow the changes live
+      description: |
+        Server-sent events. First comes everything since the cursor, and then each change as it happens.
+
+        - **Event:** `order-change`. The `id` is the cursor, and the `data` is one `OrderChange` in JSON. Ignore other events.
+        - **Start:** send the cursor of the queue in `after`.
+        - **Come back:** the stream may end at any time. Send the last cursor in `Last-Event-ID`, or in `after`. Wait the
+          time in `retry` first, and longer after each failure, up to 30 seconds. Also try again after a 503: the native
+          `EventSource` does not.
+        - **Silence:** a comment arrives at least every 5 seconds. After 10 seconds without anything, close and come back.
+        - **Repetition:** the same change may arrive twice. Keep the order with the highest `version`.
+      parameters:
+        - name: after
+          in: query
+          description: The last cursor the client received. Required without `Last-Event-ID`
+          schema: { $ref: '#/components/schemas/Cursor' }
+        - name: Last-Event-ID
+          in: header
+          description: The same as `after`, and used instead of it when both are present
+          schema: { $ref: '#/components/schemas/Cursor' }
+      responses:
+        '200':
+          description: The changes, for as long as the connection lasts
+          content:
+            text/event-stream:
+              schema: { type: string }
+              examples: { newOrder: { $ref: 'examples/order-changes-stream.json' } }
         '410':
           description: The cursor is too old. Load the queue again
           content:

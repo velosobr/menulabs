@@ -16,8 +16,26 @@ dependencies {
     testImplementation(libs.spring.boot.starter.webmvc.test)
 }
 
+val localEnvironmentTag = "local-environment"
+
+tasks.withType<Test>().configureEach {
+    val contract = rootProject.layout.projectDirectory.dir("api-contract")
+    val streamExample = "examples/order-changes-stream.json"
+    inputs.files(contract.file("openapi.yaml"), contract.file(streamExample)).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    systemProperty("menulabs.api-contract", contract.file("openapi.yaml").asFile.path)
+    systemProperty("menulabs.api-contract.stream-example", contract.file(streamExample).asFile.path)
+}
+
 tasks.test {
-    val contract = rootProject.layout.projectDirectory.file("api-contract/openapi.yaml")
-    inputs.file(contract).withPathSensitivity(PathSensitivity.NONE)
-    systemProperty("menulabs.api-contract", contract.asFile.path)
+    useJUnitPlatform { excludeTags(localEnvironmentTag) }
+}
+
+tasks.register<Test>("localEnvironmentTest") {
+    description = "Checks the BFF of the running local environment."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags(localEnvironmentTag) }
+    outputs.upToDateWhen { false }
+    testLogging.showStandardStreams = true
 }

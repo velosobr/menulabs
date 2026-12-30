@@ -27,10 +27,12 @@ abstract class BffTest {
 
     protected lateinit var client: RestTestClient
 
+    protected val baseUrl: String get() = "http://localhost:$port"
+
     @BeforeEach
     fun prepare() {
         backend.reset()
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:$port").build()
+        client = RestTestClient.bindToServer().baseUrl(baseUrl).build()
     }
 }
 

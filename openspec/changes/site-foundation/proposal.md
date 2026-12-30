@@ -17,7 +17,7 @@ O design do site está aprovado e o BFF está de pé, mas nenhuma página sai de
 - Verificação no Chrome, no CI: acessibilidade, política de segurança, página sem JavaScript, tamanho e tempo em 4G simulado.
 - ADR 0011: HTML com kotlinx.html e TypeScript sem biblioteca de interface.
 
-São cinco PRs empilhados: marca; estilo e scripts; página; verificação no navegador; arquivamento.
+São seis PRs empilhados: marca; estilo e scripts; base das páginas; página da loja; verificação no navegador; arquivamento.
 
 ### Provisório
 

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { brotliDecompressSync } from 'node:zlib'
 import { toCss } from './build.mjs'
 
 const directory = fileURLToPath(new URL('.', import.meta.url))
@@ -119,7 +120,7 @@ function contrast(colors, first, second) {
   return (light + 0.05) / (dark + 0.05)
 }
 
-const pages = ['surface.base', 'surface.raised', 'surface.sunken']
+const pages = ['surface.base', 'surface.raised', 'surface.sunken', 'surface.floating']
 const text = [
   ['text.primary', pages],
   ['text.secondary', pages],
@@ -131,6 +132,11 @@ const text = [
   ['warning.text', [...pages, 'warning.background']],
   ['error.text', [...pages, 'error.background']],
   ['info.text', [...pages, 'info.background']],
+  ['error.notice', ['error.background']],
+  ['danger.text', ['danger.background']],
+  ['danger.background', pages],
+  ['inverse.text', ['inverse.background']],
+  ['inverse.action', ['inverse.background']],
 ]
 const components = [
   ['border.control', pages],
@@ -166,3 +172,56 @@ test('the first family of each style is in the repository, with its license, in 
   })
   assert.ok(sizes.reduce((total, size) => total + size) <= 60 * 1024, sizes.join(' + '))
 })
+
+const knownTables = (
+  'cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT ' +
+  'VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar ' +
+  'fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill'
+).match(/.{4}(?= |$)/g)
+
+function browserFontTables(font) {
+  let position = 48
+  const number = () => {
+    let value = 0
+    let byte
+    do {
+      byte = font[position++]
+      value = value * 128 + (byte & 127)
+    } while (byte & 128)
+    return value
+  }
+  const directory = Array.from({ length: font.readUInt16BE(12) }, () => {
+    const flags = font[position++]
+    const known = flags & 63
+    const tag = known === 63 ? font.toString('latin1', position, (position += 4)) : knownTables[known]
+    const isRebuilt = ['glyf', 'loca'].includes(tag) ? flags >> 6 !== 3 : flags >> 6 !== 0
+    const length = number()
+    return { tag, isRebuilt, length: isRebuilt ? number() : length }
+  })
+  const data = brotliDecompressSync(font.subarray(position, position + font.readUInt32BE(20)))
+  let start = 0
+  return directory.flatMap(({ tag, isRebuilt, length }) => {
+    const content = data.subarray(start, (start += length))
+    return isRebuilt || tag === 'head' ? [] : [[tag, content]]
+  })
+}
+
+function appFontTables(font) {
+  return new Map(
+    Array.from({ length: font.readUInt16BE(4) }, (_, index) => {
+      const entry = 12 + index * 16
+      const start = font.readUInt32BE(entry + 8)
+      return [font.toString('latin1', entry, entry + 4), font.subarray(start, start + font.readUInt32BE(entry + 12))]
+    }),
+  )
+}
+
+for (const family of ['figtree', 'gabarito']) {
+  test(`the app has the same ${family} as the browser`, () => {
+    const browser = browserFontTables(readFileSync(join(directory, `fonts/${family}.woff2`)))
+    const app = appFontTables(readFileSync(join(directory, `../app/dashboard/src/commonMain/composeResources/font/${family}.ttf`)))
+
+    for (const name of ['cmap', 'fvar', 'name']) assert.ok(browser.some(([tag]) => tag === name), name)
+    for (const [tag, content] of browser) assert.ok(app.get(tag)?.equals(content), tag)
+  })
+}

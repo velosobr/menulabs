@@ -16,6 +16,7 @@ affected_by() {
       add build-logic backend bff app shared ;;
     backend/*) add backend ;;
     bff/*) add bff ;;
+    app/dashboard/src/commonMain/composeResources/font/*) add app design ;;
     app/*) add app ;;
     shared/*) add shared backend bff app ;;
     api-contract/*) add api-contract bff app storefront web ;;

@@ -3,6 +3,7 @@
   --ml-color-surface-base: #f6f8f5;
   --ml-color-surface-raised: #ffffff;
   --ml-color-surface-sunken: #ecf1eb;
+  --ml-color-surface-floating: #ffffff;
   --ml-color-text-primary: #172019;
   --ml-color-text-secondary: #506051;
   --ml-color-border-control: #6b7a6b;
@@ -21,11 +22,19 @@
   --ml-color-warning-background: #fdf0d0;
   --ml-color-error-text: #b42318;
   --ml-color-error-background: #fde3e1;
+  --ml-color-error-notice: #4d0f0a;
+  --ml-color-danger-background: #b42318;
+  --ml-color-danger-text: #ffffff;
+  --ml-color-inverse-background: #273129;
+  --ml-color-inverse-text: #f6f8f5;
+  --ml-color-inverse-action: #7bd99a;
+  --ml-color-scrim: #0f1611;
   --ml-color-info-text: #0f2645;
   --ml-color-info-background: #dde9fb;
   --ml-font-family-body: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ml-font-family-heading: Gabarito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ml-font-weight-regular: 400;
+  --ml-font-weight-medium: 500;
   --ml-font-weight-semibold: 600;
   --ml-font-weight-bold: 700;
   --ml-text-caption-size: 0.8125rem;
@@ -70,6 +79,7 @@
     --ml-color-surface-base: #0f1611;
     --ml-color-surface-raised: #172019;
     --ml-color-surface-sunken: #1f2821;
+    --ml-color-surface-floating: #273129;
     --ml-color-text-primary: #ecf1eb;
     --ml-color-text-secondary: #c0ccbe;
     --ml-color-border-control: #94a393;
@@ -87,7 +97,14 @@
     --ml-color-warning-text: #fdf0d0;
     --ml-color-warning-background: #6b4a07;
     --ml-color-error-text: #f4a29b;
-    --ml-color-error-background: #4d0f0a;
+    --ml-color-error-background: #7a1810;
+    --ml-color-error-notice: #fde3e1;
+    --ml-color-danger-background: #f4a29b;
+    --ml-color-danger-text: #4d0f0a;
+    --ml-color-inverse-background: #ecf1eb;
+    --ml-color-inverse-text: #172019;
+    --ml-color-inverse-action: #0b7a3e;
+    --ml-color-scrim: #0f1611;
     --ml-color-info-text: #dde9fb;
     --ml-color-info-background: #1b3f73;
   }

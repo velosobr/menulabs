@@ -23,6 +23,14 @@
           "components": [0.9255, 0.9451, 0.9216],
           "hex": "#ecf1eb"
         }
+      },
+      "floating": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 1.0, 1.0],
+          "hex": "#ffffff"
+        },
+        "$description": "Dialogs and sheets."
       }
     },
     "text": {
@@ -168,7 +176,64 @@
           "components": [0.9922, 0.8902, 0.8824],
           "hex": "#fde3e1"
         }
+      },
+      "notice": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.302, 0.0588, 0.0392],
+          "hex": "#4d0f0a"
+        },
+        "$description": "Text of a notice. A field shows its error with the text color."
       }
+    },
+    "danger": {
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7059, 0.1373, 0.0941],
+          "hex": "#b42318"
+        },
+        "$description": "Only for what cannot be undone."
+      },
+      "text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 1.0, 1.0],
+          "hex": "#ffffff"
+        }
+      }
+    },
+    "inverse": {
+      "background": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1529, 0.1922, 0.1608],
+          "hex": "#273129"
+        },
+        "$description": "Quick notices over the page."
+      },
+      "text": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9647, 0.9725, 0.9608],
+          "hex": "#f6f8f5"
+        }
+      },
+      "action": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4824, 0.851, 0.6039],
+          "hex": "#7bd99a"
+        }
+      }
+    },
+    "scrim": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.0588, 0.0863, 0.0667],
+        "hex": "#0f1611"
+      },
+      "$description": "Used at 40% behind dialogs and sheets."
     },
     "info": {
       "text": {
@@ -211,6 +276,13 @@
             "colorSpace": "srgb",
             "components": [0.1216, 0.1569, 0.1294],
             "hex": "#1f2821"
+          }
+        },
+        "floating": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.1529, 0.1922, 0.1608],
+            "hex": "#273129"
           }
         }
       },
@@ -351,9 +423,62 @@
         "background": {
           "$value": {
             "colorSpace": "srgb",
+            "components": [0.4784, 0.0941, 0.0627],
+            "hex": "#7a1810"
+          }
+        },
+        "notice": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9922, 0.8902, 0.8824],
+            "hex": "#fde3e1"
+          }
+        }
+      },
+      "danger": {
+        "background": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9569, 0.6353, 0.6078],
+            "hex": "#f4a29b"
+          }
+        },
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
             "components": [0.302, 0.0588, 0.0392],
             "hex": "#4d0f0a"
           }
+        }
+      },
+      "inverse": {
+        "background": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.9255, 0.9451, 0.9216],
+            "hex": "#ecf1eb"
+          }
+        },
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0902, 0.1255, 0.098],
+            "hex": "#172019"
+          }
+        },
+        "action": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.0431, 0.4784, 0.2431],
+            "hex": "#0b7a3e"
+          }
+        }
+      },
+      "scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0588, 0.0863, 0.0667],
+          "hex": "#0f1611"
         }
       },
       "info": {
@@ -388,6 +513,9 @@
       "$type": "fontWeight",
       "regular": {
         "$value": 400
+      },
+      "medium": {
+        "$value": 500
       },
       "semibold": {
         "$value": 600

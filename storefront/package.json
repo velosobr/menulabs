@@ -1,0 +1,21 @@
+{
+  "name": "@menulabs/storefront",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "lint": "oxlint --deny-warnings",
+    "types": "tsc",
+    "test": "node --test build.test.mjs",
+    "check": "npm run lint && npm run types && npm run build && npm test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "oxlint": "1.99.0",
+    "typescript": "6.0.3"
+  }
+}

@@ -41,7 +41,7 @@ O botão nasce desligado e o script o liga. O formulário declara `POST`. Sem is
 
 ### D4. Uma chave por formulário, um envio por vez
 
-A chave nasce no primeiro envio e vale até o pedido ser gravado, como o contrato pede. Um envio em andamento ignora outros toques e a tecla Enter. A chave não é guardada no aparelho: recarregar a página começa outro pedido.
+A chave nasce com a página e vale até o pedido ser gravado, como o contrato pede. Um envio em andamento ignora outros toques e a tecla Enter. A chave não é guardada no aparelho: recarregar a página começa outro pedido.
 
 ### D5. O que o cliente vê quando algo falha
 

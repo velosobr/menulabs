@@ -1,0 +1,93 @@
+# storefront-pages Specification
+
+## Purpose
+
+Define como as páginas do site da loja chegam prontas do servidor, continuam úteis sem JavaScript, abrem rápido no celular e protegem o cliente.
+
+## Requirements
+
+### Requirement: Página pronta no HTML
+O link público da loja SHALL responder uma página com a marca e o conteúdo da loja já no HTML.
+
+#### Scenario: Loja existente
+- **WHEN** o cliente abre o link de uma loja
+- **THEN** o HTML recebido traz o nome, as cores da loja e os produtos
+
+#### Scenario: Loja não encontrada
+- **WHEN** o link não corresponde a uma loja
+- **THEN** a resposta é 404, com a página "Não achamos esta loja", sem a marca de nenhuma loja
+
+#### Scenario: Falha ao montar a página
+- **WHEN** a página não pode ser montada
+- **THEN** a resposta mantém o código do erro e mostra "Não conseguimos abrir o cardápio", com um meio de tentar de novo
+- **AND** nenhum detalhe da falha aparece
+
+### Requirement: Uso sem JavaScript
+Ler a página, ir até uma categoria e seguir links MUST funcionar sem JavaScript.
+
+#### Scenario: Script bloqueado ou que não chegou
+- **WHEN** o cliente abre a página sem JavaScript
+- **THEN** ele vê a loja e todos os produtos, e as categorias levam à parte certa da página
+
+#### Scenario: Script ativo
+- **WHEN** o script roda e o cliente rola até outra categoria
+- **THEN** a categoria visível fica marcada na navegação
+
+### Requirement: Texto da loja nunca vira código
+Todo texto informado pela loja SHALL aparecer como texto.
+
+#### Scenario: Nome com HTML malicioso
+- **WHEN** o nome da loja ou de um produto contém uma marcação com script
+- **THEN** a página mostra os caracteres como foram digitados, e nada é executado
+
+#### Scenario: Cor malformada
+- **WHEN** a cor guardada não está no formato `#RRGGBB`
+- **THEN** a página usa a cor padrão, e o valor não chega ao HTML
+
+### Requirement: Política de segurança da página
+Toda página do site SHALL proibir script embutido, conteúdo de outro endereço e exibição dentro de outro site.
+
+#### Scenario: Página aberta
+- **WHEN** o cliente abre qualquer página do site
+- **THEN** ela funciona sem violar a própria política, e nenhum terceiro é chamado
+
+### Requirement: Peso e tempo da página
+Os scripts de uma página SHALL somar no máximo 30 KB comprimidos, sem contar a animação, e o estilo no máximo 15 KB. A página MUST ficar utilizável em até 3 segundos em um celular intermediário com 4G.
+
+#### Scenario: Script pesado demais
+- **WHEN** os scripts passam de 30 KB comprimidos
+- **THEN** o CI falha
+
+#### Scenario: Primeira visita em 4G simulado
+- **WHEN** o CI abre a página com a rede e o processador limitados, sem nada em cache
+- **THEN** ela fica utilizável em até 3 segundos, ou o CI falha
+
+#### Scenario: Segunda visita
+- **WHEN** o cliente volta à página
+- **THEN** fontes, estilo e scripts que não mudaram não são baixados de novo
+
+### Requirement: Página acessível
+As páginas do site SHALL atender ao WCAG 2.2 AA e funcionar com teclado, leitor de tela, fonte ampliada em 200% e redução de movimento.
+
+#### Scenario: Verificação automática
+- **WHEN** uma página do site muda
+- **THEN** o CI a verifica no celular e no computador, e falha com qualquer violação
+
+#### Scenario: Fonte ampliada
+- **WHEN** o cliente usa letras com o dobro do tamanho em um celular
+- **THEN** o conteúdo se reorganiza, sem rolagem horizontal da página
+
+#### Scenario: Navegação por teclado
+- **WHEN** o cliente usa só o teclado
+- **THEN** ele pode pular direto para o cardápio, e o foco está sempre visível
+
+### Requirement: Textos prontos para tradução
+Os textos da interface SHALL ficar em um catálogo por idioma, separado das páginas, e a moeda MUST seguir a configuração da loja.
+
+#### Scenario: Outro idioma
+- **WHEN** a página é montada com outro catálogo
+- **THEN** todo texto da interface muda, inclusive os lidos só por leitor de tela, e o texto da loja não muda
+
+#### Scenario: Moeda sem centavos
+- **WHEN** a moeda da loja não tem centavos
+- **THEN** o preço aparece sem casas decimais

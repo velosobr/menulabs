@@ -499,7 +499,7 @@ svg.lucide { width: 1.25em; height: 1.25em; stroke-width: var(--icon-stroke, 2);
   const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tokensById = {};
-  $$('script[type="application/json"]').forEach((s) => { try { tokensById[s.id] = JSON.parse(s.textContent, (_, value) => (["string", "number"].includes(typeof value) ? esc(value) : value)); } catch (e) {} });
+  $$('script[type="application/json"]').forEach((s) => { try { tokensById[s.id] = JSON.parse(s.textContent); } catch (e) {} });
   const tokensFor = (node) => tokensById[(node.closest("[data-tokens]") || {}).dataset?.tokens || "tokens"] || Object.values(tokensById)[0];
 
   const SIZES = { small: 0.5, medium: 0.75, large: 1 };
@@ -663,7 +663,7 @@ svg.lucide { width: 1.25em; height: 1.25em; stroke-width: var(--icon-stroke, 2);
     primitives(t) {
       return Object.entries(t.primitives).map(([name, ramp]) =>
         `<div class="v-ramp"><span>${esc(name)}</span>${Object.entries(ramp).map(([k, v]) =>
-          `<div class="v-sw" style="background:${v};color:${lum(v) > 0.4 ? "#000" : "#fff"}">${esc(k)}<br>${esc(v)}</div>`).join("")}</div>`).join("");
+          `<div class="v-sw" style="background:${esc(v)};color:${lum(v) > 0.4 ? "#000" : "#fff"}">${esc(k)}<br>${esc(v)}</div>`).join("")}</div>`).join("");
     },
     roles(t) {
       return t.themes.map((theme) => {
@@ -671,28 +671,28 @@ svg.lucide { width: 1.25em; height: 1.25em; stroke-width: var(--icon-stroke, 2);
         const cards = Object.keys(res).filter((r) => !r.startsWith("on-")).map((r) => {
           const on = res["on-" + r] ? "on-" + r : null;
           const fg = on ? res[on] : (lum(res[r]) > 0.4 ? "#000" : "#fff");
-          return `<div class="v-role"><div style="background:${res[r]};color:${fg}">${on ? "Aa " : ""}${esc(r)}</div>
+          return `<div class="v-role"><div style="background:${esc(res[r])};color:${esc(fg)}">${on ? "Aa " : ""}${esc(r)}</div>
             <div>${esc(r)} ${esc(res[r])} <span style="opacity:.7">${esc(refs[r])}</span>${on ? `<br>${esc(on)} ${esc(res[on])} <span style="opacity:.7">${esc(refs[on])}</span>` : ""}</div></div>`;
         }).join("");
         return `<h3>${esc(theme)}</h3><div class="v-roles">${cards}</div>`;
       }).join("");
     },
     contrast(t) {
-      const rows = t.contrast.map((c) => `<tr><td>${esc(c.theme)}</td><td><span class="v-sample" style="background:${c.bgHex};color:${c.fgHex};${c.use === "ui" ? `box-shadow:inset 0 0 0 2px ${c.fgHex};color:${c.fgHex}` : ""}">${c.use === "ui" ? "▢ UI" : "Aa"}</span></td>
-        <td>${esc(c.fg)}</td><td>${esc(c.bg)}</td><td>${esc(c.use)}</td><td><strong>${c.ratio}:1</strong></td><td>${c.required}:1</td>
+      const rows = t.contrast.map((c) => `<tr><td>${esc(c.theme)}</td><td><span class="v-sample" style="background:${esc(c.bgHex)};color:${esc(c.fgHex)};${c.use === "ui" ? `box-shadow:inset 0 0 0 2px ${esc(c.fgHex)};color:${esc(c.fgHex)}` : ""}">${c.use === "ui" ? "▢ UI" : "Aa"}</span></td>
+        <td>${esc(c.fg)}</td><td>${esc(c.bg)}</td><td>${esc(c.use)}</td><td><strong>${esc(c.ratio)}:1</strong></td><td>${esc(c.required)}:1</td>
         <td><span class="v-badge ${c.pass ? "pass" : "fail"}">${c.pass ? "AA pass" : "Fail"}</span></td></tr>`).join("");
       return `<div class="v-stage"><table class="v-table"><thead><tr><th>Theme</th><th>Sample</th><th>Foreground</th><th>Background</th><th>Use</th><th>Ratio</th><th>Needs</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
     },
     type(t, node) {
       const sample = node.dataset.sample || "The quick brown fox jumps over the lazy dog 0123456789";
-      return Object.entries(t.type).map(([name, s]) => `<div class="v-type-row"><div class="v-label">${esc(name)}<br>${s.size}/${s.line} · ${s.weight || 400} · ${esc((t.font[s.font || "body"] || {}).family || "")}${Number(s.tracking) ? " · " + s.tracking + "px" : ""}</div>
+      return Object.entries(t.type).map(([name, s]) => `<div class="v-type-row"><div class="v-label">${esc(name)}<br>${esc(s.size)}/${esc(s.line)} · ${esc(s.weight || 400)} · ${esc((t.font[s.font || "body"] || {}).family || "")}${s.tracking ? " · " + esc(s.tracking) + "px" : ""}</div>
         <div class="t-${esc(name)}">${esc(s.sample || sample)}</div></div>`).join("");
     },
     space(t) {
-      return Object.entries(t.space).map(([k, v]) => `<div class="v-type-row"><div class="v-label">space-${esc(k)} · ${v}px</div><div><div class="v-bar" style="width:${v}px"></div></div></div>`).join("");
+      return Object.entries(t.space).map(([k, v]) => `<div class="v-type-row"><div class="v-label">space-${esc(k)} · ${esc(v)}px</div><div><div class="v-bar" style="width:${esc(v)}px"></div></div></div>`).join("");
     },
     radius(t) {
-      return `<div class="v-specimen">${Object.entries(t.radius).map(([k, v]) => `<figure><div class="v-box" style="border-radius:var(--radius-${esc(k)})"></div><figcaption>radius-${esc(k)} · ${v}px</figcaption></figure>`).join("")}</div>`;
+      return `<div class="v-specimen">${Object.entries(t.radius).map(([k, v]) => `<figure><div class="v-box" style="border-radius:var(--radius-${esc(k)})"></div><figcaption>radius-${esc(k)} · ${esc(v)}px</figcaption></figure>`).join("")}</div>`;
     },
     elevation(t) {
       const levels = Object.keys(t.elevation[t.themes[0]] || {});
@@ -700,7 +700,7 @@ svg.lucide { width: 1.25em; height: 1.25em; stroke-width: var(--icon-stroke, 2);
     },
     icons(t, node) {
       const names = (node.dataset.names || "").split(",").map((s) => s.trim()).filter(Boolean);
-      return `<p class="v-label">${esc(t.icons.set || "")} ${esc(t.icons.version || "")}${t.icons.stroke ? " · stroke " + t.icons.stroke : ""}</p><div class="v-icons">${names.map((n) => `<div><i data-icon="${esc(n)}"></i>${esc(n)}</div>`).join("")}</div>`;
+      return `<p class="v-label">${esc(t.icons.set || "")} ${esc(t.icons.version || "")}${t.icons.stroke ? " · stroke " + esc(t.icons.stroke) : ""}</p><div class="v-icons">${names.map((n) => `<div><i data-icon="${esc(n)}"></i>${esc(n)}</div>`).join("")}</div>`;
     },
   };
   function lum(hex) {

@@ -1,6 +1,6 @@
 # Design brief: MenuLabs
 
-Status: fase 2, fase 3, etapa 1 (site) aprovada; etapa 2 (operação) desenhada, esperando a revisão
+Status: fase 2, fase 3, etapas 1 (site) e 2 (operação) aprovadas; etapa 3 (configuração) desenhada, esperando a revisão
 Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt, design do site em https://claude.ai/artifact/WWuQn72Ai296rRdDUbD9WW (privados)
 
 ## Produto
@@ -95,6 +95,10 @@ T1 a T6 são os níveis de erro da skill: campo, resumo do formulário, aviso r�
 
 O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Criar conta e recuperar a senha ficam só na web.
 
+## Estados da configuração
+
+73 situações, só no painel web: criação da loja (9), lista do cardápio (8), editor de produto (10), grupos de opções (7), marca (7), loja e compartilhar (5), horários (5), entrega e retirada (7), pagamento (7), conta e dados (8). A lista completa está em `src/config.py`.
+
 ## Decisões
 - 2026-12-26: o usuário pediu para refazer a direção visual com `/design`. A "Comanda" passa a ser uma opção, não uma decisão.
 - 2026-12-26: o produto não é montado em torno do cliente piloto. Nenhuma tela, cor ou texto pode depender do Açaí do Brunão.
@@ -112,3 +116,6 @@ O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Cria
 - 2026-12-29: impressão do pedido na cozinha fica para o M2 (`app-order-printing`). Sai do app no computador.
 - 2026-12-29: site aprovado, com os quatro padrões de 2026-12-29.
 - 2026-12-29: no painel, confirmar o Pix pede uma segunda confirmação e lembra de conferir o extrato, porque libera o preparo.
+- 2026-12-29: operação aprovada. Revisão de segurança da compra incluída no plano, obrigatória antes de publicar.
+- 2026-12-29: na web, a aba Cardápio junta organizar, editar e marcar esgotado. A aba Loja reúne a configuração.
+- 2026-12-29: propostas da etapa 3, a confirmar: trocar o link derruba o antigo, sem redirecionar; categoria com produtos não pode ser excluída.

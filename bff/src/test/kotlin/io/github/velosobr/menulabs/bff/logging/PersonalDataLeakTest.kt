@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.bff.logging
 
 import com.sun.net.httpserver.HttpExchange
 import io.github.velosobr.menulabs.bff.BffTest
+import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.respond
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
@@ -34,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.service.annotation.PostExchange
 import org.springframework.web.service.registry.ImportHttpServices
+import java.util.UUID
 
 private const val NAME = "Zulmira Quaresma"
 private const val EMAIL = "zulmira@example.com"
@@ -71,6 +73,25 @@ class PersonalDataLeakTest : BffTest() {
         send(expectedStatus = 200)
 
         assertNothingLeaked(output, expectedLog = "Customer accepted")
+    }
+
+    @Test
+    fun `order of the storefront`(output: CapturedOutput) {
+        backend.answer = { it.respond(201, backendOrder(customerName = NAME, customerPhone = PHONE)) }
+
+        client.post().uri("/api/storefront/stores/forno-da-vila/orders")
+            .header("Idempotency-Key", UUID.randomUUID().toString())
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(
+                """{"items":[],"fulfillment":"PICKUP","payment":{"method":"CARD"},"expectedTotal":0,
+                "customer":{"name":"$NAME","phone":"$PHONE"},"address":{"street":"$NAME","number":"1"}}""",
+            )
+            .exchange()
+            .expectStatus().isCreated()
+        awaitSpan("http post /")
+
+        assertTrue(backend.requests.single().body.contains(NAME))
+        assertNothingLeaked(output)
     }
 
     @Test
@@ -153,10 +174,12 @@ class PersonalDataLeakTest : BffTest() {
             .body(body)
             .exchange()
             .expectStatus().isEqualTo(expectedStatus)
-        await().until {
-            tracerProvider.forceFlush()
-            spans.finishedSpanItems.any { it.name.startsWith("http post /") || it.name.startsWith("http post UNKNOWN") }
-        }
+        awaitSpan("http post /", "http post UNKNOWN")
+    }
+
+    private fun awaitSpan(vararg names: String) = await().until {
+        tracerProvider.forceFlush()
+        spans.finishedSpanItems.any { span -> names.any(span.name::startsWith) }
     }
 
     private fun assertNothingLeaked(output: CapturedOutput, expectedLog: String = "") {

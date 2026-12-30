@@ -27,6 +27,9 @@ fun Problem.toResponse(headers: HttpHeaders = HttpHeaders()): ResponseEntity<Any
 
 private fun problemOf(status: HttpStatus, code: ProblemCode) = Problem(status.value(), status.reasonPhrase, code)
 
+fun invalidFields(paths: List<String>): Problem = problemOf(HttpStatus.BAD_REQUEST, ProblemCode.VALIDATION_FAILED)
+    .copy(errors = paths.map { ProblemError(ErrorCode.INVALID_FIELD, it) })
+
 fun problemOf(status: HttpStatusCode): Problem {
     val known = HttpStatus.resolve(status.value())
     val code = ProblemCode.entries.find { it.name == known?.name }

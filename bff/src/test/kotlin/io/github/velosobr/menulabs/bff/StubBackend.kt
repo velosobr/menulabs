@@ -20,7 +20,12 @@ class StubBackend : AutoCloseable {
     init {
         server.executor = executor
         server.createContext("/") { exchange ->
-            requests += ReceivedRequest(exchange.requestURI.path, exchange.requestHeaders.toMap())
+            requests += ReceivedRequest(
+                exchange.requestURI.path,
+                exchange.requestURI.query,
+                exchange.requestHeaders.toMap(),
+                exchange.requestBody.readAllBytes().decodeToString(),
+            )
             exchange.use { answer(it) }
         }
         server.start()
@@ -37,7 +42,7 @@ class StubBackend : AutoCloseable {
     }
 }
 
-data class ReceivedRequest(val path: String, val headers: Map<String, List<String>>)
+data class ReceivedRequest(val path: String, val query: String?, val headers: Map<String, List<String>>, val body: String)
 
 fun HttpExchange.respond(status: Int, body: String = "", contentType: String = "application/json") {
     responseHeaders.add("Content-Type", contentType)

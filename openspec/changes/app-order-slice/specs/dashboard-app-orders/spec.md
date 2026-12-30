@@ -7,7 +7,7 @@ Mostra ao lojista, no Android e no desktop, os pedidos em aberto da loja, atuali
 ## ADDED Requirements
 
 ### Requirement: Pedidos em aberto
-O app SHALL mostrar os pedidos em aberto da loja, do mais novo para o mais antigo, com número, estado, tempo desde o envio, cliente, total, itens e forma de entrega. Um pedido encerrado e sem devolução pendente MUST sair da lista.
+O app SHALL mostrar os pedidos em aberto da loja, do mais novo para o mais antigo, com número, estado, tempo desde o envio, cliente e forma de entrega. Na tela estreita, mostra também o total e os itens. Um pedido encerrado e sem devolução pendente MUST sair da lista.
 
 #### Scenario: Pedido novo
 - **WHEN** um pedido chega com a lista aberta

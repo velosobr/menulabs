@@ -77,7 +77,7 @@ class StoresTest {
             answer(request)
         }
         startKoin { modules(dashboardModule("https://api.example.com/api", "desktop/0.1.0", engine)) }
-        setContent { DashboardApp() }
+        setContent { DashboardApp(storeId = null) }
     }
 
     private fun ComposeUiTest.waitForText(text: String) = waitUntilExactlyOneExists(hasText(text), timeoutMillis = 5_000)

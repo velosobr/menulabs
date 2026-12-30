@@ -43,5 +43,11 @@ Cliente de tempo real com reconexão e lista mínima de pedidos.
 - Compose Multiplatform para Android e desktop no M1. O iOS só compila; a finalização é do M2.
 - O app tem só a operação do dia. A configuração fica na web.
 
-## Perguntas em aberto para a sessão do chunk
-- O que o app faz quando volta de segundo plano?
+## Perguntas respondidas
+- **Volta do segundo plano:** o app fecha a conexão 5 s depois de sair da tela. Ao voltar, mostra a última lista e segue do último cursor ([ADR 0014](../../decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md)).
+
+## Para os próximos chunks
+- `app-auth`: trocar o `menulabs.store-id` do build de desenvolvimento pela loja da sessão. Hoje um 401 para as tentativas e mostra a tela de erro.
+- `app-design-system`: fontes da marca e as cores do aviso de erro, que no código têm outro tom que no design.
+- `app-order-queue`: alerta sonoro, filtros, pagamento, ações e abas. O texto do vazio volta a citar o som. Rever a conexão da janela minimizada.
+- `app-push`: nada avisa com o app fora da tela.

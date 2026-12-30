@@ -34,8 +34,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.message
 import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.app_name
 import io.github.velosobr.menulabs.app.resources.loading
 import io.github.velosobr.menulabs.app.resources.store_role_owner
 import io.github.velosobr.menulabs.app.resources.stores_empty
@@ -60,17 +62,20 @@ fun StoresRoot(viewModel: StoresViewModel = koinViewModel()) {
 
 @Composable
 fun StoresScreen(state: StoresState, onAction: (StoresAction) -> Unit) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-            .padding(horizontal = DesignTokens.space4, vertical = DesignTokens.space5),
-    ) {
-        when (state) {
-            StoresState.Loading -> Loading()
-            is StoresState.Loaded -> Stores(state.stores)
-            is StoresState.Failed -> Failure(state.error, onRetryClick = { onAction(StoresAction.OnRetryClick) })
+    Column {
+        TopBar(stringResource(Res.string.app_name))
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                .padding(horizontal = DesignTokens.space4, vertical = DesignTokens.space5),
+        ) {
+            when (state) {
+                StoresState.Loading -> Loading()
+                is StoresState.Loaded -> Stores(state.stores)
+                is StoresState.Failed -> Failure(state.error, onRetryClick = { onAction(StoresAction.OnRetryClick) })
+            }
         }
     }
 }

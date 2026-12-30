@@ -111,6 +111,28 @@ adb reverse tcp:8081 tcp:8081
 
 `./gradlew --project-dir app build` runs what CI runs.
 
+## Tables and stores
+
+The database isolates every store ([ADR 8](docs/decisions/0008-isolate-stores-with-row-level-security.md)). The build fails when a table does not follow these rules:
+
+```sql
+CREATE TABLE catalog.products (
+    store_id uuid NOT NULL,
+    id       uuid NOT NULL,
+    PRIMARY KEY (store_id, id)
+);
+ALTER TABLE catalog.products ENABLE ROW LEVEL SECURITY, FORCE ROW LEVEL SECURITY;
+CREATE POLICY store_isolation ON catalog.products USING (store_id = current_setting('menulabs.store_id')::uuid);
+GRANT SELECT, INSERT, UPDATE, DELETE ON catalog.products TO menulabs_app;
+```
+
+- The first migration of a module also runs `CREATE SCHEMA` and `GRANT USAGE ON SCHEMA ... TO menulabs_app`.
+- Foreign keys and unique rules include `store_id`.
+- Business code runs inside `StoreTransactions.inStore`. Without a store, the database answers with an error.
+- Add rows of the new table to `backend/app/src/test/resources/store-isolation/<module>.sql`. The attacks of `StoreIsolationTest` then cover it.
+- A table that belongs to no store goes in `sharedTables`, in `StoreTableRules.kt`, with the reason. The code that reads it must check who is asking.
+- A migration that changes existing rows, or adds a foreign key to an existing table, runs between `NO FORCE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` on the tables involved.
+
 ## Personal data
 
 Names, e-mails, phones, addresses and tokens must not reach logs, metrics or traces.

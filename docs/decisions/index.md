@@ -14,3 +14,4 @@ decision is captured as a new ADR that supersedes the old one.
 | 0005 | [Use a single Gradle build for the monorepo](0005-use-a-single-gradle-build-for-the-monorepo.md) | accepted | 2026-12-25 |
 | 0006 | [Write the client API contract first and only add to it](0006-write-the-client-api-contract-first-and-only-add-to-it.md) | accepted | 2026-12-26 |
 | 0007 | [Build the app only when the Android SDK is present](0007-build-the-app-only-when-the-android-sdk-is-present.md) | accepted | 2026-12-26 |
+| 0008 | [Isolate stores with row level security](0008-isolate-stores-with-row-level-security.md) | accepted | 2026-12-30 |

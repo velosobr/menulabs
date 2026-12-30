@@ -13,6 +13,32 @@
     <string name="error_unauthorized">Sua sessão terminou. Entre de novo.</string>
     <string name="error_unknown">Algo deu errado do nosso lado. Tente de novo.</string>
 
+    <string name="elapsed_now">agora</string>
+    <string name="elapsed_minutes">há %1$d min</string>
+    <string name="elapsed_hours">há %1$d h</string>
+    <string name="elapsed_hours_and_minutes">há %1$d h %2$d min</string>
+
+    <string name="order_accepted">Aceito</string>
+    <string name="order_cancelled">Cancelado</string>
+    <string name="order_completed">Concluído</string>
+    <string name="order_out_for_delivery">Saiu para entrega</string>
+    <string name="order_preparing">Em preparo</string>
+    <string name="order_ready">Pronto</string>
+    <string name="order_received">Recebido</string>
+    <string name="order_rejected">Recusado</string>
+    <string name="order_delivery">Entrega</string>
+    <string name="order_delivery_to">Entrega, %1$s</string>
+    <string name="order_item">%1$d %2$s</string>
+    <string name="order_pickup">Retirada</string>
+
+    <string name="orders_title">Pedidos</string>
+    <string name="orders_disconnected">Sem conexão desde %1$s</string>
+    <string name="orders_disconnected_text">Pedidos novos não vão aparecer. Estamos tentando reconectar.</string>
+    <string name="orders_empty">Tudo em dia</string>
+    <string name="orders_empty_text">Os pedidos novos aparecem aqui.</string>
+    <string name="orders_failed">Não conseguimos abrir a fila</string>
+    <string name="orders_failed_text">Os pedidos estão guardados. Tente de novo em instantes.</string>
+
     <string name="stores_title">Suas lojas</string>
     <string name="stores_empty">Você ainda não tem uma loja.</string>
     <string name="stores_failed">Não foi possível abrir suas lojas</string>

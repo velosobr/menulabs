@@ -20,7 +20,7 @@ Early development. The backend saves a minimal pickup order and sends it to a li
 
 ## Getting started
 
-You need Git and Docker. To work on the code, you also need Java 17 or later to start Gradle, which downloads the Java version that the code uses.
+You need Git and Docker. To work on the code, you also need Java 17 or later to start Gradle, which downloads the Java version that the code uses, and Node 24, which builds the styles and scripts of the storefront.
 
 ```sh
 git clone https://github.com/velosobr/menulabs.git
@@ -32,7 +32,7 @@ The last command activates a hook that blocks commits containing secrets. It run
 
 ### Local environment
 
-To run everything, without Java on your machine:
+To run everything, without Java or Node on your machine:
 
 ```sh
 docker compose --profile full up --build --wait

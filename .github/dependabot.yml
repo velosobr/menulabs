@@ -49,6 +49,16 @@ updates:
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
 
+  - package-ecosystem: npm
+    directory: /storefront
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      storefront:
+        update-types: [minor, patch]
+
   - package-ecosystem: docker
     directories: [/backend, /bff]
     schedule:
@@ -61,6 +71,9 @@ updates:
     ignore:
       # The Java version changes together with the Gradle toolchain.
       - dependency-name: eclipse-temurin
+        update-types: ['version-update:semver-major']
+      # The Node version of the image follows storefront/.nvmrc.
+      - dependency-name: node
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: docker-compose

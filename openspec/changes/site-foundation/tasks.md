@@ -9,11 +9,11 @@
 
 ## 2. Estilo e scripts (PR 2)
 
-- [ ] 2.1 Criar `storefront/` com geração, limites de tamanho e verificação de tipos; verificar com `npm run check`
-- [ ] 2.2 Incluir os arquivos no BFF, com cache longo e compressão, com testes antes; verificar que a API e o canal não são comprimidos
-- [ ] 2.3 Gerar os arquivos na imagem Docker; verificar no ambiente completo, em outro projeto Compose
-- [ ] 2.4 Acrescentar a área ao CI, ao Dependabot e à documentação; verificar com o teste do mapa de áreas
-- [ ] 2.5 Produzir o entregável: tamanhos gerados e resposta da imagem; verificar que o CI passou
+- [x] 2.1 Criar `storefront/` com geração, limites de tamanho e verificação de tipos; verificar com `npm run check`
+- [x] 2.2 Incluir os arquivos no BFF, com cache longo e compressão, com testes antes; verificar que a API e o canal não são comprimidos
+- [x] 2.3 Gerar os arquivos na imagem Docker; verificar no ambiente completo, em outro projeto Compose
+- [x] 2.4 Acrescentar a área ao CI, ao Dependabot e à documentação; verificar com o teste do mapa de áreas
+- [x] 2.5 Produzir o entregável: tamanhos gerados e resposta da imagem; verificar que o CI passou
 
 ## 3. Página da loja (PR 3)
 

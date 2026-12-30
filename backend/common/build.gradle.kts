@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    api(project(":shared"))
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.jdbc)
 

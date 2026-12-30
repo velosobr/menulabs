@@ -54,6 +54,9 @@ class CommonExceptionHandler : ResponseEntityExceptionHandler() {
             .body(problem.body)
     }
 
+    @ExceptionHandler(ProblemException::class)
+    fun handleProblem(ex: ProblemException): ResponseEntity<Any> = problemResponse(ex.status, ex.code, ex.errors)
+
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(ex: Exception): ResponseEntity<Any> {
         logger.error("Unexpected failure", ex)

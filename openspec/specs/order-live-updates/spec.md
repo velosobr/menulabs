@@ -72,3 +72,10 @@ O backend SHALL liberar uma conexão que caiu e MUST encerrar as abertas ao ser 
 #### Scenario: Desligamento com painel conectado
 - **WHEN** o backend é desligado com um canal aberto
 - **THEN** o canal termina, e o desligamento não espera o cliente
+
+### Requirement: Próximos passos junto do pedido
+O backend SHALL informar, em cada pedido, os próximos estados possíveis do pedido e do pagamento, e se há reembolso a fazer, pelas regras do domínio.
+
+#### Scenario: Pedido novo
+- **WHEN** um pedido novo aparece na fila ou no canal
+- **THEN** ele pode ser aceito ou recusado, o pagamento pode ser confirmado, e não há reembolso a fazer

@@ -499,7 +499,7 @@ svg.lucide { width: 1.25em; height: 1.25em; stroke-width: var(--icon-stroke, 2);
   const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const tokensById = {};
-  $$('script[type="application/json"]').forEach((s) => { try { tokensById[s.id] = JSON.parse(s.textContent); } catch (e) {} });
+  $$('script[type="application/json"]').forEach((s) => { try { tokensById[s.id] = JSON.parse(s.textContent, (_, value) => (["string", "number"].includes(typeof value) ? esc(value) : value)); } catch (e) {} });
   const tokensFor = (node) => tokensById[(node.closest("[data-tokens]") || {}).dataset?.tokens || "tokens"] || Object.values(tokensById)[0];
 
   const SIZES = { small: 0.5, medium: 0.75, large: 1 };
@@ -685,7 +685,7 @@ svg.lucide { width: 1.25em; height: 1.25em; stroke-width: var(--icon-stroke, 2);
     },
     type(t, node) {
       const sample = node.dataset.sample || "The quick brown fox jumps over the lazy dog 0123456789";
-      return Object.entries(t.type).map(([name, s]) => `<div class="v-type-row"><div class="v-label">${esc(name)}<br>${s.size}/${s.line} · ${s.weight || 400} · ${esc((t.font[s.font || "body"] || {}).family || "")}${s.tracking ? " · " + s.tracking + "px" : ""}</div>
+      return Object.entries(t.type).map(([name, s]) => `<div class="v-type-row"><div class="v-label">${esc(name)}<br>${s.size}/${s.line} · ${s.weight || 400} · ${esc((t.font[s.font || "body"] || {}).family || "")}${Number(s.tracking) ? " · " + s.tracking + "px" : ""}</div>
         <div class="t-${esc(name)}">${esc(s.sample || sample)}</div></div>`).join("");
     },
     space(t) {

@@ -73,7 +73,7 @@ internal val LocalIsDark = staticCompositionLocalOf { false }
 
 @Composable
 fun DashboardTheme(isDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalIsDark provides isDark) {
+    CompositionLocalProvider(LocalIsDark provides isDark, LocalNoticeColors provides if (isDark) darkNoticeColors else lightNoticeColors) {
         MaterialTheme(if (isDark) darkColors else lightColors, shapes, dashboardTypography(), content)
     }
 }

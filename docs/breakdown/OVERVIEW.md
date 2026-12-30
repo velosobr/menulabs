@@ -43,7 +43,7 @@ A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio del
 | Domínio | Regras, modelos e código comum | 2 |
 | Design | Identidade da MenuLabs e tokens | 1 |
 | Contrato da API | Contratos entre clientes, BFF e backend | 1 |
-| Infraestrutura e qualidade | Monorepo, CI, portões, publicação e backup | 6 |
+| Infraestrutura e qualidade | Monorepo, CI, portões, publicação e backup | 7 |
 | Backend | Monólito modular, banco e integrações | 17 |
 | BFF | Porta de entrada única para os clientes e HTML do site | 6 |
 | Site da loja | Compra pelo cliente final | 9 |
@@ -214,11 +214,12 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | 65 | [Integração do app](chunks/65-app-integration.md) | App do painel (Compose) | M | 14 | `app-auth`, `app-order-detail`, `app-manual-order`, `app-history`, `app-availability`, `app-push`, `app-desktop`, `bff-panel-operations` | `release-e2e` |
 | 66 | [Integração da configuração na web](chunks/66-web-config-integration.md) | Painel web (React) | M | 14 | `web-auth`, `web-menu-list`, `web-option-groups`, `web-onboarding`, `web-account-data`, `bff-panel-config` | `release-e2e` |
 | 67 | [Integração da operação na web](chunks/67-web-operations-integration.md) | Painel web (React) | M | 14 | `web-auth`, `web-order-queue`, `web-order-detail`, `web-manual-order`, `web-history`, `web-menu-list`, `bff-panel-operations` | `release-e2e` |
-| 68 | [Verificação completa local](chunks/68-release-e2e.md) | Infraestrutura e qualidade | M | 15 | `site-integration`, `app-integration`, `web-operations-integration`, `web-config-integration`, `be-admin` | `deploy` |
-| 69 | [Publicação](chunks/69-deploy.md) | Infraestrutura e qualidade | M | 16 | `release-e2e` | `backup` |
-| 70 | [Backup e restauração](chunks/70-backup.md) | Infraestrutura e qualidade | S | 17 | `deploy` | `pilot-readiness` |
-| 71 | [Prontidão para o piloto](chunks/71-pilot-readiness.md) | Infraestrutura e qualidade | S | 18 | `backup` | `app-order-printing` |
-| 72 | [Impressão do pedido (M2)](chunks/72-app-order-printing.md) | App do painel (Compose) | M | 19 | `pilot-readiness` | nenhum |
+| 68 | [Verificação completa local](chunks/68-release-e2e.md) | Infraestrutura e qualidade | M | 15 | `site-integration`, `app-integration`, `web-operations-integration`, `web-config-integration`, `be-admin` | `purchase-security-review` |
+| 69 | [Revisão de segurança da compra](chunks/69-purchase-security-review.md) | Infraestrutura e qualidade | M | 16 | `release-e2e` | `deploy` |
+| 70 | [Publicação](chunks/70-deploy.md) | Infraestrutura e qualidade | M | 17 | `purchase-security-review` | `backup` |
+| 71 | [Backup e restauração](chunks/71-backup.md) | Infraestrutura e qualidade | S | 18 | `deploy` | `pilot-readiness` |
+| 72 | [Prontidão para o piloto](chunks/72-pilot-readiness.md) | Infraestrutura e qualidade | S | 19 | `backup` | `app-order-printing` |
+| 73 | [Impressão do pedido (M2)](chunks/73-app-order-printing.md) | App do painel (Compose) | M | 20 | `pilot-readiness` | nenhum |
 
 ## Perguntas globais em aberto
 - O modelo de licenças da seção 9.2 do PRD está aprovado?

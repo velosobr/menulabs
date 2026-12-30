@@ -408,7 +408,7 @@ Cada marco termina por critério de saída, não por data.
 
 - App do entregador, app do painel em iOS, modelos de hambúrguer e pizza, e demais itens P1
 - Site do projeto, documentação e README em inglês, vídeo de demonstração e loja de exemplo
-- Revisão de segurança, termos de uso e privacidade
+- Revisão geral de segurança, termos de uso e privacidade. A revisão da compra acontece antes, no M1 (`purchase-security-review`)
 
 **Saída:** uma loja desconhecida se cadastra e recebe o primeiro pedido sem ajuda.
 

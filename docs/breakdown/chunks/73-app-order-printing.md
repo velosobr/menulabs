@@ -5,7 +5,7 @@
 | ID | `app-order-printing` |
 | Área | App do painel (Compose) |
 | Tamanho | M |
-| Onda | 19 |
+| Onda | 20 |
 | Depende de | `pilot-readiness` (piloto pronto para começar) |
 | Libera | nenhum |
 | Requisitos do PRD | PAI-07 |

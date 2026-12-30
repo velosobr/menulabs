@@ -872,6 +872,17 @@
       ]
     },
     {
+      "id": "purchase-security-review",
+      "title": "Revisão de segurança da compra",
+      "area": "infra",
+      "size": "M",
+      "summary": "Ataque proposital ao carrinho, checkout, Pix, acompanhamento e painel, com correção de cada falha antes de publicar.",
+      "doneWhen": "Todo ataque do roteiro é recusado, cada falha encontrada foi corrigida e tem teste automático.",
+      "dependsOn": [
+        "release-e2e"
+      ]
+    },
+    {
       "id": "deploy",
       "title": "Publicação",
       "area": "infra",
@@ -879,7 +890,7 @@
       "summary": "Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega contínua.",
       "doneWhen": "Uma versão chega ao ambiente publicado pelo pipeline e pode ser revertida.",
       "dependsOn": [
-        "release-e2e"
+        "purchase-security-review"
       ]
     },
     {

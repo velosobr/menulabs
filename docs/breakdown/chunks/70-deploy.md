@@ -5,8 +5,8 @@
 | ID | `deploy` |
 | Área | Infraestrutura e qualidade |
 | Tamanho | M |
-| Onda | 16 |
-| Depende de | `release-e2e` (versão verificada em ambiente local) |
+| Onda | 17 |
+| Depende de | `purchase-security-review` (compra atacada, corrigida e testada) |
 | Libera | `backup` |
 | Requisitos do PRD | SEG-03, NF-09 |
 
@@ -27,7 +27,7 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
 - Backup (`backup`)
 
 ## Parte de
-- `release-e2e`: versão verificada em ambiente local.
+- `purchase-security-review`: compra atacada, corrigida e testada.
 
 ## Entrega para os próximos
 - Ambiente publicado e entrega contínua.

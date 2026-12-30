@@ -7,7 +7,7 @@
 | Tamanho | M |
 | Onda | 15 |
 | Depende de | `site-integration` (site funcionando de ponta a ponta), `app-integration` (app funcionando de ponta a ponta), `web-operations-integration` (operação da web de ponta a ponta), `web-config-integration` (configuração da web de ponta a ponta), `be-admin` (operações administrativas) |
-| Libera | `deploy` |
+| Libera | `purchase-security-review` |
 | Requisitos do PRD | SEG-01, SEG-02, NF-03, NF-04 |
 
 ## Unidades do inventário

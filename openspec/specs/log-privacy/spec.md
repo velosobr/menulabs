@@ -104,3 +104,10 @@ Senha, token de acesso, refresh token e chave de assinatura MUST NOT aparecer em
 #### Scenario: Token em uma mensagem de erro
 - **WHEN** uma exceção registrada contém um token
 - **THEN** o log mostra o token mascarado
+
+### Requirement: Dados do pedido fora do log do app
+Nome, telefone e endereço do cliente MUST NOT ser escritos no log do app, inclusive quando a leitura de um pedido falha. O app MUST NOT guardar pedidos no aparelho.
+
+#### Scenario: Pedido ilegível
+- **WHEN** o app recebe um pedido que não consegue ler
+- **THEN** nada do conteúdo dele aparece na saída do app

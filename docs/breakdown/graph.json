@@ -291,7 +291,8 @@
       "dependsOn": [
         "app-scaffolding",
         "bff-order-slice"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "site-assembly-prototype",

@@ -19,4 +19,14 @@ class ConfigurationTest {
 
         assertTrue(output.all.contains("'url' attribute is not specified")) { output.all }
     }
+
+    @Test
+    fun `without a user for the migrations the application does not start`(output: CapturedOutput) {
+        assertThrows(Exception::class.java) {
+            SpringApplicationBuilder(BackendApplication::class.java)
+                .run("--server.port=0", "--spring.datasource.url=jdbc:postgresql://127.0.0.1:1/menulabs")
+        }
+
+        assertTrue(output.all.contains("Set spring.flyway.user and spring.flyway.password")) { output.all }
+    }
 }

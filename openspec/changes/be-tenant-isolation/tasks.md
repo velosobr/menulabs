@@ -2,10 +2,10 @@
 
 ## 1. Usuários do banco (PR 1)
 
-- [ ] 1.1 Criar os dois usuários em `backend/database/roles.sql`, usados pelo compose, pelo perfil local e pelos testes; verificar que a aplicação sobe e que o banco nega a ela mudanças de estrutura
-- [ ] 1.2 Exigir usuário próprio nas migrações e retirar valores dos erros delas, com testes escritos antes; verificar com um nome repetido e com o usuário ausente
-- [ ] 1.3 Recusar a subida com usuário privilegiado, com testes escritos antes; verificar os cenários de administrador, dono, participação, posse de tabela e loja padrão
-- [ ] 1.4 Atualizar o `README.md`; verificar subindo o perfil `full` do zero, em um projeto Compose separado
+- [x] 1.1 Criar os dois usuários em `backend/database/roles.sql`, usados pelo compose, pelo perfil local e pelos testes; verificar que a aplicação sobe e que o banco nega a ela mudanças de estrutura
+- [x] 1.2 Exigir usuário próprio nas migrações e retirar valores dos erros delas, com testes escritos antes; verificar com um nome repetido e com o usuário ausente
+- [x] 1.3 Recusar a subida com usuário privilegiado, com testes escritos antes; verificar os cenários de administrador, dono, participação, posse de tabela e loja padrão
+- [x] 1.4 Atualizar o `README.md`; verificar subindo o perfil `full` do zero, em um projeto Compose separado
 - [ ] 1.5 Produzir o entregável: log da subida recusada com o administrador e da subida aceita; verificar que o CI passou
 
 ## 2. Isolamento entre lojas (PR 2)

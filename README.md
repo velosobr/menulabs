@@ -64,7 +64,12 @@ PostgreSQL uses these settings:
 | Setting | Value |
 |---|---|
 | Host and port | `127.0.0.1:5432` |
-| Database, user and password | `menulabs` |
+| Database | `menulabs` |
+| Administrator, user and password | `postgres` |
+| User and password of the migrations | `menulabs_owner` |
+| User and password of the application | `menulabs_app` |
+
+The users are created with the database. If your local database was created before them, the backend cannot connect: delete it as shown below.
 
 These credentials are for local development only. If port 5432, 8080 or 8081 is in use, choose another one:
 

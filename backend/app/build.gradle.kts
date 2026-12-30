@@ -29,4 +29,7 @@ tasks.test {
         requireNotNull(Regex("""image: (postgres:\S+)""").find(compose)) { "compose.yaml has no postgres image" }.groupValues[1]
     }
     systemProperty("menulabs.postgres.image", postgresImage.get())
+    val databaseRoles = rootProject.layout.projectDirectory.file("backend/database/roles.sql")
+    inputs.file(databaseRoles).withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("menulabs.database.roles", databaseRoles.asFile.path)
 }

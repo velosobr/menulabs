@@ -103,7 +103,7 @@ class PersonalDataLeakTest : BackendTest() {
     fun `value refused by the database`(output: CapturedOutput) {
         send("duplicate", body = customer(NAME), expectedStatus = 500)
 
-        assertNothingLeaked(output, expectedLog = "leak_test_name_key")
+        assertNothingLeaked(output, expectedLog = "accounts_name_key")
     }
 
     @Test
@@ -190,8 +190,6 @@ class LeakTestController(private val jdbcTemplate: JdbcTemplate) {
 
     @PostMapping("/leak-test/{code}/duplicate")
     fun duplicate(@RequestBody body: LeakTestCustomer) {
-        jdbcTemplate.execute("CREATE SCHEMA IF NOT EXISTS leak_test")
-        jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS leak_test.leak_test (name text UNIQUE)")
-        repeat(2) { jdbcTemplate.update("INSERT INTO leak_test.leak_test (name) VALUES (?)", body.name) }
+        repeat(2) { jdbcTemplate.update("INSERT INTO sample.accounts (name) VALUES (?)", body.name) }
     }
 }

@@ -21,5 +21,5 @@ val ApiError.message: StringResource
         ApiError.FORBIDDEN -> Res.string.error_forbidden
         ApiError.NOT_FOUND -> Res.string.error_not_found
         ApiError.APP_UPDATE_REQUIRED -> Res.string.error_app_update_required
-        ApiError.INVALID_RESPONSE, ApiError.UNKNOWN -> Res.string.error_unknown
+        ApiError.CURSOR_EXPIRED, ApiError.INVALID_RESPONSE, ApiError.UNKNOWN -> Res.string.error_unknown
     }

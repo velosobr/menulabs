@@ -14,3 +14,4 @@ local.properties
 /web/src/core/api/generated/
 /web/.tanstack/
 /storefront/dist/
+/storefront/dist-pages/

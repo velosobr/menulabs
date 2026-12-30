@@ -10,6 +10,9 @@ import io.github.velosobr.menulabs.shared.Money
 const val HOSTILE_TEXT = """<script>document.title='hacked'</script>"><img src=x onerror="document.title='hacked'">'&amp;"""
 const val HOSTILE_COLOR = "red}</style><script>document.title='hacked'</script>"
 
+// Same address as StorefrontPreview, because the pages only accept images of their own address.
+const val SAMPLE_IMAGES_URL = "http://localhost:8082/sample-images"
+
 data class SampleStorefront(val store: Store, val menu: List<MenuSection>)
 
 val storeWithPhotos = storefront(
@@ -62,4 +65,4 @@ private fun storefront(profile: PublicStore, vararg menu: MenuSection) = SampleS
 private val address get() = StoreAddress("Rua das Palmeiras", "100", "Centro", "Cidade Exemplo", "SP")
 
 private fun image(name: String, vararg sizes: Pair<Int, Int>) =
-    Image(name, sizes.map { (width, height) -> ImageSource("https://menulabs.example/images/$name-$width.svg", width, height) })
+    Image(name, sizes.map { (width, height) -> ImageSource("$SAMPLE_IMAGES_URL/$name-$width.svg", width, height) })

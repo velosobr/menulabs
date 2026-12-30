@@ -16,10 +16,14 @@ data class PublicStore(
     val currency: String,
     val timeZone: String,
     val brandColor: String? = null,
-    val logo: Nothing? = null,
-    val cover: Nothing? = null,
+    val logo: Image? = null,
+    val cover: Image? = null,
     val whatsappPhone: String? = null,
 )
+
+data class Image(val id: String, val sources: List<ImageSource>)
+
+data class ImageSource(val url: String, val width: Int, val height: Int)
 
 data class StoreAddress(val street: String, val number: String, val neighborhood: String, val city: String, val state: String)
 

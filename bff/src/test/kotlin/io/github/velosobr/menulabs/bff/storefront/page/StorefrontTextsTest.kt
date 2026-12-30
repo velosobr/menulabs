@@ -9,6 +9,7 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.TextNode
 import org.jsoup.select.NodeVisitor
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -22,11 +23,18 @@ class StorefrontTextsTest {
     private val renderer = PageRenderer(StorefrontAssets(ClassPathResource("storefront/manifest.json"), JsonMapper()), OtherLanguage)
 
     @Test
-    fun `another language changes every text of the interface`() {
+    fun `another language changes every text of the interface and none of the store`() {
+        val store = storeWithPhotos.store.profile
+        val storePage = render { storePage(store, storeWithPhotos.menu, it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
-        assertEquals("en-US", errorPage.selectFirst("html")?.attr("lang"))
-        assertEquals(listOf("~title", "~failed", "~later", "~again"), textsOf(errorPage))
+        val products = storeWithPhotos.menu.flatMap { it.products }
+        val storeTexts = storeWithPhotos.menu.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) }
+        val texts = textsOf(storePage) + textsOf(errorPage)
+
+        assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
+        assertTrue(texts.containsAll(storeTexts))
+        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") })
     }
 
     @ParameterizedTest
@@ -63,7 +71,11 @@ class StorefrontTextsTest {
 
 private object OtherLanguage : StorefrontTexts {
     override val locale: Locale = Locale.US
+    override val skipToMenu = "~skip"
+    override val categories = "~categories"
+    override val madeWithMenuLabs = "~credit"
     override val storeNotFound = ErrorTexts("~not found", "~check")
     override val pageFailed = ErrorTexts("~failed", "~later")
     override val tryAgain = "~again"
+    override fun choose(product: String) = "~choose $product"
 }

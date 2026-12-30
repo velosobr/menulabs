@@ -4,6 +4,9 @@ import io.github.velosobr.menulabs.bff.store.PublicStore
 import io.github.velosobr.menulabs.bff.store.Store
 import io.github.velosobr.menulabs.bff.store.StoreAddress
 import io.github.velosobr.menulabs.bff.store.Stores
+import io.github.velosobr.menulabs.bff.storefront.page.StoreMenus
+import io.github.velosobr.menulabs.bff.storefront.page.sampleStorefronts
+import io.github.velosobr.menulabs.bff.storefront.page.storeWithPhotos
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -46,7 +49,7 @@ class StubBackendConfiguration {
     fun backendUrl(backend: StubBackend) = DynamicPropertyRegistrar { it.add("menulabs.backend.url", backend::url) }
 }
 
-val sampleStore = sampleStore("b0a5a270-0000-4000-8000-000000000001", "Forno da Vila", "forno-da-vila")
+val sampleStore = storeWithPhotos.store
 val otherSampleStore = sampleStore("b0a5a270-0000-4000-8000-000000000002", "Sushi do Porto", "sushi-do-porto")
 
 private fun sampleStore(id: String, name: String, slug: String) = Store(
@@ -60,5 +63,9 @@ class SampleStoresConfiguration {
 
     @Bean
     @Primary
-    fun sampleStores() = Stores(listOf(sampleStore, otherSampleStore))
+    fun sampleStores() = Stores(sampleStorefronts.map { it.store } + otherSampleStore)
+
+    @Bean
+    @Primary
+    fun sampleMenus() = StoreMenus { store -> sampleStorefronts.find { it.store == store }?.menu.orEmpty() }
 }

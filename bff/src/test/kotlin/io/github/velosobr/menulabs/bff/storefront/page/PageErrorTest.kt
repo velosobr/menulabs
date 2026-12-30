@@ -8,15 +8,18 @@ import org.jsoup.nodes.Document
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.context.annotation.Import
 import java.net.URI
 
 @Import(FailingPageController::class)
 class PageErrorTest : BffTest() {
 
-    @Test
-    fun `a store that was not found has a page without any brand`() {
-        val page = open("/failing-pages/unknown-store", expectedStatus = 404)
+    @ParameterizedTest
+    @ValueSource(strings = ["/loja-que-mudou", "/Forno-Da-Vila", "/%3Cscript%3E"])
+    fun `an unknown address shows that the store was not found, without any brand`(uri: String) {
+        val page = open(uri, expectedStatus = 404)
 
         assertEquals("Não achamos esta loja", page.select("h1").text())
         assertEquals("Não achamos esta loja", page.title())

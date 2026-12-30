@@ -60,7 +60,7 @@
       "summary": "Direção visual da plataforma, tokens para os três códigos de interface e regra de aplicação da marca de cada loja.",
       "doneWhen": "Tokens e referência visual aprovados para site, app e web.",
       "dependsOn": [],
-      "status": "doing"
+      "status": "done"
     },
     {
       "id": "repo-foundation",
@@ -131,8 +131,7 @@
       "dependsOn": [
         "bff-scaffolding",
         "design-direction"
-      ],
-      "status": "waiting-design"
+      ]
     },
     {
       "id": "app-scaffolding",
@@ -156,8 +155,7 @@
       "dependsOn": [
         "app-scaffolding",
         "design-direction"
-      ],
-      "status": "waiting-design"
+      ]
     },
     {
       "id": "web-scaffolding",
@@ -181,8 +179,7 @@
       "dependsOn": [
         "web-scaffolding",
         "design-direction"
-      ],
-      "status": "waiting-design"
+      ]
     },
     {
       "id": "be-tenant-isolation",

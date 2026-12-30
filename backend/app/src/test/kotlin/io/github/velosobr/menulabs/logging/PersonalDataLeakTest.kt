@@ -1,6 +1,8 @@
 package io.github.velosobr.menulabs.logging
 
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
@@ -34,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 private const val NAME = "Zulmira Quaresma"
 private const val EMAIL = "zulmira@example.com"
@@ -107,6 +110,13 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `row refused by the isolation between stores`(output: CapturedOutput) {
+        send("other-store", body = customer(NAME), expectedStatus = 500)
+
+        assertNothingLeaked(output, expectedLog = "violates row-level security policy")
+    }
+
+    @Test
     fun `exception outside the controllers`(output: CapturedOutput) {
         send("filter", body = customer(NAME), expectedStatus = 500)
 
@@ -167,7 +177,7 @@ data class LeakTestCustomer(@field:Size(max = 20) val name: String, val email: S
 
 @TestComponent
 @RestController
-class LeakTestController(private val jdbcTemplate: JdbcTemplate) {
+class LeakTestController(private val jdbcTemplate: JdbcTemplate, private val storeTransactions: StoreTransactions) {
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
@@ -191,5 +201,12 @@ class LeakTestController(private val jdbcTemplate: JdbcTemplate) {
     @PostMapping("/leak-test/{code}/duplicate")
     fun duplicate(@RequestBody body: LeakTestCustomer) {
         repeat(2) { jdbcTemplate.update("INSERT INTO sample.accounts (name) VALUES (?)", body.name) }
+    }
+
+    @PostMapping("/leak-test/{code}/other-store")
+    fun writeToOtherStore(@RequestBody body: LeakTestCustomer) {
+        storeTransactions.inStore(StoreId(UUID.randomUUID())) {
+            jdbcTemplate.update("INSERT INTO sample.orders (store_id, id, customer) VALUES (gen_random_uuid(), gen_random_uuid(), ?)", body.name)
+        }
     }
 }

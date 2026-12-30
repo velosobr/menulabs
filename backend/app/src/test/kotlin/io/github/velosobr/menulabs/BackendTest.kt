@@ -48,4 +48,6 @@ class PostgresTestConfiguration {
     }
 }
 
+fun PostgreSQLContainer.ownerDataSource() = SingleConnectionDataSource(jdbcUrl, "menulabs_owner", "owner", true)
+
 fun PostgreSQLContainer.administratorDataSource() = SingleConnectionDataSource(jdbcUrl, username, password, true)

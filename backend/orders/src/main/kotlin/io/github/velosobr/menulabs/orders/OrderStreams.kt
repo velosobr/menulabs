@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.orders
 
+import io.github.velosobr.menulabs.common.access.CallerAccess
 import io.github.velosobr.menulabs.common.api.ProblemException
 import io.github.velosobr.menulabs.common.store.StoreId
 import org.slf4j.LoggerFactory
@@ -27,8 +28,8 @@ class OrderStreams(private val orderFeed: OrderFeed) {
     @Volatile
     private var stopping = false
 
-    fun openStream(storeId: StoreId, after: Long): SseEmitter {
-        val stream = OrderStream(storeId)
+    fun openStream(storeId: StoreId, after: Long, access: CallerAccess): SseEmitter {
+        val stream = OrderStream(storeId, access)
         streams += stream
         val missed = try {
             orderFeed.findChanges(storeId, after)
@@ -56,7 +57,7 @@ class OrderStreams(private val orderFeed: OrderFeed) {
             stream.emitter.send(SseEmitter.event().reconnectTime(RECONNECT_MILLIS).comment("connected"))
             var cursor = after
             var page = missed
-            while (!stopping && !stream.closed) {
+            while (!stopping && !stream.closed && stream.access.isAllowed()) {
                 page.changes.forEach { change ->
                     stream.sendChange(change)
                     cursor = change.cursor
@@ -78,7 +79,7 @@ class OrderStreams(private val orderFeed: OrderFeed) {
     }
 }
 
-private class OrderStream(val storeId: StoreId) {
+private class OrderStream(val storeId: StoreId, val access: CallerAccess) {
 
     val emitter = SseEmitter(NO_TIMEOUT)
     private val wakeUps = LinkedBlockingQueue<Unit>(1)

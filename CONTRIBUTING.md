@@ -159,13 +159,33 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON catalog.products TO menulabs_app;
 - Business code runs inside `StoreTransactions.inStore`. Without a store, the database answers with an error.
 - Add rows of the new table to `backend/app/src/test/resources/store-isolation/<module>.sql`. The attacks of `StoreIsolationTest` then cover it.
 - A table that belongs to no store goes in `sharedTables`, in `StoreTableRules.kt`, with the reason. The code that reads it must check who is asking.
+- A module only reads and writes the tables of its own schema. SQL on the schema of another module fails the build.
 - A migration that changes existing rows, or adds a foreign key to an existing table, runs between `NO FORCE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` on the tables involved.
+
+## Accounts and access
+
+Every route of the backend needs a session, and every route under `/stores/{storeId}` also needs an account that belongs to the store ([ADR 12](docs/decisions/0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md)). You write nothing for that. Without a session the answer is 401, and for the store of someone else it is 404.
+
+- A public route goes in `publicRoutes`, in `SecurityConfig.kt`, and in the list of `StoreAccessTest`, which attacks all the others.
+- A connection that stays open asks `StoreAccess` again before each delivery.
+- A route that needs the password again has `@SensitiveAction`. It answers 403 with `REAUTHENTICATION_REQUIRED` when the password was typed more than 5 minutes ago.
+- Classes that carry a password or a token are not data classes, because their text would show it.
+
+The BFF does not send the access token yet, so the local environment does not check who reads the orders of a store. To turn the check on:
+
+```sh
+MENULABS_STORE_ACCESS_CHECK=true docker compose --profile full up --build --wait
+```
+
+It also works with `./gradlew :backend:app:bootRun`. Then the dashboard routes of the BFF answer 401, and customers still place orders. Until stores can be created, each new local account owns the two sample stores. Outside the local profile the check is always on, and the backend does not start without it.
+
+Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 
 ## Personal data
 
-Names, e-mails, phones, addresses and tokens must not reach logs, metrics or traces.
+Names, e-mails, phones, addresses, passwords and tokens must not reach logs, metrics or traces.
 
-- The log output masks e-mails, phones and CPF numbers. It cannot recognize names or addresses, so never log them.
+- The log output masks e-mails, phones, CPF numbers and tokens. It cannot recognize names, addresses or passwords, so never log them.
 - `println` and `printStackTrace` fail the build, because they bypass the mask.
 - When a request starts to carry a new kind of personal data, add it to `PersonalDataLeakTest`.
 - The backend and the BFF have their own copies of the mask and of the tracing rules. Change both.

@@ -1,6 +1,8 @@
 package io.github.velosobr.menulabs.logging
 
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.accounts.StoreMemberRepository
+import io.github.velosobr.menulabs.accounts.UserId
 import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.store.StoreId
@@ -73,6 +75,9 @@ class PersonalDataLeakTest : BackendTest() {
 
     @Autowired
     private lateinit var meters: MeterRegistry
+
+    @Autowired
+    private lateinit var storeMemberRepository: StoreMemberRepository
 
     private lateinit var accessToken: String
 
@@ -148,11 +153,13 @@ class PersonalDataLeakTest : BackendTest() {
 
     @Test
     fun `order read from the queue and from the stream`(output: CapturedOutput) {
+        val ownerId = UserId(UUID.fromString(accountOf(accessToken)["id"].asString()))
         val store = UUID.randomUUID()
         post("/stores/$store/orders", body = order(NAME), expectedStatus = 201)
 
-        client.get().uri("/stores/$store/queue").exchange().expectStatus().isOk
-        OrderStreamConsumer(baseUrl, store, lastEventId = "0").use { consumer ->
+        storeMemberRepository.insertOwner(ownerId, StoreId(store))
+        client.get().uri("/stores/$store/queue").headers { it.setBearerAuth(accessToken) }.exchange().expectStatus().isOk
+        OrderStreamConsumer(baseUrl, store, lastEventId = "0", accessToken).use { consumer ->
             assertTrue(consumer.nextChange().data.contains(NAME))
         }
 
@@ -225,6 +232,11 @@ class PersonalDataLeakTest : BackendTest() {
             .expectBody(String::class.java)
             .returnResult()
             .responseBody,
+    )
+
+    private fun accountOf(accessToken: String): JsonNode = JsonMapper.shared().readTree(
+        client.get().uri("/account").headers { it.setBearerAuth(accessToken) }.exchange()
+            .expectBody(String::class.java).returnResult().responseBody,
     )
 
     private fun send(action: String, body: String, expectedStatus: Int) =

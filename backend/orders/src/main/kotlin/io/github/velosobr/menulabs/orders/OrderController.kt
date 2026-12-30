@@ -15,7 +15,6 @@ import java.util.UUID
 @RequestMapping("/stores/{storeId}")
 class OrderController(private val orderPlacement: OrderPlacement) {
 
-    // TODO(be-auth): check that the caller may use the store.
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     fun placeOrder(@PathVariable storeId: UUID, @Valid @RequestBody request: PlaceOrderRequest): OrderResponse =

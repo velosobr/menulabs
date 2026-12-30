@@ -45,6 +45,14 @@ test('writes each token as a CSS variable', () => {
   ])
 })
 
+test('writes the dark colors only for pages that follow the system theme', () => {
+  const css = toCss({ color: { focus: color('#07602f') }, dark: { color: { focus: color('#d5f2dd') } } })
+  const [light, dark] = css.split('@media (prefers-color-scheme: dark)')
+
+  assert.match(light, /:root \{\n  --ml-color-focus: #07602f;\n\}/)
+  assert.match(dark, /:root\[data-theme='system'\] \{\n    --ml-color-focus: #d5f2dd;/)
+})
+
 test('writes a shadow with a transparent color', () => {
   const px = (value) => ({ value, unit: 'px' })
   const shadowColor = { ...color('#17202a').$value, alpha: 0.16 }
@@ -98,9 +106,9 @@ test('check mode fails when a generated file is out of date', (context) => {
   assert.match(result.stderr, /DesignTokens\.kt/)
 })
 
-function contrast(first, second) {
+function contrast(colors, first, second) {
   const luminance = (path) => {
-    const token = path.split('.').reduce((node, key) => node[key], tokens.color)
+    const token = path.split('.').reduce((node, key) => node[key], colors)
     const [red, green, blue] = [1, 3, 5].map((start) => {
       const channel = parseInt(token.$value.hex.slice(start, start + 2), 16) / 255
       return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
@@ -111,28 +119,50 @@ function contrast(first, second) {
   return (light + 0.05) / (dark + 0.05)
 }
 
-const pages = ['surface.base', 'surface.raised']
+const pages = ['surface.base', 'surface.raised', 'surface.sunken']
 const text = [
-  ['text.primary', [...pages, 'attention.background', 'selected.background']],
+  ['text.primary', pages],
   ['text.secondary', pages],
-  ['action.background', [...pages, 'selected.background']],
+  ['action.background', pages],
   ['action.text', ['action.background', 'action.pressed']],
+  ['selected.text', ['selected.background']],
+  ['attention.text', ['attention.background']],
   ['success.text', [...pages, 'success.background']],
   ['warning.text', [...pages, 'warning.background']],
   ['error.text', [...pages, 'error.background']],
+  ['info.text', [...pages, 'info.background']],
 ]
 const components = [
   ['border.control', pages],
   ['focus', pages],
 ]
 
-for (const [minimum, pairs] of [[4.5, text], [3, components]]) {
-  for (const [foreground, backgrounds] of pairs) {
-    for (const background of backgrounds) {
-      test(`${foreground} on ${background} has a contrast of at least ${minimum}`, () => {
-        const actual = contrast(foreground, background)
-        assert.ok(actual >= minimum, `${foreground} on ${background}: ${actual.toFixed(2)}`)
-      })
+for (const [theme, colors] of [['light', tokens.color], ['dark', tokens.dark.color]]) {
+  for (const [minimum, pairs] of [[4.5, text], [3, components]]) {
+    for (const [foreground, backgrounds] of pairs) {
+      for (const background of backgrounds) {
+        test(`${theme}: ${foreground} on ${background} has a contrast of at least ${minimum}`, () => {
+          const actual = contrast(colors, foreground, background)
+          assert.ok(actual >= minimum, `${foreground} on ${background}: ${actual.toFixed(2)}`)
+        })
+      }
     }
   }
 }
+
+test('both themes have the same colors', () => {
+  const names = (colors) => toCss({ color: colors }).match(/--[\w-]+/g)
+  assert.deepEqual(names(tokens.dark.color), names(tokens.color))
+})
+
+test('the first family of each style is in the repository, with its license, in at most 60 KB', () => {
+  const families = [tokens.font.family.body, tokens.font.family.heading].map(({ $value }) => $value[0])
+  const css = readFileSync(join(directory, 'fonts.css'), 'utf8')
+  const sizes = families.map((family) => {
+    const file = `fonts/${family.toLowerCase()}`
+    assert.ok(css.includes(`font-family: ${family};`) && css.includes(`url('${file}.woff2')`), family)
+    assert.match(readFileSync(join(directory, `${file}-OFL.txt`), 'utf8'), /SIL Open Font License/)
+    return readFileSync(join(directory, `${file}.woff2`)).length
+  })
+  assert.ok(sizes.reduce((total, size) => total + size) <= 60 * 1024, sizes.join(' + '))
+})

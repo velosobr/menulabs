@@ -2,11 +2,11 @@
 
 ## 1. Página do pedido (PR 1)
 
-- [ ] 1.1 Criar a página `/{loja}/checkout` com campos, resumo e avisos, com testes antes; verificar HTML malicioso, idioma falso, loja sem produto e botão desligado
-- [ ] 1.2 Aplicar o estilo do design aprovado; verificar no Chrome acessibilidade, política de segurança, fonte em 200% e página sem JavaScript, no celular e no computador
-- [ ] 1.3 Incluir a página no teste de vazamento; verificar que ele acusa o endereço no log
-- [ ] 1.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
-- [ ] 1.5 Produzir o entregável: prints comparados com o design; verificar que o CI passou
+- [x] 1.1 Criar a página `/{loja}/checkout` com campos, resumo e avisos, com testes antes; verificar HTML malicioso, idioma falso, loja sem produto e botão desligado
+- [x] 1.2 Aplicar o estilo do design aprovado; verificar no Chrome acessibilidade, política de segurança, fonte em 200% e página sem JavaScript, no celular e no computador
+- [x] 1.3 Incluir a página no teste de vazamento; verificar que ele acusa o endereço no log
+- [x] 1.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
+- [x] 1.5 Produzir o entregável: prints comparados com o design; verificar que o CI passou
 
 ## 2. Envio do pedido (PR 2)
 

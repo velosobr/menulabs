@@ -47,8 +47,8 @@ A chave nasce no primeiro envio e vale até o pedido ser gravado, como o contrat
 
 | Situação | O pedido pode existir? | Aviso |
 |---|---|---|
-| Sem resposta, ou 15 s de espera | Sim | "Você está sem internet" |
-| Erro 5xx | Sim | "Não conseguimos confirmar o pedido" |
+| A conexão cai | Sim | "Você está sem internet" |
+| Erro 5xx, ou 15 s sem resposta | Sim | "Não conseguimos confirmar o pedido" |
 | Recusa 4xx de nome ou celular | Não | Erro no campo |
 | Outra recusa 4xx | Não | "O pedido não foi enviado" |
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.symbol
+import io.github.velosobr.menulabs.app.resources.symbol_dark
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -34,7 +35,8 @@ fun TopBar(title: String, modifier: Modifier = Modifier, horizontalPadding: Dp =
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(horizontal = horizontalPadding, vertical = DesignTokens.space3),
     ) {
-        Image(painterResource(Res.drawable.symbol), contentDescription = null, Modifier.size(30.dp))
+        val symbol = if (LocalIsDark.current) Res.drawable.symbol_dark else Res.drawable.symbol
+        Image(painterResource(symbol), contentDescription = null, Modifier.size(30.dp))
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
     }
 }

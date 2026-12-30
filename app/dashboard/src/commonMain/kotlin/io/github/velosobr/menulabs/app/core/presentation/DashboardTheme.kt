@@ -4,13 +4,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens as Tokens
 
 private val lightColors = lightColorScheme(
@@ -26,11 +24,17 @@ private val lightColors = lightColorScheme(
     onSurface = Tokens.colorTextPrimary,
     onSurfaceVariant = Tokens.colorTextSecondary,
     surfaceContainer = Tokens.colorSurfaceSunken,
+    surfaceContainerHigh = Tokens.colorSurfaceFloating,
+    inverseSurface = Tokens.colorInverseBackground,
+    inverseOnSurface = Tokens.colorInverseText,
+    inversePrimary = Tokens.colorInverseAction,
+    scrim = Tokens.colorScrim,
     outline = Tokens.colorBorderControl,
     outlineVariant = Tokens.colorBorderDivider,
     error = Tokens.colorErrorText,
+    onError = Tokens.colorDangerText,
     errorContainer = Tokens.colorErrorBackground,
-    onErrorContainer = Tokens.colorErrorText,
+    onErrorContainer = Tokens.colorErrorNotice,
 )
 
 private val darkColors = darkColorScheme(
@@ -46,22 +50,17 @@ private val darkColors = darkColorScheme(
     onSurface = Tokens.darkColorTextPrimary,
     onSurfaceVariant = Tokens.darkColorTextSecondary,
     surfaceContainer = Tokens.darkColorSurfaceSunken,
+    surfaceContainerHigh = Tokens.darkColorSurfaceFloating,
+    inverseSurface = Tokens.darkColorInverseBackground,
+    inverseOnSurface = Tokens.darkColorInverseText,
+    inversePrimary = Tokens.darkColorInverseAction,
+    scrim = Tokens.darkColorScrim,
     outline = Tokens.darkColorBorderControl,
     outlineVariant = Tokens.darkColorBorderDivider,
     error = Tokens.darkColorErrorText,
+    onError = Tokens.darkColorDangerText,
     errorContainer = Tokens.darkColorErrorBackground,
-    onErrorContainer = Tokens.darkColorErrorText,
-)
-
-private val typography = Typography(
-    headlineLarge = textStyle(Tokens.textDisplaySize, Tokens.textDisplayLine, Tokens.fontWeightBold),
-    headlineMedium = textStyle(Tokens.textHeadlineSize, Tokens.textHeadlineLine, Tokens.fontWeightBold),
-    titleLarge = textStyle(Tokens.textTitleSize, Tokens.textTitleLine, Tokens.fontWeightBold),
-    titleMedium = textStyle(Tokens.textSubtitleSize, Tokens.textSubtitleLine, Tokens.fontWeightSemibold),
-    bodyLarge = textStyle(Tokens.textBodySize, Tokens.textBodyLine, Tokens.fontWeightRegular),
-    bodyMedium = textStyle(Tokens.textSmallSize, Tokens.textSmallLine, Tokens.fontWeightRegular),
-    bodySmall = textStyle(Tokens.textCaptionSize, Tokens.textCaptionLine, Tokens.fontWeightRegular),
-    labelLarge = textStyle(Tokens.textLabelSize, Tokens.textLabelLine, Tokens.fontWeightSemibold),
+    onErrorContainer = Tokens.darkColorErrorNotice,
 )
 
 private val shapes = Shapes(
@@ -70,10 +69,11 @@ private val shapes = Shapes(
     large = RoundedCornerShape(Tokens.radiusCard),
 )
 
-private fun textStyle(size: TextUnit, line: TextUnit, weight: FontWeight) =
-    TextStyle(fontSize = size, lineHeight = line, fontWeight = weight)
+internal val LocalIsDark = staticCompositionLocalOf { false }
 
 @Composable
-fun DashboardTheme(content: @Composable () -> Unit) {
-    MaterialTheme(if (isSystemInDarkTheme()) darkColors else lightColors, shapes, typography, content)
+fun DashboardTheme(isDark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalIsDark provides isDark) {
+        MaterialTheme(if (isDark) darkColors else lightColors, shapes, dashboardTypography(), content)
+    }
 }

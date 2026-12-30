@@ -28,6 +28,7 @@ expect 'shared code' 'backend bff app shared' shared/src/commonMain/kotlin/Money
 expect 'API contract' 'bff app api-contract storefront web' api-contract/openapi.yaml
 expect 'domain examples' 'backend bff app shared api-contract storefront web' domain-examples/order-total.json
 expect 'design tokens' 'bff app design storefront web' design/menulabs.tokens.json
+expect 'fonts of the app' 'app design' app/dashboard/src/commonMain/composeResources/font/figtree.ttf
 expect 'storefront script' 'bff storefront' storefront/src/cart.ts
 expect 'rules in TypeScript' 'bff storefront' rules-ts/product-price.ts
 expect 'overlapping areas' 'backend bff app shared' shared/a.kt bff/b.kt

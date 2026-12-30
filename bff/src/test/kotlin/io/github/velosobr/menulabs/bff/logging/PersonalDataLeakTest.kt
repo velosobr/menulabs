@@ -100,6 +100,14 @@ class PersonalDataLeakTest : BffTest() {
     }
 
     @Test
+    fun `page of the store`(output: CapturedOutput) {
+        client.get().uri("/${sampleStore.profile.slug}?customer={name}&phone={phone}", NAME, PHONE).exchange().expectStatus().isOk()
+        awaitSpan("http get /{slug}")
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `page that fails because of the backend`(output: CapturedOutput) {
         backend.answer = { it.respond(500, CUSTOMER) }
 

@@ -42,6 +42,8 @@ The first run downloads the dependencies and takes a few minutes. When it return
 
 | Address | Content |
 |---|---|
+| <http://127.0.0.1:8081/brasa-27> | Sample page of a store with its own color |
+| <http://127.0.0.1:8081/massa-da-praca> | Sample page of a store that did not choose a color |
 | <http://127.0.0.1:8081/actuator/health> | Health of the BFF, which also asks the backend |
 | <http://127.0.0.1:8080/actuator/health/readiness> | Health of the backend |
 | <http://127.0.0.1:8080/swagger-ui/index.html> | Internal API of the backend |

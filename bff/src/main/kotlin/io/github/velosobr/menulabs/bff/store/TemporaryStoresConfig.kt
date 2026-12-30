@@ -12,8 +12,8 @@ class TemporaryStoresConfig {
     @Profile("local")
     fun sampleStores() = Stores(
         listOf(
-            sampleStore("b0a5a270-0000-4000-8000-000000000027", "Brasa 27", "brasa-27"),
-            sampleStore("b0a5a270-0000-4000-8000-000000000028", "Massa da Praça", "massa-da-praca"),
+            sampleStore("b0a5a270-0000-4000-8000-000000000027", "Brasa 27", "brasa-27", "#C62E1F"),
+            sampleStore("b0a5a270-0000-4000-8000-000000000028", "Massa da Praça", "massa-da-praca", brandColor = null),
         ),
     )
 
@@ -21,9 +21,9 @@ class TemporaryStoresConfig {
     @Profile("!local")
     fun noStores() = Stores(emptyList())
 
-    private fun sampleStore(id: String, name: String, slug: String) = Store(
+    private fun sampleStore(id: String, name: String, slug: String, brandColor: String?) = Store(
         id = id,
-        profile = PublicStore(name, slug, "http://localhost:8081/$slug", currency = "BRL", timeZone = "America/Sao_Paulo"),
+        profile = PublicStore(name, slug, "http://localhost:8081/$slug", "BRL", "America/Sao_Paulo", brandColor),
         address = StoreAddress("Rua das Palmeiras", "100", "Centro", "Cidade Exemplo", "SP"),
     )
 }

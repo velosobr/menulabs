@@ -25,10 +25,10 @@
 
 ## 4. Página da loja (PR 4)
 
-- [ ] 4.1 Criar a página com os componentes base, com testes antes; verificar HTML malicioso, cabeçalhos e fotos
-- [ ] 4.2 Incluir a página no teste de vazamento; verificar que ele acusa o endereço no log
-- [ ] 4.3 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 4.4 Produzir o entregável: prints no celular e no computador, comparados com o design; verificar que o CI passou
+- [x] 4.1 Criar a página com os componentes base, com testes antes; verificar HTML malicioso, cabeçalhos e fotos
+- [x] 4.2 Incluir a página no teste de vazamento; verificar que ele acusa o endereço no log
+- [x] 4.3 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 4.4 Produzir o entregável: prints no celular e no computador, comparados com o design; verificar que o CI passou
 
 ## 5. Verificação no navegador (PR 5)
 

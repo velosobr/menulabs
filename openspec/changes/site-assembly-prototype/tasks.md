@@ -17,11 +17,11 @@
 
 ## 3. Copo animado (PR 3)
 
-- [ ] 3.1 Desenhar o copo e os acompanhamentos no HTML, só em loja com a animação ligada, com testes antes
-- [ ] 3.2 Fazer cada escolha cair no copo, com testes no Chrome antes; verificar toque durante o movimento, retirada durante a queda, redução de movimento e script que não chega
-- [ ] 3.3 Comparar os dois modos no Chrome; verificar mesmas opções, mesmo preço a cada passo e nenhum arquivo da animação na loja que a desligou
-- [ ] 3.4 Limitar a animação a 10 KB e medir os dois modos em 4G simulado; verificar que o CI falha acima do limite
-- [ ] 3.5 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
+- [x] 3.1 Desenhar o copo e os acompanhamentos no HTML, só em loja com a animação ligada, com testes antes
+- [x] 3.2 Fazer cada escolha cair no copo, com testes no Chrome antes; verificar toque durante o movimento, retirada durante a queda, redução de movimento e script que não chega
+- [x] 3.3 Comparar os dois modos no Chrome; verificar mesmas opções, mesmo preço a cada passo e nenhum arquivo da animação na loja que a desligou
+- [x] 3.4 Limitar a animação a 10 KB e medir os dois modos em 4G simulado; verificar que o CI falha acima do limite
+- [x] 3.5 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
 - [ ] 3.6 Produzir o entregável: gravação no Chrome e tabela de 4G simulado; verificar a aprovação do desenho novo e que o CI passou
 
 ## 4. Medição no celular e decisão (PR 4)

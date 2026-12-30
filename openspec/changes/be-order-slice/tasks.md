@@ -2,13 +2,13 @@
 
 ## 1. Criação do pedido (PR 1)
 
-- [ ] 1.1 Acrescentar o erro de regra ao formato comum, com teste antes; verificar 422 com `RULE_VIOLATION`, campo e parâmetros
-- [ ] 1.2 Criar o módulo `:backend:orders`, a migração e as linhas de exemplo; verificar que as regras das tabelas e os ataques passam
-- [ ] 1.3 Criar o cardápio por interface, com o fictício no perfil `local`; verificar que fora dele todo pedido é recusado
-- [ ] 1.4 Criar o pedido em uma transação, com testes antes; verificar os cenários de `order-placement`
-- [ ] 1.5 Incluir o pedido real no teste de vazamento; verificar que registrar a requisição o faz falhar
-- [ ] 1.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 1.7 Produzir o entregável: Swagger criando um pedido; verificar que o CI passou
+- [x] 1.1 Acrescentar o erro de regra ao formato comum, com teste antes; verificar 422 com `RULE_VIOLATION`, campo e parâmetros
+- [x] 1.2 Criar o módulo `:backend:orders`, a migração e as linhas de exemplo; verificar que as regras das tabelas e os ataques passam
+- [x] 1.3 Criar o cardápio por interface, com o fictício no perfil `local`; verificar que fora dele todo pedido é recusado
+- [x] 1.4 Criar o pedido em uma transação, com testes antes; verificar os cenários de `order-placement`
+- [x] 1.5 Incluir o pedido real no teste de vazamento; verificar que registrar a requisição o faz falhar
+- [x] 1.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 1.7 Produzir o entregável: Swagger criando um pedido; verificar que o CI passou
 
 ## 2. Mudanças e tempo real (PR 2)
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
 
 /** One choice of many. The caller groups the options with `Modifier.selectableGroup()`. */
 @Composable

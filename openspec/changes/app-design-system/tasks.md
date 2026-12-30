@@ -23,9 +23,9 @@
 
 ## 4. Avisos, diálogos e conteúdo (PR 4)
 
-- [ ] 4.1 Criar cartão, seção, linha, aviso fixo, aviso rápido, diálogo, folha, tela vazia e carregando, com testes; verificar foco e leitura
-- [ ] 4.2 Trocar as partes próprias de `orders` e `stores` pelos componentes; verificar que os testes das telas continuam passando
-- [ ] 4.3 Produzir o entregável: prints comparados com o design; verificar que o CI passou
+- [x] 4.1 Criar cartão, seção, linha, aviso fixo, aviso rápido, diálogo, folha, tela vazia e carregando, com testes; verificar foco e leitura
+- [x] 4.2 Trocar as partes próprias de `orders` e `stores` pelos componentes; verificar que os testes das telas continuam passando
+- [x] 4.3 Produzir o entregável: prints comparados com o design; verificar que o CI passou
 
 ## 5. Layouts e textos (PR 5)
 

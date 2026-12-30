@@ -5,24 +5,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.component.ContentCard
+import io.github.velosobr.menulabs.app.core.presentation.component.ListRow
+import io.github.velosobr.menulabs.app.core.presentation.component.Tag
+import io.github.velosobr.menulabs.app.core.presentation.component.TagStyle
 import io.github.velosobr.menulabs.app.core.presentation.formatMoney
+import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.resources.Res
@@ -31,35 +29,28 @@ import kotlin.time.Instant
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val LARGE_FONT_SCALE = 1.5f
-
 @Composable
 internal fun OrderCard(order: Order, now: Instant, modifier: Modifier = Modifier) {
-    Surface(shape = MaterialTheme.shapes.large, shadowElevation = 1.dp, modifier = modifier) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.space2),
-            modifier = Modifier.semantics(mergeDescendants = true) {}.padding(DesignTokens.space4),
+    ContentCard(modifier.semantics(mergeDescendants = true) {}) {
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
         ) {
             FlowRow(
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2),
                 itemVerticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
             ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(order.number.toString(), style = MaterialTheme.typography.titleLarge)
-                    StatusTag(order.status)
-                }
-                ElapsedTime(order, now)
+                Text(order.number.toString(), style = MaterialTheme.typography.titleLarge)
+                StatusTag(order.status)
             }
-            CustomerAndTotal(order)
-            Column {
-                order.items.forEach { Text(stringResource(Res.string.order_item, it.quantity, it.productName)) }
-            }
-            FulfillmentLine(order)
+            ElapsedTime(order, now)
         }
+        CustomerAndTotal(order)
+        Column {
+            order.items.forEach { Text(stringResource(Res.string.order_item, it.quantity, it.productName)) }
+        }
+        FulfillmentLine(order)
     }
 }
 
@@ -67,7 +58,7 @@ internal fun OrderCard(order: Order, now: Instant, modifier: Modifier = Modifier
 private fun CustomerAndTotal(order: Order) {
     val total = formatMoney(order.total, order.currency)
     val style = MaterialTheme.typography.titleMedium
-    if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+    if (isFontLarge()) {
         Column {
             Text(order.customerName.orEmpty(), style = style)
             Text(total, style = style)
@@ -82,57 +73,16 @@ private fun CustomerAndTotal(order: Order) {
 
 @Composable
 internal fun OrderRow(order: Order, now: Instant, modifier: Modifier = Modifier) {
-    Surface(shape = RoundedCornerShape(20.dp), modifier = modifier) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .semantics(mergeDescendants = true) {}
-                .heightIn(min = 76.dp)
-                .padding(horizontal = DesignTokens.space4, vertical = 14.dp),
-        ) {
-            Text(order.number.toString(), Modifier.widthIn(min = 42.dp), style = MaterialTheme.typography.titleLarge)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    order.customerName.orEmpty(),
-                    fontWeight = DesignTokens.fontWeightSemibold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                fulfillmentText(order)?.let {
-                    Text(
-                        it,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(DesignTokens.space1)) {
-                StatusTag(order.status)
-                ElapsedTime(order, now)
-            }
-        }
+    ListRow(order.number.toString(), order.customerName.orEmpty(), fulfillmentText(order), modifier) {
+        StatusTag(order.status)
+        ElapsedTime(order, now)
     }
 }
 
 @Composable
 private fun StatusTag(status: OrderStatus) {
     val label = status.label ?: return
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(DesignTokens.radiusPill),
-        color = if (status.needsAction) colors.tertiaryContainer else colors.surfaceContainer,
-        contentColor = if (status.needsAction) colors.onTertiaryContainer else colors.onSurface,
-    ) {
-        Text(
-            stringResource(label),
-            Modifier.padding(horizontal = 10.dp, vertical = DesignTokens.space1),
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-        )
-    }
+    Tag(stringResource(label), style = if (status.needsAction) TagStyle.ATTENTION else TagStyle.NEUTRAL)
 }
 
 @Composable

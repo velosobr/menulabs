@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.Density
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 
-class CatalogSection(val title: String, val content: @Composable () -> Unit)
+/** @param popup Opens over the page, instead of being part of it. */
+class CatalogSection(val title: String, val popup: (@Composable (onClose: () -> Unit) -> Unit)? = null, val content: @Composable () -> Unit = {})
 
 val catalogSections = listOf(
     CatalogSection("Botões") { ButtonExamples() },
@@ -23,6 +24,12 @@ val catalogSections = listOf(
     CatalogSection("Filtros e alternador") { FilterExamples() },
     CatalogSection("Opções") { OptionExamples() },
     CatalogSection("Chaves e quantidade") { SwitchExamples() },
+    CatalogSection("Avisos") { NoticeExamples() },
+    CatalogSection("Avisos rápidos") { QuickNoticeExamples() },
+    CatalogSection("Diálogo", popup = { DialogExample(it) }),
+    CatalogSection("Folha de escolha", popup = { SheetExample(it) }),
+    CatalogSection("Cartões, seções e linhas") { CardExamples() },
+    CatalogSection("Tela vazia, erro e carregando") { SituationExamples() },
 )
 
 @Composable

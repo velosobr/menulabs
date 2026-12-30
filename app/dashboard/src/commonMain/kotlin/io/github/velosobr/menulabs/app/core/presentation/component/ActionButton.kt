@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.loading
 import org.jetbrains.compose.resources.DrawableResource

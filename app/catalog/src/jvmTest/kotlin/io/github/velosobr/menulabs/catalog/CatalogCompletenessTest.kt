@@ -18,7 +18,7 @@ class CatalogCompletenessTest {
         val components = ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages(COMPONENTS, CATALOG)
             .filter { it.packageName == COMPONENTS }
             .flatMap { it.methods }
-            .filter { JavaModifier.PUBLIC in it.modifiers && it.isAnnotatedWith(Composable::class.java) && it.name != "focusRing" }
+            .filter { JavaModifier.PUBLIC in it.modifiers && it.isAnnotatedWith(Composable::class.java) }
 
         val missing = components.filter { component -> component.accessesToSelf.none { it.originOwner.packageName == CATALOG } }
 

@@ -1,4 +1,4 @@
-package io.github.velosobr.menulabs.app.core.presentation.component
+package io.github.velosobr.menulabs.app.core.presentation.component.support
 
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState

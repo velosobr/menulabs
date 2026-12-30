@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +33,7 @@ import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.TopBar
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
 import io.github.velosobr.menulabs.app.core.presentation.message
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.app_name
@@ -129,13 +128,7 @@ private fun Failure(error: ApiError, onRetryClick: () -> Unit) {
         Title(Res.string.stores_failed)
         Text(stringResource(error.message), Modifier.padding(top = DesignTokens.space2))
     }
-    Button(
-        onClick = onRetryClick,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.padding(top = DesignTokens.space4).heightIn(min = DesignTokens.sizeTouch),
-    ) {
-        Text(stringResource(Res.string.try_again))
-    }
+    ActionButton(stringResource(Res.string.try_again), onRetryClick, Modifier.padding(top = DesignTokens.space4))
 }
 
 @Composable
@@ -148,8 +141,8 @@ private fun Title(text: StringResource) {
 private fun LoadedPreview() = StoresPreview(
     StoresState.Loaded(
         listOf(
-            StoreMembership("store-1", "Açaí do Brunão", StoreRole.OWNER),
-            StoreMembership("store-2", "Pastel da Praça", StoreRole.UNKNOWN),
+            StoreMembership("store-1", "Brasa 27", StoreRole.OWNER),
+            StoreMembership("store-2", "Massa da Praça", StoreRole.UNKNOWN),
         ),
     ),
 )

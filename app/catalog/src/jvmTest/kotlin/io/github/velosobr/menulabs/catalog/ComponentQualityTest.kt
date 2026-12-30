@@ -1,7 +1,8 @@
 package io.github.velosobr.menulabs.catalog
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -19,7 +20,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -38,7 +39,7 @@ class ComponentQualityTest {
     @TestFactory
     fun `texts have enough contrast`(): List<DynamicTest> = listOf(false, true).flatMap { isDark ->
         inEachSection("isDark=$isDark", isDark) {
-            val pixels = onRoot().captureToImage().toPixelMap()
+            val pixels = onAllNodes(isRoot()).onLast().captureToImage().toPixelMap()
             texts().filter { !it.node.isDisabled }.mapNotNull { text ->
                 val background = pixels.mostCommonColorIn(text.node.boundsInRoot)
                 val contrast = contrast(text.layout.layoutInput.style.color.compositeOver(background), background)
@@ -53,6 +54,11 @@ class ComponentQualityTest {
             val size = node.layoutInfo.run { "$width x $height" }
             "\"${node.name}\" occupies $size".takeIf { minOf(node.layoutInfo.width, node.layoutInfo.height) < MINIMUM_TOUCH }
         }
+    }
+
+    @TestFactory
+    fun `everything that can be touched has a name`(): List<DynamicTest> = inEachSection("name") {
+        nodes(hasClickAction()).filter { it.name.isBlank() }.map { "nameless at ${it.boundsInRoot}" }
     }
 
     @TestFactory
@@ -73,11 +79,17 @@ class ComponentQualityTest {
     ): List<DynamicTest> = catalogSections.map { section ->
         dynamicTest("${section.title}, $name") {
             runDesktopComposeUiTest(width = PHONE_WIDTH, height = 3000) {
-                setContent { CatalogTheme(isDark, fontScale) { Box(Modifier.fillMaxWidth()) { section.content() } } }
+                setContent { CatalogTheme(isDark, fontScale) { Box(Modifier.fillMaxSize()) { section.show() } } }
                 assertEquals(emptyList<String>(), problems())
             }
         }
     }
+}
+
+@Composable
+private fun CatalogSection.show() {
+    content()
+    popup?.invoke {}
 }
 
 private class DrawnText(val node: SemanticsNode, val layout: TextLayoutResult) {

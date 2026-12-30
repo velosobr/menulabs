@@ -6,8 +6,8 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 
-fun main() = application {
+fun main(arguments: Array<String>) = application {
     Window(onCloseRequest = ::exitApplication, state = rememberWindowState(size = DpSize(1280.dp, 800.dp)), title = "MenuLabs: catálogo") {
-        Catalog()
+        Catalog(section = arguments.firstOrNull())
     }
 }

@@ -22,7 +22,7 @@ class CatalogTest {
                 runDesktopComposeUiTest(width = width, height = 800) {
                     setContent { Catalog(section.title) }
 
-                    onNodeWithText(section.title).assertExists()
+                    onNodeWithText(if (section.page == null) section.title else "148").assertExists()
                 }
             }
         }

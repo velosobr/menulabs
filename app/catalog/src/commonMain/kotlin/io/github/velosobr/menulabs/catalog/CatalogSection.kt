@@ -13,8 +13,16 @@ import androidx.compose.ui.unit.Density
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 
-/** @param popup Opens over the page, instead of being part of it. */
-class CatalogSection(val title: String, val popup: (@Composable (onClose: () -> Unit) -> Unit)? = null, val content: @Composable () -> Unit = {})
+/**
+ * @param popup Opens over the page, instead of being part of it.
+ * @param page Takes the whole window.
+ */
+class CatalogSection(
+    val title: String,
+    val popup: (@Composable (onClose: () -> Unit) -> Unit)? = null,
+    val page: (@Composable (onClose: () -> Unit) -> Unit)? = null,
+    val content: @Composable () -> Unit = {},
+)
 
 val catalogSections = listOf(
     CatalogSection("Botões") { ButtonExamples() },
@@ -30,6 +38,8 @@ val catalogSections = listOf(
     CatalogSection("Folha de escolha", popup = { SheetExample(it) }),
     CatalogSection("Cartões, seções e linhas") { CardExamples() },
     CatalogSection("Tela vazia, erro e carregando") { SituationExamples() },
+    CatalogSection("Marca e situação da loja") { BrandExamples() },
+    CatalogSection("Menu, painéis e barra de ação", page = { LayoutExample(it) }),
 )
 
 @Composable

@@ -34,8 +34,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
-import io.github.velosobr.menulabs.app.core.presentation.TopBar
+import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
+import io.github.velosobr.menulabs.app.core.presentation.forFontScale
+import io.github.velosobr.menulabs.app.core.presentation.wideWidth
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
@@ -50,7 +52,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-private val wideScreen = 700.dp
 private val listWidth = 440.dp
 
 @Serializable
@@ -65,9 +66,9 @@ fun OrdersRoot(storeId: String, viewModel: OrdersViewModel = koinViewModel { par
 @Composable
 fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val isWide = maxWidth >= wideScreen
+        val isWide = maxWidth.forFontScale() >= wideWidth
         Column {
-            TopBar(stringResource(Res.string.orders_title), horizontalPadding = if (isWide) DesignTokens.space5 else DesignTokens.space4)
+            TopBar(stringResource(Res.string.orders_title))
             when (val feed = state.feed) {
                 OrderFeedState.Loading -> LoadingCards(Modifier.listSize(isWide).padding(top = DesignTokens.space1))
                 is OrderFeedState.Failed -> OrdersFailure(feed.error, onRetryClick = { onAction(OrdersAction.OnRetryClick) })

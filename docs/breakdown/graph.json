@@ -251,7 +251,7 @@
         "shared-kernel",
         "api-contract"
       ],
-      "status": "next"
+      "status": "done"
     },
     {
       "id": "bff-order-slice",
@@ -263,7 +263,8 @@
       "dependsOn": [
         "bff-scaffolding",
         "be-order-slice"
-      ]
+      ],
+      "status": "next"
     },
     {
       "id": "site-order-slice",

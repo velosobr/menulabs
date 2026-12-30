@@ -85,3 +85,7 @@ O BFF SHALL seguir os requisitos de máscara, requisição não registrada, veri
 #### Scenario: Pedido e canal de tempo real
 - **WHEN** um pedido com nome e telefone é criado, listado e entregue pelo canal, ou chega ilegível do backend
 - **THEN** nenhum dos dois aparece em logs, métricas ou rastreamento do BFF
+
+#### Scenario: Página do site
+- **WHEN** uma página do site é aberta com dados pessoais no endereço, ou falha por causa de um erro do backend que os repete
+- **THEN** nada disso aparece em logs, métricas ou rastreamento do BFF

@@ -132,7 +132,7 @@
         "bff-scaffolding",
         "design-direction"
       ],
-      "status": "next"
+      "status": "done"
     },
     {
       "id": "app-scaffolding",
@@ -277,7 +277,8 @@
       "dependsOn": [
         "site-foundation",
         "bff-order-slice"
-      ]
+      ],
+      "status": "next"
     },
     {
       "id": "app-order-slice",

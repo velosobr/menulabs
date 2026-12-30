@@ -64,9 +64,9 @@ class StorePageTest : BffTest() {
         val page = open("forno-da-vila")
 
         val cover = checkNotNull(page.selectFirst(".cover img"))
-        assertEquals("https://menulabs.example/images/cover-1280.svg", cover.attr("src"))
+        assertEquals("$SAMPLE_IMAGES_URL/cover-1280.svg", cover.attr("src"))
         assertEquals(
-            "https://menulabs.example/images/cover-640.svg 640w, https://menulabs.example/images/cover-1280.svg 1280w",
+            "$SAMPLE_IMAGES_URL/cover-640.svg 640w, $SAMPLE_IMAGES_URL/cover-1280.svg 1280w",
             cover.attr("srcset"),
         )
         assertEquals(1, page.select(".logo.plate img").size)

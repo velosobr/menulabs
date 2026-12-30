@@ -5,6 +5,7 @@ import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.dashboard.ReceivedChange
 import io.github.velosobr.menulabs.bff.store.Store
 import io.github.velosobr.menulabs.bff.store.TemporaryStoresConfig
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -75,6 +76,19 @@ class LocalEnvironmentTest {
 
             assertEquals("CURSOR_EXPIRED", problem["code"].asString())
         }
+    }
+
+    @Test
+    fun `the page of a store opens with its files`() {
+        val html = client.get().uri("/${store.profile.slug}").exchange()
+            .expectStatus().isOk()
+            .expectBody(String::class.java).returnResult().responseBody
+        val page = Jsoup.parse(checkNotNull(html))
+        val files = page.select("link").eachAttr("href") + page.select("script").eachAttr("src")
+
+        assertEquals(store.profile.name, page.select("h1").text())
+        assertTrue(files.size >= 4)
+        files.forEach { client.get().uri(it).exchange().expectStatus().isOk() }
     }
 
     private fun sampleStore(slug: String): Store = checkNotNull(TemporaryStoresConfig().sampleStores().findBySlug(slug))

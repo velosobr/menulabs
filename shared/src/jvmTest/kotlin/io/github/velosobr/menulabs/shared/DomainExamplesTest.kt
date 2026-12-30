@@ -16,9 +16,10 @@ import java.io.File
 private val examples = File(System.getProperty("menulabs.domain-examples"))
 
 private val coveredHere =
-    setOf("catalog", "product-price", "order-total", "order-next-states", "order-transitions", "payment-next-states")
+    setOf("catalog", "product-price", "order-total", "order-next-states", "order-transitions", "payment-next-states") +
+        setOf("store-brand", "store-monogram")
 
-private val coveredElsewhere = setOf("store-hours", "store-hours-validation", "store-brand", "store-monogram")
+private val coveredElsewhere = setOf("store-hours", "store-hours-validation")
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "mode")
 @JsonSubTypes(
@@ -54,6 +55,12 @@ private data class OrderTotalInput(
 private data class OrderNextStatesInput(val from: OrderStatus, val fulfillment: Fulfillment)
 
 private data class PaymentNextStatesInput(val from: PaymentStatus, val orderStatus: OrderStatus)
+
+private data class PageSurfaces(val light: List<String>, val dark: List<String>)
+
+private data class StoreBrandInput(val brandColor: String?, val surfaces: PageSurfaces)
+
+private data class StoreMonogramInput(val storeName: String)
 
 class DomainExamplesTest {
 
@@ -104,6 +111,31 @@ class DomainExamplesTest {
     @TestFactory
     fun `payment-next-states`() = cases<PaymentNextStatesInput>("payment-next-states") {
         mapOf("nextStates" to it.from.nextStatuses(it.orderStatus), "refundDue" to isRefundDue(it.from, it.orderStatus))
+    }
+
+    @TestFactory
+    fun `store-brand`() = cases<StoreBrandInput>("store-brand") { input ->
+        parseBrandColor(input.brandColor).toJson { color ->
+            val button = color.button()
+            mapOf(
+                "button" to mapOf(
+                    "background" to button.background.hex,
+                    "text" to button.text.hex,
+                    "pressedBackground" to button.pressedBackground.hex,
+                ),
+                "selectedBackground" to color.selectedBackground().hex,
+                "light" to color.on(input.surfaces.light, ColorTheme.LIGHT),
+                "dark" to color.on(input.surfaces.dark, ColorTheme.DARK),
+            )
+        }
+    }
+
+    @TestFactory
+    fun `store-monogram`() = cases<StoreMonogramInput>("store-monogram") { mapOf("monogram" to monogramOf(it.storeName)) }
+
+    private fun RgbColor.on(surfaces: List<String>, theme: ColorTheme): Map<String, String?> {
+        val colors = surfaces.map { checkNotNull(RgbColor.parse(it)) }
+        return mapOf("text" to textOn(colors, theme).hex, "buttonBorder" to buttonBorderOn(colors, theme)?.hex)
     }
 
     @Test

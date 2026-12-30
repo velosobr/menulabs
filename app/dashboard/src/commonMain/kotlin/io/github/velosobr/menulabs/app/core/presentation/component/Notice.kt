@@ -27,7 +27,6 @@ import org.jetbrains.compose.resources.painterResource
 
 enum class NoticeStyle { INFO, SUCCESS, WARNING, ERROR }
 
-/** Stays on the screen while the situation lasts. */
 @Composable
 fun Notice(
     title: String,

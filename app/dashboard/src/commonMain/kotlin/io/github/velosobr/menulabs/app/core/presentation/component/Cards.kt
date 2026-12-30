@@ -31,7 +31,6 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 
 private val rowShape = RoundedCornerShape(20.dp)
 
-/** One item of a list on a phone. */
 @Composable
 fun ContentCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = MaterialTheme.shapes.large, shadowElevation = 1.dp, modifier = modifier.fillMaxWidth()) {
@@ -39,7 +38,6 @@ fun ContentCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     }
 }
 
-/** @param trailing Shown at the end of the title, such as the situation of a payment. */
 @Composable
 fun Section(
     title: String,
@@ -62,11 +60,6 @@ fun Section(
     }
 }
 
-/**
- * One line of a list.
- *
- * @param onClick Null when the line opens nothing.
- */
 @Composable
 fun ListRow(
     lead: String,

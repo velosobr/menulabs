@@ -63,7 +63,6 @@ private fun Filter(text: String, isSelected: Boolean, onSelect: () -> Unit) {
 
 data class Segment(val text: String, val icon: DrawableResource)
 
-/** Two or three choices that change what the screen asks. */
 @Composable
 fun SegmentedRow(segments: List<Segment>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(

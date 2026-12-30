@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Takes the place of the content when there is nothing to show, or when it could not be opened. The caller makes it scroll. */
+/** The caller makes it scroll. */
 @Composable
 fun Situation(
     title: String,

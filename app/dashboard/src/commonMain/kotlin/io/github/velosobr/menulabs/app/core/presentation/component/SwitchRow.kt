@@ -27,7 +27,6 @@ import io.github.velosobr.menulabs.app.core.presentation.component.support.focus
 
 private val rowShape = RoundedCornerShape(20.dp)
 
-/** @param leading Shown before the text, such as the photo of a product. */
 @Composable
 fun SwitchRow(
     text: String,

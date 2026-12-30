@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
 
-/** One choice of many. The caller groups the options with `Modifier.selectableGroup()`. */
+/** The caller groups the options with `Modifier.selectableGroup()`. */
 @Composable
 fun RadioOption(text: String, isSelected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier, detail: String? = null) {
     val interactions = remember { MutableInteractionSource() }
@@ -46,7 +46,6 @@ fun RadioOption(text: String, isSelected: Boolean, onSelect: () -> Unit, modifie
     }
 }
 
-/** A choice that does not depend on the others. */
 @Composable
 fun CheckOption(
     text: String,

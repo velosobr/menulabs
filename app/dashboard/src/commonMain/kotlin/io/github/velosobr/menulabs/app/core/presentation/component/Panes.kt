@@ -34,8 +34,6 @@ private val maximumListWidth = 440.dp
 private val paneGap = 20.dp
 
 /**
- * A list and the item that is open in it, side by side when both fit.
- *
  * The caller keeps which item is open, so it stays open when the window changes.
  *
  * @param topBar Above the list. A detail that is alone has its own.
@@ -80,7 +78,6 @@ fun ListDetail(
     }
 }
 
-/** Two groups of sections, side by side when both fit. */
 @Composable
 fun TwoColumns(first: @Composable () -> Unit, second: @Composable () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
@@ -100,8 +97,6 @@ fun TwoColumns(first: @Composable () -> Unit, second: @Composable () -> Unit, mo
 }
 
 /**
- * The next step, always visible under the content.
- *
  * @param primary Receives the width that the button should have.
  */
 @Composable

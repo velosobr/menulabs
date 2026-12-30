@@ -38,7 +38,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val SCRIM_ALPHA = 0.4f
 
-/** Asks before something that has consequences. */
 @Composable
 fun ConfirmDialog(
     title: String,
@@ -58,7 +57,6 @@ fun ConfirmDialog(
     }
 }
 
-/** Asks for a choice before going on. It comes from the bottom of a phone, and opens in the middle of a wide window. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChoiceSheet(title: String, text: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {

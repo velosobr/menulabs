@@ -55,7 +55,6 @@ private val menu = listOf(
 )
 private val customers = listOf("148" to "Marina Souza", "147" to "Rafael Torres", "146" to "Dona Cida")
 
-/** The layouts together, with sample content. It is not a screen of the app. */
 @Composable
 internal fun LayoutExample(onClose: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }

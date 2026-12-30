@@ -9,22 +9,26 @@ import kotlinx.html.header
 import kotlinx.html.span
 
 internal fun FlowContent.storeHeader(store: PublicStore) {
-    val monogram = monogramOf(store.name)
-    val logo = store.logo
     header {
         div(if (store.cover == null) "cover plain" else "cover") {
             store.cover?.let { photo(it, sizes = "100vw") { attributes["fetchpriority"] = "high" } }
         }
         div("store-head") {
-            if (logo != null) {
-                span("logo plate") { photo(logo, sizes = "88px") }
-            } else if (monogram != null) {
-                span("logo") {
-                    attributes["aria-hidden"] = "true"
-                    +monogram
-                }
-            }
+            storeLogo(store, sizes = "88px")
             h1 { +store.name }
+        }
+    }
+}
+
+internal fun FlowContent.storeLogo(store: PublicStore, sizes: String) {
+    val monogram = monogramOf(store.name)
+    val logo = store.logo
+    if (logo != null) {
+        span("logo plate") { photo(logo, sizes) }
+    } else if (monogram != null) {
+        span("logo") {
+            attributes["aria-hidden"] = "true"
+            +monogram
         }
     }
 }

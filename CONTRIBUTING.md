@@ -44,7 +44,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `app` | `app/`, `shared/`, `design/`, `api-contract/` or `domain-examples/` changes | The app does not build for Android, desktop or iOS, or a test or the Android lint fails |
 | `web` | `web/`, `design/`, `api-contract/` or `domain-examples/` changes | The dashboard does not build, a test fails, a folder crosses a boundary, or the published page breaks the security policy or the accessibility rules |
 | `storefront` | `storefront/` or the BFF is affected | A script or style is too heavy, the types or the lint fail, or a page breaks the security policy or the accessibility rules, needs scripts to be read, calls a third party, or takes more than 3 seconds on simulated 4G |
-| `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, or an order takes more than 5 seconds to arrive |
+| `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, an order takes more than 5 seconds to arrive, an order made in the browser is not saved, or the logs show a customer |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
 
@@ -102,7 +102,9 @@ npm run check
 npm run test:pages
 ```
 
-The last command starts the BFF with sample stores and opens the pages in Google Chrome. The screenshots and the performance report are in `storefront/dist-pages/`. To see the same pages while you work, run `./gradlew :bff:bootTestRun` and open http://localhost:8082/forno-da-vila.
+The last command starts the BFF with sample stores and opens the pages in Google Chrome. The screenshots and the performance reports are in `storefront/dist-pages/`. To see the same pages while you work, run `./gradlew :bff:bootTestRun` and open http://localhost:8082/forno-da-vila.
+
+With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `npm run test:local-order` does the same in Chrome and looks for it in the backend. For another address, set `MENULABS_BFF_URL`.
 
 The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md). When you create a page:
 
@@ -111,6 +113,7 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 - Interface texts go in `StorefrontTexts`. Scripts have no text: they show what is already in the HTML.
 - The files of `storefront/dist/` are generated and not versioned.
 - The scripts of a page have at most 30 KB compressed, and the styles 15 KB. The animation is separate and does not count.
+- What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. A button that sends it starts disabled, and the script enables it.
 - Pages never call third parties. Fonts, icons and scripts come from the BFF.
 
 ## Dashboard app

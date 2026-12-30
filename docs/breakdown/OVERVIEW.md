@@ -110,7 +110,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Framework do site da loja (ADR 1 do PRD) | [0004](../decisions/0004-render-the-storefront-in-the-bff-with-typescript-in-the-browser.md) |
 | Build Gradle único no monorepo | [0005](../decisions/0005-use-a-single-gradle-build-for-the-monorepo.md) |
 | Tecnologia da animação (ADR 2) | Sai de `site-assembly-prototype` |
-| Isolamento entre lojas (ADR 3) | Direção decidida; detalhes em `be-tenant-isolation` |
+| Isolamento entre lojas (ADR 3 do PRD) | [0008](../decisions/0008-isolate-stores-with-row-level-security.md) |
 | Autenticação (ADR 4) | Direção decidida; detalhes em `be-auth` |
 | Tempo real e notificações (ADR 5) | Sai de `be-order-slice` |
 | Contrato e versionamento (ADR 6 do PRD) | [0006](../decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md) |

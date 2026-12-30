@@ -55,6 +55,9 @@ class DatabaseMigrationTest : BackendTest() {
             "TRUNCATE sample.accounts",
             "ALTER TABLE sample.accounts ADD COLUMN intruder int",
             "DROP TABLE sample.accounts",
+            "ALTER TABLE sample.orders DISABLE ROW LEVEL SECURITY",
+            "ALTER TABLE sample.orders NO FORCE ROW LEVEL SECURITY",
+            "DROP POLICY store_isolation ON sample.orders",
         ],
     )
     fun `the application cannot`(statement: String) {

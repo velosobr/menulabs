@@ -18,13 +18,16 @@ Loja definida por transação, Row Level Security, usuário do banco sem posse d
 
 ## Dentro do escopo
 - Loja definida em cada transação
-- Row Level Security nas tabelas de negócio
-- Usuário do banco sem posse das tabelas
+- Regras de Row Level Security para as tabelas de negócio, verificadas no CI, provadas em tabelas de teste
+- Usuário das migrações e usuário da aplicação, sem posse das tabelas
 - Base de testes de invasão entre lojas
 - ADR 3
 
 ## Fora do escopo
-- Identidade de quem chama (`be-auth`)
+- Identidade de quem chama e direito de usar a loja (`be-auth`)
+- Tabelas reais, que nascem no módulo dono; a da loja é de `be-store-profile`
+- JPA, que entra com a primeira entidade, com os cuidados do ADR 0008
+- Usuário de backup (`backup`)
 
 ## Parte de
 - `be-scaffolding`: aplicação do backend, banco, migrações e testes de integração.
@@ -45,7 +48,7 @@ Loja definida por transação, Row Level Security, usuário do banco sem posse d
 - Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
 - Todo dado de negócio é isolado por loja, com Row Level Security.
 
-## Perguntas em aberto para a sessão do chunk
-- Como ligar a loja da transação ao Hibernate com segurança?
-- Como tarefas agendadas e endpoints administrativos atravessam lojas?
-- Como barrar no CI uma tabela nova sem política?
+## Perguntas respondidas
+- **Hibernate:** `StoreTransactions.inStore` define a loja na transação do Spring, a mesma que o Hibernate usa.
+- **Tarefas e administração:** uma transação por loja. Nenhum usuário da aplicação ignora o isolamento.
+- **CI:** `StoreTableRulesTest` lê o catálogo do banco depois das migrações e recusa tabela fora das regras.

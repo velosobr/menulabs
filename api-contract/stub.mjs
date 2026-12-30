@@ -14,11 +14,12 @@ const resolve = node => (node?.$ref ? node.$ref.slice(2).split('/').reduce((foun
 const operations = Object.entries(contract.paths).flatMap(([path, methods]) =>
   Object.entries(methods).filter(([, { responses }]) => responses).map(([method, { responses }]) => {
     const status = Object.keys(responses).find(code => code.startsWith('2'))
-    const examples = resolve(responses[status]).content?.['application/json']?.examples ?? {}
+    const [type, content] = Object.entries(resolve(responses[status]).content ?? {})[0] ?? ['application/json']
+    const examples = content?.examples ?? {}
     return {
       method: method.toUpperCase(),
       path: new RegExp(`^/api${path.replace(/\{\w+\}/g, '[^/]+')}$`),
-      answer: { status: Number(status), body: resolve(Object.values(examples)[0])?.value },
+      answer: { status: Number(status), type, body: resolve(Object.values(examples)[0])?.value },
     }
   }))
 
@@ -31,9 +32,11 @@ export const createStub = problemCode => {
     const { pathname } = new URL(request.url, 'http://stub')
     const operation = operations.find(({ method, path }) => method === request.method && path.test(pathname))
     const error = failure ?? (operation ? null : problem('NOT_FOUND'))
-    const { status, body } = error ? { status: error.status, body: error } : operation.answer
+    const { status, body, type } = error ? { status: error.status, body: error, type: 'application/json' } : operation.answer
     console.log(status, request.method, pathname, request.headers['client-version'] ?? '')
-    response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
+    response.writeHead(status, { 'Content-Type': type })
+    if (type === 'text/event-stream') response.write(body)
+    else response.end(JSON.stringify(body))
   })
 }
 

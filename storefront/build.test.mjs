@@ -10,9 +10,9 @@ const manifest = JSON.parse(readFileSync(new URL('manifest.json', dist), 'utf8')
 const files = readdirSync(new URL('assets/', dist)).map((name) => ({ name, content: readFileSync(new URL(`assets/${name}`, dist)) }))
 
 for (const [extension, limit] of Object.entries(MAX_KB)) {
-  test(`the .${extension} files have at most ${limit} KB compressed`, (context) => {
+  test(`without the animation, the .${extension} files have at most ${limit} KB compressed`, (context) => {
     const size = files
-      .filter(({ name }) => name.endsWith(`.${extension}`))
+      .filter(({ name }) => name.endsWith(`.${extension}`) && !name.startsWith('assembly-'))
       .reduce((total, { content }) => total + gzipSync(content).length, 0)
     context.diagnostic(`${(size / 1024).toFixed(1)} KB`)
     assert.ok(size > 0 && size <= limit * 1024, `${(size / 1024).toFixed(1)} KB`)

@@ -24,7 +24,7 @@ mkdirSync(assets, { recursive: true })
 
 const { metafile } = await build({
   absWorkingDir: path('.'),
-  entryPoints: ['src/storefront.css', 'src/storefront.ts'],
+  entryPoints: ['src/storefront.css', 'src/storefront.ts', 'src/assembly.ts'],
   outdir: assets,
   bundle: true,
   minify: true,

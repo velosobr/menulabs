@@ -78,4 +78,14 @@ internal val sampleProduct = ProductDetails(
         ),
     ),
     description = "Açaí batido na hora. Monte do seu jeito.",
+    drawing = CupDrawing(
+        baseColor = "#4b1a5e",
+        toppings = mapOf(
+            "granola" to ToppingDrawing(ToppingShape.GRAIN, "#b87a35"),
+            "banana" to ToppingDrawing(ToppingShape.SLICE, "#f6dc8c"),
+            "strawberry" to ToppingDrawing(ToppingShape.BERRY, "#d93a4a"),
+            "hazelnut-cream" to ToppingDrawing(ToppingShape.SAUCE, "#5b3420"),
+            "powdered-milk" to ToppingDrawing(ToppingShape.POWDER, "#fbf6e9"),
+        ),
+    ),
 )

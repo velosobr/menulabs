@@ -30,6 +30,7 @@ class ProductPageController(
             title = details.product.name,
             brandCss = brandStyles.cssOf(store.profile.brandColor),
             iconUrl = store.profile.logo?.sources?.first()?.url,
+            isAnimated = details.drawingIn(store) != null,
         ) { context -> productPage(store, details, data, context) }
     }
 }

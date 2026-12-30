@@ -13,7 +13,7 @@ class TemporaryStoresConfig {
     fun sampleStores() = Stores(
         listOf(
             sampleStore("b0a5a270-0000-4000-8000-000000000027", "Brasa 27", "brasa-27", "#C62E1F"),
-            sampleStore("b0a5a270-0000-4000-8000-000000000028", "Massa da Praça", "massa-da-praca", brandColor = null),
+            sampleStore("b0a5a270-0000-4000-8000-000000000028", "Massa da Praça", "massa-da-praca", brandColor = null).copy(assemblyAnimationEnabled = false),
         ),
     )
 

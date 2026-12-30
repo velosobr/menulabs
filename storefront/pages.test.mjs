@@ -14,6 +14,7 @@ const pages = {
   hostile: 'hostil',
   checkout: 'marmita-da-lu/checkout',
   product: 'sabor-da-serra/products/acai-no-copo',
+  'product-animated': 'roxo-gelado/products/acai-no-copo',
   'product-hostile': 'hostil/products/hostil',
   'checkout-hostile': 'hostil/checkout',
   'not-found': 'loja-que-mudou',
@@ -384,7 +385,12 @@ async function measureFirstVisit(address) {
   return { ...result, usable: Math.max(result.largestPaint, result.ready) }
 }
 
-const reports = { performance: 'marmita-da-lu', 'performance-checkout': 'marmita-da-lu/checkout' }
+const reports = {
+  performance: 'marmita-da-lu',
+  'performance-checkout': 'marmita-da-lu/checkout',
+  'performance-product': 'sabor-da-serra/products/acai-no-copo',
+  'performance-product-animated': 'roxo-gelado/products/acai-no-copo',
+}
 for (const [report, address] of Object.entries(reports)) {
   test(`the first visit to ${address} is usable in ${MAX_USABLE_MS} ms on simulated 4G`, async (context) => {
     const visits = []

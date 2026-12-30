@@ -37,6 +37,7 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
         title: String,
         brandCss: String? = null,
         iconUrl: String? = null,
+        isAnimated: Boolean = false,
         content: BODY.(PageContext) -> Unit,
     ): ResponseEntity<String> = ResponseEntity.status(status)
         .contentType(htmlType)
@@ -44,9 +45,15 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
         .header("Content-Security-Policy", contentSecurityPolicy(brandCss))
         .header("Referrer-Policy", "same-origin")
         .header("X-Content-Type-Options", "nosniff")
-        .body(htmlOf(title, brandCss, iconUrl, content))
+        .body(htmlOf(title, brandCss, iconUrl, isAnimated, content))
 
-    private fun htmlOf(pageTitle: String, brandCss: String?, iconUrl: String?, content: BODY.(PageContext) -> Unit): String =
+    private fun htmlOf(
+        pageTitle: String,
+        brandCss: String?,
+        iconUrl: String?,
+        isAnimated: Boolean,
+        content: BODY.(PageContext) -> Unit,
+    ): String =
         buildString {
             append("<!DOCTYPE html>")
             appendHTML(prettyPrint = false).html {
@@ -65,6 +72,7 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
                     brandCss?.let { css -> style { unsafe { raw(css) } } }
                     iconUrl?.let { url -> link(rel = "icon", href = url) }
                     script(type = "module", src = assets.urlOf("storefront.js")) {}
+                    if (isAnimated) script(type = "module", src = assets.urlOf("assembly.js")) { attributes["fetchpriority"] = "low" }
                 }
                 body { content(context) }
             }

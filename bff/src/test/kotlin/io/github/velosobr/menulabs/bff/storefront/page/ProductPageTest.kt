@@ -36,6 +36,32 @@ class ProductPageTest : BffTest() {
     }
 
     @Test
+    fun `a store with the animation on receives the cup, with every topping waiting hidden`() {
+        val page = open(PRODUCT)
+
+        assertEquals("true", page.select("svg.cup").attr("aria-hidden"))
+        assertEquals(
+            listOf("banana", "strawberry", "granola", "hazelnut-cream", "powdered-milk"),
+            page.select(".cup [data-option][hidden]").eachAttr("data-option"),
+        )
+        assertEquals(page.select(".cup [data-option]").eachAttr("data-option").toSet(), page.select("[type=checkbox]").eachAttr("value").toSet())
+        assertEquals(listOf("storefront", "assembly"), page.select("script").eachAttr("src").map { it.substringAfterLast('/').substringBefore('-') })
+        assertEquals("low", page.select("script").last()?.attr("fetchpriority"))
+    }
+
+    @Test
+    fun `a store with the animation off receives the same choices and nothing of the animation`() {
+        val animated = open(PRODUCT)
+        val simple = open("/sabor-da-serra/products/acai-no-copo")
+
+        assertEquals(animated.select(".choices").outerHtml(), simple.select(".choices").outerHtml())
+        assertEquals(animated.select(".total").outerHtml(), simple.select(".total").outerHtml())
+        assertEquals(animated.select("form").attr("data-product"), simple.select("form").attr("data-product"))
+        assertEquals(0, simple.select(".cup, .visual, [data-option]").size)
+        assertEquals(1, simple.select("script").size)
+    }
+
+    @Test
     fun `text of the store never becomes markup`() {
         val page = open("/hostil/products/hostil")
 
@@ -45,8 +71,10 @@ class ProductPageTest : BffTest() {
         }
         assertEquals("group-$HOSTILE_TEXT", page.selectFirst("input[type=checkbox]")?.attr("name"))
         assertTrue(checkNotNull(page.selectFirst("form")).attr("data-product").contains("document.title"))
-        assertEquals(1, page.select("script").size)
+        assertEquals(HOSTILE_TEXT, page.selectFirst("[data-option]")?.attr("data-option"))
+        assertEquals(2, page.select("script").size)
         assertEquals(0, page.select("img").size)
+        assertEquals(emptyList<String>(), page.allElements.flatMap { it.attributes() }.map { it.key }.filter { it.startsWith("on") })
     }
 
     @ParameterizedTest

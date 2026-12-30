@@ -4,7 +4,12 @@ import io.github.velosobr.menulabs.bff.error.ProblemException
 import io.github.velosobr.menulabs.bff.error.problemOf
 import org.springframework.http.HttpStatus
 
-data class Store(val id: String, val profile: PublicStore, val address: StoreAddress) {
+data class Store(
+    val id: String,
+    val profile: PublicStore,
+    val address: StoreAddress,
+    val assemblyAnimationEnabled: Boolean = true,
+) {
 
     fun trackingUrlOf(trackingCode: String): String = "${profile.url}/orders/$trackingCode"
 }

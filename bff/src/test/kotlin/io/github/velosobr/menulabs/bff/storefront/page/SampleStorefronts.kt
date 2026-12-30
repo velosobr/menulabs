@@ -66,7 +66,7 @@ val storeWithAnimation = storefront(
 val storeWithoutAnimation = storefront(
     PublicStore("Sabor da Serra", "sabor-da-serra", "https://menulabs.example/sabor-da-serra", "BRL", "America/Sao_Paulo", "#0B5C8A"),
     MenuSection("copos", "Copos", listOf(MenuProduct("acai-no-copo", "Açaí no copo", "Monte do seu jeito", Money(1600)))),
-)
+).let { it.copy(store = it.store.copy(assemblyAnimationEnabled = false)) }
 
 val sampleStorefronts = listOf(storeWithPhotos, storeWithoutPhotos, hostileStore, storeWithAnimation, storeWithoutAnimation)
 
@@ -90,6 +90,7 @@ private val hostileProduct = ProductDetails(
         ),
     ),
     description = HOSTILE_TEXT,
+    drawing = CupDrawing(HOSTILE_TEXT, mapOf(HOSTILE_TEXT to ToppingDrawing(ToppingShape.SLICE, HOSTILE_TEXT))),
 )
 
 val sampleProducts = StoreProducts { store, productId ->

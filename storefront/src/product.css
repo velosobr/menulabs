@@ -140,9 +140,48 @@
   }
 }
 
+.visual {
+  background: var(--store-soft);
+}
+
+.cup {
+  display: block;
+  height: 240px;
+  margin: 0 auto;
+}
+
 @media (min-width: 700px) {
   .assembly .choices {
     max-width: 640px;
     margin: 0 auto;
+  }
+  .assembly.animated {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 48px;
+    padding-top: var(--ml-space-4);
+  }
+
+  .animated .visual {
+    position: sticky;
+    top: 72px;
+    align-self: start;
+    margin-left: var(--page-margin);
+    border-radius: var(--ml-radius-card);
+  }
+
+  .animated .cup {
+    width: 100%;
+    height: 520px;
+  }
+
+  .animated .choices {
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--page-margin) var(--ml-space-6) 0;
+  }
+
+  .animated .total {
+    grid-column: 1 / -1;
   }
 }

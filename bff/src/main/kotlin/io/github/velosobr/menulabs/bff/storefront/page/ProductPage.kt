@@ -5,6 +5,7 @@ import io.github.velosobr.menulabs.bff.storefront.page.components.Icon
 import io.github.velosobr.menulabs.bff.storefront.page.components.choice
 import io.github.velosobr.menulabs.bff.storefront.page.components.choiceGroup
 import io.github.velosobr.menulabs.bff.storefront.page.components.credit
+import io.github.velosobr.menulabs.bff.storefront.page.components.cup
 import io.github.velosobr.menulabs.bff.storefront.page.components.icon
 import io.github.velosobr.menulabs.bff.storefront.page.components.notice
 import io.github.velosobr.menulabs.shared.Money
@@ -30,6 +31,7 @@ import kotlinx.html.span
 
 internal fun BODY.productPage(store: Store, details: ProductDetails, data: String, context: PageContext) {
     val product = details.product
+    val drawing = details.drawingIn(store)
     header("topbar") {
         a(href = "/${store.profile.slug}", classes = "icon-button") {
             attributes["aria-label"] = context.texts.checkout.back
@@ -38,10 +40,11 @@ internal fun BODY.productPage(store: Store, details: ProductDetails, data: Strin
         span("title") { +store.profile.name }
     }
     main {
-        form(classes = "assembly") {
+        form(classes = if (drawing == null) "assembly" else "assembly animated") {
             id = "product"
             attributes["data-product"] = data
             attributes["data-currency"] = store.profile.currency
+            drawing?.let { cup(it) }
             div("choices") {
                 h1 { +product.name }
                 details.description?.let { p("description") { +it } }
@@ -58,6 +61,8 @@ internal fun BODY.productPage(store: Store, details: ProductDetails, data: Strin
     }
     credit(context)
 }
+
+internal fun ProductDetails.drawingIn(store: Store): CupDrawing? = drawing.takeIf { store.assemblyAnimationEnabled }
 
 private fun FlowContent.choices(product: Product, currency: String, context: PageContext) {
     val texts = context.texts.product

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 

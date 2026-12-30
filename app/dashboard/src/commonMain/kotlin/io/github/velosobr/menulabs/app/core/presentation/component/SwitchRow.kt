@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
 
 private val rowShape = RoundedCornerShape(20.dp)
 

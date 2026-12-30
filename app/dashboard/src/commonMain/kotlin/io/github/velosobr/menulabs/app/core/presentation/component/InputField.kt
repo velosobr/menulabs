@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.resources.Res
@@ -154,7 +155,7 @@ private fun InputControl(
         enabled = isEnabled,
         singleLine = minLines == 1,
         minLines = minLines,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor, lineHeightStyle = LineHeightStyle.Default),
         cursorBrush = SolidColor(colors.primary),
         interactionSource = interactions,
         keyboardOptions = keyboardOptions,

@@ -35,6 +35,7 @@ import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.TopBar
+import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
@@ -68,7 +69,7 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit) {
         Column {
             TopBar(stringResource(Res.string.orders_title), horizontalPadding = if (isWide) DesignTokens.space5 else DesignTokens.space4)
             when (val feed = state.feed) {
-                OrderFeedState.Loading -> OrdersLoading(Modifier.listSize(isWide))
+                OrderFeedState.Loading -> LoadingCards(Modifier.listSize(isWide).padding(top = DesignTokens.space1))
                 is OrderFeedState.Failed -> OrdersFailure(feed.error, onRetryClick = { onAction(OrdersAction.OnRetryClick) })
                 is OrderFeedState.Following -> OrdersFollowing(feed, state.now, isWide)
             }

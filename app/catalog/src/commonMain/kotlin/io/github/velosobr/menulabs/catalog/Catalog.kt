@@ -30,8 +30,9 @@ import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
 
 private const val LARGE_FONT = 2f
 
+/** @param section Title of the only section to show, already open. Null shows all of them. */
 @Composable
-fun Catalog() {
+fun Catalog(section: String? = null) {
     val systemFontScale = LocalDensity.current.fontScale
     val isSystemDark = isSystemInDarkTheme()
     var chosenTheme by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -49,16 +50,24 @@ fun Catalog() {
                     }
                 }
             }
-            items(catalogSections, key = { it.title }) { section ->
+            items(catalogSections.filter { section == null || it.title == section }, key = { it.title }) { shown ->
                 Column {
                     Text(
-                        section.title,
+                        shown.title,
                         Modifier.semantics { heading() }.padding(start = DesignTokens.space4, top = DesignTokens.space3),
                         style = MaterialTheme.typography.titleLarge,
                     )
-                    section.content()
+                    shown.content()
+                    shown.popup?.let { PopupExample(it, startsOpen = section != null) }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun PopupExample(popup: @Composable (onClose: () -> Unit) -> Unit, startsOpen: Boolean) = Examples {
+    var isOpen by rememberSaveable { mutableStateOf(startsOpen) }
+    ActionButton("Abrir", { isOpen = true }, style = ActionStyle.SECONDARY)
+    if (isOpen) popup { isOpen = false }
 }

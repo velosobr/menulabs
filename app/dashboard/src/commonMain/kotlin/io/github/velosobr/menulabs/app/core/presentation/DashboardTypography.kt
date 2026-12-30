@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import io.github.velosobr.menulabs.app.resources.Res
@@ -38,4 +39,11 @@ private fun fontFamily(font: FontResource, vararg weights: FontWeight): FontFami
     FontFamily(weights.map { Font(font, it) })
 
 private fun textStyle(family: FontFamily, size: TextUnit, line: TextUnit, weight: FontWeight, spacing: TextUnit = 0.sp) =
-    TextStyle(fontFamily = family, fontSize = size, lineHeight = line, fontWeight = weight, letterSpacing = spacing)
+    TextStyle(
+        fontFamily = family,
+        fontSize = size,
+        lineHeight = line,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+        fontWeight = weight,
+        letterSpacing = spacing,
+    )

@@ -11,6 +11,6 @@ class CatalogActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { Catalog() }
+        setContent { Catalog(section = intent.getStringExtra("section")) }
     }
 }

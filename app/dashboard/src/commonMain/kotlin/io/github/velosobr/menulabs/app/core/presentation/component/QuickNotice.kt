@@ -32,7 +32,6 @@ fun QuickNoticeHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Says that something happened, and leaves by itself. */
 @Composable
 fun QuickNotice(text: String, modifier: Modifier = Modifier, actionText: String? = null, onActionClick: () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme

@@ -25,7 +25,7 @@ Cada combinação prevista de texto e fundo SHALL ter contraste de pelo menos 4,
 - **THEN** o CI falha e aponta o tema e a combinação
 
 ### Requirement: Privacidade e peso das fontes
-As interfaces SHALL usar as fontes guardadas no repositório, servidas pelo próprio produto, e MUST NOT chamar terceiros. Os arquivos SHALL somar no máximo 60 KB, e o texto MUST aparecer com a fonte do sistema enquanto eles não chegam.
+As interfaces SHALL usar as fontes guardadas no repositório, servidas pelo próprio produto, e MUST NOT chamar terceiros. Os arquivos baixados pelo navegador SHALL somar no máximo 60 KB, e o texto MUST aparecer com a fonte do sistema enquanto eles não chegam. O app SHALL levar as mesmas fontes dentro dele.
 
 #### Scenario: Abertura do site
 - **WHEN** o cliente abre o site da loja
@@ -36,8 +36,12 @@ As interfaces SHALL usar as fontes guardadas no repositório, servidas pelo pró
 - **THEN** o texto continua legível com a fonte do sistema
 
 #### Scenario: Fonte pesada demais
-- **WHEN** os arquivos passam de 60 KB somados
+- **WHEN** os arquivos do navegador passam de 60 KB somados
 - **THEN** o CI falha
+
+#### Scenario: App sem internet
+- **WHEN** o app abre sem internet
+- **THEN** as letras são as da marca
 
 ### Requirement: Tema escuro
 Os valores visuais SHALL ter um conjunto de cores escuras com os mesmos nomes do claro, aplicado somente às interfaces que seguem o tema do sistema.

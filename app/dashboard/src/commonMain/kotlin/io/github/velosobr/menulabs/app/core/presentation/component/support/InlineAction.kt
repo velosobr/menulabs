@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 
-/** An action inside a notice, which decides the color. */
 @Composable
 internal fun InlineAction(text: String, onClick: () -> Unit, color: Color, modifier: Modifier = Modifier, isUnderlined: Boolean = false) {
     val interactions = remember { MutableInteractionSource() }

@@ -43,7 +43,6 @@ private val compactHeight = 44.dp
 
 enum class ActionStyle { PRIMARY, SECONDARY, OUTLINE, TEXT, DANGER, DANGER_TEXT }
 
-/** @param value Shown at the end of the button, such as the total of an order. */
 @Composable
 fun ActionButton(
     text: String,

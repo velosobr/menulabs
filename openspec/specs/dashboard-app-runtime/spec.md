@@ -72,3 +72,10 @@ Enquanto não há login, só o app de desenvolvimento SHALL abrir direto a fila 
 #### Scenario: App publicado
 - **WHEN** a pessoa abre o app publicado
 - **THEN** nenhuma loja é aberta sozinha
+
+### Requirement: Ferramentas de desenvolvimento fora do app publicado
+O app publicado MUST NOT ter o catálogo de componentes nem os dados de exemplo dele.
+
+#### Scenario: App publicado
+- **WHEN** o app é gerado para publicação
+- **THEN** o catálogo não faz parte dele

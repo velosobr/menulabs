@@ -57,8 +57,6 @@ import org.jetbrains.compose.resources.stringResource
 data class MenuItem(val text: String, val icon: DrawableResource)
 
 /**
- * The menu around the screens of the store: at the bottom when there is little room, and at the side otherwise.
- *
  * @param isInsideDetail Hides the bottom menu, and leaves the room to the actions of the detail.
  */
 @Composable
@@ -193,7 +191,6 @@ private fun SideMenuItem(item: MenuItem, isSelected: Boolean, onSelect: () -> Un
     }
 }
 
-/** The symbol and the name of MenuLabs. */
 @Composable
 fun Brand(modifier: Modifier = Modifier) {
     Row(modifier, Arrangement.spacedBy(DesignTokens.space2), Alignment.CenterVertically) {

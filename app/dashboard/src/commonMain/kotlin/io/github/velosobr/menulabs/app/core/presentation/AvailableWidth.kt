@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 private const val LARGE_FONT_SCALE = 1.5f
 internal val wideWidth = 700.dp
 
-/** A larger font leaves room for fewer letters, as a narrower window does. */
 @Composable
 internal fun Dp.forFontScale(): Dp = this / LocalDensity.current.fontScale.coerceAtLeast(1f)
 

@@ -278,7 +278,7 @@
         "site-foundation",
         "bff-order-slice"
       ],
-      "status": "next"
+      "status": "done"
     },
     {
       "id": "app-order-slice",

@@ -42,6 +42,13 @@ for (const [name, menuOf] of Object.entries(menus)) {
   })
 }
 
+for (const [name, menuOf] of Object.entries(menus)) {
+  test(`each category of ${name} has at most one featured product`, () => {
+    const featured = menuOf(example(name)).categories.map(({ products }) => products.filter(product => product.featured).length)
+    assert.equal(Math.max(...featured), 1)
+  })
+}
+
 const orders = [
   ['delivery-with-fixed-fee', 'place-order-request-delivery', 'tracked-order-pix'],
   ['delivery-with-fixed-fee', 'place-order-request-delivery', 'order-accepted'],

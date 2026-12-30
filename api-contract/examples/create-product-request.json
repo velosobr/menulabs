@@ -8,6 +8,7 @@
       "allergens": "Contém leite.",
       "imageId": null,
       "assemblyTemplate": null,
+      "featured": false,
       "price": 1200,
       "variants": [],
       "groups": [

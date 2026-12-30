@@ -104,13 +104,14 @@ paths:
       security: []
       responses:
         '200':
-          description: The order as the customer may see it, without name, phone or address
+          description: The order without the name, phone or address of the customer
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TrackedOrder' }
               examples:
                 pix: { $ref: 'examples/tracked-order-pix.json' }
                 outForDelivery: { $ref: 'examples/tracked-order-out-for-delivery.json' }
+                readyForPickup: { $ref: 'examples/tracked-order-ready-for-pickup.json' }
                 rejected: { $ref: 'examples/tracked-order-rejected.json' }
         default: { $ref: '#/components/responses/Failure' }
 
@@ -427,7 +428,7 @@ paths:
     post:
       operationId: uploadImage
       tags: [ Store ]
-      summary: Upload a logo or a product photo
+      summary: Upload a logo, a cover or a product photo
       requestBody:
         required: true
         content:
@@ -1261,7 +1262,7 @@ components:
         menu: { $ref: '#/components/schemas/Menu' }
     PublicStore:
       type: object
-      required: [ name, slug, url, currency, timeZone, brandColor, logo, whatsappPhone ]
+      required: [ name, slug, url, currency, timeZone, brandColor, logo, cover, whatsappPhone ]
       properties:
         name: { type: string }
         slug: { $ref: '#/components/schemas/Slug' }
@@ -1275,6 +1276,11 @@ components:
             - { type: 'null' }
         logo:
           description: '`null` uses the monogram'
+          anyOf:
+            - { $ref: '#/components/schemas/Image' }
+            - { type: 'null' }
+        cover:
+          description: Photo at the top of the storefront. `null` uses the brand color
           anyOf:
             - { $ref: '#/components/schemas/Image' }
             - { type: 'null' }
@@ -1304,7 +1310,7 @@ components:
     Product:
       type: object
       description: Has either `price` or `variants`
-      required: [ id, version, name, description, allergens, image, assemblyTemplate, available, price, variants, groups ]
+      required: [ id, version, name, description, allergens, image, assemblyTemplate, featured, available, price, variants, groups ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         version: { $ref: '#/components/schemas/Version' }
@@ -1317,6 +1323,11 @@ components:
           anyOf:
             - { $ref: '#/components/schemas/AssemblyTemplate' }
             - { type: 'null' }
+        featured:
+          type: boolean
+          description: |
+            Chosen by the store, at most one per category. The storefront shows it first and larger, unless it is
+            unavailable.
         available: { type: boolean }
         price: { anyOf: [ { $ref: '#/components/schemas/Price' }, { type: 'null' } ] }
         variants:
@@ -1477,7 +1488,7 @@ components:
 
     TrackedOrder:
       type: object
-      required: [ trackingCode, trackingUrl, number, status, cancellationReason, fulfillment, placedAt, items, subtotal, deliveryFee, total, payment, store ]
+      required: [ trackingCode, trackingUrl, number, status, cancellationReason, fulfillment, pickupAddress, placedAt, items, subtotal, deliveryFee, total, payment, store ]
       properties:
         trackingCode: { $ref: '#/components/schemas/TrackingCode' }
         trackingUrl: { type: string, format: uri }
@@ -1489,6 +1500,11 @@ components:
             - { $ref: '#/components/schemas/CancellationReason' }
             - { type: 'null' }
         fulfillment: { $ref: '#/components/schemas/FulfillmentType' }
+        pickupAddress:
+          description: Address of the store, only for pickup. The address of the customer is never here
+          anyOf:
+            - { $ref: '#/components/schemas/StoreAddress' }
+            - { type: 'null' }
         placedAt: { type: string, format: date-time }
         items: { type: array, items: { $ref: '#/components/schemas/OrderItem' } }
         subtotal: { $ref: '#/components/schemas/Money' }
@@ -1640,6 +1656,11 @@ components:
           anyOf:
             - { $ref: '#/components/schemas/Id' }
             - { type: 'null' }
+        coverId:
+          description: ID of an uploaded image. `null` or absent removes the cover photo
+          anyOf:
+            - { $ref: '#/components/schemas/Id' }
+            - { type: 'null' }
         whatsappPhone: { anyOf: [ { $ref: '#/components/schemas/Phone' }, { type: 'null' } ] }
         assemblyAnimationEnabled: { type: boolean }
     StoreHoursRequest:
@@ -1733,6 +1754,10 @@ components:
         allergens: { type: [ string, 'null' ], maxLength: 300 }
         imageId: { anyOf: [ { $ref: '#/components/schemas/Id' }, { type: 'null' } ] }
         assemblyTemplate: { anyOf: [ { $ref: '#/components/schemas/AssemblyTemplate' }, { type: 'null' } ] }
+        featured:
+          type: boolean
+          default: false
+          description: '`true` takes the place of the featured product of the category'
         price: { anyOf: [ { $ref: '#/components/schemas/Price' }, { type: 'null' } ] }
         variants: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/ProductVariantRequest' } }
         groups: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/OptionGroupRequest' } }

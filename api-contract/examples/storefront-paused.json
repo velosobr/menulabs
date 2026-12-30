@@ -9,6 +9,7 @@
       "timeZone": "America/Sao_Paulo",
       "brandColor": "#5A1846",
       "logo": null,
+      "cover": null,
       "whatsappPhone": "+5511900000000"
     },
     "availability": { "open": false, "reason": "STORE_PAUSED", "nextOpening": null },
@@ -45,6 +46,7 @@
               "allergens": null,
               "image": null,
               "assemblyTemplate": null,
+              "featured": false,
               "available": true,
               "price": 400,
               "variants": [],

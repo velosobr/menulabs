@@ -32,12 +32,12 @@
 
 ## 5. Verificação no navegador (PR 5)
 
-- [ ] 5.1 Marcar a categoria visível e mostrar o ícone de foto que falhou, com testes no Chrome antes; verificar também sem JavaScript
-- [ ] 5.2 Verificar no Chrome acessibilidade, política de segurança, terceiros, teclado, fonte em 200% e HTML malicioso; verificar que rodam no CI
-- [ ] 5.3 Medir a página em 4G simulado e gerar o relatório; verificar o limite de 3 s
-- [ ] 5.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
-- [ ] 5.5 Escrever o ADR 0011 e atualizar README, CONTRIBUTING e breakdown; verificar os links
-- [ ] 5.6 Produzir o entregável: prints com a marca de lojas fictícias e relatório de desempenho; verificar que o CI passou
+- [x] 5.1 Marcar a categoria visível e mostrar o ícone de foto que falhou, com testes no Chrome antes; verificar também sem JavaScript
+- [x] 5.2 Verificar no Chrome acessibilidade, política de segurança, terceiros, teclado, fonte em 200% e HTML malicioso; verificar que rodam no CI
+- [x] 5.3 Medir a página em 4G simulado e gerar o relatório; verificar o limite de 3 s
+- [x] 5.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
+- [x] 5.5 Escrever o ADR 0011 e atualizar README, CONTRIBUTING e breakdown; verificar os links
+- [x] 5.6 Produzir o entregável: prints com a marca de lojas fictícias e relatório de desempenho; verificar que o CI passou
 
 ## Workflow follow-up
 

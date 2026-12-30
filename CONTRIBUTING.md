@@ -43,7 +43,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `api-contract` | `api-contract/` or `domain-examples/` changes | The contract or an example is invalid, or a change breaks the clients |
 | `app` | `app/`, `shared/`, `design/`, `api-contract/` or `domain-examples/` changes | The app does not build for Android, desktop or iOS, or a test or the Android lint fails |
 | `web` | `web/`, `design/`, `api-contract/` or `domain-examples/` changes | The dashboard does not build, a test fails, a folder crosses a boundary, or the published page breaks the security policy or the accessibility rules |
-| `storefront` | `storefront/`, `design/`, `api-contract/` or `domain-examples/` changes | A script or style is too heavy, a file points to a third party, or the types or the lint fail |
+| `storefront` | `storefront/` or the BFF is affected | A script or style is too heavy, the types or the lint fail, or a page breaks the security policy or the accessibility rules, needs scripts to be read, calls a third party, or takes more than 3 seconds on simulated 4G |
 | `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, or an order takes more than 5 seconds to arrive |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
@@ -99,8 +99,16 @@ The BFF renders the HTML of the store pages. The styles, icons and browser code 
 cd storefront
 npm ci
 npm run check
+npm run test:pages
 ```
 
+The last command starts the BFF with sample stores and opens the pages in Google Chrome. The screenshots and the performance report are in `storefront/dist-pages/`. To see the same pages while you work, run `./gradlew :bff:bootTestRun` and open http://localhost:8082/forno-da-vila.
+
+The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md). When you create a page:
+
+- Write it in `bff/.../storefront/page`, with `PageRenderer`. It brings the colors, the security policy and the texts.
+- Everything the customer reads or follows is in the HTML. Scripts only improve it.
+- Interface texts go in `StorefrontTexts`. Scripts have no text: they show what is already in the HTML.
 - The files of `storefront/dist/` are generated and not versioned.
 - The scripts of a page have at most 30 KB compressed, and the styles 15 KB. The animation is separate and does not count.
 - Pages never call third parties. Fonts, icons and scripts come from the BFF.

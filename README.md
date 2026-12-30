@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. The backend saves a minimal pickup order and sends it to a live channel. The BFF receives the order of the customer and shows it live to the dashboard, for two fictional stores that only exist locally. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. The backend saves a minimal pickup order and sends it to a live channel. The BFF receives the order of the customer, shows it live to the dashboard and opens a sample store page, for two fictional stores that only exist locally. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 

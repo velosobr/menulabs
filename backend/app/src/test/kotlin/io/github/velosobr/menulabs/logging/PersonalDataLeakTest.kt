@@ -11,6 +11,7 @@ import io.github.velosobr.menulabs.shared.OrderSettings
 import io.github.velosobr.menulabs.shared.PaymentMethod
 import io.github.velosobr.menulabs.shared.Product
 import io.micrometer.core.instrument.MeterRegistry
+import io.opentelemetry.api.trace.SpanKind
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
 import jakarta.servlet.Filter
@@ -44,6 +45,8 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
 private const val NAME = "Zulmira Quaresma"
@@ -52,6 +55,7 @@ private const val PHONE = "(11) 98765-4321"
 private const val ORDER_PHONE = "+5511987654321"
 private const val CPF = "123.456.789-09"
 private const val TRACKING_CODE = "zulmira-tracking-code"
+private const val PASSWORD = "senha-da-zulmira"
 private const val TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
 
 @AutoConfigureMetrics
@@ -70,8 +74,11 @@ class PersonalDataLeakTest : BackendTest() {
     @Autowired
     private lateinit var meters: MeterRegistry
 
+    private lateinit var accessToken: String
+
     @BeforeEach
     fun setUp() {
+        accessToken = register("Reader", "reader-${UUID.randomUUID()}@example.com")["accessToken"].asString()
         spans.reset()
     }
 
@@ -160,11 +167,27 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `account from the registration to a refused password`(output: CapturedOutput) {
+        val session = register(NAME, EMAIL)
+        accessToken = session["accessToken"].asString()
+
+        client.get().uri("/account").headers { it.setBearerAuth(accessToken) }.exchange().expectStatus().isOk
+        client.get().uri("/account").headers { it.setBearerAuth("$accessToken-changed") }.exchange().expectStatus().isUnauthorized
+        post("/auth/registrations", registration(NAME, EMAIL), expectedStatus = 409)
+        post("/auth/registrations", registration("", EMAIL), expectedStatus = 400)
+        post("/auth/registrations", registration(NAME, EMAIL, password = EMAIL), expectedStatus = 400)
+        post("/auth/sessions", """{"email":"$EMAIL","password":"$PASSWORD"}""", expectedStatus = 200)
+        post("/auth/sessions", """{"email":"$EMAIL","password":"$PASSWORD-wrong"}""", expectedStatus = 422)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `logs carry the received trace`(output: CapturedOutput) {
         send("fail", body = customer(NAME), expectedStatus = 500)
 
         assertTrue(output.all.lines().single { it.contains("Unexpected failure") }.contains(TRACE_ID)) { output.all }
-        assertEquals(setOf(TRACE_ID), spans.finishedSpanItems.map { it.traceId }.toSet())
+        assertEquals(listOf(TRACE_ID), spans.finishedSpanItems.filter { it.name.endsWith("/leak-test/{code}/fail") }.map { it.traceId })
     }
 
     private fun customer(name: String) = """{"name":"$name","email":"$EMAIL","phone":"$PHONE","cpf":"$CPF"}"""
@@ -174,11 +197,26 @@ class PersonalDataLeakTest : BackendTest() {
          "expectedTotal":$expectedTotal,"customer":{"name":"$name","phone":"$ORDER_PHONE"}}
     """
 
+    private fun registration(name: String, email: String, password: String = PASSWORD) =
+        """{"name":"$name","email":"$email","password":"$password"}"""
+
+    private fun register(name: String, email: String): JsonNode = JsonMapper.shared().readTree(
+        client.post().uri("/auth/registrations")
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(registration(name, email))
+            .exchange()
+            .expectStatus().isCreated
+            .expectBody(String::class.java)
+            .returnResult()
+            .responseBody,
+    )
+
     private fun send(action: String, body: String, expectedStatus: Int) =
         post("/leak-test/$TRACKING_CODE/$action", body, expectedStatus)
 
     private fun post(path: String, body: String, expectedStatus: Int) {
         client.post().uri("$path?customer={name}", NAME)
+            .headers { it.setBearerAuth(accessToken) }
             .header("X-Customer", NAME)
             .header("traceparent", "00-$TRACE_ID-b7ad6b7169203331-01")
             .contentType(MediaType.APPLICATION_JSON)
@@ -187,7 +225,7 @@ class PersonalDataLeakTest : BackendTest() {
             .expectStatus().isEqualTo(expectedStatus)
         await().until {
             tracerProvider.forceFlush()
-            spans.finishedSpanItems.isNotEmpty()
+            spans.finishedSpanItems.any { it.kind == SpanKind.SERVER && it.traceId == TRACE_ID }
         }
     }
 
@@ -198,7 +236,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE).filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

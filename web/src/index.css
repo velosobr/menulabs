@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '../../design/fonts.css';
 @import '../../design/tokens.css';
 
 @theme inline {
@@ -6,6 +7,7 @@
 
   --color-surface-base: var(--ml-color-surface-base);
   --color-surface-raised: var(--ml-color-surface-raised);
+  --color-surface-sunken: var(--ml-color-surface-sunken);
   --color-text-primary: var(--ml-color-text-primary);
   --color-text-secondary: var(--ml-color-text-secondary);
   --color-border-control: var(--ml-color-border-control);
@@ -14,8 +16,10 @@
   --color-action-pressed: var(--ml-color-action-pressed);
   --color-action-text: var(--ml-color-action-text);
   --color-selected-background: var(--ml-color-selected-background);
+  --color-selected-text: var(--ml-color-selected-text);
   --color-focus: var(--ml-color-focus);
   --color-attention-background: var(--ml-color-attention-background);
+  --color-attention-text: var(--ml-color-attention-text);
   --color-success-text: var(--ml-color-success-text);
   --color-success-background: var(--ml-color-success-background);
   --color-warning-text: var(--ml-color-warning-text);
@@ -23,18 +27,30 @@
   --color-error-text: var(--ml-color-error-text);
   --color-error-background: var(--ml-color-error-background);
 
+  --color-info-text: var(--ml-color-info-text);
+  --color-info-background: var(--ml-color-info-background);
+
+  --font-body: var(--ml-font-family-body);
+  --font-heading: var(--ml-font-family-heading);
+
   --font-weight-regular: var(--ml-font-weight-regular);
   --font-weight-semibold: var(--ml-font-weight-semibold);
   --font-weight-bold: var(--ml-font-weight-bold);
 
   --text-caption: var(--ml-text-caption-size);
   --text-caption--line-height: var(--ml-text-caption-line);
+  --text-small: var(--ml-text-small-size);
+  --text-small--line-height: var(--ml-text-small-line);
+  --text-label: var(--ml-text-label-size);
+  --text-label--line-height: var(--ml-text-label-line);
   --text-body: var(--ml-text-body-size);
   --text-body--line-height: var(--ml-text-body-line);
   --text-subtitle: var(--ml-text-subtitle-size);
   --text-subtitle--line-height: var(--ml-text-subtitle-line);
   --text-title: var(--ml-text-title-size);
   --text-title--line-height: var(--ml-text-title-line);
+  --text-headline: var(--ml-text-headline-size);
+  --text-headline--line-height: var(--ml-text-headline-line);
   --text-display: var(--ml-text-display-size);
   --text-display--line-height: var(--ml-text-display-line);
 
@@ -47,9 +63,14 @@
   --spacing-6: var(--ml-space-6);
   --spacing-7: var(--ml-space-7);
   --spacing-touch: var(--ml-size-touch);
+  --spacing-control: var(--ml-size-control);
 
   --radius-tag: var(--ml-radius-tag);
   --radius-control: var(--ml-radius-control);
+  --radius-card: var(--ml-radius-card);
+  --radius-sheet: var(--ml-radius-sheet);
+  --radius-pill: var(--ml-radius-pill);
+  --shadow-card: var(--ml-shadow-card);
   --shadow-floating: var(--ml-shadow-floating);
   --ease-standard: var(--ml-motion-easing);
 }
@@ -58,7 +79,12 @@
   body {
     background: var(--ml-color-surface-base);
     color: var(--ml-color-text-primary);
-    font: var(--ml-font-weight-regular) var(--ml-text-body-size) / var(--ml-text-body-line) var(--ml-font-family);
+    font: var(--ml-font-weight-regular) var(--ml-text-body-size) / var(--ml-text-body-line) var(--ml-font-family-body);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--ml-font-family-heading);
   }
   :focus-visible {
     outline: 3px solid var(--ml-color-focus);

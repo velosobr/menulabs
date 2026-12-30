@@ -144,6 +144,27 @@ npm run stub
 
 `./gradlew --project-dir app build` runs what CI runs.
 
+### Components and texts
+
+The catalog shows every shared component, in both themes and with a large font:
+
+```sh
+./gradlew :app:catalog:run
+
+adb shell am start -n io.github.velosobr.menulabs/.CatalogActivity
+```
+
+On Android it also has its own icon, "Catálogo", next to the development app. To open a single section, add `--args="'Avisos'"` on the desktop or `--es section Avisos` on Android. The published app does not have the catalog.
+
+When you create a screen:
+
+- Use the components of `core/presentation/component`, and the colors and sizes of the theme.
+- Put the screen inside `DashboardShell`, and a list with a detail inside `ListDetail`. They choose the layout from the available width.
+- A part of a single screen stays with the screen. When a second one needs it, move it to the components and add an example to `app/catalog`. The build fails without the example.
+- The tests draw each example and fail when a text has a contrast below 4.5, is cut at 200% on a phone of 360 dp, or when something that can be touched has less than 48 dp or no name.
+- Texts go in `composeResources/values/strings.xml`, including the ones only a screen reader says. A text in the code fails the build. Sample texts go in files that end with `Previews.kt`.
+- For another language, add a folder such as `values-en` with all the texts. The build fails when one is missing.
+
 ## Tables and stores
 
 The database isolates every store ([ADR 8](docs/decisions/0008-isolate-stores-with-row-level-security.md)). The build fails when a table does not follow these rules:

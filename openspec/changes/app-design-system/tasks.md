@@ -34,9 +34,9 @@
 
 ## 6. Textos e guia (PR 6)
 
-- [ ] 6.1 Recusar texto fora do arquivo de textos e tradução incompleta; verificar com um erro proposital de cada
-- [ ] 6.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
-- [ ] 6.3 Produzir o entregável: prints do catálogo completo em Android e desktop, claro e escuro, fonte normal e ampliada, comparados com o design; verificar que o CI passou
+- [x] 6.1 Recusar texto fora do arquivo de textos e tradução incompleta; verificar com um erro proposital de cada
+- [x] 6.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
+- [x] 6.3 Produzir o entregável: prints do catálogo completo em Android e desktop, claro e escuro, fonte normal e ampliada, comparados com o design; verificar que o CI passou
 
 ## Workflow follow-up
 

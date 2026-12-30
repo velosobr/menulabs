@@ -24,13 +24,13 @@
 
 ## 3. Acesso às lojas (PR 4)
 
-- [ ] 3.1 Fechar as rotas de loja para quem não tem vínculo, com testes antes; verificar 401, 404 igual ao de loja inexistente e pedido do cliente sem conta
-- [ ] 3.2 Encerrar o canal quando o acesso acaba, com testes antes; verificar saída, vínculo removido e token vencido
-- [ ] 3.3 Criar a chave que desliga a conferência só no perfil `local` e os donos das lojas de exemplo; verificar a recusa fora dele
-- [ ] 3.4 Acrescentar `PASSWORD_TOO_COMMON` e os textos ao contrato; verificar com `npm run check` e com os testes do BFF
-- [ ] 3.5 Provar os testes com erros propositais, inclusive token de outra loja; verificar que cada um faz o build falhar
-- [ ] 3.6 Atualizar README, CONTRIBUTING e breakdown, com o modo de ligar; verificar que os comandos funcionam como escritos
-- [ ] 3.7 Produzir o entregável: ambiente completo com a conferência desligada, com pedido pelo BFF, e ligada, com 401, 404 e 200; verificar que o CI passou
+- [x] 3.1 Fechar as rotas de loja para quem não tem vínculo, com testes antes; verificar 401, 404 igual ao de loja inexistente e pedido do cliente sem conta
+- [x] 3.2 Encerrar o canal quando o acesso acaba, com testes antes; verificar saída, vínculo removido e token vencido
+- [x] 3.3 Criar a chave que desliga a conferência só no perfil `local` e os donos das lojas de exemplo; verificar a recusa fora dele
+- [x] 3.4 Acrescentar `PASSWORD_TOO_COMMON` e os textos ao contrato; verificar com `npm run check` e com os testes do BFF
+- [x] 3.5 Provar os testes com erros propositais, inclusive token de outra loja; verificar que cada um faz o build falhar
+- [x] 3.6 Atualizar README, CONTRIBUTING e breakdown, com o modo de ligar; verificar que os comandos funcionam como escritos
+- [x] 3.7 Produzir o entregável: ambiente completo com a conferência desligada, com pedido pelo BFF, e ligada, com 401, 404 e 200; verificar que o CI passou
 
 ## Workflow follow-up
 

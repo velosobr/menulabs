@@ -1,7 +1,10 @@
 package io.github.velosobr.menulabs.accounts
 
+import io.github.velosobr.menulabs.common.api.ProblemException
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -12,7 +15,7 @@ class SessionResponse(val accessToken: String, val expiresInSeconds: Long, val r
 
 @RestController
 @RequestMapping("/auth")
-class AuthController(private val accounts: Accounts) {
+class AuthController(private val accounts: Accounts, private val sessions: Sessions) {
 
     @PostMapping("/registrations")
     @ResponseStatus(HttpStatus.CREATED)
@@ -22,6 +25,18 @@ class AuthController(private val accounts: Accounts) {
     @PostMapping("/sessions")
     fun signIn(@Valid @RequestBody request: SignInRequest): SessionResponse =
         accounts.signIn(request.email, request.password).toResponse()
+
+    @PostMapping("/refresh")
+    fun refreshSession(@Valid @RequestBody request: RefreshTokenRequest): SessionResponse =
+        sessions.renewSession(request.refreshToken)?.toResponse() ?: throw ProblemException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED")
+
+    @PostMapping("/sign-out")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun signOut(@Valid @RequestBody request: RefreshTokenRequest) = sessions.endSession(request.refreshToken)
+
+    @PostMapping("/reauthentication")
+    fun reauthenticate(@AuthenticationPrincipal token: Jwt, @Valid @RequestBody request: ReauthenticateRequest): SessionResponse =
+        accounts.confirmPassword(token.userId, token.sessionId, request.password).toResponse()
 
     private fun IssuedSession.toResponse() = SessionResponse(accessToken, ACCESS_TOKEN_LIFETIME.toSeconds(), refreshToken)
 }

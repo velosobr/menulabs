@@ -16,11 +16,11 @@
 
 ## 2. Renovação e nova autenticação (PR 3)
 
-- [ ] 2.1 Criar a renovação com troca do token, com testes antes; verificar resposta perdida, duas ao mesmo tempo, reutilização e 60 dias
-- [ ] 2.2 Criar a saída, com testes antes; verificar que o token de acesso cai na hora e que repetir responde 204
-- [ ] 2.3 Criar a nova autenticação e a marca de ação sensível, com testes antes; verificar 403, 422 e que renovar não conta
-- [ ] 2.4 Incluir os novos caminhos no teste de vazamento e provar os testes com erros propositais, inclusive refresh token reutilizado; verificar que cada um faz o build falhar
-- [ ] 2.5 Produzir o entregável: Swagger com a renovação e registro da sessão encerrada por reutilização; verificar que o CI passou
+- [x] 2.1 Criar a renovação com troca do token, com testes antes; verificar resposta perdida, duas ao mesmo tempo, reutilização e 60 dias
+- [x] 2.2 Criar a saída, com testes antes; verificar que o token de acesso cai na hora e que repetir responde 204
+- [x] 2.3 Criar a nova autenticação e a marca de ação sensível, com testes antes; verificar 403, 422 e que renovar não conta
+- [x] 2.4 Incluir os novos caminhos no teste de vazamento e provar os testes com erros propositais, inclusive refresh token reutilizado; verificar que cada um faz o build falhar
+- [x] 2.5 Produzir o entregável: Swagger com a renovação e registro da sessão encerrada por reutilização; verificar que o CI passou
 
 ## 3. Acesso às lojas (PR 4)
 

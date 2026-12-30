@@ -77,6 +77,8 @@ internal val Jwt.userId: UserId get() = UserId(UUID.fromString(subject))
 
 internal val Jwt.sessionId: UUID get() = UUID.fromString(getClaimAsString(SESSION_CLAIM))
 
+internal val Jwt.authenticatedAt: Instant get() = checkNotNull(getClaimAsInstant(AUTHENTICATED_AT_CLAIM))
+
 private class ActiveSessionValidator(private val sessionRepository: SessionRepository) : OAuth2TokenValidator<Jwt> {
 
     private val timestamps = JwtTimestampValidator(Duration.ZERO)

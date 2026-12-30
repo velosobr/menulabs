@@ -39,6 +39,11 @@ class Accounts(
         return sessions.openSession(credentials.userId)
     }
 
+    fun confirmPassword(userId: UserId, sessionId: UUID, password: String): IssuedSession {
+        if (!passwordHasher.matchesPassword(password, accountRepository.findPasswordHash(userId))) throw invalidCredentials()
+        return sessions.renewAuthentication(sessionId) ?: throw ProblemException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED")
+    }
+
     private fun normalizeEmail(email: String): String = email.lowercase(Locale.ROOT)
 }
 

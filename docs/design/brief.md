@@ -1,6 +1,6 @@
 # Design brief: MenuLabs
 
-Status: fase 2, fase 3, etapa 1 (site) desenhada, esperando a revisão
+Status: fase 2, fase 3, etapa 1 (site) aprovada; etapa 2 (operação) desenhada, esperando a revisão
 Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt, design do site em https://claude.ai/artifact/WWuQn72Ai296rRdDUbD9WW (privados)
 
 ## Produto
@@ -89,6 +89,12 @@ T1 a T6 são os níveis de erro da skill: campo, resumo do formulário, aviso r�
 
 **Fluxo clicável:** página da loja, montagem, carrinho, checkout e acompanhamento.
 
+## Estados da operação
+
+66 situações, em claro e escuro: entrar e conta (13), fila (14), detalhe do pedido (14), pedido manual (9), histórico (7), esgotado e pausa (9). A lista completa está em `src/panel.py`.
+
+O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Criar conta e recuperar a senha ficam só na web.
+
 ## Decisões
 - 2026-12-26: o usuário pediu para refazer a direção visual com `/design`. A "Comanda" passa a ser uma opção, não uma decisão.
 - 2026-12-26: o produto não é montado em torno do cliente piloto. Nenhuma tela, cor ou texto pode depender do Açaí do Brunão.
@@ -104,3 +110,5 @@ T1 a T6 são os níveis de erro da skill: campo, resumo do formulário, aviso r�
 - Pendente: contrato da API ainda sem o destaque e a foto de capa.
 - 2026-12-29: site desenhado com quatro padrões ainda não confirmados um a um: com a loja fechada, o cliente monta o carrinho e envia quando abrir; "Lembrar meus dados" começa desmarcado; bairro vem de uma lista, sem busca por CEP; na recusa, o cliente vê só o motivo padrão.
 - 2026-12-29: impressão do pedido na cozinha fica para o M2 (`app-order-printing`). Sai do app no computador.
+- 2026-12-29: site aprovado, com os quatro padrões de 2026-12-29.
+- 2026-12-29: no painel, confirmar o Pix pede uma segunda confirmação e lembra de conferir o extrato, porque libera o preparo.

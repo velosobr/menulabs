@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.AuthenticationEntryPoint
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.access.AccessDeniedHandler
 import org.springframework.security.web.savedrequest.NullRequestCache
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher
@@ -26,6 +27,8 @@ private val publicRoutes = OrRequestMatcher(
     route(HttpMethod.POST, "/auth/sessions"),
     route(HttpMethod.POST, "/auth/refresh"),
     route(HttpMethod.POST, "/auth/sign-out"),
+    // Customers buy without an account.
+    route(HttpMethod.POST, "/stores/{storeId}/orders"),
     route(HttpMethod.GET, "/actuator/health/**"),
     route(HttpMethod.GET, "/v3/api-docs/**"),
     route(HttpMethod.GET, "/swagger-ui.html"),
@@ -49,24 +52,29 @@ class SecurityConfig {
 
     @Bean
     @Order(2)
-    fun protectedRoutesFilterChain(http: HttpSecurity): SecurityFilterChain {
+    fun protectedRoutesFilterChain(http: HttpSecurity, memberStoreAccess: MemberStoreAccess): SecurityFilterChain {
         val unauthorized = AuthenticationEntryPoint { _, response, _ ->
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
             response.sendError(HttpStatus.UNAUTHORIZED.value())
         }
+        // The store of someone else looks like one that does not exist.
+        val storeNotFound = AccessDeniedHandler { _, response, _ -> response.sendError(HttpStatus.NOT_FOUND.value()) }
         http {
             withoutBrowserFeatures()
             authorizeHttpRequests {
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ERROR), permitAll)
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ASYNC), permitAll)
-                authorize("/stores/**", permitAll)
+                authorize("/stores/{storeId}/**", memberStoreAccess)
                 authorize(anyRequest, authenticated)
             }
             oauth2ResourceServer {
                 authenticationEntryPoint = unauthorized
                 jwt { }
             }
-            exceptionHandling { authenticationEntryPoint = unauthorized }
+            exceptionHandling {
+                authenticationEntryPoint = unauthorized
+                accessDeniedHandler = storeNotFound
+            }
         }
         return http.build()
     }

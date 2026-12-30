@@ -1,22 +1,14 @@
 package io.github.velosobr.menulabs.accounts
 
-import io.github.velosobr.menulabs.SIGNING_KEY
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.simple.JdbcClient
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm
-import org.springframework.security.oauth2.jwt.JwsHeader
-import org.springframework.security.oauth2.jwt.JwtClaimsSet
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder
-import tools.jackson.databind.JsonNode
 import java.time.Instant
 import java.util.Base64
 import java.util.UUID
-import javax.crypto.spec.SecretKeySpec
 
 class AccessTokenTest : AccountsTest() {
 
@@ -88,19 +80,5 @@ class AccessTokenTest : AccountsTest() {
         val problem = getAccount(accessToken).json(expectedStatus = 401)
 
         assertEquals(parse("""{"status":401,"title":"Unauthorized","code":"UNAUTHORIZED"}"""), problem)
-    }
-
-    private fun claimsOf(accessToken: String): JsonNode = parse(String(Base64.getUrlDecoder().decode(accessToken.split(".")[1])))
-
-    private fun sign(claims: JsonNode, expiresAt: Instant, key: String = SIGNING_KEY): String {
-        val encoder = NimbusJwtEncoder.withSecretKey(SecretKeySpec(key.toByteArray(), "HmacSHA256")).algorithm(MacAlgorithm.HS256).build()
-        val changed = JwtClaimsSet.builder()
-            .subject(claims["sub"].asString())
-            .claim("sid", claims["sid"].asString())
-            .claim("auth_time", claims["auth_time"].asLong())
-            .issuedAt(expiresAt.minusSeconds(900))
-            .expiresAt(expiresAt)
-            .build()
-        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), changed)).tokenValue
     }
 }

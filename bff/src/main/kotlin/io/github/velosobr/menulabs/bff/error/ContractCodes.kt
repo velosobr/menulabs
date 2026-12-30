@@ -33,6 +33,7 @@ enum class ProblemCode {
 
 enum class ErrorCode {
     INVALID_FIELD,
+    PASSWORD_TOO_COMMON,
     STORE_CLOSED,
     STORE_PAUSED,
     FULFILLMENT_NOT_AVAILABLE,

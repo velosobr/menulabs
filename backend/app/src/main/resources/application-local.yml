@@ -12,6 +12,8 @@ menulabs:
   auth:
     # A new key on every start. Clients renew their access tokens by themselves.
     signing-key: ${random.uuid}${random.uuid}
+    # TODO(bff-auth): remove this line when the BFF sends the access token.
+    store-access-check: ${MENULABS_STORE_ACCESS_CHECK:false}
 
 management:
   endpoints:

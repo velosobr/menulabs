@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.orders
 
+import io.github.velosobr.menulabs.common.access.StoreAccess
 import io.github.velosobr.menulabs.common.api.ApiError
 import io.github.velosobr.menulabs.common.api.ProblemException
 import io.github.velosobr.menulabs.common.store.StoreId
@@ -14,10 +15,13 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import java.util.UUID
 
-// TODO(be-auth): check that the caller may use the store, also while a stream stays open.
 @RestController
 @RequestMapping("/stores/{storeId}")
-class OrderFeedController(private val orderFeed: OrderFeed, private val orderStreams: OrderStreams) {
+class OrderFeedController(
+    private val orderFeed: OrderFeed,
+    private val orderStreams: OrderStreams,
+    private val storeAccess: StoreAccess,
+) {
 
     @GetMapping("/queue")
     fun getQueue(@PathVariable storeId: UUID): OrderQueueResponse = orderFeed.findQueue(StoreId(storeId)).toResponse()
@@ -34,7 +38,7 @@ class OrderFeedController(private val orderFeed: OrderFeed, private val orderStr
     ): SseEmitter {
         val cursor = lastEventId ?: after
             ?: throw ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", listOf(ApiError("INVALID_FIELD", "after")))
-        return orderStreams.openStream(StoreId(storeId), parseCursor(cursor))
+        return orderStreams.openStream(StoreId(storeId), parseCursor(cursor), storeAccess.ofCurrentCaller(StoreId(storeId)))
     }
 
     private fun parseCursor(cursor: String): Long = cursor.toLongOrNull() ?: throw cursorExpired()

@@ -8,6 +8,8 @@ value class UserId(val value: UUID)
 
 class Account(val id: UserId, val name: String, val email: String)
 
+class AccountRegistered(val userId: UserId)
+
 class Credentials(val userId: UserId, val passwordHash: String)
 
 enum class StoreRole { OWNER }

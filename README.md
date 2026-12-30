@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. The backend saves a minimal pickup order and sends it to a live channel. The BFF receives the order of the customer, shows it live to the dashboard and opens a sample store page, for two fictional stores that only exist locally. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. The backend registers store owners, saves a minimal pickup order and sends it to a live channel. The BFF receives the order of the customer, shows it live to the dashboard and opens a sample store page, for two fictional stores that only exist locally. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 
@@ -93,6 +93,8 @@ PostgreSQL uses these settings:
 | User and password of the application | `menulabs_app` |
 
 The users are created with the database. If your local database was created before them, the backend cannot connect: delete it as shown below.
+
+The local environment does not check who reads the orders of a store yet. [Contributing](CONTRIBUTING.md#accounts-and-access) shows how to turn the check on.
 
 These credentials are for local development only. If port 5432, 8080 or 8081 is in use, choose another one:
 

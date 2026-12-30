@@ -22,7 +22,7 @@ security:
 tags:
   - { name: Storefront, description: 'Public. Used by customers, without an account.' }
   - name: Session
-    description: Sign-up, sign-in and access recovery. The transport is confirmed in be-auth and bff-auth.
+    description: Sign-up, sign-in and access recovery. The transport of the refresh token is confirmed in bff-auth.
   - { name: Account, description: The signed-in user. }
   - { name: Store, description: Store identity and settings. }
   - { name: Menu, description: 'Categories, products and availability.' }
@@ -190,7 +190,11 @@ paths:
       operationId: refreshSession
       tags: [ Session ]
       summary: Replace the access token and rotate the refresh token
-      description: The app sends the refresh token in the body. The web sends an empty object, and the cookie carries it.
+      description: |
+        The app sends the refresh token in the body. The web sends an empty object, and the cookie carries it.
+
+        If the answer is lost, repeat with the same token. It is accepted until the new one is used. After that, using
+        the old one ends the session. A session also ends after 60 days without a renewal.
       security: []
       requestBody: { $ref: '#/components/requestBodies/RefreshToken' }
       responses:
@@ -906,7 +910,7 @@ components:
     session:
       type: http
       scheme: bearer
-      description: The access token of `Session`. Its content and lifetime belong to be-auth.
+      description: The access token of `Session`. It is opaque and lasts `expiresInSeconds`. After a 401, renew the session once.
 
   parameters:
     Slug:
@@ -1086,7 +1090,7 @@ components:
     Password:
       type: string
       format: password
-      description: The strength rule belongs to be-auth.
+      description: Any characters. A common password, or the e-mail itself, gets `PASSWORD_TOO_COMMON`
       minLength: 8
       maxLength: 128
     LocalTime:
@@ -1184,9 +1188,10 @@ components:
         - SERVICE_UNAVAILABLE
     ErrorCode:
       type: string
-      description: '`INVALID_FIELD` is about format. The others are the domain rules'
+      description: '`INVALID_FIELD` is about format, and `PASSWORD_TOO_COMMON` is about a new password. The others are the domain rules'
       enum:
         - INVALID_FIELD
+        - PASSWORD_TOO_COMMON
         - STORE_CLOSED
         - STORE_PAUSED
         - FULFILLMENT_NOT_AVAILABLE

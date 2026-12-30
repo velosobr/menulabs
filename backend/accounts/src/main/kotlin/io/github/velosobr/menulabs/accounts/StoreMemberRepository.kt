@@ -14,6 +14,12 @@ class StoreMemberRepository(private val jdbcClient: JdbcClient) {
             .update()
     }
 
+    fun existsMember(userId: UserId, storeId: StoreId): Boolean =
+        jdbcClient.sql("SELECT EXISTS (SELECT FROM accounts.store_members WHERE user_id = ? AND store_id = ?)")
+            .params(userId.value, storeId.value)
+            .query(Boolean::class.java)
+            .single()
+
     fun findMemberships(userId: UserId): List<StoreMembership> =
         jdbcClient.sql("SELECT store_id, role FROM accounts.store_members WHERE user_id = ? ORDER BY store_id")
             .param(userId.value)

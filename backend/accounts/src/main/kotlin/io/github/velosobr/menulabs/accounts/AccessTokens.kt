@@ -32,7 +32,7 @@ private const val AUTHENTICATED_AT_CLAIM = "auth_time"
 internal val ACCESS_TOKEN_LIFETIME: Duration = Duration.ofMinutes(15)
 
 @ConfigurationProperties("menulabs.auth")
-class AuthProperties(val signingKey: String = "")
+class AuthProperties(val signingKey: String = "", val storeAccessCheck: Boolean = true)
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AuthProperties::class)

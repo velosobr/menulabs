@@ -45,4 +45,5 @@ android {
 dependencies {
     implementation(project(":app:dashboard"))
     implementation(libs.androidx.activity.compose)
+    debugImplementation(project(":app:catalog"))
 }

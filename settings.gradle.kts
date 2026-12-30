@@ -44,6 +44,7 @@ include(":shared")
 val hasAndroidSdk = !providers.environmentVariable("ANDROID_HOME").orNull.isNullOrBlank() || file("local.properties").exists()
 if (hasAndroidSdk) {
     include(":app:android")
+    include(":app:catalog")
     include(":app:dashboard")
 } else {
     logger.lifecycle("Android SDK not found. This build does not include the app.")

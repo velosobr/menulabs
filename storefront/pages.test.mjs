@@ -1,52 +1,11 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { after, before, describe, test } from 'node:test'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { describe, test } from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
+import { browser, image, open, path, PHONE, site, violationsOf } from './site.mjs'
 
 const MAX_USABLE_MS = 3000
-const PHONE = 390
 const COMPUTER = 1280
-
-const site = 'http://localhost:8082'
-const path = (name) => fileURLToPath(new URL(name, import.meta.url))
-const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
-const isRunning = () => fetch(`${site}/marmita-da-lu`).then(({ ok }) => ok, () => false)
-
-let server
-let browser
-before(async () => {
-  mkdirSync(path('dist-pages'), { recursive: true })
-  if (!(await isRunning())) {
-    server = spawn('./gradlew', ['--quiet', ':bff:bootTestRun'], { cwd: path('..'), stdio: ['ignore', 'ignore', 'inherit'] })
-    while (!(await isRunning())) {
-      assert.equal(server.exitCode, null, 'The BFF did not start')
-      await wait(500)
-    }
-  }
-  browser = await chromium.launch({ channel: 'chrome' })
-})
-after(async () => {
-  await browser?.close()
-  server?.kill()
-})
-
-const image = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="200" height="100" fill="#8a2a12"/><circle cx="100" cy="50" r="40" fill="#f2b01e"/></svg>'
-
-async function open(context, address, { width = PHONE, height = 844, failImages = /missing/, ...options } = {}) {
-  const page = await browser.newPage({ viewport: { width, height }, ...options })
-  context.after(() => page.close())
-  await page.route('**/sample-images/**', (route) =>
-    failImages.test(route.request().url()) ? route.abort() : route.fulfill({ contentType: 'image/svg+xml', body: image }),
-  )
-  await page.goto(`${site}/${address}`, { waitUntil: 'networkidle' })
-  return page
-}
-
-const violationsOf = (page) => page.evaluate(`${axe}; axe.run().then(({ violations }) => violations.map(({ id, nodes }) => id + ' ' + nodes[0].html))`)
 
 const pages = {
   photos: 'forno-da-vila',
@@ -54,6 +13,8 @@ const pages = {
   'no-color': 'sushi-do-porto',
   hostile: 'hostil',
   checkout: 'marmita-da-lu/checkout',
+  product: 'sabor-da-serra/products/acai-no-copo',
+  'product-hostile': 'hostil/products/hostil',
   'checkout-hostile': 'hostil/checkout',
   'not-found': 'loja-que-mudou',
   failure: 'failing-pages/unexpected',

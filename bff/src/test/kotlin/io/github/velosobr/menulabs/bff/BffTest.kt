@@ -5,6 +5,8 @@ import io.github.velosobr.menulabs.bff.store.Store
 import io.github.velosobr.menulabs.bff.store.StoreAddress
 import io.github.velosobr.menulabs.bff.store.Stores
 import io.github.velosobr.menulabs.bff.storefront.page.StoreMenus
+import io.github.velosobr.menulabs.bff.storefront.page.StoreProducts
+import io.github.velosobr.menulabs.bff.storefront.page.sampleProducts
 import io.github.velosobr.menulabs.bff.storefront.page.sampleStorefronts
 import io.github.velosobr.menulabs.bff.storefront.page.storeWithPhotos
 import org.junit.jupiter.api.BeforeEach
@@ -68,4 +70,8 @@ class SampleStoresConfiguration {
     @Bean
     @Primary
     fun sampleMenus() = StoreMenus { store -> sampleStorefronts.find { it.store == store }?.menu.orEmpty() }
+
+    @Bean
+    @Primary
+    fun sampleStoreProducts(): StoreProducts = sampleProducts
 }

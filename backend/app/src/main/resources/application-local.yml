@@ -2,8 +2,11 @@ spring:
   datasource:
     url: jdbc:postgresql://127.0.0.1:${MENULABS_POSTGRES_PORT:5432}/menulabs
     # Local development only. Never reuse these credentials anywhere else.
-    username: menulabs
-    password: menulabs
+    username: menulabs_app
+    password: menulabs_app
+  flyway:
+    user: menulabs_owner
+    password: menulabs_owner
 
 management:
   endpoints:

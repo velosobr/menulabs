@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. The backend and the BFF start, but they have no business features yet: only migrations, health checks, the error format and logs without personal data. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. The backend saves a minimal pickup order and sends it to a live channel. The BFF has no business features yet. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 
@@ -45,6 +45,20 @@ The first run downloads the dependencies and takes a few minutes. When it return
 | <http://127.0.0.1:8081/actuator/health> | Health of the BFF, which also asks the backend |
 | <http://127.0.0.1:8080/actuator/health/readiness> | Health of the backend |
 | <http://127.0.0.1:8080/swagger-ui/index.html> | Internal API of the backend |
+
+Until the menus exist, every store sells the same sample products locally. To see an order arrive live, follow a store in one terminal:
+
+```sh
+curl -N "http://127.0.0.1:8080/stores/b0a5a270-0000-4000-8000-000000000027/order-changes/stream?after=0"
+```
+
+And place an order in another:
+
+```sh
+curl http://127.0.0.1:8080/stores/b0a5a270-0000-4000-8000-000000000027/orders \
+  -H 'Content-Type: application/json' \
+  -d '{"items":[{"productId":"x-salada","quantity":1}],"fulfillment":"PICKUP","payment":{"method":"CARD"},"expectedTotal":2200,"customer":{"name":"Test Customer","phone":"+5511900000000"}}'
+```
 
 To work on the backend, start only PostgreSQL and run the application with Gradle:
 

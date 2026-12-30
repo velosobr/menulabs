@@ -47,6 +47,11 @@ Pedido mínimo gravado com segurança e publicado em um canal de tempo real com 
 - Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
 - Todo dado de negócio é isolado por loja, com Row Level Security.
 
-## Perguntas em aberto para a sessão do chunk
-- WebSocket, SSE ou consulta periódica?
-- Como o painel pede o que perdeu enquanto estava sem rede?
+## Perguntas respondidas
+- **Canal:** SSE, com a consulta `order-changes` do contrato como alternativa ([ADR 0009](../../decisions/0009-send-order-changes-with-server-sent-events.md)).
+- **O que se perdeu sem rede:** o painel volta com o último cursor recebido, e o backend envia tudo desde então. Se não puder garantir isso, responde 410 com `CURSOR_EXPIRED`, e o painel carrega a fila de novo.
+
+## Para os próximos chunks
+- `bff-order-slice`: a operação do canal ainda não está em `api-contract`. O pedido do backend não tem `source`, `nextStatuses`, `cancellation`, `address`, `trackingUrl` nem `events`, que o contrato exige.
+- `be-auth`: conferir o acesso à loja nas rotas de pedido, também durante um canal já aberto.
+- `be-catalog`: substituir `TemporaryMenuConfig`.

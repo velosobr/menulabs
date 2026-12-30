@@ -374,7 +374,7 @@ Orientam o planejamento, mas não substituem os ADRs.
 2. Tecnologia da animação no site e o que é compartilhado com os apps
 3. Estratégia de isolamento entre lojas
 4. Autenticação de lojista, entregador e link do cliente
-5. Canal de tempo real e notificações
+5. Canal de tempo real e notificações: SSE com cursor, registrado no ADR 0009
 6. Contrato da API e versionamento
 7. Hospedagem, armazenamento de imagens e custo por loja
 8. Fronteira entre o núcleo aberto e o Pro

@@ -8,11 +8,16 @@ import kotlinx.html.svg
 import kotlinx.html.visit
 
 enum class Icon(val fileName: String) {
+    ARROW_LEFT("arrow-left"),
+    CIRCLE_ALERT("circle-alert"),
     CLOUD_OFF("cloud-off"),
     IMAGE_OFF("image-off"),
+    MAP_PIN("map-pin"),
     PLUS("plus"),
+    RECEIPT_TEXT("receipt-text"),
     STORE("store"),
     UTENSILS("utensils"),
+    WALLET("wallet"),
 }
 
 internal fun FlowOrPhrasingContent.icon(icon: Icon, context: PageContext, classes: String? = null) {

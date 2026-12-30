@@ -51,6 +51,8 @@ const pages = {
   'no-photos': 'marmita-da-lu',
   'no-color': 'sushi-do-porto',
   hostile: 'hostil',
+  checkout: 'marmita-da-lu/checkout',
+  'checkout-hostile': 'hostil/checkout',
   'not-found': 'loja-que-mudou',
   failure: 'failing-pages/unexpected',
 }
@@ -125,6 +127,26 @@ describe('categories', () => {
 
     assert.deepEqual(await current(page), ['Bebidas'])
   })
+})
+
+test('the checkout can be read without scripts, says why it cannot send, and sends nothing', async (context) => {
+  const page = await open(context, 'marmita-da-lu/checkout', { javaScriptEnabled: false })
+  const requests = []
+  page.on('request', (request) => requests.push(request.url()))
+
+  for (const text of ['1 Tigela da casa', 'Rua das Palmeiras, 100, Centro']) {
+    assert.ok(await page.getByText(text).first().isVisible(), text)
+  }
+  assert.match(await page.locator('.notice:visible').innerText(), /^Ative o JavaScript para enviar/)
+  await page.getByLabel('Nome').fill('Cliente Exemplo')
+  await page.getByLabel('Celular').fill('11900000001')
+  await page.keyboard.press('Enter')
+  assert.ok(await page.getByRole('button', { name: 'Enviar pedido' }).isDisabled())
+  await page.getByRole('button', { name: 'Enviar pedido' }).click({ force: true })
+  await wait(200)
+
+  assert.deepEqual(requests, [])
+  assert.equal(page.url(), `${site}/marmita-da-lu/checkout`)
 })
 
 describe('images', () => {

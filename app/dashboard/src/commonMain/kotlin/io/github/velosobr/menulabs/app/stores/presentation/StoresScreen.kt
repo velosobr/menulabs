@@ -26,11 +26,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.domain.ApiError
-import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
@@ -134,26 +132,4 @@ private fun Failure(error: ApiError, onRetryClick: () -> Unit) {
 @Composable
 private fun Title(text: StringResource) {
     Text(stringResource(text), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
-}
-
-@Preview
-@Composable
-private fun LoadedPreview() = StoresPreview(
-    StoresState.Loaded(
-        listOf(
-            StoreMembership("store-1", "Brasa 27", StoreRole.OWNER),
-            StoreMembership("store-2", "Massa da Praça", StoreRole.UNKNOWN),
-        ),
-    ),
-)
-
-@Preview
-@Composable
-private fun FailedPreview() = StoresPreview(StoresState.Failed(ApiError.NETWORK))
-
-@Composable
-private fun StoresPreview(state: StoresState) {
-    DashboardTheme {
-        Surface(color = MaterialTheme.colorScheme.background) { StoresScreen(state, onAction = {}) }
-    }
 }

@@ -12,7 +12,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
 import io.github.velosobr.menulabs.app.core.presentation.component.Notice
 import io.github.velosobr.menulabs.app.core.presentation.component.NoticeStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.Situation
-import io.github.velosobr.menulabs.app.core.presentation.formatTimeOfDay
+import io.github.velosobr.menulabs.app.core.presentation.timeOfDayText
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.cloud_off
 import io.github.velosobr.menulabs.app.resources.orders_disconnected
@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DisconnectedNotice(since: Instant, modifier: Modifier = Modifier) {
     Notice(
-        title = stringResource(Res.string.orders_disconnected, formatTimeOfDay(since)),
+        title = stringResource(Res.string.orders_disconnected, timeOfDayText(since)),
         text = stringResource(Res.string.orders_disconnected_text),
         style = NoticeStyle.ERROR,
         modifier = modifier.padding(top = DesignTokens.space1, bottom = DesignTokens.space3),

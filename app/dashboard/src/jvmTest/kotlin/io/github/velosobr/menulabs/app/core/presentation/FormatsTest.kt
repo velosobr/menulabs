@@ -1,5 +1,7 @@
 package io.github.velosobr.menulabs.app.core.presentation
 
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -7,6 +9,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
+@OptIn(ExperimentalTestApi::class)
 class FormatsTest {
 
     @ParameterizedTest
@@ -25,10 +28,12 @@ class FormatsTest {
     fun `writes an amount`(amount: Long, currency: String, text: String) = assertEquals(text, formatMoney(amount, currency))
 
     @Test
-    fun `writes the time of the device`() {
+    fun `writes the time of the device`() = runComposeUiTest {
         val instant = Instant.parse("2026-12-30T12:05:40Z")
+        val texts = mutableListOf<String>()
 
-        assertEquals("9h05", formatTimeOfDay(instant, TimeZone.of("America/Sao_Paulo")))
-        assertEquals("12h05", formatTimeOfDay(instant, TimeZone.UTC))
+        setContent { listOf(TimeZone.of("America/Sao_Paulo"), TimeZone.UTC).mapTo(texts) { timeOfDayText(instant, it) } }
+
+        assertEquals(listOf("9h05", "12h05"), texts.takeLast(2))
     }
 }

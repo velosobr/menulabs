@@ -20,6 +20,7 @@
     <string name="error_unauthorized">Sua sessão terminou. Entre de novo.</string>
     <string name="error_unknown">Algo deu errado do nosso lado. Tente de novo.</string>
 
+    <string name="time_of_day">%1$dh%2$s</string>
     <string name="elapsed_now">agora</string>
     <string name="elapsed_minutes">há %1$d min</string>
     <string name="elapsed_hours">há %1$d h</string>

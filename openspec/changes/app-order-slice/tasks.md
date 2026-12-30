@@ -9,11 +9,11 @@
 
 ## 2. Recuperação (PR 2)
 
-- [ ] 2.1 Seguir as mudanças a partir da fila, com testes; verificar os cenários de pedido perdido, repetido, versão antiga e cursor vencido
-- [ ] 2.2 Voltar com espera crescente, com testes; verificar 503 com `Retry-After`, teto de 30 s e contagem que zera
-- [ ] 2.3 Informar a falta de conexão, com testes; verificar a queda curta e o horário do último contato
-- [ ] 2.4 Provar os testes com erros propositais, inclusive pedido perdido na reconexão, pedido repetido e cursor vencido; verificar que cada um faz o build falhar
-- [ ] 2.5 Escrever o ADR 0014; verificar o índice e os links
+- [x] 2.1 Seguir as mudanças a partir da fila, com testes; verificar os cenários de pedido perdido, repetido, versão antiga e cursor vencido
+- [x] 2.2 Voltar com espera crescente, com testes; verificar 503 com `Retry-After`, teto de 30 s e contagem que zera
+- [x] 2.3 Informar a falta de conexão, com testes; verificar a queda curta e o horário do último contato
+- [x] 2.4 Provar os testes com erros propositais, inclusive pedido perdido na reconexão, pedido repetido e cursor vencido; verificar que cada um faz o build falhar
+- [x] 2.5 Escrever o ADR 0014; verificar o índice e os links
 - [ ] 2.6 Produzir o entregável: log do cliente no ambiente completo, com queda e volta; verificar que o CI passou
 
 ## 3. Lista de pedidos (PR 3)

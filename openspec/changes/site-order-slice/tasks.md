@@ -10,14 +10,14 @@
 
 ## 2. Envio do pedido (PR 2)
 
-- [ ] 2.1 Enviar o pedido e mostrar a confirmação, com testes no Chrome antes; verificar o corpo e a chave enviados
-- [ ] 2.2 Tratar toque duplo, queda de rede, demora, erro do servidor e recusa, com testes antes; verificar que a chave se repete e que nada digitado se perde
-- [ ] 2.3 Verificar no Chrome que nome e celular só saem no corpo do pedido
-- [ ] 2.4 Fazer um pedido no Chrome contra o ambiente completo, também no CI; verificar que ele aparece na fila da loja
-- [ ] 2.5 Medir a página em 4G simulado; verificar o limite de 3 s
-- [ ] 2.6 Provar os testes com erros propositais, inclusive envio duplo, queda de rede e dados pessoais no log; verificar que cada um faz a verificação falhar
-- [ ] 2.7 Atualizar o `CONTRIBUTING.md`; verificar os comandos descritos
-- [ ] 2.8 Produzir o entregável: vídeo do pedido no tamanho de celular e print do registro no banco; verificar que o CI passou
+- [x] 2.1 Enviar o pedido e mostrar a confirmação, com testes no Chrome antes; verificar o corpo e a chave enviados
+- [x] 2.2 Tratar toque duplo, queda de rede, demora, erro do servidor e recusa, com testes antes; verificar que a chave se repete e que nada digitado se perde
+- [x] 2.3 Verificar no Chrome que nome e celular só saem no corpo do pedido
+- [x] 2.4 Fazer um pedido no Chrome contra o ambiente completo, também no CI; verificar que ele aparece na fila da loja
+- [x] 2.5 Medir a página em 4G simulado; verificar o limite de 3 s
+- [x] 2.6 Provar os testes com erros propositais, inclusive envio duplo, queda de rede e dados pessoais no log; verificar que cada um faz a verificação falhar
+- [x] 2.7 Atualizar o `CONTRIBUTING.md`; verificar os comandos descritos
+- [x] 2.8 Produzir o entregável: vídeo do pedido no tamanho de celular e print do registro no banco; verificar que o CI passou
 
 ## Workflow follow-up
 

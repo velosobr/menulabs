@@ -1,0 +1,45 @@
+package io.github.velosobr.menulabs.orders
+
+import io.github.velosobr.menulabs.BackendTest
+import org.springframework.http.MediaType
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.client.RestTestClient
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
+import java.util.UUID
+
+@ActiveProfiles("local")
+abstract class OrdersTest : BackendTest() {
+
+    protected val store: UUID = UUID.randomUUID()
+    protected val otherStore: UUID = UUID.randomUUID()
+
+    protected fun placeOrder(storeId: UUID = store): JsonNode = post(orderRequest(), storeId).json(expectedStatus = 201)
+
+    protected fun post(request: String, storeId: UUID = store): RestTestClient.ResponseSpec =
+        client.post().uri("/stores/$storeId/orders").contentType(MediaType.APPLICATION_JSON).body(request).exchange()
+
+    protected fun get(path: String, storeId: UUID = store): RestTestClient.ResponseSpec =
+        client.get().uri("/stores/$storeId/$path").exchange()
+
+    protected fun RestTestClient.ResponseSpec.json(expectedStatus: Int): JsonNode {
+        val body = expectStatus().isEqualTo(expectedStatus).expectBody(String::class.java).returnResult().responseBody
+        return parse(requireNotNull(body))
+    }
+
+    protected fun parse(content: String): JsonNode = JsonMapper.shared().readTree(content)
+
+    protected fun JsonNode.texts(field: String): List<String> = values().map { it[field].asString() }
+
+    protected fun orderRequest(
+        items: String = """[{"productId":"x-salada","quantity":2},{"productId":"suco-de-laranja","quantity":1}]""",
+        payment: String = """{"method":"CASH","changeFor":6000}""",
+        fulfillment: String = "PICKUP",
+        expectedTotal: Long = 5200,
+        name: String = "Marina Teste",
+        phone: String = "+5511900000000",
+    ) = """
+        {"items":$items,"fulfillment":"$fulfillment","payment":$payment,"expectedTotal":$expectedTotal,
+         "customer":{"name":"$name","phone":"$phone"}}
+    """
+}

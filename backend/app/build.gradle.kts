@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":backend:common"))
+    implementation(project(":backend:orders"))
     implementation(libs.flyway.database.postgresql)
     implementation(libs.micrometer.tracing.bridge.otel)
     implementation(libs.spring.boot.starter.actuator)

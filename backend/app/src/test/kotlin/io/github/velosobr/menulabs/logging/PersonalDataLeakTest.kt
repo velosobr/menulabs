@@ -1,8 +1,14 @@
 package io.github.velosobr.menulabs.logging
 
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.common.menu.StoreMenu
+import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
+import io.github.velosobr.menulabs.shared.Money
+import io.github.velosobr.menulabs.shared.OrderSettings
+import io.github.velosobr.menulabs.shared.PaymentMethod
+import io.github.velosobr.menulabs.shared.Product
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
@@ -27,6 +33,7 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.TestPropertySource
@@ -41,6 +48,7 @@ import java.util.UUID
 private const val NAME = "Zulmira Quaresma"
 private const val EMAIL = "zulmira@example.com"
 private const val PHONE = "(11) 98765-4321"
+private const val ORDER_PHONE = "+5511987654321"
 private const val CPF = "123.456.789-09"
 private const val TRACKING_CODE = "zulmira-tracking-code"
 private const val TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
@@ -124,6 +132,20 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `order of a customer`(output: CapturedOutput) {
+        post("/stores/${UUID.randomUUID()}/orders", body = order(NAME), expectedStatus = 201)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `order refused by a rule`(output: CapturedOutput) {
+        post("/stores/${UUID.randomUUID()}/orders", body = order(NAME, expectedTotal = 1), expectedStatus = 422)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `logs carry the received trace`(output: CapturedOutput) {
         send("fail", body = customer(NAME), expectedStatus = 500)
 
@@ -133,8 +155,16 @@ class PersonalDataLeakTest : BackendTest() {
 
     private fun customer(name: String) = """{"name":"$name","email":"$EMAIL","phone":"$PHONE","cpf":"$CPF"}"""
 
-    private fun send(action: String, body: String, expectedStatus: Int) {
-        client.post().uri("/leak-test/$TRACKING_CODE/$action?customer={name}", NAME)
+    private fun order(name: String, expectedTotal: Long = 2200) = """
+        {"items":[{"productId":"x-salada","quantity":1}],"fulfillment":"PICKUP","payment":{"method":"CARD"},
+         "expectedTotal":$expectedTotal,"customer":{"name":"$name","phone":"$ORDER_PHONE"}}
+    """
+
+    private fun send(action: String, body: String, expectedStatus: Int) =
+        post("/leak-test/$TRACKING_CODE/$action", body, expectedStatus)
+
+    private fun post(path: String, body: String, expectedStatus: Int) {
+        client.post().uri("$path?customer={name}", NAME)
             .header("X-Customer", NAME)
             .header("traceparent", "00-$TRACE_ID-b7ad6b7169203331-01")
             .contentType(MediaType.APPLICATION_JSON)
@@ -154,7 +184,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE).filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE).filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }
@@ -165,6 +195,16 @@ class LeakTestConfiguration {
 
     @Bean
     fun spanExporter(): InMemorySpanExporter = InMemorySpanExporter.create()
+
+    @Bean
+    @Primary
+    fun leakTestMenus() = StoreMenus {
+        StoreMenu(
+            currency = "BRL",
+            settings = OrderSettings(delivery = null, pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)),
+            products = listOf(Product("x-salada", "X-salada", available = true, price = Money(2200), groups = emptyList())),
+        )
+    }
 
     @Bean
     fun failingFilter() = Filter { request, response, chain ->

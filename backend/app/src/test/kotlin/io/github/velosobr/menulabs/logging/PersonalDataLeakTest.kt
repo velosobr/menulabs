@@ -183,6 +183,22 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `session from the renewal to the end`(output: CapturedOutput) {
+        val session = register(NAME, "session-$EMAIL")
+        accessToken = session["accessToken"].asString()
+        val refresh = """{"refreshToken":"${session["refreshToken"].asString()}"}"""
+
+        val second = JsonMapper.shared().readTree(post("/auth/refresh", refresh, expectedStatus = 200))["refreshToken"].asString()
+        post("/auth/reauthentication", """{"password":"$PASSWORD"}""", expectedStatus = 200)
+        post("/auth/reauthentication", """{"password":"$PASSWORD-wrong"}""", expectedStatus = 422)
+        post("/auth/refresh", """{"refreshToken":"$second"}""", expectedStatus = 200)
+        post("/auth/refresh", refresh, expectedStatus = 401)
+        post("/auth/sign-out", refresh, expectedStatus = 204)
+
+        assertNothingLeaked(output, expectedLog = "An old refresh token was used again")
+    }
+
+    @Test
     fun `logs carry the received trace`(output: CapturedOutput) {
         send("fail", body = customer(NAME), expectedStatus = 500)
 
@@ -214,8 +230,8 @@ class PersonalDataLeakTest : BackendTest() {
     private fun send(action: String, body: String, expectedStatus: Int) =
         post("/leak-test/$TRACKING_CODE/$action", body, expectedStatus)
 
-    private fun post(path: String, body: String, expectedStatus: Int) {
-        client.post().uri("$path?customer={name}", NAME)
+    private fun post(path: String, body: String, expectedStatus: Int): String? {
+        val answer = client.post().uri("$path?customer={name}", NAME)
             .headers { it.setBearerAuth(accessToken) }
             .header("X-Customer", NAME)
             .header("traceparent", "00-$TRACE_ID-b7ad6b7169203331-01")
@@ -223,10 +239,14 @@ class PersonalDataLeakTest : BackendTest() {
             .body(body)
             .exchange()
             .expectStatus().isEqualTo(expectedStatus)
+            .expectBody(String::class.java)
+            .returnResult()
+            .responseBody
         await().until {
             tracerProvider.forceFlush()
             spans.finishedSpanItems.any { it.kind == SpanKind.SERVER && it.traceId == TRACE_ID }
         }
+        return answer
     }
 
     private fun assertNothingLeaked(output: CapturedOutput, expectedLog: String = "") {

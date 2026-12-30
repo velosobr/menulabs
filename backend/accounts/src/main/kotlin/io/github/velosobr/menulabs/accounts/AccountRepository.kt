@@ -23,6 +23,13 @@ class AccountRepository(private val jdbcClient: JdbcClient) {
             .optional()
             .orElse(null)
 
+    fun findPasswordHash(userId: UserId): String? =
+        jdbcClient.sql("SELECT password_hash FROM accounts.users WHERE id = ?")
+            .param(userId.value)
+            .query(String::class.java)
+            .optional()
+            .orElse(null)
+
     fun findCredentials(email: String): Credentials? =
         jdbcClient.sql("SELECT id, password_hash FROM accounts.users WHERE email = ?")
             .param(email)

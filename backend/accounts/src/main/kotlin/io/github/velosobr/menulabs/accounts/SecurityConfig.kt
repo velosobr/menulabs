@@ -24,6 +24,8 @@ private fun route(method: HttpMethod, path: String): RequestMatcher = PathPatter
 private val publicRoutes = OrRequestMatcher(
     route(HttpMethod.POST, "/auth/registrations"),
     route(HttpMethod.POST, "/auth/sessions"),
+    route(HttpMethod.POST, "/auth/refresh"),
+    route(HttpMethod.POST, "/auth/sign-out"),
     route(HttpMethod.GET, "/actuator/health/**"),
     route(HttpMethod.GET, "/v3/api-docs/**"),
     route(HttpMethod.GET, "/swagger-ui.html"),

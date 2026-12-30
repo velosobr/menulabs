@@ -6,7 +6,7 @@ Any small food business can create its own delivery page, with its own brand, an
 
 ## Status
 
-Early development. The backend saves a minimal pickup order and sends it to a live channel. The BFF receives the order of the customer, for two fictional stores that only exist locally. The first pilot store is Açaí do Brunão, in Brazil.
+Early development. The backend saves a minimal pickup order and sends it to a live channel. The BFF receives the order of the customer and shows it live to the dashboard, for two fictional stores that only exist locally. The first pilot store is Açaí do Brunão, in Brazil.
 
 ## What is being built
 
@@ -49,16 +49,22 @@ The first run downloads the dependencies and takes a few minutes. When it return
 Until the menus exist, every store sells the same sample products locally. To see an order arrive live, follow a store in one terminal:
 
 ```sh
-curl -N "http://127.0.0.1:8080/stores/b0a5a270-0000-4000-8000-000000000027/order-changes/stream?after=0"
+curl -N "http://127.0.0.1:8081/api/stores/b0a5a270-0000-4000-8000-000000000027/order-changes/stream?after=0"
 ```
 
-And place an order in another, through the BFF:
+And place an order in another:
 
 ```sh
 curl http://127.0.0.1:8081/api/storefront/stores/brasa-27/orders \
   -H 'Content-Type: application/json' \
   -H "Idempotency-Key: $(uuidgen)" \
   -d '{"items":[{"productId":"x-salada","options":[],"quantity":1}],"fulfillment":"PICKUP","payment":{"method":"CARD"},"expectedTotal":2200,"customer":{"name":"Test Customer","phone":"+5511900000000"}}'
+```
+
+To measure how long an order takes to arrive, and check the answers against the client contract, with Java:
+
+```sh
+./gradlew :bff:localEnvironmentTest
 ```
 
 To work on the backend, start only PostgreSQL and run the application with Gradle:

@@ -43,5 +43,13 @@ Criação de pedido pelo site e tempo real do backend até o painel atravessando
 - Uma aplicação Spring separada e única para site e painel, na frente do monólito.
 - O BFF não tem regra de negócio nem banco próprio: agrega, adapta e protege.
 
-## Perguntas em aberto para a sessão do chunk
-- Uma conexão do BFF com o backend por painel ou compartilhada?
+## Perguntas respondidas
+- **Conexão com o backend:** uma por painel ([ADR 0010](../../decisions/0010-keep-one-backend-stream-for-each-dashboard.md)).
+
+## Para os próximos chunks
+- `site-order-slice`: `POST /api/storefront/stores/{slug}/orders`, com `Idempotency-Key`. Localmente existem as lojas `brasa-27` e `massa-da-praca`. Tamanho, opção e observação são recusados.
+- `app-order-slice`: fila, mudanças e `order-changes/stream`. O contrato diz como voltar depois de uma queda, também após um 503.
+- `bff-auth`: conferir o acesso à loja nas rotas do painel, também durante um canal já aberto.
+- `be-store-profile`: substituir `TemporaryStoresConfig`.
+- `be-orders`: chave de repetição (o BFF já a envia em `Idempotency-Key`), código de acompanhamento, origem, endereço, tamanho, opções e observação.
+- `be-order-lifecycle`: cancelamento e histórico de estados.

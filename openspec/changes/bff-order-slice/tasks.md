@@ -18,13 +18,13 @@
 
 ## 3. Tempo real (PR 3)
 
-- [ ] 3.1 Acrescentar o canal ao contrato, com exemplo conferido; verificar com `npm run check` e com o painel web
-- [ ] 3.2 Criar o canal no BFF, com testes antes; verificar os cenários de queda, silêncio, loja e desligamento
-- [ ] 3.3 Incluir o canal no teste de vazamento; verificar que ele passa
-- [ ] 3.4 Criar o teste do ambiente completo e rodá-lo no CI; verificar os 5 s e as respostas contra o contrato
-- [ ] 3.5 Provar os testes com erros propositais, inclusive as duas quedas e pedido de outra loja; verificar que cada um faz o build falhar
-- [ ] 3.6 Escrever o ADR 0010 e atualizar README, CONTRIBUTING e breakdown; verificar os links
-- [ ] 3.7 Produzir o entregável: log com os horários de envio e de chegada, em até 5 s; verificar que o CI passou
+- [x] 3.1 Acrescentar o canal ao contrato, com exemplo conferido; verificar com `npm run check` e com o painel web
+- [x] 3.2 Criar o canal no BFF, com testes antes; verificar os cenários de queda, silêncio, loja e desligamento
+- [x] 3.3 Incluir o canal no teste de vazamento; verificar que ele passa
+- [x] 3.4 Criar o teste do ambiente completo e rodá-lo no CI; verificar os 5 s e as respostas contra o contrato
+- [x] 3.5 Provar os testes com erros propositais, inclusive as duas quedas e pedido de outra loja; verificar que cada um faz o build falhar
+- [x] 3.6 Escrever o ADR 0010 e atualizar README, CONTRIBUTING e breakdown; verificar os links
+- [x] 3.7 Produzir o entregável: log com os horários de envio e de chegada, em até 5 s; verificar que o CI passou
 
 ## Workflow follow-up
 

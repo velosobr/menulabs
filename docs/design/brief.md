@@ -1,7 +1,7 @@
 # Design brief: MenuLabs
 
-Status: fase 2, fase 3, etapas 1 (site) e 2 (operação) aprovadas; etapa 3 (configuração) desenhada, esperando a revisão
-Artefatos: rodada 1 em https://claude.ai/artifact/1PiX3Dp8z7dcghzERVrEJ1 e rodada 2 em https://claude.ai/artifact/Jqcgtmq5fDTL88CMzRYFoY, estudo de cor do logo em https://claude.ai/artifact/QvT57PZ1wzpVojvt9NDvFt, design do site em https://claude.ai/artifact/WWuQn72Ai296rRdDUbD9WW (privados)
+Status: fase 2, fase 3, concluído, com as três etapas aprovadas
+Página do design: [`design.html`](design.html)
 
 ## Produto
 - **O que é:** delivery próprio, gratuito e open source para pequenos negócios de comida. Cada loja usa a sua marca.
@@ -99,6 +99,20 @@ O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Cria
 
 73 situações, só no painel web: criação da loja (9), lista do cardápio (8), editor de produto (10), grupos de opções (7), marca (7), loja e compartilhar (5), horários (5), entrega e retirada (7), pagamento (7), conta e dados (8). A lista completa está em `src/config.py`.
 
+## Onde cada tela é construída
+
+| Página do design | Partes do plano |
+|---|---|
+| Página da loja, montagem, carrinho, checkout, acompanhamento | `site-menu`, `site-assembly`, `site-cart`, `site-checkout`, `site-tracking` |
+| Entrar e conta | `web-auth`, `app-auth` |
+| Fila, detalhe, pedido manual, histórico | `web-*` e `app-*` de mesmo nome |
+| Esgotado e pausa | `web-menu-list`, `app-availability` |
+| Criação da loja, cardápio, produto, grupos | `web-onboarding`, `web-menu-list`, `web-product-editor`, `web-option-groups` |
+| Marca, loja e compartilhar | `web-store-identity` |
+| Horários, entrega e retirada | `web-store-settings` |
+| Pagamento | `web-payment-settings` |
+| Conta e dados | `web-account-data` |
+
 ## Decisões
 - 2026-12-26: o usuário pediu para refazer a direção visual com `/design`. A "Comanda" passa a ser uma opção, não uma decisão.
 - 2026-12-26: o produto não é montado em torno do cliente piloto. Nenhuma tela, cor ou texto pode depender do Açaí do Brunão.
@@ -118,4 +132,5 @@ O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Cria
 - 2026-12-29: no painel, confirmar o Pix pede uma segunda confirmação e lembra de conferir o extrato, porque libera o preparo.
 - 2026-12-29: operação aprovada. Revisão de segurança da compra incluída no plano, obrigatória antes de publicar.
 - 2026-12-29: na web, a aba Cardápio junta organizar, editar e marcar esgotado. A aba Loja reúne a configuração.
-- 2026-12-29: propostas da etapa 3, a confirmar: trocar o link derruba o antigo, sem redirecionar; categoria com produtos não pode ser excluída.
+- 2026-12-29: configuração aprovada. Trocar o link derruba o antigo, sem redirecionar; categoria com produtos não pode ser excluída.
+- 2026-12-29: o acompanhamento não mostra nome, celular nem endereço do cliente, porque o link pode ser repassado. As telas foram corrigidas depois da aprovação.

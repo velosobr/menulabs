@@ -1,0 +1,48 @@
+<title>MenuLabs: design</title>
+<meta name="claude:search" content="Design da MenuLabs, uma plataforma de delivery para pequenos negócios de comida: design system, as cinco telas do site da loja e o painel do lojista, com a operação do dia e a configuração da loja, no celular e no computador.">
+<!-- tokens: ../tokens.json -->
+<style><!-- include: viewer.css --></style>
+<style><!-- include: components.css --></style>
+<style><!-- include: photos.css --></style>
+<style><!-- include: app.css --></style>
+<script>document.documentElement.lang = "pt-BR"; window.DESIGN = { app: "MenuLabs", mode: "design", themes: ["light", "dark"], viewports: ["phone", "desktop"] };</script>
+<div class="v-app">
+  <nav class="v-nav" aria-label="Páginas"></nav>
+  <main class="v-main">
+    <!-- include: pages/system.html -->
+    <!-- include: pages/store.html -->
+    <!-- include: pages/product.html -->
+    <!-- include: pages/cart.html -->
+    <!-- include: pages/checkout.html -->
+    <!-- include: pages/tracking.html -->
+    <!-- include: pages/access.html -->
+    <!-- include: pages/queue.html -->
+    <!-- include: pages/order.html -->
+    <!-- include: pages/manual.html -->
+    <!-- include: pages/history.html -->
+    <!-- include: pages/availability.html -->
+    <!-- include: pages/onboarding.html -->
+    <!-- include: pages/menu.html -->
+    <!-- include: pages/editor.html -->
+    <!-- include: pages/groups.html -->
+    <!-- include: pages/brand.html -->
+    <!-- include: pages/share.html -->
+    <!-- include: pages/hours.html -->
+    <!-- include: pages/delivery.html -->
+    <!-- include: pages/payment.html -->
+    <!-- include: pages/account.html -->
+  </main>
+</div>
+<script><!-- include: viewer.js --></script>
+<script>
+(() => {
+  const place = () => document.querySelectorAll(".v-page:not([hidden]) [data-look]").forEach((state) => {
+    const target = state.querySelector(state.dataset.look), frame = state.closest(".v-frame"), zoom = parseFloat(frame?.style.zoom) || 1;
+    if (target && frame) frame.scrollTop += (target.getBoundingClientRect().top - frame.getBoundingClientRect().top - 80 * zoom) / zoom;
+  });
+  const start = () => { document.querySelectorAll(".v-cell figcaption em").forEach((e) => { e.textContent = "Quando:"; }); setTimeout(place, 150); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  addEventListener("hashchange", () => setTimeout(place, 150));
+  document.addEventListener("click", (e) => { if (e.target.closest(".v-viewport button, [data-goto]")) setTimeout(place, 150); });
+})();
+</script>

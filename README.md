@@ -97,7 +97,7 @@ The build runs the tests and checks that each area of the repository only depend
 - [Architecture decisions](docs/decisions/index.md)
 - [Product requirements](PRD.md) (in Portuguese)
 - [Project breakdown](docs/breakdown/OVERVIEW.md) (in Portuguese)
-- [Visual direction](docs/design/index.html) (in Portuguese, open it in a browser after cloning)
+- [Design](docs/design/README.md) (in Portuguese)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 

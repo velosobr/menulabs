@@ -3,7 +3,7 @@
 - [x] 1.1 Acrescentar destaque, foto de capa e endereço de retirada
 - [x] 1.2 Atualizar os exemplos e criar o de retirada
 - [x] 1.3 Testar que cada categoria tem no máximo um destaque
-- [ ] 1.4 Confirmar que a mudança não quebra clientes
+- [x] 1.4 Confirmar que a mudança não quebra clientes
 
 ## 2. Clientes
 

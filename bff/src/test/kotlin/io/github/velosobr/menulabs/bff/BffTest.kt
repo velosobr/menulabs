@@ -1,5 +1,9 @@
 package io.github.velosobr.menulabs.bff
 
+import io.github.velosobr.menulabs.bff.store.PublicStore
+import io.github.velosobr.menulabs.bff.store.Store
+import io.github.velosobr.menulabs.bff.store.StoreAddress
+import io.github.velosobr.menulabs.bff.store.Stores
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -7,11 +11,12 @@ import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
+import org.springframework.context.annotation.Primary
 import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.test.web.servlet.client.RestTestClient
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(StubBackendConfiguration::class)
+@Import(StubBackendConfiguration::class, SampleStoresConfiguration::class)
 abstract class BffTest {
 
     @LocalServerPort
@@ -37,4 +42,21 @@ class StubBackendConfiguration {
 
     @Bean
     fun backendUrl(backend: StubBackend) = DynamicPropertyRegistrar { it.add("menulabs.backend.url", backend::url) }
+}
+
+val sampleStore = sampleStore("b0a5a270-0000-4000-8000-000000000001", "Forno da Vila", "forno-da-vila")
+val otherSampleStore = sampleStore("b0a5a270-0000-4000-8000-000000000002", "Sushi do Porto", "sushi-do-porto")
+
+private fun sampleStore(id: String, name: String, slug: String) = Store(
+    id = id,
+    profile = PublicStore(name, slug, "https://menulabs.example/$slug", currency = "BRL", timeZone = "America/Sao_Paulo"),
+    address = StoreAddress("Rua das Palmeiras", "100", "Centro", "Cidade Exemplo", "SP"),
+)
+
+@TestConfiguration(proxyBeanMethods = false)
+class SampleStoresConfiguration {
+
+    @Bean
+    @Primary
+    fun sampleStores() = Stores(listOf(sampleStore, otherSampleStore))
 }

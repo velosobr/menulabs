@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
 
     testImplementation(libs.archunit)
+    testImplementation(libs.json.schema.validator)
     testImplementation(libs.opentelemetry.sdk.testing)
     testImplementation(libs.spring.boot.starter.opentelemetry.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)

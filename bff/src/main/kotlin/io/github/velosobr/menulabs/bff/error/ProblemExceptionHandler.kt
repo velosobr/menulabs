@@ -19,6 +19,9 @@ class ProblemExceptionHandler : ResponseEntityExceptionHandler() {
         request: WebRequest,
     ): ResponseEntity<Any> = problemOf(statusCode).toResponse(headers)
 
+    @ExceptionHandler(ProblemException::class)
+    fun handleProblem(ex: ProblemException): ResponseEntity<Any> = ex.problem.toResponse()
+
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(ex: Exception): ResponseEntity<Any> {
         logger.error("Unexpected failure", ex)

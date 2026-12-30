@@ -14,9 +14,9 @@
 - [x] 2.2 Criar as regras das tabelas; verificar que cada migração errada é acusada pela regra certa
 - [x] 2.3 Criar os ataques sobre todas as tabelas; verificar os cenários de `store-isolation`
 - [x] 2.4 Acrescentar a gravação recusada pelo isolamento ao teste de vazamento; verificar que ligar o detalhe dos erros o faz falhar
-- [ ] 2.5 Provar os testes com erros propositais: RLS desligada, política aberta, sem `FORCE` e loja trocada; verificar que cada um faz o build falhar
+- [x] 2.5 Provar os testes com erros propositais: RLS desligada, política aberta, sem `FORCE` e loja trocada; verificar que cada um faz o build falhar
 - [x] 2.6 Escrever o ADR 0008 e as regras no `CONTRIBUTING.md`, e atualizar o arquivo do chunk; verificar que o SQL documentado passa nas regras
-- [ ] 2.7 Produzir o entregável: log da loja A barrada ao ler e gravar dados da loja B; verificar que o CI passou
+- [x] 2.7 Produzir o entregável: log da loja A barrada ao ler e gravar dados da loja B; verificar que o CI passou
 
 ## Workflow follow-up
 

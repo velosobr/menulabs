@@ -191,7 +191,7 @@
       "dependsOn": [
         "be-scaffolding"
       ],
-      "status": "next"
+      "status": "done"
     },
     {
       "id": "be-auth",
@@ -250,7 +250,8 @@
         "be-tenant-isolation",
         "shared-kernel",
         "api-contract"
-      ]
+      ],
+      "status": "next"
     },
     {
       "id": "bff-order-slice",

@@ -13,11 +13,18 @@ interface StorefrontTexts {
     val pageFailed: ErrorTexts
     val tryAgain: String
     val checkout: CheckoutTexts
+    val product: ProductTexts
 
     fun choose(product: String): String
+
+    fun ruleOf(maximum: Int, included: Int): String
+
+    fun ofMaximum(maximum: Int): String
 }
 
 data class ErrorTexts(val title: String, val explanation: String)
+
+data class ProductTexts(val size: String, val chooseOne: String, val scriptsNeeded: ErrorTexts)
 
 data class CheckoutTexts(
     val title: String,
@@ -87,5 +94,19 @@ class PortugueseTexts : StorefrontTexts {
         order = "Pedido",
     )
 
+    override val product = ProductTexts(
+        size = "Tamanho",
+        chooseOne = "Escolha 1",
+        scriptsNeeded = ErrorTexts("Ative o JavaScript para montar", "Sem ele, esta página só mostra as opções."),
+    )
+
     override fun choose(product: String) = "Escolher $product"
+
+    override fun ruleOf(maximum: Int, included: Int) = when (included) {
+        0 -> "Até $maximum"
+        1 -> "Até $maximum. O mais caro é por nossa conta."
+        else -> "Até $maximum. Os $included mais caros são por nossa conta."
+    }
+
+    override fun ofMaximum(maximum: Int) = "de $maximum"
 }

@@ -29,16 +29,17 @@ class StorefrontTextsTest {
         val store = storeWithPhotos.store.profile
         val storePage = render { storePage(store, storeWithPhotos.menu, it) }
         val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.first().products.first(), it) }
+        val productPage = render { productPage(storeWithAnimation.store, sampleProduct, "{}", it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.flatMap { it.products }
         val storeTexts = storeWithPhotos.menu.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) } +
-            listOf("1 Marguerita", ADDRESS)
-        val texts = textsOf(storePage) + textsOf(checkoutPage) + textsOf(errorPage)
+            listOf("1 Marguerita", ADDRESS) + storeWithAnimation.store.profile.name + textsOf(sampleProduct)
+        val texts = textsOf(storePage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
-        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") })
+        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it == "0" })
     }
 
     @ParameterizedTest
@@ -63,11 +64,15 @@ class StorefrontTextsTest {
     private fun render(content: BODY.(PageContext) -> Unit): Document =
         Jsoup.parse(checkNotNull(renderer.render(HttpStatus.OK, "~title", content = content).body))
 
+    private fun textsOf(details: ProductDetails): List<String> = with(details.product) {
+        listOfNotNull(name, details.description) + variants.map { it.name } + groups.flatMap { group -> group.options.map { it.name } + group.name }
+    }
+
     private fun textsOf(page: Document): List<String> {
         val texts = page.select("[aria-label]").eachAttr("aria-label") + page.select("[title]").eachAttr("title") +
             page.select("[alt]").eachAttr("alt")
         val visible = buildList {
-            page.traverse(NodeVisitor { node, _ -> if (node is TextNode) add(node.wholeText) })
+            page.traverse(NodeVisitor { node, _ -> if (node is TextNode) add(node.wholeText.trim()) })
         }
         return (texts + visible).filter { it.isNotBlank() }
     }
@@ -88,5 +93,11 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
+    override val product = ProductTexts("~size", "~choose one", ErrorTexts("~scripts", "~needed"))
+
     override fun choose(product: String) = "~choose $product"
+
+    override fun ruleOf(maximum: Int, included: Int) = "~up to $maximum, $included free"
+
+    override fun ofMaximum(maximum: Int) = "~of $maximum"
 }

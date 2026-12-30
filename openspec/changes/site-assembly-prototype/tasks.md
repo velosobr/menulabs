@@ -9,11 +9,11 @@
 
 ## 2. Página do produto sem animação (PR 2)
 
-- [ ] 2.1 Criar a página com tamanho, acompanhamentos e preço inicial, com testes antes; verificar HTML malicioso, idioma falso, 404 e vazamento de dados
-- [ ] 2.2 Atualizar preço, contador e limite no navegador, com testes no Chrome antes; verificar que o texto do servidor não muda ao carregar o script
-- [ ] 2.3 Verificar no Chrome acessibilidade, política de segurança, fonte em 200%, teclado e página sem JavaScript
-- [ ] 2.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
-- [ ] 2.5 Produzir o entregável: prints comparados com o design; verificar que o CI passou
+- [x] 2.1 Criar a página com tamanho, acompanhamentos e preço inicial, com testes antes; verificar HTML malicioso, idioma falso, 404 e vazamento de dados
+- [x] 2.2 Atualizar preço, contador e limite no navegador, com testes no Chrome antes; verificar que o texto do servidor não muda ao carregar o script
+- [x] 2.3 Verificar no Chrome acessibilidade, política de segurança, fonte em 200%, teclado e página sem JavaScript
+- [x] 2.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
+- [x] 2.5 Produzir o entregável: prints comparados com o design; verificar que o CI passou
 
 ## 3. Copo animado (PR 3)
 

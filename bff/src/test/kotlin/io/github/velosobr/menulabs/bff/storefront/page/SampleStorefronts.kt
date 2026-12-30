@@ -6,6 +6,9 @@ import io.github.velosobr.menulabs.bff.store.PublicStore
 import io.github.velosobr.menulabs.bff.store.Store
 import io.github.velosobr.menulabs.bff.store.StoreAddress
 import io.github.velosobr.menulabs.shared.Money
+import io.github.velosobr.menulabs.shared.Option
+import io.github.velosobr.menulabs.shared.OptionGroup
+import io.github.velosobr.menulabs.shared.Product
 
 const val HOSTILE_TEXT = """<script>document.title='hacked'</script>"><img src=x onerror="document.title='hacked'">'&amp;"""
 const val HOSTILE_COLOR = "red}</style><script>document.title='hacked'</script>"
@@ -55,7 +58,47 @@ val hostileStore = storefront(
     MenuSection(HOSTILE_TEXT, HOSTILE_TEXT, listOf(MenuProduct(HOSTILE_TEXT, HOSTILE_TEXT, HOSTILE_TEXT, Money(100)))),
 )
 
-val sampleStorefronts = listOf(storeWithPhotos, storeWithoutPhotos, hostileStore)
+val storeWithAnimation = storefront(
+    PublicStore("Roxo Gelado", "roxo-gelado", "https://menulabs.example/roxo-gelado", "BRL", "America/Sao_Paulo", "#6B2C91"),
+    MenuSection("copos", "Copos", listOf(MenuProduct("acai-no-copo", "Açaí no copo", "Monte do seu jeito", Money(1600)))),
+)
+
+val storeWithoutAnimation = storefront(
+    PublicStore("Sabor da Serra", "sabor-da-serra", "https://menulabs.example/sabor-da-serra", "BRL", "America/Sao_Paulo", "#0B5C8A"),
+    MenuSection("copos", "Copos", listOf(MenuProduct("acai-no-copo", "Açaí no copo", "Monte do seu jeito", Money(1600)))),
+)
+
+val sampleStorefronts = listOf(storeWithPhotos, storeWithoutPhotos, hostileStore, storeWithAnimation, storeWithoutAnimation)
+
+private val productWithLowMaximum = sampleProduct.copy(
+    product = sampleProduct.product.copy(
+        id = "copinho",
+        variants = emptyList(),
+        price = Money(1000),
+        groups = sampleProduct.product.groups.map { it.copy(max = 2, includedQuantity = 1) },
+    ),
+)
+
+private val hostileProduct = ProductDetails(
+    Product(
+        id = "hostil",
+        name = HOSTILE_TEXT,
+        available = true,
+        price = Money(100),
+        groups = listOf(
+            OptionGroup(HOSTILE_TEXT, HOSTILE_TEXT, 0, 1, 0, false, listOf(Option(HOSTILE_TEXT, HOSTILE_TEXT, Money(100), available = true))),
+        ),
+    ),
+    description = HOSTILE_TEXT,
+)
+
+val sampleProducts = StoreProducts { store, productId ->
+    when (store) {
+        storeWithAnimation.store, storeWithoutAnimation.store -> listOf(sampleProduct, productWithLowMaximum)
+        hostileStore.store -> listOf(hostileProduct)
+        else -> emptyList()
+    }.find { it.product.id == productId }
+}
 
 private fun storefront(profile: PublicStore, vararg menu: MenuSection) = SampleStorefront(
     Store("b0a5a270-0000-4000-8000-${profile.slug.hashCode().toUInt().toString().padStart(12, '0')}", profile, address),

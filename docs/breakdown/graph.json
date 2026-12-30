@@ -156,7 +156,8 @@
       "dependsOn": [
         "app-scaffolding",
         "design-direction"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "web-scaffolding",

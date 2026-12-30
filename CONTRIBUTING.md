@@ -73,6 +73,8 @@ The last command creates `dist/index.html`, a Swagger page that opens without a 
 
 `npm run stub` answers at http://localhost:8081/api with the examples of the contract. `npm run stub APP_UPDATE_REQUIRED` answers every request with that error.
 
+The BFF tests check each answer with `ClientContract.assertFollows`. A field that is missing, unknown or of the wrong type fails the build.
+
 Only add to the contract. A change that breaks clients needs a new minor version while the contract is `0.x`. The rules are in [ADR 6](docs/decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md).
 
 ## Web dashboard

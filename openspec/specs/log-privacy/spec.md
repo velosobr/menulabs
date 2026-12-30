@@ -31,6 +31,14 @@ Um erro do banco SHALL ser registrado sem os valores gravados.
 - **WHEN** uma gravação viola uma regra de unicidade com um nome de pessoa
 - **THEN** o log mostra a regra violada e não mostra o nome
 
+#### Scenario: Migração que falha
+- **WHEN** uma migração falha por causa de uma linha com um nome de pessoa
+- **THEN** o erro não mostra o nome
+
+#### Scenario: Gravação recusada pelo isolamento
+- **WHEN** o banco recusa uma linha de outra loja com um nome de pessoa
+- **THEN** o log mostra a recusa e não mostra o nome
+
 ### Requirement: Verificação automática de vazamento
 Um teste SHALL enviar valores pessoais falsos por todas as entradas de uma requisição e falhar se algum aparecer em logs, métricas ou rastreamento.
 

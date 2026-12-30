@@ -43,7 +43,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `api-contract` | `api-contract/` or `domain-examples/` changes | The contract or an example is invalid, or a change breaks the clients |
 | `app` | `app/`, `shared/`, `design/`, `api-contract/` or `domain-examples/` changes | The app does not build for Android, desktop or iOS, or a test or the Android lint fails |
 | `web` | `web/`, `design/`, `api-contract/` or `domain-examples/` changes | The dashboard does not build, a test fails, a folder crosses a boundary, or the published page breaks the security policy or the accessibility rules |
-| `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, or a service does not become healthy |
+| `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, or an order takes more than 5 seconds to arrive |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
 
@@ -73,7 +73,7 @@ The last command creates `dist/index.html`, a Swagger page that opens without a 
 
 `npm run stub` answers at http://localhost:8081/api with the examples of the contract. `npm run stub APP_UPDATE_REQUIRED` answers every request with that error.
 
-The BFF tests check each answer with `ClientContract.assertFollows`. A field that is missing, unknown or of the wrong type fails the build.
+The BFF tests check each answer with `ClientContract.assertFollows`. A field that is missing, unknown or of the wrong type fails the build. `:bff:localEnvironmentTest` does the same with the real backend, and needs the local environment running.
 
 Only add to the contract. A change that breaks clients needs a new minor version while the contract is `0.x`. The rules are in [ADR 6](docs/decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md).
 

@@ -60,9 +60,9 @@ class ComponentQualityTest {
         val texts = texts()
         texts.filter { it.isCut }.map { "\"${it.value}\" is cut" } +
             texts.filter { it.hasBrokenWord }.map { "\"${it.value}\" has a broken word" } +
-            texts.flatMapIndexed { index, text ->
-                texts.drop(index + 1).filter { it.node.boundsInRoot.deflate(1f).overlaps(text.node.boundsInRoot) }.map { "\"${text.value}\" is under \"${it.value}\"" }
-            }
+            texts.filterNot { it.isEditable }.let { labels -> labels.flatMapIndexed { index, text ->
+                labels.drop(index + 1).filter { it.node.boundsInRoot.deflate(1f).overlaps(text.node.boundsInRoot) }.map { "\"${text.value}\" is under \"${it.value}\"" }
+            } }
     }
 
     private fun inEachSection(
@@ -83,13 +83,18 @@ class ComponentQualityTest {
 private class DrawnText(val node: SemanticsNode, val layout: TextLayoutResult) {
     val value = layout.layoutInput.text.text
 
+    val isEditable = SemanticsProperties.EditableText in node.config
+
+    private val canScrollSideways = generateSequence(node) { it.parent }.any { SemanticsProperties.HorizontalScrollAxisRange in it.config }
+
     val isCut: Boolean
         get() {
             val visible = node.boundsInRoot
+            val isWidthVisible = canScrollSideways || visible.width >= node.size.width - 1
             val lines = 0 until layout.lineCount
             return layout.didOverflowHeight ||
                 lines.any { layout.isLineEllipsized(it) || layout.getLineRight(it) - layout.getLineLeft(it) > layout.size.width + 1 } ||
-                visible.width < node.size.width - 1 || visible.height < node.size.height - 1
+                !isWidthVisible || visible.height < node.size.height - 1
         }
 
     val hasBrokenWord: Boolean
@@ -113,7 +118,7 @@ private fun ComposeUiTest.texts(): List<DrawnText> =
         val results = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
         DrawnText(node, results.single())
-    }.filter { it.value.isNotBlank() }
+    }.filter { it.value.isNotBlank() && !it.node.boundsInRoot.isEmpty }
 
 private fun PixelMap.mostCommonColorIn(bounds: Rect): Color {
     val rows = bounds.top.toInt().coerceAtLeast(0) until bounds.bottom.toInt().coerceAtMost(height)

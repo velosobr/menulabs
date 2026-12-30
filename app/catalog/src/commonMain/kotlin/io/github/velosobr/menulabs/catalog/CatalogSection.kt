@@ -19,6 +19,10 @@ val catalogSections = listOf(
     CatalogSection("Botões") { ButtonExamples() },
     CatalogSection("Botões de ícone") { IconButtonExamples() },
     CatalogSection("Etiquetas") { TagExamples() },
+    CatalogSection("Campos") { FieldExamples() },
+    CatalogSection("Filtros e alternador") { FilterExamples() },
+    CatalogSection("Opções") { OptionExamples() },
+    CatalogSection("Chaves e quantidade") { SwitchExamples() },
 )
 
 @Composable

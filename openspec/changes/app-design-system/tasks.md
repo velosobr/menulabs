@@ -17,9 +17,9 @@
 
 ## 3. Campos e escolhas (PR 3)
 
-- [ ] 3.1 Criar campo, senha e busca, com testes; verificar o erro lido junto com o campo
-- [ ] 3.2 Criar filtro, alternador, opção, chave e quantidade, com testes; verificar papel, nome e estado de cada um
-- [ ] 3.3 Produzir o entregável: prints comparados com o design; verificar que o CI passou
+- [x] 3.1 Criar campo, senha e busca, com testes; verificar o erro lido junto com o campo
+- [x] 3.2 Criar filtro, alternador, opção, chave e quantidade, com testes; verificar papel, nome e estado de cada um
+- [x] 3.3 Produzir o entregável: prints comparados com o design; verificar que o CI passou
 
 ## 4. Avisos, diálogos e conteúdo (PR 4)
 

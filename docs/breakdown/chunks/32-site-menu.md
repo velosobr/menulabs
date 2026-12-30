@@ -8,7 +8,7 @@
 | Onda | 8 |
 | Depende de | `m0-gate` (arquitetura provada e teste da fatia) |
 | Libera | `site-integration` |
-| Requisitos do PRD | WPP-04, CAR-01, CAR-06 |
+| Requisitos do PRD | WPP-04, CAR-01, CAR-06, CAR-09 |
 
 ## Unidades do inventário
 - Página da loja
@@ -17,7 +17,8 @@
 Cardápio, loja aberta ou fechada, esgotados e prévia do link no WhatsApp.
 
 ## Dentro do escopo
-- Cardápio por categoria
+- Cardápio por categoria, com o produto em destaque
+- Foto de capa, ou a cor da loja quando não houver
 - Loja aberta, fechada e pausada
 - Esgotados e alergênicos
 - Metadados da prévia do link

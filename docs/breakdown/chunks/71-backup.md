@@ -5,7 +5,7 @@
 | ID | `backup` |
 | Área | Infraestrutura e qualidade |
 | Tamanho | S |
-| Onda | 17 |
+| Onda | 18 |
 | Depende de | `deploy` (ambiente publicado e entrega contínua) |
 | Libera | `pilot-readiness` |
 | Requisitos do PRD | NF-07 |

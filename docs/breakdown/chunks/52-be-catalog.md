@@ -8,7 +8,7 @@
 | Onda | 9 |
 | Depende de | `be-store-profile` (loja, marca, link e opção de montagem animada) |
 | Libera | `be-orders` |
-| Requisitos do PRD | CAR-01, CAR-02, CAR-03, CAR-04, CAR-05, CAR-06 |
+| Requisitos do PRD | CAR-01, CAR-02, CAR-03, CAR-04, CAR-05, CAR-06, CAR-09 |
 
 ## Unidades do inventário
 - Nenhuma.
@@ -20,6 +20,7 @@ Categorias, produtos, grupos de opções, esgotado, alergênicos, modelo visual 
 - Categorias, produtos e grupos de opções
 - Esgotado para produto e opção
 - Alergênicos e modelo visual
+- Produto em destaque, no máximo um por categoria
 - Interface de consulta em `:common`
 
 ## Fora do escopo

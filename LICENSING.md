@@ -24,7 +24,7 @@ Files outside these areas are licensed under [AGPL-3.0-only](LICENSE), unless th
 
 The OpenSpec skills in `.agents/skills/` come from [OpenSpec](https://github.com/Fission-AI/OpenSpec) and keep their MIT license.
 
-The fonts in `docs/design/fonts/` are used only by the comparison page and keep their SIL Open Font License 1.1.
+The photos embedded in `docs/design/` come from Unsplash and keep the [Unsplash License](https://unsplash.com/license). They illustrate the design and are not part of the product.
 
 The Apache-2.0 license of `design/` does not grant permission to use the MenuLabs name or symbol as a trademark.
 

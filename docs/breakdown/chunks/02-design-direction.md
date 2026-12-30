@@ -39,7 +39,7 @@ Direção visual da plataforma, tokens para os três códigos de interface e reg
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR
-- Página com três direções visuais comparadas e a escolhida aplicada ao site do Açaí do Brunão e ao painel.
+- Três direções visuais comparadas e o design completo da escolhida, com todas as telas do site, do painel e do app, em lojas fictícias de ramos diferentes.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown

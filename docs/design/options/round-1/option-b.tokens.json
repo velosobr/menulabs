@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "name": "Letreiro",
+    "rationale": "Colorida e confiante: blocos de cor e letra gorda, como a fachada pintada de uma loja de bairro.",
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "primitives": {
+    "color": {
+      "neutral": {
+        "0": "#ffffff",
+        "50": "#fbf5f8",
+        "100": "#f5eaf0",
+        "200": "#e9d8e1",
+        "300": "#d0b8c5",
+        "400": "#a68b99",
+        "500": "#7d6373",
+        "600": "#614a58",
+        "700": "#4a3643",
+        "800": "#35242f",
+        "850": "#2b1c26",
+        "900": "#22151e",
+        "950": "#180d15"
+      },
+      "beterraba": {
+        "100": "#ffdce8",
+        "300": "#ff9cbd",
+        "600": "#a3154f",
+        "700": "#850d3e",
+        "800": "#6e0b36",
+        "900": "#3f0420"
+      },
+      "red": {
+        "100": "#fde3e1",
+        "300": "#f4a29b",
+        "600": "#b42318",
+        "800": "#7a1810",
+        "900": "#4d0f0a"
+      },
+      "amber": {
+        "100": "#fdf0d0",
+        "300": "#f2c46b",
+        "800": "#6b4a07",
+        "900": "#3d2a04"
+      },
+      "green": {
+        "100": "#dcf3e2",
+        "300": "#86d19c",
+        "800": "#1d5631",
+        "900": "#10331c"
+      },
+      "blue": {
+        "100": "#dde9fb",
+        "300": "#93b8ef",
+        "800": "#1b3f73",
+        "900": "#0f2645"
+      }
+    }
+  },
+  "color": {
+    "light": {
+      "background": "{neutral.50}",
+      "on-background": "{neutral.900}",
+      "surface": "{neutral.0}",
+      "on-surface": "{neutral.900}",
+      "on-surface-variant": "{neutral.600}",
+      "surface-container": "{neutral.100}",
+      "surface-container-high": "{neutral.0}",
+      "outline": "{neutral.500}",
+      "outline-variant": "{neutral.200}",
+      "primary": "{beterraba.600}",
+      "on-primary": "{neutral.0}",
+      "primary-container": "{beterraba.100}",
+      "on-primary-container": "{beterraba.900}",
+      "inverse-surface": "{neutral.800}",
+      "on-inverse-surface": "{neutral.50}",
+      "inverse-primary": "{beterraba.300}",
+      "focus-ring": "{beterraba.700}",
+      "scrim": "{neutral.950}",
+      "error": "{red.600}",
+      "on-error": "{neutral.0}",
+      "error-container": "{red.100}",
+      "on-error-container": "{red.900}",
+      "warning-container": "{amber.100}",
+      "on-warning-container": "{amber.900}",
+      "success-container": "{green.100}",
+      "on-success-container": "{green.900}",
+      "info-container": "{blue.100}",
+      "on-info-container": "{blue.900}",
+      "accent": "#ffb81c",
+      "on-accent": "#3f0420",
+      "tomato": "#ff5a36",
+      "on-tomato": "#3f0420",
+      "store-burger": "#c62e1f",
+      "on-store-burger": "#ffffff",
+      "store-burger-soft": "#faeeed",
+      "store-burger-text": "#c62e1f",
+      "store-burger-line": "#c62e1f",
+      "store-marmita": "#1f7a3d",
+      "on-store-marmita": "#ffffff",
+      "store-marmita-soft": "#edf4ef",
+      "store-marmita-text": "#1f7a3d",
+      "store-marmita-line": "#1f7a3d",
+      "store-acai": "#6b2c91",
+      "on-store-acai": "#ffffff",
+      "store-acai-soft": "#f3eef6",
+      "store-acai-text": "#6b2c91",
+      "store-acai-line": "#6b2c91",
+      "store-pizza": "#f2b01e",
+      "on-store-pizza": "#000000",
+      "store-pizza-soft": "#fef9ed",
+      "store-pizza-text": "#8a6411",
+      "store-pizza-line": "#b18016"
+    },
+    "dark": {
+      "background": "{neutral.950}",
+      "on-background": "{neutral.100}",
+      "surface": "{neutral.900}",
+      "on-surface": "{neutral.100}",
+      "on-surface-variant": "{neutral.300}",
+      "surface-container": "{neutral.850}",
+      "surface-container-high": "{neutral.800}",
+      "outline": "{neutral.400}",
+      "outline-variant": "{neutral.700}",
+      "primary": "{beterraba.300}",
+      "on-primary": "{beterraba.900}",
+      "primary-container": "{beterraba.800}",
+      "on-primary-container": "{beterraba.100}",
+      "inverse-surface": "{neutral.100}",
+      "on-inverse-surface": "{neutral.900}",
+      "inverse-primary": "{beterraba.600}",
+      "focus-ring": "{beterraba.100}",
+      "scrim": "{neutral.950}",
+      "error": "{red.300}",
+      "on-error": "{red.900}",
+      "error-container": "{red.800}",
+      "on-error-container": "{red.100}",
+      "warning-container": "{amber.800}",
+      "on-warning-container": "{amber.100}",
+      "success-container": "{green.800}",
+      "on-success-container": "{green.100}",
+      "info-container": "{blue.800}",
+      "on-info-container": "{blue.100}",
+      "accent": "#ffb81c",
+      "on-accent": "#3f0420",
+      "tomato": "#ff5a36",
+      "on-tomato": "#3f0420",
+      "store-burger": "#c62e1f",
+      "on-store-burger": "#ffffff",
+      "store-burger-soft": "#faeeed",
+      "store-burger-text": "#c62e1f",
+      "store-burger-line": "#c62e1f",
+      "store-marmita": "#1f7a3d",
+      "on-store-marmita": "#ffffff",
+      "store-marmita-soft": "#edf4ef",
+      "store-marmita-text": "#1f7a3d",
+      "store-marmita-line": "#1f7a3d",
+      "store-acai": "#6b2c91",
+      "on-store-acai": "#ffffff",
+      "store-acai-soft": "#f3eef6",
+      "store-acai-text": "#6b2c91",
+      "store-acai-line": "#6b2c91",
+      "store-pizza": "#f2b01e",
+      "on-store-pizza": "#000000",
+      "store-pizza-soft": "#fef9ed",
+      "store-pizza-text": "#8a6411",
+      "store-pizza-line": "#b18016"
+    }
+  },
+  "contrast": [
+    {
+      "fg": "on-surface",
+      "bg": "accent",
+      "use": "decorative"
+    },
+    {
+      "fg": "store-burger-text",
+      "bg": [
+        "store-burger-soft"
+      ],
+      "use": "text"
+    },
+    {
+      "fg": "store-marmita-text",
+      "bg": [
+        "store-marmita-soft"
+      ],
+      "use": "text"
+    },
+    {
+      "fg": "store-acai-text",
+      "bg": [
+        "store-acai-soft"
+      ],
+      "use": "text"
+    },
+    {
+      "fg": "store-pizza-text",
+      "bg": [
+        "store-pizza-soft"
+      ],
+      "use": "text"
+    }
+  ],
+  "font": {
+    "display": {
+      "family": "Lilita One",
+      "fallback": "system-ui, sans-serif",
+      "google": "Lilita One"
+    },
+    "body": {
+      "family": "Nunito Sans",
+      "fallback": "system-ui, sans-serif",
+      "google": "Nunito Sans:wght@400;600;700;800"
+    }
+  },
+  "type": {
+    "display": {
+      "font": "display",
+      "size": 44,
+      "line": 44,
+      "weight": 400,
+      "tracking": 0
+    },
+    "headline": {
+      "font": "display",
+      "size": 28,
+      "line": 32,
+      "weight": 400,
+      "tracking": 0
+    },
+    "title": {
+      "font": "display",
+      "size": 21,
+      "line": 26,
+      "weight": 400,
+      "tracking": 0.1
+    },
+    "title-sm": {
+      "font": "body",
+      "size": 16,
+      "line": 22,
+      "weight": 800,
+      "tracking": 0
+    },
+    "body": {
+      "font": "body",
+      "size": 16,
+      "line": 24,
+      "weight": 400,
+      "tracking": 0
+    },
+    "body-sm": {
+      "font": "body",
+      "size": 14,
+      "line": 20,
+      "weight": 400,
+      "tracking": 0
+    },
+    "label": {
+      "font": "body",
+      "size": 15,
+      "line": 20,
+      "weight": 800,
+      "tracking": 0
+    },
+    "caption": {
+      "font": "body",
+      "size": 13,
+      "line": 18,
+      "weight": 700,
+      "tracking": 0
+    }
+  },
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48
+  },
+  "radius": {
+    "sm": 8,
+    "md": 14,
+    "lg": 20,
+    "xl": 28,
+    "full": 9999
+  },
+  "size": {
+    "control": 56,
+    "touch": 48
+  },
+  "elevation": {
+    "light": {
+      "1": "0 1px 3px rgba(63,4,32,0.08)",
+      "2": "0 6px 18px rgba(63,4,32,0.10)",
+      "3": "0 14px 36px rgba(63,4,32,0.16)"
+    },
+    "dark": {
+      "1": "0 1px 2px rgba(0,0,0,.5)",
+      "2": "0 4px 12px rgba(0,0,0,.55)",
+      "3": "0 10px 30px rgba(0,0,0,.6)"
+    }
+  },
+  "icons": {
+    "set": "material-symbols-rounded",
+    "version": ""
+  }
+}

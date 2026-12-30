@@ -18,7 +18,7 @@
 Nome, logo, cor e link da loja, opção de ligar ou desligar a montagem animada e QR code para compartilhar.
 
 ## Dentro do escopo
-- Nome, logo, cor e link
+- Nome, logo, cor, foto de capa e link
 - Ligar e desligar a montagem animada, com exemplo de cada modo
 - QR code e compartilhamento do link
 

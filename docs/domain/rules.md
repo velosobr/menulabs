@@ -53,6 +53,15 @@ Situação: decididas por delegação em 26/12/2026. As hipóteses a confirmar c
 
 **Por que as mais caras:** acrescentar uma opção nunca aumenta o total além do preço dela. Quem não quer dar um item caro o coloca em outro grupo.
 
+## Produto em destaque
+
+- A loja pode destacar um produto por categoria. Destacar outro substitui o anterior.
+- O destaque aparece primeiro na categoria, com a foto grande. Sem foto, aparece primeiro, no tamanho comum.
+- Esgotado, aparece como os outros e volta ao destaque quando ficar disponível.
+- Sem destaque escolhido, todos os produtos têm o mesmo tamanho. O sistema nunca escolhe pela loja.
+- Mudar o produto de categoria ou excluí-lo remove o destaque.
+- O destaque não muda preço nem regra do pedido.
+
 ## Total do pedido
 
 `total = soma dos itens + taxa de entrega`
@@ -160,7 +169,7 @@ Cancelar não muda o pagamento. Um pedido recusado ou cancelado com pagamento `C
 
 ## Marca da loja
 
-A loja informa um nome, uma cor em `#RRGGBB` e, se tiver, um logo. Sem cor, vale `#17202A`.
+A loja informa um nome, uma cor em `#RRGGBB` e, se tiver, um logo e uma foto de capa. Sem capa, o topo da página usa a cor da loja. Sem cor, vale `#17202A`.
 
 O fundo do botão principal é sempre a cor da loja. O resto se adapta a ela, com o contraste do WCAG 2.2:
 

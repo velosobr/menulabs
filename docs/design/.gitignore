@@ -1,0 +1,4 @@
+.artifact/
+options/*/.artifact/
+options/*/src/
+options/*/options.html

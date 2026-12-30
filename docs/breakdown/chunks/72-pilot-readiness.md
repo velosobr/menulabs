@@ -5,9 +5,9 @@
 | ID | `pilot-readiness` |
 | Área | Infraestrutura e qualidade |
 | Tamanho | S |
-| Onda | 18 |
+| Onda | 19 |
 | Depende de | `backup` (backup com restauração testada) |
-| Libera | nenhum |
+| Libera | `app-order-printing` |
 | Requisitos do PRD | NF-01, NF-02 |
 
 ## Unidades do inventário

@@ -18,7 +18,7 @@ Criação da loja, nome, logo, cor, link próprio e opção de ligar ou desligar
 
 ## Dentro do escopo
 - Criação da loja
-- Nome, logo, cor e link único
+- Nome, logo, cor, foto de capa e link único
 - Opção de montagem animada para a loja inteira, ligada por padrão
 
 ## Fora do escopo

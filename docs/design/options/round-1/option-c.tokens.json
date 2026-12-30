@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "name": "Comanda",
+    "rationale": "Direta e organizada: a versão revista da Comanda, com picote de pedido, cantos firmes e mais itens por tela.",
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "primitives": {
+    "color": {
+      "neutral": {
+        "0": "#ffffff",
+        "50": "#f5f5f3",
+        "100": "#ebebe8",
+        "200": "#d9d9d5",
+        "300": "#bebeb8",
+        "400": "#93938d",
+        "500": "#6c6c67",
+        "600": "#51514d",
+        "700": "#3b3b38",
+        "800": "#282826",
+        "850": "#20201f",
+        "900": "#191918",
+        "950": "#111110"
+      },
+      "caneta": {
+        "100": "#dce6ff",
+        "300": "#9db9ff",
+        "600": "#1d4ed8",
+        "700": "#173fb0",
+        "800": "#17338f",
+        "900": "#0c1d57"
+      },
+      "red": {
+        "100": "#fde3e1",
+        "300": "#f4a29b",
+        "600": "#b42318",
+        "800": "#7a1810",
+        "900": "#4d0f0a"
+      },
+      "amber": {
+        "100": "#fdf0d0",
+        "300": "#f2c46b",
+        "800": "#6b4a07",
+        "900": "#3d2a04"
+      },
+      "green": {
+        "100": "#dcf3e2",
+        "300": "#86d19c",
+        "800": "#1d5631",
+        "900": "#10331c"
+      },
+      "blue": {
+        "100": "#dde9fb",
+        "300": "#93b8ef",
+        "800": "#1b3f73",
+        "900": "#0f2645"
+      }
+    }
+  },
+  "color": {
+    "light": {
+      "background": "{neutral.50}",
+      "on-background": "{neutral.900}",
+      "surface": "{neutral.0}",
+      "on-surface": "{neutral.900}",
+      "on-surface-variant": "{neutral.600}",
+      "surface-container": "{neutral.100}",
+      "surface-container-high": "{neutral.0}",
+      "outline": "{neutral.500}",
+      "outline-variant": "{neutral.200}",
+      "primary": "{caneta.600}",
+      "on-primary": "{neutral.0}",
+      "primary-container": "{caneta.100}",
+      "on-primary-container": "{caneta.900}",
+      "inverse-surface": "{neutral.800}",
+      "on-inverse-surface": "{neutral.50}",
+      "inverse-primary": "{caneta.300}",
+      "focus-ring": "{caneta.700}",
+      "scrim": "{neutral.950}",
+      "error": "{red.600}",
+      "on-error": "{neutral.0}",
+      "error-container": "{red.100}",
+      "on-error-container": "{red.900}",
+      "warning-container": "{amber.100}",
+      "on-warning-container": "{amber.900}",
+      "success-container": "{green.100}",
+      "on-success-container": "{green.900}",
+      "info-container": "{blue.100}",
+      "on-info-container": "{blue.900}",
+      "accent": "#ffe14d",
+      "on-accent": "#191918",
+      "store-burger": "#c62e1f",
+      "on-store-burger": "#ffffff",
+      "store-burger-soft": "#faeeed",
+      "store-burger-text": "#c62e1f",
+      "store-burger-line": "#c62e1f",
+      "store-marmita": "#1f7a3d",
+      "on-store-marmita": "#ffffff",
+      "store-marmita-soft": "#edf4ef",
+      "store-marmita-text": "#1f793c",
+      "store-marmita-line": "#1f7a3d",
+      "store-acai": "#6b2c91",
+      "on-store-acai": "#ffffff",
+      "store-acai-soft": "#f3eef6",
+      "store-acai-text": "#6b2c91",
+      "store-acai-line": "#6b2c91",
+      "store-pizza": "#f2b01e",
+      "on-store-pizza": "#000000",
+      "store-pizza-soft": "#fef9ed",
+      "store-pizza-text": "#886311",
+      "store-pizza-line": "#ae7f16"
+    },
+    "dark": {
+      "background": "{neutral.950}",
+      "on-background": "{neutral.100}",
+      "surface": "{neutral.900}",
+      "on-surface": "{neutral.100}",
+      "on-surface-variant": "{neutral.300}",
+      "surface-container": "{neutral.850}",
+      "surface-container-high": "{neutral.800}",
+      "outline": "{neutral.400}",
+      "outline-variant": "{neutral.700}",
+      "primary": "{caneta.300}",
+      "on-primary": "{caneta.900}",
+      "primary-container": "{caneta.800}",
+      "on-primary-container": "{caneta.100}",
+      "inverse-surface": "{neutral.100}",
+      "on-inverse-surface": "{neutral.900}",
+      "inverse-primary": "{caneta.600}",
+      "focus-ring": "{caneta.100}",
+      "scrim": "{neutral.950}",
+      "error": "{red.300}",
+      "on-error": "{red.900}",
+      "error-container": "{red.800}",
+      "on-error-container": "{red.100}",
+      "warning-container": "{amber.800}",
+      "on-warning-container": "{amber.100}",
+      "success-container": "{green.800}",
+      "on-success-container": "{green.100}",
+      "info-container": "{blue.800}",
+      "on-info-container": "{blue.100}",
+      "accent": "#ffe14d",
+      "on-accent": "#191918",
+      "store-burger": "#c62e1f",
+      "on-store-burger": "#ffffff",
+      "store-burger-soft": "#faeeed",
+      "store-burger-text": "#c62e1f",
+      "store-burger-line": "#c62e1f",
+      "store-marmita": "#1f7a3d",
+      "on-store-marmita": "#ffffff",
+      "store-marmita-soft": "#edf4ef",
+      "store-marmita-text": "#1f793c",
+      "store-marmita-line": "#1f7a3d",
+      "store-acai": "#6b2c91",
+      "on-store-acai": "#ffffff",
+      "store-acai-soft": "#f3eef6",
+      "store-acai-text": "#6b2c91",
+      "store-acai-line": "#6b2c91",
+      "store-pizza": "#f2b01e",
+      "on-store-pizza": "#000000",
+      "store-pizza-soft": "#fef9ed",
+      "store-pizza-text": "#886311",
+      "store-pizza-line": "#ae7f16"
+    }
+  },
+  "contrast": [
+    {
+      "fg": "on-surface",
+      "bg": "accent",
+      "use": "decorative"
+    },
+    {
+      "fg": "store-burger-text",
+      "bg": [
+        "store-burger-soft"
+      ],
+      "use": "text"
+    },
+    {
+      "fg": "store-marmita-text",
+      "bg": [
+        "store-marmita-soft"
+      ],
+      "use": "text"
+    },
+    {
+      "fg": "store-acai-text",
+      "bg": [
+        "store-acai-soft"
+      ],
+      "use": "text"
+    },
+    {
+      "fg": "store-pizza-text",
+      "bg": [
+        "store-pizza-soft"
+      ],
+      "use": "text"
+    }
+  ],
+  "font": {
+    "display": {
+      "family": "Archivo",
+      "fallback": "system-ui, sans-serif",
+      "google": "Archivo:wdth,wght@75..125,400..900"
+    },
+    "body": {
+      "family": "Archivo",
+      "fallback": "system-ui, sans-serif",
+      "google": "Archivo:wdth,wght@75..125,400..900"
+    }
+  },
+  "type": {
+    "display": {
+      "font": "display",
+      "size": 34,
+      "line": 36,
+      "weight": 800,
+      "tracking": -0.4
+    },
+    "headline": {
+      "font": "display",
+      "size": 22,
+      "line": 28,
+      "weight": 800,
+      "tracking": -0.2
+    },
+    "title": {
+      "font": "display",
+      "size": 17,
+      "line": 22,
+      "weight": 700,
+      "tracking": 0
+    },
+    "title-sm": {
+      "font": "display",
+      "size": 15,
+      "line": 20,
+      "weight": 700,
+      "tracking": 0
+    },
+    "body": {
+      "font": "body",
+      "size": 16,
+      "line": 24,
+      "weight": 400,
+      "tracking": 0
+    },
+    "body-sm": {
+      "font": "body",
+      "size": 14,
+      "line": 20,
+      "weight": 400,
+      "tracking": 0
+    },
+    "label": {
+      "font": "body",
+      "size": 14,
+      "line": 18,
+      "weight": 700,
+      "tracking": 0
+    },
+    "caption": {
+      "font": "body",
+      "size": 13,
+      "line": 16,
+      "weight": 500,
+      "tracking": 0
+    }
+  },
+  "space": {
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48
+  },
+  "radius": {
+    "sm": 3,
+    "md": 6,
+    "lg": 8,
+    "xl": 12,
+    "full": 9999
+  },
+  "size": {
+    "control": 46,
+    "touch": 48
+  },
+  "elevation": {
+    "light": {
+      "1": "0 1px 3px rgba(25,25,24,0.09)",
+      "2": "0 6px 18px rgba(25,25,24,0.11)",
+      "3": "0 14px 36px rgba(25,25,24,0.17)"
+    },
+    "dark": {
+      "1": "0 1px 2px rgba(0,0,0,.5)",
+      "2": "0 4px 12px rgba(0,0,0,.55)",
+      "3": "0 10px 30px rgba(0,0,0,.6)"
+    }
+  },
+  "icons": {
+    "set": "lucide",
+    "version": "0.460.0",
+    "stroke": 2.25
+  }
+}

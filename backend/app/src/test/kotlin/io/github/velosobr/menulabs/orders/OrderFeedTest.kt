@@ -37,6 +37,18 @@ class OrderFeedTest : OrdersTest() {
     }
 
     @Test
+    fun `an order that was paid and then cancelled has a refund due`() {
+        placeOrder()
+        changeOrders("UPDATE orders.orders SET status = 'CANCELLED', payment_status = 'CONFIRMED'")
+
+        val order = changesAfter("0")["changes"][0]["order"]
+
+        assertEquals(parse("[]"), order["nextStatuses"])
+        assertEquals(parse("""["PENDING","REFUNDED"]"""), order["payment"]["nextStatuses"])
+        assertEquals(true, order["payment"]["refundDue"].asBoolean())
+    }
+
+    @Test
     fun `an order placed after the queue is in the changes since its cursor`() {
         placeOrder()
         val cursor = get("queue").json(expectedStatus = 200)["cursor"].asString()

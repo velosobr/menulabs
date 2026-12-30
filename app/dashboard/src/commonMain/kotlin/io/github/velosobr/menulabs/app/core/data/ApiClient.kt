@@ -17,13 +17,15 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 private const val TIMEOUT_MILLIS = 10_000L
-private const val DEFAULT_RETRY_SECONDS = 1L
-private const val LONGEST_RETRY_SECONDS = 10L
+private val defaultRetry = 1.seconds
+private val longestRetry = 10.seconds
 
 private val temporaryStatuses =
     setOf(HttpStatusCode.BadGateway, HttpStatusCode.ServiceUnavailable, HttpStatusCode.GatewayTimeout)
@@ -36,10 +38,10 @@ internal fun createApiClient(apiUrl: String, clientVersion: String, engine: Http
         retryIf { request, response ->
             request.method == HttpMethod.Get &&
                 response.status in temporaryStatuses &&
-                response.retryAfterSeconds() <= LONGEST_RETRY_SECONDS
+                (response.retryAfter() ?: defaultRetry) <= longestRetry
         }
         retryOnExceptionIf { request, cause -> request.method == HttpMethod.Get && cause.unwrapCancellationException() is IOException }
-        delayMillis(respectRetryAfterHeader = false) { (response?.retryAfterSeconds() ?: DEFAULT_RETRY_SECONDS) * 1_000 }
+        delayMillis(respectRetryAfterHeader = false) { (response?.retryAfter() ?: defaultRetry).inWholeMilliseconds }
     }
     install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
     defaultRequest {
@@ -78,5 +80,4 @@ internal fun apiErrorOf(status: HttpStatusCode, body: String): ApiError {
     return problem.code.toEnumOr(ApiError.UNKNOWN)
 }
 
-private fun HttpResponse.retryAfterSeconds(): Long =
-    headers[HttpHeaders.RetryAfter]?.toLongOrNull() ?: DEFAULT_RETRY_SECONDS
+internal fun HttpResponse.retryAfter(): Duration? = headers[HttpHeaders.RetryAfter]?.toLongOrNull()?.seconds

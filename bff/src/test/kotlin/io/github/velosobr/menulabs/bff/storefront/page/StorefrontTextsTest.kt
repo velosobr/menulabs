@@ -18,6 +18,8 @@ import org.springframework.http.HttpStatus
 import tools.jackson.databind.json.JsonMapper
 import java.util.Locale
 
+private const val ADDRESS = "Rua das Palmeiras, 100, Centro"
+
 class StorefrontTextsTest {
 
     private val renderer = PageRenderer(StorefrontAssets(ClassPathResource("storefront/manifest.json"), JsonMapper()), OtherLanguage)
@@ -26,11 +28,13 @@ class StorefrontTextsTest {
     fun `another language changes every text of the interface and none of the store`() {
         val store = storeWithPhotos.store.profile
         val storePage = render { storePage(store, storeWithPhotos.menu, it) }
+        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.first().products.first(), it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.flatMap { it.products }
-        val storeTexts = storeWithPhotos.menu.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) }
-        val texts = textsOf(storePage) + textsOf(errorPage)
+        val storeTexts = storeWithPhotos.menu.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) } +
+            listOf("1 Marguerita", ADDRESS)
+        val texts = textsOf(storePage) + textsOf(checkoutPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
@@ -77,5 +81,12 @@ private object OtherLanguage : StorefrontTexts {
     override val storeNotFound = ErrorTexts("~not found", "~check")
     override val pageFailed = ErrorTexts("~failed", "~later")
     override val tryAgain = "~again"
+    override val checkout = CheckoutTexts(
+        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~payment",
+        "~card", "~summary", "~subtotal", "~pickup", "~free", "~total", "~send", ErrorTexts("~scripts", "~needed"),
+        ErrorTexts("~offline", "~unknown"), ErrorTexts("~unconfirmed", "~unknown"), ErrorTexts("~refused", "~check"), "~received",
+        "~soon", "~order",
+    )
+
     override fun choose(product: String) = "~choose $product"
 }

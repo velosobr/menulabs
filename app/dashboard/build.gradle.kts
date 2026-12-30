@@ -83,5 +83,6 @@ tasks.named<Test>("jvmTest") {
 }
 
 compose.resources {
+    publicResClass = true
     packageOfResClass = "io.github.velosobr.menulabs.app.resources"
 }

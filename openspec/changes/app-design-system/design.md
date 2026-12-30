@@ -92,6 +92,6 @@ Os testes do `design/` continuam conferindo os pares de cores. Eles não sabem q
 ## Risks / Trade-offs
 
 - [O teste de contraste mede só o que está no catálogo] → o CI exige que todo componente comum esteja lá.
-- [O ícone do catálogo confunde quem testa o app] → nome e ícone próprios, só no app de desenvolvimento.
+- [O ícone do catálogo confunde quem testa o app] → nome próprio, só no app de desenvolvimento.
 - [O desktop não informa o tamanho de fonte do sistema] → o catálogo permite ampliar; levar isso ao app fica para `app-desktop`.
 - [Letras convertidas podem ficar diferentes das originais] → o teste de D7.

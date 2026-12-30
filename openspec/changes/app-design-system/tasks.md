@@ -9,11 +9,11 @@
 
 ## 2. Catálogo, botões e verificação (PR 2)
 
-- [ ] 2.1 Criar o catálogo com tema e tamanho de fonte; verificar que abre em Android e desktop e que não entra na versão publicada
-- [ ] 2.2 Criar botões e etiquetas, com testes; verificar o envio em andamento e o leitor de tela
-- [ ] 2.3 Medir contraste, toque e corte em cada seção; verificar com contraste baixo, alvo pequeno e texto cortado de propósito
-- [ ] 2.4 Exigir que todo componente esteja no catálogo; verificar com um componente esquecido
-- [ ] 2.5 Produzir o entregável: prints em Android e desktop, claro e escuro, fonte normal e ampliada; verificar que o CI passou
+- [x] 2.1 Criar o catálogo com tema e tamanho de fonte; verificar que abre em Android e desktop e que não entra na versão publicada
+- [x] 2.2 Criar botões e etiquetas, com testes; verificar o envio em andamento e o leitor de tela
+- [x] 2.3 Medir contraste, toque e corte em cada seção; verificar com contraste baixo, alvo pequeno e texto cortado de propósito
+- [x] 2.4 Exigir que todo componente esteja no catálogo; verificar com um componente esquecido
+- [x] 2.5 Produzir o entregável: prints em Android e desktop, claro e escuro, fonte normal e ampliada; verificar que o CI passou
 
 ## 3. Campos e escolhas (PR 3)
 

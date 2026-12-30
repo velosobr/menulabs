@@ -125,7 +125,6 @@ O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Cria
 - 2026-12-28: a loja escolhe um produto em destaque por categoria (CAR-09). Regras em `docs/domain/rules.md`.
 - 2026-12-28: manga sobre verde foi recusada no logo. As cores do logo dependem do fundo, nunca do tema.
 - 2026-12-28: logo em dois verdes. Arquivos em `logo/`, um por fundo. Tokens finais em `tokens.json`.
-- Pendente: contrato da API ainda sem o destaque e a foto de capa.
 - 2026-12-29: site desenhado com quatro padrões ainda não confirmados um a um: com a loja fechada, o cliente monta o carrinho e envia quando abrir; "Lembrar meus dados" começa desmarcado; bairro vem de uma lista, sem busca por CEP; na recusa, o cliente vê só o motivo padrão.
 - 2026-12-29: impressão do pedido na cozinha fica para o M2 (`app-order-printing`). Sai do app no computador.
 - 2026-12-29: site aprovado, com os quatro padrões de 2026-12-29.

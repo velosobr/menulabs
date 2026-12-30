@@ -7,6 +7,7 @@
     "status": "RECEIVED",
     "cancellationReason": null,
     "fulfillment": "DELIVERY",
+    "pickupAddress": null,
     "placedAt": "2026-12-18T21:42:00Z",
     "items": [
       {
@@ -48,6 +49,7 @@
       "timeZone": "America/Sao_Paulo",
       "brandColor": "#5A1846",
       "logo": null,
+      "cover": null,
       "whatsappPhone": "+5511900000000"
     }
   }

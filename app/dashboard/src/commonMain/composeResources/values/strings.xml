@@ -4,6 +4,11 @@
     <string name="loading">Carregando</string>
     <string name="try_again">Tentar de novo</string>
 
+    <string name="password_hide">Esconder a senha</string>
+    <string name="password_show">Mostrar a senha</string>
+    <string name="quantity_decrease">Diminuir %1$s</string>
+    <string name="quantity_increase">Aumentar %1$s</string>
+
     <string name="error_app_update_required">Esta versão do app não funciona mais. Atualize para continuar.</string>
     <string name="error_forbidden">Sua conta não tem permissão para isso.</string>
     <string name="error_network">Sem resposta do servidor. Confira sua internet e tente de novo.</string>

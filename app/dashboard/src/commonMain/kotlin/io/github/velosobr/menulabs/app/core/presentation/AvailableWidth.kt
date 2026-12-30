@@ -14,6 +14,9 @@ internal val wideWidth = 700.dp
 internal fun Dp.forFontScale(): Dp = this / LocalDensity.current.fontScale.coerceAtLeast(1f)
 
 @Composable
+internal fun Dp.withFontScale(): Dp = this * LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+@Composable
 internal fun isWindowWide(): Boolean {
     val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     return width.forFontScale() >= wideWidth

@@ -38,8 +38,13 @@ fun Catalog(section: String? = null) {
     var chosenTheme by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var isFontLarge by rememberSaveable { mutableStateOf(false) }
     val isDark = chosenTheme ?: isSystemDark
+    var openPage by rememberSaveable { mutableStateOf(catalogSections.find { it.title == section && it.page != null }?.title) }
 
     CatalogTheme(isDark, if (isFontLarge) LARGE_FONT else systemFontScale) {
+        catalogSections.find { it.title == openPage }?.page?.let { page ->
+            page { openPage = null }
+            return@CatalogTheme
+        }
         LazyVerticalStaggeredGrid(StaggeredGridCells.Adaptive(400.dp), Modifier.fillMaxSize().safeDrawingPadding()) {
             item(span = StaggeredGridItemSpan.FullLine) {
                 Examples {
@@ -59,6 +64,7 @@ fun Catalog(section: String? = null) {
                     )
                     shown.content()
                     shown.popup?.let { PopupExample(it, startsOpen = section != null) }
+                    if (shown.page != null) Examples { ActionButton("Abrir em tela cheia", { openPage = shown.title }, style = ActionStyle.SECONDARY) }
                 }
             }
         }

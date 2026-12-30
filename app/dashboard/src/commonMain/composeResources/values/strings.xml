@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MenuLabs</string>
+    <string name="back">Voltar</string>
     <string name="close">Fechar</string>
     <string name="loading">Carregando</string>
     <string name="try_again">Tentar de novo</string>
@@ -44,6 +45,10 @@
     <string name="orders_empty_text">Os pedidos novos aparecem aqui.</string>
     <string name="orders_failed">Não conseguimos abrir a fila</string>
     <string name="orders_failed_text">Os pedidos estão guardados. Tente de novo em instantes.</string>
+
+    <string name="store_closed">Loja fechada</string>
+    <string name="store_open">Loja aberta</string>
+    <string name="store_paused">Loja pausada</string>
 
     <string name="stores_title">Suas lojas</string>
     <string name="stores_empty">Você ainda não tem uma loja.</string>

@@ -27,13 +27,17 @@
 - [x] 4.2 Trocar as partes próprias de `orders` e `stores` pelos componentes; verificar que os testes das telas continuam passando
 - [x] 4.3 Produzir o entregável: prints comparados com o design; verificar que o CI passou
 
-## 5. Layouts e textos (PR 5)
+## 5. Layouts (PR 5)
 
-- [ ] 5.1 Criar barra do topo, menu, barra de ação e painéis, com testes; verificar larguras, fonte ampliada e janela que muda de tamanho
-- [ ] 5.2 Recusar texto fora do arquivo de textos e tradução incompleta; verificar com um erro proposital de cada
-- [ ] 5.3 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
-- [ ] 5.4 Produzir o entregável: prints do catálogo completo em Android e desktop, claro e escuro, fonte normal e ampliada, comparados com o design; verificar que o CI passou
+- [x] 5.1 Criar barra do topo, menu, barra de ação e painéis, com testes; verificar larguras, fonte ampliada e janela que muda de tamanho
+- [x] 5.2 Produzir o entregável: prints comparados com o design; verificar que o CI passou
+
+## 6. Textos e guia (PR 6)
+
+- [ ] 6.1 Recusar texto fora do arquivo de textos e tradução incompleta; verificar com um erro proposital de cada
+- [ ] 6.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
+- [ ] 6.3 Produzir o entregável: prints do catálogo completo em Android e desktop, claro e escuro, fonte normal e ampliada, comparados com o design; verificar que o CI passou
 
 ## Workflow follow-up
 
-- Atualizar com a `main`, arquivar a mudança e marcar o chunk como `done` em `docs/breakdown/graph.json` (PR 6).
+- Atualizar com a `main`, arquivar a mudança e marcar o chunk como `done` em `docs/breakdown/graph.json` (PR 7).

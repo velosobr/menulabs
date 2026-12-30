@@ -45,6 +45,8 @@ O design mostra só os extremos. O meio usa as mesmas partes: com 700 dp de jane
 
 A largura é dividida pelo tamanho da fonte. Com a fonte em 200%, uma janela de 1200 dp se comporta como uma de 600, igual ao zoom de um navegador. Sem isso, os dois painéis teriam poucas letras por linha.
 
+No menu de baixo, o nome da aba aumenta até onde cabe em uma linha. Em 200%, três nomes lado a lado não cabem em 360 dp.
+
 Descartado: a biblioteca adaptativa do Material 3. Os limites dela (600 e 840) são outros, e ela não considera o tamanho da fonte.
 
 ### D3. Componentes sobre o Material 3

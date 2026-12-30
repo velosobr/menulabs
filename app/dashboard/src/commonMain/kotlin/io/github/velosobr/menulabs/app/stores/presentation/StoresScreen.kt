@@ -32,7 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
-import io.github.velosobr.menulabs.app.core.presentation.TopBar
+import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
 import io.github.velosobr.menulabs.app.core.presentation.message
 import io.github.velosobr.menulabs.app.resources.Res

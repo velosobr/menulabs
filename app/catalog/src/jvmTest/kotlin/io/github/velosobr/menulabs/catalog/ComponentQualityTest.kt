@@ -21,6 +21,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -32,6 +34,7 @@ private const val MINIMUM_CONTRAST = 4.5
 private const val MINIMUM_TOUCH = 48
 private const val LARGE_FONT = 2f
 private const val PHONE_WIDTH = 360
+private const val COMPUTER_WIDTH = 1280
 
 @OptIn(ExperimentalTestApi::class)
 class ComponentQualityTest {
@@ -76,11 +79,16 @@ class ComponentQualityTest {
         isDark: Boolean = false,
         fontScale: Float = 1f,
         problems: ComposeUiTest.() -> List<String>,
-    ): List<DynamicTest> = catalogSections.map { section ->
-        dynamicTest("${section.title}, $name") {
-            runDesktopComposeUiTest(width = PHONE_WIDTH, height = 3000) {
-                setContent { CatalogTheme(isDark, fontScale) { Box(Modifier.fillMaxSize()) { section.show() } } }
-                assertEquals(emptyList<String>(), problems())
+    ): List<DynamicTest> = catalogSections.flatMap { section ->
+        val widths = if (section.page == null) listOf(PHONE_WIDTH) else listOf(PHONE_WIDTH, COMPUTER_WIDTH)
+        widths.map { width ->
+            dynamicTest("${section.title}, $width dp, $name") {
+                runDesktopComposeUiTest(width = width, height = 3000) {
+                    setContent { CatalogTheme(isDark, fontScale) { Box(Modifier.fillMaxSize()) { section.show() } } }
+                    val found = problems()
+                    if (section.page != null) onNodeWithText("148").performClick()
+                    assertEquals(emptyList<String>(), found + if (section.page == null) emptyList() else problems())
+                }
             }
         }
     }
@@ -90,6 +98,7 @@ class ComponentQualityTest {
 private fun CatalogSection.show() {
     content()
     popup?.invoke {}
+    page?.invoke {}
 }
 
 private class DrawnText(val node: SemanticsNode, val layout: TextLayoutResult) {

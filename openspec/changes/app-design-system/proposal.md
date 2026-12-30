@@ -17,7 +17,7 @@ Seis chunks de tela do app esperam componentes comuns. Hoje cada tela desenha os
 - **Verificação automática** de contraste, área de toque e corte com fonte ampliada, em cada componente do catálogo.
 - As telas que já existem passam a usar os componentes, sem funções novas.
 
-São seis PRs empilhados: cores e letras; catálogo e botões; campos e escolhas; avisos e diálogos; layouts e textos; arquivamento.
+São sete PRs empilhados: cores e letras; catálogo e botões; campos e escolhas; avisos e diálogos; layouts; textos; arquivamento.
 
 ### Fora do escopo
 

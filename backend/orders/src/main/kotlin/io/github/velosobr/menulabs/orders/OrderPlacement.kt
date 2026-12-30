@@ -12,6 +12,7 @@ import io.github.velosobr.menulabs.shared.PaymentStatus
 import io.github.velosobr.menulabs.shared.Product
 import io.github.velosobr.menulabs.shared.Validated
 import io.github.velosobr.menulabs.shared.priceOrder
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -22,6 +23,8 @@ class OrderPlacement(
     private val storeTransactions: StoreTransactions,
     private val storeMenus: StoreMenus,
     private val orderRepository: OrderRepository,
+    private val orderChangeRepository: OrderChangeRepository,
+    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     fun placeOrder(storeId: StoreId, draft: OrderDraft, customer: Customer): Order = storeTransactions.inStore(storeId) {
@@ -33,6 +36,8 @@ class OrderPlacement(
         }
         val order = newOrder(orderRepository.nextOrderNumber(storeId), draft, customer, menu, price, products)
         orderRepository.insertOrder(storeId, order)
+        orderChangeRepository.insertChange(storeId, order.id)
+        eventPublisher.publishEvent(OrderChanged(storeId))
         order
     }
 

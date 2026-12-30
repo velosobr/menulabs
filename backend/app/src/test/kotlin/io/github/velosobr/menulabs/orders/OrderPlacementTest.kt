@@ -94,6 +94,7 @@ class OrderPlacementTest : OrdersTest() {
         }
 
         assertNothingSaved()
+        assertEquals(parse("""{"orders":[],"cursor":"0"}"""), get("queue").json(expectedStatus = 200))
         assertEquals(1, placeOrder()["number"].asInt())
     }
 

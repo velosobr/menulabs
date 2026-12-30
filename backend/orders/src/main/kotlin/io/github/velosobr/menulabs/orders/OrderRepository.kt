@@ -1,9 +1,19 @@
 package io.github.velosobr.menulabs.orders
 
 import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.shared.Fulfillment
+import io.github.velosobr.menulabs.shared.Money
+import io.github.velosobr.menulabs.shared.OrderStatus
+import io.github.velosobr.menulabs.shared.PaymentMethod
+import io.github.velosobr.menulabs.shared.PaymentStatus
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
+import java.sql.ResultSet
+import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.util.UUID
+
+private val finalStatuses = listOf(OrderStatus.COMPLETED, OrderStatus.REJECTED, OrderStatus.CANCELLED).map { it.name }
 
 @Repository
 class OrderRepository(private val jdbcClient: JdbcClient) {
@@ -48,6 +58,36 @@ class OrderRepository(private val jdbcClient: JdbcClient) {
         order.items.forEachIndexed { position, item -> insertItem(storeId, order, position, item) }
     }
 
+    fun findOpenOrders(storeId: StoreId): List<Order> = withItems(
+        storeId,
+        jdbcClient.sql("SELECT * FROM orders.orders WHERE store_id = :storeId AND status NOT IN (:finalStatuses) ORDER BY number")
+            .param("storeId", storeId.value)
+            .param("finalStatuses", finalStatuses)
+            .query { row, _ -> row.toOrder() }
+            .list(),
+    )
+
+    fun findOrders(storeId: StoreId, ids: Set<UUID>): List<Order> {
+        if (ids.isEmpty()) return emptyList()
+        val orders = jdbcClient.sql("SELECT * FROM orders.orders WHERE store_id = :storeId AND id IN (:ids)")
+            .param("storeId", storeId.value)
+            .param("ids", ids)
+            .query { row, _ -> row.toOrder() }
+            .list()
+        return withItems(storeId, orders)
+    }
+
+    private fun withItems(storeId: StoreId, orders: List<Order>): List<Order> {
+        if (orders.isEmpty()) return emptyList()
+        val items = jdbcClient.sql("SELECT * FROM orders.order_items WHERE store_id = :storeId AND order_id IN (:ids) ORDER BY position")
+            .param("storeId", storeId.value)
+            .param("ids", orders.map { it.id })
+            .query { row, _ -> row.getObject("order_id", UUID::class.java) to row.toItem() }
+            .list()
+            .groupBy({ it.first }, { it.second })
+        return orders.map { it.copy(items = items.getValue(it.id)) }
+    }
+
     private fun insertItem(storeId: StoreId, order: Order, position: Int, item: OrderItem) {
         jdbcClient.sql(
             """
@@ -68,3 +108,31 @@ class OrderRepository(private val jdbcClient: JdbcClient) {
             .update()
     }
 }
+
+private fun ResultSet.toOrder() = Order(
+    id = getObject("id", UUID::class.java),
+    number = getInt("number"),
+    version = getInt("version"),
+    status = OrderStatus.valueOf(getString("status")),
+    fulfillment = Fulfillment.valueOf(getString("fulfillment")),
+    placedAt = getObject("placed_at", OffsetDateTime::class.java).toInstant(),
+    customer = Customer(getString("customer_name"), getString("customer_phone")),
+    items = emptyList(),
+    currency = getString("currency"),
+    subtotal = Money(getLong("subtotal")),
+    deliveryFee = Money(getLong("delivery_fee")),
+    total = Money(getLong("total")),
+    payment = OrderPayment(
+        method = PaymentMethod.valueOf(getString("payment_method")),
+        status = PaymentStatus.valueOf(getString("payment_status")),
+        changeFor = getObject("change_for", Long::class.javaObjectType)?.let(::Money),
+    ),
+)
+
+private fun ResultSet.toItem() = OrderItem(
+    productId = getString("product_id"),
+    productName = getString("product_name"),
+    quantity = getInt("quantity"),
+    unitPrice = Money(getLong("unit_price")),
+    total = Money(getLong("total")),
+)

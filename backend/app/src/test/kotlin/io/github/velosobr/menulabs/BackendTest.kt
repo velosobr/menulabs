@@ -19,11 +19,13 @@ abstract class BackendTest {
     @LocalServerPort
     private var port = 0
 
+    protected val baseUrl: String get() = "http://localhost:$port"
+
     protected lateinit var client: RestTestClient
 
     @BeforeEach
     fun setUpClient() {
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:$port").build()
+        client = RestTestClient.bindToServer().baseUrl(baseUrl).build()
     }
 }
 

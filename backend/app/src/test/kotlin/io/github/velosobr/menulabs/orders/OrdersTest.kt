@@ -1,6 +1,12 @@
 package io.github.velosobr.menulabs.orders
 
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.shared.Fulfillment
+import io.github.velosobr.menulabs.shared.OrderDraft
+import io.github.velosobr.menulabs.shared.OrderDraftItem
+import io.github.velosobr.menulabs.shared.PaymentChoice
+import io.github.velosobr.menulabs.shared.PaymentMethod
+import io.github.velosobr.menulabs.shared.ProductSelection
 import org.springframework.http.MediaType
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.client.RestTestClient
@@ -13,6 +19,12 @@ abstract class OrdersTest : BackendTest() {
 
     protected val store: UUID = UUID.randomUUID()
     protected val otherStore: UUID = UUID.randomUUID()
+
+    protected val draft = OrderDraft(
+        items = listOf(OrderDraftItem("x-salada", ProductSelection(), quantity = 1)),
+        fulfillment = Fulfillment.PICKUP,
+        payment = PaymentChoice(PaymentMethod.CARD),
+    )
 
     protected fun placeOrder(storeId: UUID = store): JsonNode = post(orderRequest(), storeId).json(expectedStatus = 201)
 

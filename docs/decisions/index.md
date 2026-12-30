@@ -15,3 +15,4 @@ decision is captured as a new ADR that supersedes the old one.
 | 0006 | [Write the client API contract first and only add to it](0006-write-the-client-api-contract-first-and-only-add-to-it.md) | accepted | 2026-12-26 |
 | 0007 | [Build the app only when the Android SDK is present](0007-build-the-app-only-when-the-android-sdk-is-present.md) | accepted | 2026-12-26 |
 | 0008 | [Isolate stores with row level security](0008-isolate-stores-with-row-level-security.md) | accepted | 2026-12-30 |
+| 0009 | [Send order changes with server-sent events and recover them with a cursor](0009-send-order-changes-with-server-sent-events.md) | accepted | 2026-12-30 |

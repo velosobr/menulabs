@@ -1,0 +1,129 @@
+package io.github.velosobr.menulabs.orders
+
+import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.common.store.StoreTransactions
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTimeout
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.context.ConfigurableApplicationContext
+import org.springframework.test.context.TestContextManager
+import org.springframework.test.context.TestPropertySource
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+
+class OrderStreamTest : OrdersTest() {
+
+    @Autowired
+    private lateinit var storeTransactions: StoreTransactions
+
+    @Autowired
+    private lateinit var orderPlacement: OrderPlacement
+
+    @Autowired
+    private lateinit var orderChangeRepository: OrderChangeRepository
+
+    @Test
+    fun `an order reaches the open stream without waiting for the next check`() {
+        consume(lastEventId = "0").use { consumer ->
+            assertTimeout(Duration.ofSeconds(4)) {
+                repeat(5) {
+                    val order = placeOrder()
+                    assertEquals(parse("""{"cursor":"${it + 1}","order":$order}"""), parse(consumer.nextChange().data))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `whoever reconnects receives what was missed, in order, and then what is new`() {
+        val first = consume(lastEventId = "0").use { consumer ->
+            placeOrder()
+            consumer.nextChange()
+        }
+        repeat(3) { placeOrder() }
+
+        consume(lastEventId = first.cursor).use { consumer ->
+            assertEquals(listOf("2", "3", "4"), List(3) { consumer.nextChange().cursor })
+            placeOrder()
+            assertEquals("5", consumer.nextChange().cursor)
+        }
+    }
+
+    @Test
+    fun `nothing is lost when orders arrive together while the connection drops`() {
+        val total = 60
+        Executors.newFixedThreadPool(6).use { executor ->
+            val placed = (1..total).map { executor.submit(Callable { placeOrder()["id"].asString() }) }
+
+            val received = mutableListOf<ReceivedChange>()
+            while (received.size < total) {
+                consume(lastEventId = received.lastOrNull()?.cursor ?: "0").use { consumer ->
+                    repeat(minOf(7, total - received.size)) { received += consumer.nextChange() }
+                }
+            }
+
+            assertEquals((1..total).map(Int::toString), received.map { it.cursor })
+            assertEquals(placed.map { it.get() }.toSet(), received.map { parse(it.data)["order"]["id"].asString() }.toSet())
+        }
+    }
+
+    @Test
+    fun `an order that was undone is never announced`() {
+        consume(lastEventId = "0").use { consumer ->
+            assertThrows(IllegalStateException::class.java) {
+                storeTransactions.inStore(StoreId(store)) {
+                    orderPlacement.placeOrder(StoreId(store), draft, Customer("Undone", "+5511900000000"))
+                    error("rollback")
+                }
+            }
+            val order = placeOrder()
+
+            assertEquals(order["id"], parse(consumer.nextChange().data)["order"]["id"])
+        }
+    }
+
+    @Test
+    fun `a change saved by another instance arrives within five seconds`() {
+        val orderId = UUID.fromString(placeOrder()["id"].asString())
+        consume(lastEventId = "1").use { consumer ->
+            storeTransactions.inStore(StoreId(store)) { orderChangeRepository.insertChange(StoreId(store), orderId) }
+
+            assertEquals("2", consumer.nextChange(timeoutSeconds = 5).cursor)
+        }
+    }
+
+    @Test
+    fun `the order of another store never arrives`() {
+        consume(lastEventId = "0").use { consumer ->
+            placeOrder(otherStore)
+            val own = placeOrder()
+
+            assertEquals(own["id"], parse(consumer.nextChange().data)["order"]["id"])
+        }
+    }
+
+    private fun consume(lastEventId: String) = OrderStreamConsumer(baseUrl, store, lastEventId)
+}
+
+@TestPropertySource(properties = ["menulabs.test.context=shutdown"])
+class ContextToShutDown : OrdersTest()
+
+class OrderStreamShutdownTest {
+
+    @Test
+    fun `an open stream does not delay the shutdown`() {
+        val context = TestContextManager(ContextToShutDown::class.java).testContext.applicationContext as ConfigurableApplicationContext
+        val baseUrl = "http://localhost:${context.environment.getProperty("local.server.port")}"
+
+        OrderStreamConsumer(baseUrl, UUID.randomUUID(), lastEventId = "0").use { consumer ->
+            assertTimeout(Duration.ofSeconds(15)) { context.close() }
+
+            assertTrue(consumer.awaitEnd(timeoutSeconds = 1))
+        }
+    }
+}

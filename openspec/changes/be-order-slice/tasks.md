@@ -12,13 +12,13 @@
 
 ## 2. Mudanças e tempo real (PR 2)
 
-- [ ] 2.1 Gravar a mudança com o pedido e criar a fila e a consulta por cursor, com testes antes; verificar 410, ordem e isolamento
-- [ ] 2.2 Criar o canal, com testes antes; verificar chegada, reconexão, simultaneidade, pedido desfeito, aviso perdido e outra loja
-- [ ] 2.3 Encerrar os canais no desligamento; verificar com um canal aberto
-- [ ] 2.4 Incluir a fila e o canal no teste de vazamento; verificar que ele passa
-- [ ] 2.5 Provar os testes com erros propositais, inclusive evento perdido na reconexão e pedido de outra loja; verificar que cada um faz o build falhar
-- [ ] 2.6 Escrever o ADR 0009 e atualizar o breakdown e o README; verificar os links
-- [ ] 2.7 Produzir o entregável: log do evento chegando após a reconexão, no ambiente completo; verificar que o CI passou
+- [x] 2.1 Gravar a mudança com o pedido e criar a fila e a consulta por cursor, com testes antes; verificar 410, ordem e isolamento
+- [x] 2.2 Criar o canal, com testes antes; verificar chegada, reconexão, simultaneidade, pedido desfeito, aviso perdido e outra loja
+- [x] 2.3 Encerrar os canais no desligamento; verificar com um canal aberto
+- [x] 2.4 Incluir a fila e o canal no teste de vazamento; verificar que ele passa
+- [x] 2.5 Provar os testes com erros propositais, inclusive evento perdido na reconexão e pedido de outra loja; verificar que cada um faz o build falhar
+- [x] 2.6 Escrever o ADR 0009 e atualizar o breakdown e o README; verificar os links
+- [x] 2.7 Produzir o entregável: log do evento chegando após a reconexão, no ambiente completo; verificar que o CI passou
 
 ## Workflow follow-up
 

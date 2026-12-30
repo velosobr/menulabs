@@ -54,7 +54,16 @@ class OrderStreams(private val backendOrderStreams: BackendOrderStreams) {
         } finally {
             stream.close()
             streams -= stream
+            complete(emitter)
+        }
+    }
+
+    private fun complete(emitter: SseEmitter) {
+        try {
             emitter.complete()
+        } catch (_: IllegalStateException) {
+            // Tomcat refuses to end an answer that it already ended because the client left.
+            logger.debug("The stream had already ended")
         }
     }
 

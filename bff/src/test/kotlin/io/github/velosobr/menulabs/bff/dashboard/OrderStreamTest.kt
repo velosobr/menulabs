@@ -6,6 +6,8 @@ import io.github.velosobr.menulabs.bff.contract.ClientContract
 import io.github.velosobr.menulabs.bff.otherSampleStore
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
+import java.time.Duration
+import java.util.concurrent.ConcurrentLinkedQueue
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -19,7 +21,6 @@ import org.springframework.http.MediaType
 import org.springframework.test.context.TestContextManager
 import org.springframework.test.context.TestPropertySource
 import org.springframework.test.web.servlet.client.RestTestClient
-import java.time.Duration
 
 private const val PATH = "/order-changes/stream"
 
@@ -135,6 +136,23 @@ class OrderStreamTest : BffTest() {
         follow().close()
 
         await().atMost(Duration.ofSeconds(5)).until { feed.openConnections == 0 }
+    }
+
+    @Test
+    fun `many dashboards that leave at once cause no failure`() {
+        val failures = ConcurrentLinkedQueue<Throwable>()
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, ex -> failures += ex }
+        try {
+            List(150) { follow() }.forEach { it.close() }
+
+            await().atMost(Duration.ofSeconds(10)).until { feed.openConnections == 0 }
+            Thread.sleep(Duration.ofSeconds(1))
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(previousHandler)
+        }
+
+        assertEquals(emptyList<Throwable>(), failures.toList())
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange
 import io.github.velosobr.menulabs.bff.BffTest
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.respond
+import io.github.velosobr.menulabs.bff.sampleStore
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
@@ -91,6 +92,19 @@ class PersonalDataLeakTest : BffTest() {
         awaitSpan("http post /")
 
         assertTrue(backend.requests.single().body.contains(NAME))
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `queue of the dashboard`(output: CapturedOutput) {
+        backend.answer = { it.respond(200, """{"orders":[${backendOrder(customerName = NAME, customerPhone = PHONE)}],"cursor":"1"}""") }
+
+        val queue = client.get().uri("/api/stores/${sampleStore.id}/queue").exchange()
+            .expectStatus().isOk()
+            .expectBody(String::class.java).returnResult().responseBody
+        awaitSpan("http get /")
+
+        assertTrue(checkNotNull(queue).contains(NAME))
         assertNothingLeaked(output)
     }
 

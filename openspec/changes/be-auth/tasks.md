@@ -6,13 +6,13 @@
 
 ## 1. Contas e login (PR 2)
 
-- [ ] 1.1 Criar o módulo `:backend:accounts`, a migração e as exceções com motivo; verificar que as regras das tabelas passam e que SQL no schema de outro módulo falha
-- [ ] 1.2 Criar o resumo e a regra da senha, com testes antes; verificar senha longa, senha comum e limite de cálculos simultâneos
-- [ ] 1.3 Criar o cadastro e o login, com testes antes; verificar e-mail repetido, cadastros simultâneos e resposta igual para e-mail sem conta
-- [ ] 1.4 Criar o token de acesso, a chave obrigatória e a consulta da conta, com testes antes; verificar token vencido, alterado e sem assinatura
-- [ ] 1.5 Incluir contas no teste de vazamento e mascarar tokens no backend e no BFF; verificar que registrar o corpo o faz falhar
-- [ ] 1.6 Provar os testes com erros propositais, inclusive resposta que revela o e-mail e senha no log; verificar que cada um faz o build falhar
-- [ ] 1.7 Produzir o entregável: Swagger com cadastro e login, e print da recusa com token vencido; verificar que o CI passou
+- [x] 1.1 Criar o módulo `:backend:accounts`, a migração e as exceções com motivo; verificar que as regras das tabelas passam e que SQL no schema de outro módulo falha
+- [x] 1.2 Criar o resumo e a regra da senha, com testes antes; verificar senha longa, senha comum e limite de cálculos simultâneos
+- [x] 1.3 Criar o cadastro e o login, com testes antes; verificar e-mail repetido, cadastros simultâneos e resposta igual para e-mail sem conta
+- [x] 1.4 Criar o token de acesso, a chave obrigatória e a consulta da conta, com testes antes; verificar token vencido, alterado e sem assinatura
+- [x] 1.5 Incluir contas no teste de vazamento e mascarar tokens no backend e no BFF; verificar que registrar o corpo o faz falhar
+- [x] 1.6 Provar os testes com erros propositais, inclusive resposta que revela o e-mail e senha no log; verificar que cada um faz o build falhar
+- [x] 1.7 Produzir o entregável: Swagger com cadastro e login, e print da recusa com token vencido; verificar que o CI passou
 
 ## 2. Renovação e nova autenticação (PR 3)
 

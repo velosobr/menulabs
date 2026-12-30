@@ -22,7 +22,7 @@ private const val RETRY_AFTER_SECONDS = "5"
 private val mistakesOfTheBff = setOf(ProblemCode.METHOD_NOT_ALLOWED, ProblemCode.NOT_ACCEPTABLE, ProblemCode.UNSUPPORTED_MEDIA_TYPE)
 
 @RestControllerAdvice
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 1)
 class BackendFailureHandler(private val jsonMapper: JsonMapper) {
 
     private val logger = LoggerFactory.getLogger(javaClass)

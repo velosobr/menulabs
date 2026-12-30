@@ -49,7 +49,7 @@ O conteúdo está no HTML, as categorias são links para partes da página, e o 
 | Categorias | Link até a seção; a primeira fica marcada | A marca acompanha a rolagem |
 | Foto que falhou | Fundo suave, no mesmo tamanho | Também mostra o ícone |
 
-Capa ausente ou com falha usa a cor da loja só com CSS.
+Capa ausente ou com falha usa a cor da loja só com CSS. O Chrome desenha um ícone de imagem quebrada mesmo sem texto alternativo, e o estilo o cobre.
 
 ### D5. Regras em TypeScript
 

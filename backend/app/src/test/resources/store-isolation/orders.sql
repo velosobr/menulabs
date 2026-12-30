@@ -1,5 +1,5 @@
-INSERT INTO orders.store_counters (store_id, last_order_number)
-VALUES (current_setting('menulabs.store_id')::uuid, 1);
+INSERT INTO orders.store_counters (store_id, last_order_number, last_change)
+VALUES (current_setting('menulabs.store_id')::uuid, 1, 1);
 
 WITH sample_order AS (
     INSERT INTO orders.orders (
@@ -11,6 +11,8 @@ WITH sample_order AS (
         '+5511900000000', 'BRL', 2200, 0, 2200, 'CARD', 'PENDING'
     )
     RETURNING store_id, id
+), sample_change AS (
+    INSERT INTO orders.order_changes (store_id, sequence, order_id) SELECT store_id, 1, id FROM sample_order
 )
 INSERT INTO orders.order_items (store_id, order_id, position, product_id, product_name, quantity, unit_price, total)
 SELECT store_id, id, 0, 'x-salada', 'X-salada', 1, 2200, 2200 FROM sample_order;

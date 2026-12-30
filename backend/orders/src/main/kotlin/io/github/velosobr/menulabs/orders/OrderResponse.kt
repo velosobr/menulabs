@@ -44,3 +44,15 @@ internal fun Order.toResponse() = OrderResponse(
     total = total.minorUnits,
     payment = PaymentResponse(payment.method, payment.status, payment.changeFor?.minorUnits),
 )
+
+data class OrderQueueResponse(val orders: List<OrderResponse>, val cursor: String)
+
+data class OrderChangesResponse(val changes: List<OrderChangeResponse>, val hasMore: Boolean)
+
+data class OrderChangeResponse(val cursor: String, val order: OrderResponse)
+
+internal fun OrderQueue.toResponse() = OrderQueueResponse(orders.map { it.toResponse() }, cursor.toString())
+
+internal fun OrderChangePage.toResponse() = OrderChangesResponse(changes.map { it.toResponse() }, hasMore)
+
+internal fun OrderChange.toResponse() = OrderChangeResponse(cursor.toString(), order.toResponse())

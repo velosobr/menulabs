@@ -5,6 +5,7 @@ import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
+import io.github.velosobr.menulabs.orders.OrderStreamConsumer
 import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.OrderSettings
 import io.github.velosobr.menulabs.shared.PaymentMethod
@@ -134,6 +135,19 @@ class PersonalDataLeakTest : BackendTest() {
     @Test
     fun `order of a customer`(output: CapturedOutput) {
         post("/stores/${UUID.randomUUID()}/orders", body = order(NAME), expectedStatus = 201)
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `order read from the queue and from the stream`(output: CapturedOutput) {
+        val store = UUID.randomUUID()
+        post("/stores/$store/orders", body = order(NAME), expectedStatus = 201)
+
+        client.get().uri("/stores/$store/queue").exchange().expectStatus().isOk
+        OrderStreamConsumer(baseUrl, store, lastEventId = "0").use { consumer ->
+            assertTrue(consumer.nextChange().data.contains(NAME))
+        }
 
         assertNothingLeaked(output)
     }

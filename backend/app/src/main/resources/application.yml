@@ -20,6 +20,10 @@ spring:
     virtual:
       enabled: true
 
+menulabs:
+  auth:
+    signing-key: ${MENULABS_AUTH_SIGNING_KEY:}
+
 management:
   endpoint:
     health:

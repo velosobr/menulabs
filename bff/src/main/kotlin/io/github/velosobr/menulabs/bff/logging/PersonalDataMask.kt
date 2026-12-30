@@ -4,6 +4,8 @@ private const val NOT_INSIDE_A_WORD = """(?<![\w-])"""
 private const val NOT_BEFORE_A_WORD = """(?![\w-])"""
 
 private val masks = listOf(
+    // Access tokens are JWTs, and refresh tokens start with mlr_.
+    Regex("""eyJ[\w-]+\.[\w-]+\.[\w-]*|mlr_[\w-]+""") to "[token]",
     Regex("""[\w.%+-]+@[\w-]+(?:\.[\w-]+)+""") to "[email]",
     Regex("""$NOT_INSIDE_A_WORD\d{3}\.\d{3}\.\d{3}-\d{2}$NOT_BEFORE_A_WORD""") to "[cpf]",
     Regex("""\+\d{8,15}$NOT_BEFORE_A_WORD""") to "[phone]",

@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":backend:accounts"))
     implementation(project(":backend:common"))
     implementation(project(":backend:orders"))
     implementation(libs.flyway.database.postgresql)
@@ -18,6 +19,7 @@ dependencies {
     testImplementation(libs.archunit)
     testImplementation(libs.opentelemetry.sdk.testing)
     testImplementation(libs.spring.boot.starter.opentelemetry.test)
+    testImplementation(libs.spring.boot.starter.security.oauth2.resource.server)
     testImplementation(libs.spring.boot.starter.validation)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spring.boot.testcontainers)

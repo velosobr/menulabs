@@ -8,6 +8,11 @@ spring:
     user: menulabs_owner
     password: menulabs_owner
 
+menulabs:
+  auth:
+    # A new key on every start. Clients renew their access tokens by themselves.
+    signing-key: ${random.uuid}${random.uuid}
+
 management:
   endpoints:
     web:

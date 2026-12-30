@@ -28,6 +28,8 @@ class ApiDocumentationTest {
                 .expectBody()
                 .jsonPath("$.info.title").isEqualTo("MenuLabs backend")
                 .jsonPath("$.paths['/actuator/health']").exists()
+                .jsonPath("$.paths['/auth/registrations']").exists()
+                .jsonPath("$.components.securitySchemes.accessToken.scheme").isEqualTo("bearer")
                 .jsonPath("$.paths['/error']").doesNotExist()
         }
     }

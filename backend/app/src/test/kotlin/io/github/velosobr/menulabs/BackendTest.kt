@@ -11,6 +11,9 @@ import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.MountableFile
+import java.util.UUID
+
+val SIGNING_KEY: String = "${UUID.randomUUID()}"
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(PostgresTestConfiguration::class)
@@ -47,6 +50,7 @@ class PostgresTestConfiguration {
         properties.add("spring.datasource.password") { "app" }
         properties.add("spring.flyway.user") { "menulabs_owner" }
         properties.add("spring.flyway.password") { "owner" }
+        properties.add("menulabs.auth.signing-key", SIGNING_KEY::toString)
     }
 }
 

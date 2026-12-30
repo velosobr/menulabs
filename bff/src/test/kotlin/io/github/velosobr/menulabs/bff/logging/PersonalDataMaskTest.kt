@@ -13,6 +13,8 @@ class PersonalDataMaskTest {
         textBlock = """
             sent to maria.silva+acai@example.com.br now  | sent to [email] now
             <maria@example.com>                          | <[email]>
+            Bearer eyJhbGciOi.eyJzdWIi-_.c2ln_-x refused       | Bearer [token] refused
+            refresh mlr_A1b2-C3d4_e5                     | refresh [token]
             cpf 123.456.789-09                           | cpf [cpf]
             cpf=12345678909,                             | cpf=[number],
             call (11) 98765-4321                         | call [phone]

@@ -3,6 +3,10 @@ package io.github.velosobr.menulabs.database
 import org.springframework.jdbc.core.simple.JdbcClient
 
 private val sharedTables = mapOf(
+    "accounts.users" to "A person exists before the store and may have many",
+    "accounts.sessions" to "Belongs to the account, and is read before the store is known",
+    "accounts.refresh_tokens" to "Belongs to the account, and is read before the store is known",
+    "accounts.store_members" to "Tells which stores an account may use, so it is read before the store is defined",
     "flyway.flyway_schema_history" to "History of the migrations, out of reach of the application",
     "sample.accounts" to "Test table that stands for the ones without a store",
 )

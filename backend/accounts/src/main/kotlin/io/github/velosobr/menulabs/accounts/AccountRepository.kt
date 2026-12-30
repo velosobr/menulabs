@@ -1,0 +1,32 @@
+package io.github.velosobr.menulabs.accounts
+
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Repository
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.UUID
+
+@Repository
+class AccountRepository(private val jdbcClient: JdbcClient) {
+
+    fun insertAccount(account: Account, passwordHash: String, createdAt: Instant): Boolean = jdbcClient.sql(
+        """
+        INSERT INTO accounts.users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (email) DO NOTHING
+        """,
+    ).params(account.id.value, account.name, account.email, passwordHash, createdAt.atOffset(ZoneOffset.UTC)).update() == 1
+
+    fun findAccount(userId: UserId): Account? =
+        jdbcClient.sql("SELECT name, email FROM accounts.users WHERE id = ?")
+            .param(userId.value)
+            .query { row, _ -> Account(userId, row.getString("name"), row.getString("email")) }
+            .optional()
+            .orElse(null)
+
+    fun findCredentials(email: String): Credentials? =
+        jdbcClient.sql("SELECT id, password_hash FROM accounts.users WHERE email = ?")
+            .param(email)
+            .query { row, _ -> Credentials(UserId(row.getObject("id", UUID::class.java)), row.getString("password_hash")) }
+            .optional()
+            .orElse(null)
+}

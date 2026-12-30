@@ -21,7 +21,7 @@ affected_by() {
     api-contract/*) add api-contract bff app storefront web ;;
     domain-examples/*) add shared backend bff app api-contract storefront web ;;
     design/*) add design bff app storefront web ;;
-    storefront/*) add storefront bff ;;
+    storefront/* | rules-ts/*) add storefront bff ;;
     web/*) add web ;;
     compose.yaml) add local-environment backend ;;
     .dockerignore) add local-environment ;;

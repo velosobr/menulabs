@@ -39,6 +39,7 @@ val buildStorefront = tasks.register<Exec>("buildStorefront") {
     commandLine("npm", "run", "build")
     inputs.files(storefront.dir("src"), storefront.dir("icons"), storefront.files("build.mjs", "package-lock.json"))
     inputs.files(rootProject.fileTree("design") { include("*.css", "fonts/*.woff2") })
+    inputs.files(rootProject.fileTree("rules-ts") { include("*.ts") })
     outputs.dir(storefront.dir("dist"))
 }
 

@@ -52,3 +52,11 @@ Cadastro, login por e-mail e senha, JWT, refresh token, vínculo com a loja e no
 - **Mais de uma loja por conta:** sim, sem limite no backend. As telas do M1 podem tratar só a primeira.
 - **Sessão no celular de balcão:** 60 dias sem uso, sem prazo máximo. Ações sensíveis pedem a senha de novo.
 - **Tabelas sem loja:** as quatro de contas são exceções ao isolamento, com o motivo no teste, e só o módulo de contas as lê.
+
+## Para os próximos chunks
+- `bff-auth`: enviar `Authorization: Bearer` ao backend e apagar `store-access-check` de `application-local.yml`, de `compose.yaml` e do CONTRIBUTING. O backend sempre devolve o refresh token no corpo; o cookie é do BFF. Limitar também o cadastro, que revela se um e-mail tem conta. As rotas públicas do backend ignoram o cabeçalho `Authorization`.
+- `be-account-recovery`: redefinir a senha apaga todas as sessões da conta. O usuário da aplicação ainda não tem permissão de alterar `accounts.users`; a migração precisa dar.
+- `be-store-profile`: gravar o dono com a loja, por uma interface em `:backend:common`, e apagar `TemporaryStoreOwners`. `GET /account` ainda não traz o nome de cada loja, que o contrato exige.
+- `be-payments` e `be-privacy`: marcar as rotas sensíveis com `@SensitiveAction`.
+- `web-auth` e `app-auth`: tratar `PASSWORD_TOO_COMMON` e mostrar o e-mail digitado no cadastro, porque ele não é confirmado.
+- `deploy`: definir `MENULABS_AUTH_SIGNING_KEY` e impedir que alguém além do BFF alcance o backend. O pedido do cliente é público no backend.

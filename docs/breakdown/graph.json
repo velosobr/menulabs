@@ -204,7 +204,8 @@
       "dependsOn": [
         "be-tenant-isolation",
         "api-contract"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-account-recovery",

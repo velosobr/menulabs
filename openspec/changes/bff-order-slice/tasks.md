@@ -11,10 +11,10 @@
 
 ## 2. Fila e mudanças (PR 2)
 
-- [ ] 2.1 Informar os próximos estados no backend, com teste antes; verificar na fila e no canal
-- [ ] 2.2 Criar a fila e a consulta de mudanças no BFF, com testes antes; verificar contrato, 410 e loja certa
-- [ ] 2.3 Incluir a fila no teste de vazamento e provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.4 Produzir o entregável: pedido enviado e visto na consulta, com horários; verificar que o CI passou
+- [x] 2.1 Informar os próximos estados no backend, com teste antes; verificar na fila e no canal
+- [x] 2.2 Criar a fila e a consulta de mudanças no BFF, com testes antes; verificar contrato, 410 e loja certa
+- [x] 2.3 Incluir a fila no teste de vazamento e provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.4 Produzir o entregável: pedido enviado e visto na consulta, com horários; verificar que o CI passou
 
 ## 3. Tempo real (PR 3)
 

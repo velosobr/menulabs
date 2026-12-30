@@ -34,7 +34,11 @@ class OrderPlacementTest : OrdersTest() {
 
         assertEquals("RECEIVED", order["status"].asString())
         assertEquals(1, order["version"].asInt())
-        assertEquals(parse("""{"method":"CASH","status":"PENDING","changeFor":6000}"""), order["payment"])
+        assertEquals(parse("""["ACCEPTED","REJECTED"]"""), order["nextStatuses"])
+        assertEquals(
+            parse("""{"method":"CASH","status":"PENDING","nextStatuses":["CONFIRMED"],"changeFor":6000,"refundDue":false}"""),
+            order["payment"],
+        )
         assertEquals(parse("""{"name":"Marina Teste","phone":"+5511900000000"}"""), order["customer"])
         assertEquals(
             parse(

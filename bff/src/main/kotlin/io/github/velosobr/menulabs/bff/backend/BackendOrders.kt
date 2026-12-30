@@ -3,6 +3,8 @@ package io.github.velosobr.menulabs.bff.backend
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.service.annotation.GetExchange
 import org.springframework.web.service.annotation.PostExchange
 import java.time.Instant
 import java.util.UUID
@@ -15,6 +17,12 @@ interface BackendOrderApi {
         @RequestHeader("Idempotency-Key") idempotencyKey: UUID,
         @RequestBody order: BackendPlaceOrderRequest,
     ): BackendOrder
+
+    @GetExchange("/stores/{storeId}/queue")
+    fun getQueue(@PathVariable storeId: String): BackendQueue
+
+    @GetExchange("/stores/{storeId}/order-changes")
+    fun getChanges(@PathVariable storeId: String, @RequestParam after: String): BackendChanges
 }
 
 data class BackendPlaceOrderRequest(
@@ -36,6 +44,7 @@ data class BackendOrder(
     val version: Int,
     val number: Int,
     val status: String,
+    val nextStatuses: List<String>,
     val fulfillment: String,
     val placedAt: Instant,
     val customer: Customer,
@@ -49,4 +58,16 @@ data class BackendOrder(
 
 data class BackendOrderItem(val productName: String, val quantity: Int, val unitPrice: Long, val total: Long)
 
-data class BackendPayment(val method: String, val status: String, val changeFor: Long?)
+data class BackendPayment(
+    val method: String,
+    val status: String,
+    val nextStatuses: List<String>,
+    val changeFor: Long?,
+    val refundDue: Boolean,
+)
+
+data class BackendQueue(val orders: List<BackendOrder>, val cursor: String)
+
+data class BackendChanges(val changes: List<BackendChange>, val hasMore: Boolean)
+
+data class BackendChange(val cursor: String, val order: BackendOrder)

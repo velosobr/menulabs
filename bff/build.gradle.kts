@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
+    implementation(project(":shared"))
+    implementation(libs.kotlinx.html)
     implementation(libs.micrometer.tracing.bridge.otel)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.opentelemetry)
@@ -11,6 +13,7 @@ dependencies {
 
     testImplementation(libs.archunit)
     testImplementation(libs.json.schema.validator)
+    testImplementation(libs.jsoup)
     testImplementation(libs.opentelemetry.sdk.testing)
     testImplementation(libs.spring.boot.starter.opentelemetry.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
@@ -41,7 +44,10 @@ val buildStorefront = tasks.register<Exec>("buildStorefront") {
 
 tasks.processResources {
     dependsOn(buildStorefront)
-    into("storefront") { from(storefront.dir("dist")) }
+    into("storefront") {
+        from(storefront.dir("dist"))
+        from(rootProject.layout.projectDirectory.file("design/menulabs.tokens.json"))
+    }
 }
 
 val localEnvironmentTag = "local-environment"

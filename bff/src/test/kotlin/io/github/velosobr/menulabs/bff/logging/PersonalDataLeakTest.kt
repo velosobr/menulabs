@@ -8,6 +8,7 @@ import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
+import io.github.velosobr.menulabs.bff.storefront.page.FailingPageController
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
@@ -52,7 +53,7 @@ private const val CUSTOMER = """{"name":"$NAME","email":"$EMAIL","phone":"$PHONE
 @AutoConfigureMetrics
 @AutoConfigureTracing
 @TestPropertySource(properties = ["management.tracing.sampling.probability=1.0"])
-@Import(LeakTestConfiguration::class, LeakTestController::class)
+@Import(LeakTestConfiguration::class, LeakTestController::class, FailingPageController::class)
 @ExtendWith(OutputCaptureExtension::class)
 class PersonalDataLeakTest : BffTest() {
 
@@ -96,6 +97,16 @@ class PersonalDataLeakTest : BffTest() {
 
         assertTrue(backend.requests.single().body.contains(NAME))
         assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `page that fails because of the backend`(output: CapturedOutput) {
+        backend.answer = { it.respond(500, CUSTOMER) }
+
+        client.get().uri("/failing-pages/backend?customer={name}", NAME).exchange().expectStatus().isEqualTo(500)
+        awaitSpan("http get /failing-pages")
+
+        assertNothingLeaked(output, expectedLog = "Backend call failed")
     }
 
     @Test

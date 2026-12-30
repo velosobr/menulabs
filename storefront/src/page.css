@@ -1,0 +1,73 @@
+:root {
+  color-scheme: only light;
+  --store-color: var(--ml-color-text-primary);
+  --store-on-color: var(--ml-color-surface-raised);
+  --store-pressed: var(--ml-color-text-secondary);
+  --store-border: var(--ml-color-text-primary);
+  --store-soft: var(--ml-color-surface-sunken);
+  --store-text: var(--ml-color-text-primary);
+}
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ml-space-2);
+  min-height: var(--ml-size-control);
+  padding: var(--ml-space-2) var(--ml-space-5);
+  border: 1px solid var(--store-border);
+  border-radius: var(--ml-radius-pill);
+  background: var(--store-color);
+  color: var(--store-on-color);
+  font-size: var(--ml-text-label-size);
+  font-weight: var(--ml-font-weight-semibold);
+  line-height: var(--ml-text-label-line);
+  text-decoration: none;
+}
+
+.button:hover,
+.button:active {
+  background: var(--store-pressed);
+}
+
+.error-screen {
+  display: grid;
+  gap: var(--ml-space-3);
+  place-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: var(--ml-space-6) var(--ml-space-5);
+  text-align: center;
+}
+
+.error-screen .badge {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--ml-radius-pill);
+  background: var(--store-soft);
+  color: var(--store-text);
+  font-size: 28px;
+}
+
+.error-screen h1 {
+  font-size: var(--ml-text-title-size);
+  font-weight: var(--ml-font-weight-semibold);
+  line-height: var(--ml-text-title-line);
+}
+
+.error-screen p {
+  max-width: 36ch;
+  color: var(--ml-color-text-secondary);
+}

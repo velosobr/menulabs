@@ -112,7 +112,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Build Gradle único no monorepo | [0005](../decisions/0005-use-a-single-gradle-build-for-the-monorepo.md) |
 | Tecnologia da animação (ADR 2) | Sai de `site-assembly-prototype` |
 | Isolamento entre lojas (ADR 3 do PRD) | [0008](../decisions/0008-isolate-stores-with-row-level-security.md) |
-| Autenticação (ADR 4) | Direção decidida; detalhes em `be-auth` |
+| Autenticação (ADR 4 do PRD) | [0012](../decisions/0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md) |
 | Tempo real e notificações (ADR 5 do PRD) | [0009](../decisions/0009-send-order-changes-with-server-sent-events.md) |
 | Uma conexão do BFF com o backend por painel | [0010](../decisions/0010-keep-one-backend-stream-for-each-dashboard.md) |
 | Contrato e versionamento (ADR 6 do PRD) | [0006](../decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md) |

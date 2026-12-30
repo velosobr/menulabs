@@ -18,3 +18,4 @@ decision is captured as a new ADR that supersedes the old one.
 | 0009 | [Send order changes with server-sent events and recover them with a cursor](0009-send-order-changes-with-server-sent-events.md) | accepted | 2026-12-30 |
 | 0010 | [Keep one backend stream for each dashboard](0010-keep-one-backend-stream-for-each-dashboard.md) | accepted | 2026-12-30 |
 | 0011 | [Write the storefront with kotlinx.html and plain TypeScript](0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md) | accepted | 2026-12-30 |
+| 0012 | [Sign in with short access tokens and rotating refresh tokens](0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md) | accepted | 2026-12-30 |

@@ -47,7 +47,8 @@ Cadastro, login por e-mail e senha, JWT, refresh token, vínculo com a loja e no
 - Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
 - Todo dado de negócio é isolado por loja, com Row Level Security.
 
-## Perguntas em aberto para a sessão do chunk
-- O e-mail precisa ser confirmado antes de usar a loja?
-- Uma conta pode ter mais de uma loja no M1?
-- Por quanto tempo a sessão dura em um celular de balcão?
+## Perguntas respondidas
+- **Confirmar o e-mail:** não no M1, porque não há envio de e-mail. `be-account-recovery` pode acrescentar ([ADR 0012](../../decisions/0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md)).
+- **Mais de uma loja por conta:** sim, sem limite no backend. As telas do M1 podem tratar só a primeira.
+- **Sessão no celular de balcão:** 60 dias sem uso, sem prazo máximo. Ações sensíveis pedem a senha de novo.
+- **Tabelas sem loja:** as quatro de contas são exceções ao isolamento, com o motivo no teste, e só o módulo de contas as lê.

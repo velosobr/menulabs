@@ -137,7 +137,7 @@ class PersonalDataLeakTest : BffTest() {
 
     @Test
     fun `request to an unknown route`(output: CapturedOutput) {
-        send(action = "unknown", expectedStatus = 404)
+        send(action = "unknown", expectedStatus = 404, expectedSpan = "http post")
 
         assertNothingLeaked(output)
     }
@@ -199,7 +199,7 @@ class PersonalDataLeakTest : BffTest() {
         assertEquals(setOf(traceId), spans.finishedSpanItems.map { it.traceId }.toSet())
     }
 
-    private fun send(action: String = "register", body: String = CUSTOMER, expectedStatus: Int) {
+    private fun send(action: String = "register", body: String = CUSTOMER, expectedStatus: Int, expectedSpan: String = "http post /") {
         client.post().uri("/leak-test/$TRACKING_CODE/$action?customer={name}", NAME)
             .header("X-Customer", NAME)
             .header("traceparent", "00-$CLIENT_TRACE_ID-b7ad6b7169203331-01")
@@ -208,12 +208,12 @@ class PersonalDataLeakTest : BffTest() {
             .body(body)
             .exchange()
             .expectStatus().isEqualTo(expectedStatus)
-        awaitSpan("http post /", "http post UNKNOWN")
+        awaitSpan(expectedSpan)
     }
 
-    private fun awaitSpan(vararg names: String) = await().until {
+    private fun awaitSpan(name: String) = await().until {
         tracerProvider.forceFlush()
-        spans.finishedSpanItems.any { span -> names.any(span.name::startsWith) }
+        spans.finishedSpanItems.any { it.name.startsWith(name) }
     }
 
     private fun assertNothingLeaked(output: CapturedOutput, expectedLog: String = "") {

@@ -43,5 +43,14 @@ Página mínima que cria um pedido real pelo BFF.
 - As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
 - A montagem animada é opcional para cada loja (CAR-08). Opções, regras e preço são os mesmos com ou sem ela.
 
-## Perguntas em aberto para a sessão do chunk
-- A página fica como teste ou é apagada depois do portão?
+## Perguntas respondidas
+- **A página fica?** Até `site-checkout` substituí-la, no mesmo endereço. Fora do ambiente local ela responde 404.
+- **Produto:** o primeiro do cardápio, localmente o X-salada. O backend local não vende açaí.
+- **Sem JavaScript:** a página pode ser lida, mas não envia. O botão nasce desligado, para nome e celular nunca irem para o endereço.
+- **Depois do envio:** "Pedido recebido", com o número, na mesma página e sem link de acompanhamento.
+
+## Para os próximos chunks
+- `m0-gate`: abrir `/brasa-27/checkout` no ambiente local. `npm run test:local-order`, em `storefront/`, faz o pedido no Chrome e o procura no backend; o CI repete.
+- `site-checkout`: reaproveitar campos, avisos e envio (`Forms.kt`, `OrderParts.kt`, `order.ts`). Faltam entrega, escolha do pagamento, resumo de erros, dados lembrados e os diálogos de total que mudou e loja fechada.
+- `site-tracking`: a confirmação ainda não promete atualização nem mostra link.
+- `be-orders`: quando repetir a chave não duplicar o pedido, trocar o aviso `MAY_BE_DUPLICATED`, em `StorefrontTexts.kt`, pelo texto aprovado.

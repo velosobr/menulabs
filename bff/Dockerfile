@@ -3,6 +3,7 @@ WORKDIR /src/storefront
 COPY storefront/package.json storefront/package-lock.json storefront/.npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY design /src/design
+COPY rules-ts /src/rules-ts
 COPY storefront ./
 RUN npm run build
 

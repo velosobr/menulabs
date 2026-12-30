@@ -8,9 +8,9 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint --deny-warnings && cd ../rules-ts && oxlint --deny-warnings --config ../storefront/.oxlintrc.json",
     "types": "tsc",
-    "test": "node --test build.test.mjs",
+    "test": "node --test build.test.mjs ../rules-ts/*.test.mjs",
     "test:pages": "node --test pages.test.mjs",
     "test:local-order": "node --test local-order.test.mjs",
     "check": "npm run lint && npm run types && npm run build && npm test"

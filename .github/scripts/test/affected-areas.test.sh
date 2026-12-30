@@ -29,6 +29,7 @@ expect 'API contract' 'bff app api-contract storefront web' api-contract/openapi
 expect 'domain examples' 'backend bff app shared api-contract storefront web' domain-examples/order-total.json
 expect 'design tokens' 'bff app design storefront web' design/menulabs.tokens.json
 expect 'storefront script' 'bff storefront' storefront/src/cart.ts
+expect 'rules in TypeScript' 'bff storefront' rules-ts/product-price.ts
 expect 'overlapping areas' 'backend bff app shared' shared/a.kt bff/b.kt
 expect 'local environment' 'backend local-environment' compose.yaml
 expect 'container build context' 'local-environment' .dockerignore

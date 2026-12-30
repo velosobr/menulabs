@@ -1,4 +1,7 @@
 logging:
+  level:
+    # This logger writes the path of every unknown route.
+    org.springframework.web.servlet.PageNotFound: error
   structured:
     format:
       console: ecs
@@ -7,6 +10,11 @@ logging:
 
 server:
   port: 8081
+  compression:
+    enabled: true
+    # The API and the live channel are never compressed.
+    mime-types: [text/html, text/css, text/javascript, image/svg+xml]
+    min-response-size: 1KB
 
 spring:
   application:
@@ -16,9 +24,19 @@ spring:
       backend:
         connect-timeout: 1s
         read-timeout: 5s
+  mvc:
+    static-path-pattern: /assets/**
   threads:
     virtual:
       enabled: true
+  web:
+    resources:
+      static-locations: classpath:/storefront/assets/
+      cache:
+        cachecontrol:
+          # The name of each file changes with its content.
+          max-age: 365d
+          cache-public: true
 
 management:
   endpoint:

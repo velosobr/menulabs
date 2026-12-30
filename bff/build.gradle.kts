@@ -16,6 +16,34 @@ dependencies {
     testImplementation(libs.spring.boot.starter.webmvc.test)
 }
 
+val storefront = rootProject.layout.projectDirectory.dir("storefront")
+val storefrontIsPrebuilt = providers.gradleProperty("menulabs.storefront.prebuilt").map(String::toBoolean).orElse(false)
+
+val installStorefront = tasks.register<Exec>("installStorefront") {
+    description = "Downloads the tools that build the styles and scripts of the storefront."
+    enabled = !storefrontIsPrebuilt.get()
+    workingDir(storefront)
+    commandLine("npm", "ci", "--no-audit", "--no-fund")
+    inputs.files(storefront.file("package.json"), storefront.file("package-lock.json"))
+    outputs.file(storefront.file("node_modules/.package-lock.json"))
+}
+
+val buildStorefront = tasks.register<Exec>("buildStorefront") {
+    description = "Builds the styles and scripts of the storefront."
+    enabled = !storefrontIsPrebuilt.get()
+    dependsOn(installStorefront)
+    workingDir(storefront)
+    commandLine("npm", "run", "build")
+    inputs.files(storefront.dir("src"), storefront.dir("icons"), storefront.files("build.mjs", "package-lock.json"))
+    inputs.files(rootProject.fileTree("design") { include("*.css", "fonts/*.woff2") })
+    outputs.dir(storefront.dir("dist"))
+}
+
+tasks.processResources {
+    dependsOn(buildStorefront)
+    into("storefront") { from(storefront.dir("dist")) }
+}
+
 val localEnvironmentTag = "local-environment"
 
 tasks.withType<Test>().configureEach {

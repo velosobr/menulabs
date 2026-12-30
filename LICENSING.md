@@ -26,6 +26,8 @@ The OpenSpec skills in `.agents/skills/` come from [OpenSpec](https://github.com
 
 The photos embedded in `docs/design/` come from Unsplash and keep the [Unsplash License](https://unsplash.com/license). They illustrate the design and are not part of the product.
 
+The Lucide icons in `storefront/icons/` keep their ISC license.
+
 The Gabarito and Figtree fonts in `design/fonts/` keep their SIL Open Font License 1.1.
 
 The Apache-2.0 license of `design/` does not grant permission to use the MenuLabs name or symbol as a trademark.

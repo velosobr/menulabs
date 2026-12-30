@@ -13,3 +13,4 @@ local.properties
 /web/src/app/routeTree.gen.ts
 /web/src/core/api/generated/
 /web/.tanstack/
+/storefront/dist/

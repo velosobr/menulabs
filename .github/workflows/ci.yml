@@ -135,6 +135,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: storefront/.nvmrc
       - id: cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -282,6 +285,26 @@ jobs:
       # The last step of the check uses the Chrome of the runner.
       - run: npm run check
 
+  storefront:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.areas), 'storefront')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: storefront/.nvmrc
+      - run: npm ci
+      - run: npm run check
+
   local-environment:
     needs: changes
     if: >-
@@ -302,6 +325,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: storefront/.nvmrc
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -321,7 +347,7 @@ jobs:
           docker compose --profile full logs --tail 50
 
   ci-ok:
-    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, app, design, api-contract, web, local-environment]
+    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, app, design, api-contract, web, storefront, local-environment]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

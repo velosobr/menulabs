@@ -1,8 +1,17 @@
+FROM node:24.24.0-alpine3.25 AS storefront
+WORKDIR /src/storefront
+COPY storefront/package.json storefront/package-lock.json storefront/.npmrc ./
+RUN npm ci --no-audit --no-fund
+COPY design /src/design
+COPY storefront ./
+RUN npm run build
+
 FROM eclipse-temurin:25.0.5.1_2-jdk-alpine AS build
 WORKDIR /src
 COPY . .
+COPY --from=storefront /src/storefront/dist storefront/dist
 RUN --mount=type=cache,sharing=locked,target=/root/.gradle \
-    ./gradlew --no-daemon :bff:bootJar \
+    ./gradlew --no-daemon -Pmenulabs.storefront.prebuilt=true :bff:bootJar \
     && java -Djarmode=tools -jar bff/build/libs/bff.jar extract --layers --destination /extracted
 
 FROM eclipse-temurin:25.0.5.1_2-jre-alpine

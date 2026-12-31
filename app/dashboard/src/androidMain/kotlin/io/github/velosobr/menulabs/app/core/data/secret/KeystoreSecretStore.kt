@@ -40,9 +40,12 @@ internal class KeystoreSecretStore(context: Context, name: String) : SecretStore
     }
 
     override fun write(secret: String) = protecting {
-        val cipher = Cipher.getInstance(ALGORITHM)
-        cipher.init(Cipher.ENCRYPT_MODE, findKey() ?: createKey())
-        val encrypted = cipher.iv + cipher.doFinal(secret.encodeToByteArray())
+        val encrypted = try {
+            encrypt(secret)
+        } catch (_: GeneralSecurityException) {
+            openKeystore().deleteEntry(alias)
+            encrypt(secret)
+        }
         val output = file.startWrite()
         try {
             output.write(encrypted)
@@ -56,6 +59,12 @@ internal class KeystoreSecretStore(context: Context, name: String) : SecretStore
     override fun delete() = protecting {
         file.delete()
         openKeystore().deleteEntry(alias)
+    }
+
+    private fun encrypt(secret: String): ByteArray {
+        val cipher = Cipher.getInstance(ALGORITHM)
+        cipher.init(Cipher.ENCRYPT_MODE, findKey() ?: createKey())
+        return cipher.iv + cipher.doFinal(secret.encodeToByteArray())
     }
 
     private fun openKeystore(): KeyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }

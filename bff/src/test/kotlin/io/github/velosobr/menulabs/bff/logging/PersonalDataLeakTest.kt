@@ -2,16 +2,26 @@ package io.github.velosobr.menulabs.bff.logging
 
 import com.sun.net.httpserver.HttpExchange
 import io.github.velosobr.menulabs.bff.BffTest
+import io.github.velosobr.menulabs.bff.DASHBOARD_URL
 import io.github.velosobr.menulabs.bff.StubOrderFeed
 import io.github.velosobr.menulabs.bff.backendChange
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
+import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
+import io.github.velosobr.menulabs.bff.session.NEXT_REFRESH_TOKEN
+import io.github.velosobr.menulabs.bff.session.REFRESH_TOKEN
+import io.github.velosobr.menulabs.bff.session.SESSION_COOKIE
+import io.github.velosobr.menulabs.bff.session.respondWithProblem
+import io.github.velosobr.menulabs.bff.session.respondWithSession
 import io.github.velosobr.menulabs.bff.storefront.page.FailingPageController
 import io.micrometer.core.instrument.MeterRegistry
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter
 import io.opentelemetry.sdk.trace.SdkTracerProvider
+import java.net.Socket
+import java.net.URI
+import java.util.UUID
 import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -19,6 +29,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
 import org.springframework.beans.factory.annotation.Autowired
@@ -30,6 +42,7 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.test.context.TestPropertySource
 import org.springframework.web.bind.annotation.PathVariable
@@ -40,7 +53,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.service.annotation.PostExchange
 import org.springframework.web.service.registry.ImportHttpServices
-import java.util.UUID
 
 private const val NAME = "Zulmira Quaresma"
 private const val EMAIL = "zulmira@example.com"
@@ -48,6 +60,7 @@ private const val PHONE = "(11) 98765-4321"
 private const val CPF = "123.456.789-09"
 private const val TRACKING_CODE = "zulmira-tracking-code"
 private const val CLIENT_TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
+private const val PASSWORD = "senha-da-zulmira"
 private const val CUSTOMER = """{"name":"$NAME","email":"$EMAIL","phone":"$PHONE","cpf":"$CPF"}"""
 
 @AutoConfigureMetrics
@@ -163,6 +176,54 @@ class PersonalDataLeakTest : BffTest() {
         assertEquals(1, spans.finishedSpanItems.map { it.traceId }.toSet().size) { spans.finishedSpanItems.toString() }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["accepted", "refused", "failed", "lost", "unreadable"])
+    fun `session in the browser and in the app`(outcome: String, output: CapturedOutput) {
+        backend.answer = { exchange ->
+            when (outcome) {
+                "accepted" -> exchange.respondWithSession()
+                "refused" -> exchange.respondWithProblem(401, "UNAUTHORIZED")
+                "failed" -> exchange.respond(500, """{"email":"$EMAIL","password":"$PASSWORD","refreshToken":"$REFRESH_TOKEN"}""")
+                "lost" -> exchange.close()
+                else -> exchange.respond(200, """{"accessToken":{"$ACCESS_TOKEN":"$PASSWORD"},"refreshToken":"$REFRESH_TOKEN"}""")
+            }
+        }
+        val person = """"name":"$NAME","email":"$EMAIL","password":"$PASSWORD""""
+
+        for ((origin, delivery) in listOf(DASHBOARD_URL to "COOKIE", null to "BODY")) {
+            sendToSession("registrations", """{$person,"refreshTokenDelivery":"$delivery"}""", origin)
+            sendToSession("sessions", """{$person,"refreshTokenDelivery":"$delivery"}""", origin)
+            sendToSession("sessions", """{$person,"refreshTokenDelivery":"$PASSWORD"}""", origin)
+            for (path in listOf("refresh", "sign-out")) {
+                sendToSession(path, if (origin == null) """{"refreshToken":"$REFRESH_TOKEN"}""" else "{}", origin)
+            }
+        }
+        sendToSession("refresh", "{}", DASHBOARD_URL, cookies = "$SESSION_COOKIE=$REFRESH_TOKEN; broken cookie=\"$PASSWORD")
+        sendToSession("password-reset-requests", """{"email":"$EMAIL"}""", DASHBOARD_URL)
+
+        awaitSpan("http post /api/auth/password-reset-requests")
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `request that breaks the rules of HTTP`(output: CapturedOutput) {
+        val requests = listOf(
+            "POST /api/auth/refresh HTTP/1.1\r\nHost: localhost\r\nX Customer: $PASSWORD\r\nConnection: close\r\n\r\n",
+            "GET /api/<$PASSWORD> HTTP/1.1\r\nHost: localhost\r\n\r\n",
+            "GET /api/auth HTTP/1.1\r\nHost: <$PASSWORD>\r\n\r\n",
+        )
+
+        for (request in requests) {
+            Socket("localhost", URI(baseUrl).port).use { socket ->
+                socket.getOutputStream().write(request.toByteArray())
+                assertTrue(socket.getInputStream().readAllBytes().decodeToString().startsWith("HTTP/1.1 4"))
+            }
+        }
+        send(action = "unknown", expectedStatus = 404, expectedSpan = "http post")
+
+        assertNothingLeaked(output)
+    }
+
     @Test
     fun `request with an unreadable body`(output: CapturedOutput) {
         send(body = """{"name": $NAME""", expectedStatus = 400)
@@ -246,6 +307,15 @@ class PersonalDataLeakTest : BffTest() {
         awaitSpan(expectedSpan)
     }
 
+    private fun sendToSession(path: String, body: String, origin: String?, cookies: String = "$SESSION_COOKIE=$REFRESH_TOKEN") {
+        client.post().uri("/api/auth/$path")
+            .headers { headers -> origin?.let { headers.set(HttpHeaders.ORIGIN, it) } }
+            .header(HttpHeaders.COOKIE, cookies)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+    }
+
     private fun awaitSpan(name: String) = await().until {
         tracerProvider.forceFlush()
         spans.finishedSpanItems.any { it.name.startsWith(name) }
@@ -258,7 +328,7 @@ class PersonalDataLeakTest : BffTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE).filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, ACCESS_TOKEN, REFRESH_TOKEN, NEXT_REFRESH_TOKEN).filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

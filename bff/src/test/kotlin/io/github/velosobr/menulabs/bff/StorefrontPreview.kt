@@ -8,5 +8,5 @@ import org.springframework.boot.with
 fun main(args: Array<String>) {
     fromApplication<BffApplication>()
         .with(SampleStoresConfiguration::class, FailingPageController::class, SamplePhotosController::class)
-        .run("--server.port=8082", "--menulabs.backend.url=http://127.0.0.1:9", *args)
+        .run("--server.port=8082", "--menulabs.backend.url=http://127.0.0.1:9", "--menulabs.dashboard.url=http://localhost:5173", *args)
 }

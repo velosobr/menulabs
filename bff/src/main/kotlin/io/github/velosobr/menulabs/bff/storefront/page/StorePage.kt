@@ -32,7 +32,7 @@ internal fun BODY.storePage(store: PublicStore, menu: StoreMenu, now: ZonedDateT
                 id = menuSection.anchor
                 h2 { +menuSection.name }
                 div("products") {
-                    menuSection.productsInOrder.forEach { productCard(it, store.currency, hasPhotos, context) }
+                    menuSection.productsInOrder.forEach { productCard(it, store, hasPhotos, context) }
                 }
             }
         }

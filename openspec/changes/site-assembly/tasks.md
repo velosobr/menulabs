@@ -2,10 +2,10 @@
 
 ## 1. Página do produto com foto (PR 2)
 
-- [ ] 1.1 Abrir a página de todo produto a partir do cardápio, sem `StoreProducts`, com testes antes; verificar com `:bff:test`
-- [ ] 1.2 Mostrar foto e alergênicos no layout do design, com testes no Chrome antes; verificar produto sem foto, foto que falha e letra em 200%
-- [ ] 1.3 Mostrar tamanho e opção esgotados e escolher o tamanho inicial, com testes antes; verificar primeiro tamanho esgotado e tamanho que não pode ser completado
-- [ ] 1.4 Medir no CI a página do produto com foto; verificar o limite de 3 s
+- [x] 1.1 Abrir a página de todo produto a partir do cardápio, sem `StoreProducts`, com testes antes; verificar com `:bff:test`
+- [x] 1.2 Mostrar foto e alergênicos no layout do design, com testes no Chrome antes; verificar produto sem foto, foto que falha e letra em 200%
+- [x] 1.3 Mostrar tamanho e opção esgotados e escolher o tamanho inicial, com testes antes; verificar primeiro tamanho esgotado e tamanho que não pode ser completado
+- [x] 1.4 Medir no CI a página do produto com foto; verificar o limite de 3 s
 - [ ] 1.5 Provar os testes com erros propositais, inclusive página que passa de 3 s; verificar que cada um faz a verificação falhar
 - [ ] 1.6 Produzir o entregável: prints dos quatro ramos, comparados com o design, e tempo do CI; verificar que o CI passou
 

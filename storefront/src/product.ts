@@ -29,7 +29,7 @@ function limitChoices(group: HTMLElement, maximum: number): void {
   const inputs = Array.from(group.querySelectorAll('input'))
   const chosen = inputs.filter(({ checked }) => checked).length
   for (const input of inputs) {
-    input.disabled = input.hasAttribute('data-sold-out') || (!input.checked && chosen >= maximum)
+    input.disabled = input.type === 'checkbox' && !input.checked && chosen >= maximum
   }
   const count = group.querySelector('.count')
   if (count) write(count, String(chosen))

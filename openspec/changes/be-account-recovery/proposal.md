@@ -20,7 +20,9 @@ Quem esquece a senha perde a loja: o painel já tem as telas de recuperação, m
 
 O contrato dos clientes não muda.
 
-São quatro PRs empilhados: plano e ADR; pedido e e-mail; troca da senha; arquivamento.
+- As duas rotas do BFF deixam de responder 503 e chegam ao backend, com limite por rede.
+
+São cinco PRs empilhados: plano e ADR; pedido e e-mail; troca da senha; ligação no BFF; arquivamento.
 
 ### Fora do escopo
 
@@ -29,10 +31,6 @@ São quatro PRs empilhados: plano e ADR; pedido e e-mail; troca da senha; arquiv
 | Escolher e contratar o provedor de e-mail | `deploy`. A recomendação está no design |
 | Confirmar o e-mail no cadastro | Sem chunk. O ADR 0012 aceita a conta sem confirmação |
 | Limite geral de tráfego | `deploy` |
-
-### Pendente de autorização
-
-O chunk pede também a ligação das duas rotas no BFF, que hoje respondem 503. O combinado desta janela é não mexer em `bff/`. A ligação fica como última etapa, feita só com autorização, e o chunk não é dado como pronto sem ela.
 
 ## Capabilities
 
@@ -44,6 +42,7 @@ O chunk pede também a ligação das duas rotas no BFF, que hoje respondem 503. 
 
 - `sessions`: a troca da senha encerra as sessões, inclusive a de um login em andamento.
 - `log-privacy`: token de recuperação e e-mail enviado também ficam fora dos registros.
+- `request-limits`: pedidos de link e links inválidos por rede.
 - `backend-runtime`: configuração obrigatória do envio de e-mail.
 - `local-environment`: caixa de e-mail de teste.
 
@@ -51,4 +50,5 @@ O chunk pede também a ligação das duas rotas no BFF, que hoje respondem 503. 
 
 - `backend/accounts`, com uma tabela nova, e a configuração em `backend/app`.
 - Dependência nova, gratuita: o módulo de e-mail do Spring Boot.
+- `bff/`: as duas rotas, o limite e a máscara. Incluído com autorização do usuário em 2026-12-31.
 - `compose.yaml`: um serviço, Mailpit, gratuito e só local.

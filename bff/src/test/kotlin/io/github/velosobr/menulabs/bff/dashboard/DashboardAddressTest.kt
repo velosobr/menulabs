@@ -1,6 +1,7 @@
 package io.github.velosobr.menulabs.bff.dashboard
 
 import io.github.velosobr.menulabs.bff.BffTest
+import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -30,9 +31,10 @@ class DashboardAddressTest : BffTest() {
 
     @Test
     fun `the API answers at the address of the dashboard`() {
-        client.post().uri("/api/auth/password-resets").header(HttpHeaders.HOST, "painel.menulabs.example")
-            .contentType(MediaType.APPLICATION_JSON).body("{}").exchange()
-            .expectStatus().isEqualTo(503)
+        backend.answer = { it.respond(204) }
+        client.post().uri("/api/auth/sign-out").header(HttpHeaders.HOST, "painel.menulabs.example")
+            .contentType(MediaType.APPLICATION_JSON).body("""{"refreshToken":"any"}""").exchange()
+            .expectStatus().isNoContent()
     }
 
     @Test

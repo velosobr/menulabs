@@ -4,6 +4,8 @@ import io.github.velosobr.menulabs.bff.backend.BackendAccountApi
 import io.github.velosobr.menulabs.bff.backend.BackendAuthApi
 import io.github.velosobr.menulabs.bff.backend.BackendCredentials
 import io.github.velosobr.menulabs.bff.backend.BackendPassword
+import io.github.velosobr.menulabs.bff.backend.BackendPasswordReset
+import io.github.velosobr.menulabs.bff.backend.BackendPasswordResetEmail
 import io.github.velosobr.menulabs.bff.backend.BackendRefreshToken
 import io.github.velosobr.menulabs.bff.backend.BackendRegistration
 import io.github.velosobr.menulabs.bff.backend.BackendSession
@@ -26,10 +28,9 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.client.HttpClientErrorException
-
-private const val RECOVERY_RETRY_SECONDS = 3600L
 
 @RestController
 @RequestMapping("/api/auth", consumes = [MediaType.APPLICATION_JSON_VALUE])
@@ -110,10 +111,19 @@ class SessionController(
         return SessionResponse(session.accessToken, session.expiresInSeconds, refreshToken = null)
     }
 
-    // TODO(be-account-recovery): send both to the backend, with a request limit.
-    @PostMapping("/password-reset-requests", "/password-resets")
-    fun recoverAccess(): Nothing =
-        throw ProblemException(problemOf(HttpStatus.SERVICE_UNAVAILABLE), retryAfterSeconds = RECOVERY_RETRY_SECONDS)
+    @PostMapping("/password-reset-requests")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun requestPasswordReset(@RequestBody request: PasswordResetEmailRequest, client: HttpServletRequest) =
+        passwordLimits.limitResetRequest(clientNetworks.networkOf(client)) {
+            backendAuthApi.requestPasswordReset(BackendPasswordResetEmail(request.email))
+        }
+
+    @PostMapping("/password-resets")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun resetPassword(@RequestBody request: ResetPasswordRequest, client: HttpServletRequest) =
+        passwordLimits.limitReset(clientNetworks.networkOf(client)) {
+            backendAuthApi.resetPassword(BackendPasswordReset(request.token, request.newPassword))
+        }
 
     private fun deliveryFor(origin: String?) = if (origin == null) RefreshTokenDelivery.BODY else RefreshTokenDelivery.COOKIE
 

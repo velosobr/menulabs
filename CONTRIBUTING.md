@@ -291,7 +291,7 @@ Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, w
 
 ### Recovering an account
 
-`POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment, ask for one at the [Swagger of the backend](http://127.0.0.1:8080/swagger-ui/index.html) with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
+`POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment and `npm run dev` in `web/`, tap "Esqueci minha senha" with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
 
 - The answer goes out before the backend looks for the account. Do not put anything in the request that depends on it, not even a log.
 - `POST /auth/password-resets` sets the new password with the token of the link. It works once, and ends every session and every other link of the account.

@@ -17,11 +17,11 @@
 
 ## 2. Edição e operação (PR 3)
 
-- [ ] 2.1 Editar e apagar o produto, com testes antes; verificar versão antiga, edições simultâneas, produto de outra loja e foto trocada
-- [ ] 2.2 Marcar como esgotado, com testes antes; verificar edição aberta, vários alvos e alvo inexistente
-- [ ] 2.3 Trocar o destaque, com testes antes; verificar destaques simultâneos e o editor aberto no anterior
-- [ ] 2.4 Reordenar e mover, com testes antes; verificar produto criado e apagado em outra tela e a perda do destaque
-- [ ] 2.5 Incluir o cardápio no teste de vazamento; verificar que o texto do produto não aparece em logs
+- [x] 2.1 Editar e apagar o produto, com testes antes; verificar versão antiga, edições simultâneas, produto de outra loja e foto trocada
+- [x] 2.2 Marcar como esgotado, com testes antes; verificar edição aberta, vários alvos e alvo inexistente
+- [x] 2.3 Trocar o destaque, com testes antes; verificar destaques simultâneos e o editor aberto no anterior
+- [x] 2.4 Reordenar e mover, com testes antes; verificar produto criado e apagado em outra tela e a perda do destaque
+- [x] 2.5 Incluir o cardápio no teste de vazamento; verificar que o texto do produto não aparece em logs
 - [ ] 2.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
 - [ ] 2.7 Produzir o entregável: Swagger com o cardápio alterado e a versão antiga recusada; verificar que o CI passou
 

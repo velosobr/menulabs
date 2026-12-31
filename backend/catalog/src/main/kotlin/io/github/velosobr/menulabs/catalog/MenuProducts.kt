@@ -24,8 +24,24 @@ class MenuProducts(
             if (menuRepository.countProducts(storeId) >= MAX_PRODUCTS) throw menuLimitReached()
             useImage(storeId, id, change.imageId)
             if (change.featured) menuRepository.removeHighlight(storeId, categoryId)
-            change.toProduct(id, categoryId).also { menuRepository.insertLastProduct(storeId, it) }
+            change.toProduct(id, version = 1, categoryId).also { menuRepository.insertLastProduct(storeId, it) }
         }
+
+    fun changeProduct(storeId: StoreId, productId: String, version: Int, change: ProductChange): MenuProduct = storeTransactions.inStore(storeId) {
+        menuRepository.lockMenu(storeId)
+        val current = menuRepository.findProducts(storeId, setOf(productId)).firstOrNull() ?: throw notFound()
+        if (current.version != version) throw editConflict()
+        useImage(storeId, productId, change.imageId)
+        if (change.featured && !current.featured) menuRepository.removeHighlight(storeId, current.categoryId)
+        val changed = change.toProduct(productId, version + 1, current.categoryId)
+        changed.copy(product = changed.product.withAvailabilityOf(current.product)).also { menuRepository.updateProduct(storeId, it) }
+    }
+
+    fun deleteProduct(storeId: StoreId, productId: String) = storeTransactions.inStore(storeId) {
+        menuRepository.lockMenu(storeId)
+        if (!menuRepository.deleteProduct(storeId, productId)) throw notFound()
+        useImage(storeId, productId, imageId = null)
+    }
 
     private fun useImage(storeId: StoreId, productId: String, imageId: UUID?) {
         try {
@@ -36,9 +52,9 @@ class MenuProducts(
     }
 }
 
-private fun ProductChange.toProduct(id: String, categoryId: String) = MenuProduct(
+private fun ProductChange.toProduct(id: String, version: Int, categoryId: String) = MenuProduct(
     product = Product(id, name.trim(), available = true, price, variants, groups),
-    version = 1,
+    version = version,
     categoryId = categoryId,
     description = description.trimmedOrNull(),
     allergens = allergens.trimmedOrNull(),

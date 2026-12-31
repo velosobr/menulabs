@@ -24,11 +24,23 @@ class MenuController(
     private val menus: Menus,
     private val menuCategories: MenuCategories,
     private val menuProducts: MenuProducts,
+    private val menuAvailability: MenuAvailability,
+    private val menuOrder: MenuOrder,
     private val menuResponses: MenuResponses,
 ) {
 
     @GetMapping("/menu")
     fun getMenu(@PathVariable storeId: UUID): MenuResponse = menuResponses.menuOf(StoreId(storeId), menus.findMenu(StoreId(storeId)))
+
+    @PutMapping("/menu/order")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun reorderMenu(@PathVariable storeId: UUID, @RequestBody request: MenuOrderRequest) =
+        menuOrder.reorderMenu(StoreId(storeId), request.toCategoryOrders())
+
+    @PutMapping("/menu/availability")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun updateAvailability(@PathVariable storeId: UUID, @Valid @RequestBody request: AvailabilityRequest) =
+        menuAvailability.changeAvailability(StoreId(storeId), request.toTargets(), request.available)
 
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
@@ -51,4 +63,18 @@ class MenuController(
     @ResponseStatus(HttpStatus.CREATED)
     fun createProduct(@PathVariable storeId: UUID, @Valid @RequestBody request: CreateProductRequest): ProductResponse =
         menuResponses.productOf(StoreId(storeId), menuProducts.createProduct(StoreId(storeId), request.categoryId, request.product.toChange()))
+
+    @PutMapping("/products/{productId}")
+    fun updateProduct(
+        @PathVariable storeId: UUID,
+        @PathVariable productId: String,
+        @Valid @RequestBody request: UpdateProductRequest,
+    ): ProductResponse {
+        val changed = menuProducts.changeProduct(StoreId(storeId), productId, request.version, request.product.toChange())
+        return menuResponses.productOf(StoreId(storeId), changed)
+    }
+
+    @DeleteMapping("/products/{productId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun deleteProduct(@PathVariable storeId: UUID, @PathVariable productId: String) = menuProducts.deleteProduct(StoreId(storeId), productId)
 }

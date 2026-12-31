@@ -511,6 +511,7 @@ paths:
       operationId: reorderMenu
       tags: [ Menu ]
       summary: Reorder categories and products, or move products between categories
+      description: A product that goes to another category is no longer featured.
       requestBody:
         required: true
         content:
@@ -529,7 +530,9 @@ paths:
       operationId: updateAvailability
       tags: [ Menu ]
       summary: Mark products, variants or options as available or sold out
-      description: Takes several targets, so one tap can cover the same topping in every product.
+      description: |
+        Takes several targets, so one tap can cover the same topping in every product. The version of the products stays
+        the same. If one target does not exist, the answer is 404 and nothing changes.
       requestBody:
         required: true
         content:
@@ -1388,7 +1391,9 @@ components:
       required: [ id, version, name, description, allergens, image, assemblyTemplate, featured, available, price, variants, groups ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
-        version: { $ref: '#/components/schemas/Version' }
+        version:
+          description: Grows with every change to what the editor sends. Availability and order do not change it
+          $ref: '#/components/schemas/Version'
         name: { type: string }
         description: { type: [ string, 'null' ] }
         allergens: { type: [ string, 'null' ] }

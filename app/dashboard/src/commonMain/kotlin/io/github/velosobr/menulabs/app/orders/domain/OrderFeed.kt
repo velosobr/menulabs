@@ -4,6 +4,7 @@ import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -77,7 +78,7 @@ class OrderFeed(
     }
 
     private suspend fun loadQueue(): OrderSignal.Ended? = when (val result = dataSource.getQueue(storeId)) {
-        is ApiResult.Failure -> OrderSignal.Ended(result.error)
+        is ApiResult.Failure -> OrderSignal.Ended(result.error, result.retryAfter ?: Duration.ZERO)
         is ApiResult.Success -> {
             latestVersions.clear()
             result.value.orders.associateByTo(latestVersions) { it.id }

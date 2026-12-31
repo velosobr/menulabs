@@ -8,6 +8,7 @@ import { browser, image, open, path, PHONE, site, violationsOf } from './site.mj
 const COMPUTER = 1280
 
 const pages = {
+  'many-photos': 'brasa-27',
   photos: 'forno-da-vila',
   'no-photos': 'marmita-da-lu',
   closed: 'brasa-27-fechada',
@@ -140,6 +141,20 @@ describe('images', () => {
       assert.ok(withFailure.equals(await cover.screenshot()), 'The cover shows more than the color of the store')
     })
   }
+
+  test('come in the smallest size that serves a phone, and the ones far from the screen wait', async (context) => {
+    const page = await open(context, 'brasa-27', { deviceScaleFactor: 3 })
+    const photoOf = (selector) => page.locator(selector).first().evaluate((image) => new URL(image.currentSrc).pathname)
+    const lastPhoto = page.locator('.photo img').last()
+
+    assert.equal(await photoOf('.cover img'), '/sample-photos/duplo/0/960.webp')
+    assert.equal(await photoOf('.highlight img'), '/sample-photos/bacon/0/960.webp')
+    assert.equal(await photoOf('.product:not(.highlight) img'), '/sample-photos/classico/0/320.webp')
+    assert.equal(await lastPhoto.evaluate((image) => image.naturalWidth), 0)
+
+    await lastPhoto.scrollIntoViewIfNeeded()
+    await page.waitForFunction(() => [...document.querySelectorAll('.photo img')].at(-1).naturalWidth > 0)
+  })
 
   test('the logo is whole inside its plate', async (context) => {
     const page = await open(context, 'forno-da-vila')
@@ -369,9 +384,10 @@ test('the second visit downloads only the page', async (context) => {
 })
 
 const CPU_SLOWDOWN = 4
+const SCREEN_DENSITY = 3
 
-async function measureFirstVisit(address) {
-  const context = await browser.newContext({ viewport: { width: PHONE, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+async function measureFirstVisit(address, deviceScaleFactor) {
+  const context = await browser.newContext({ viewport: { width: PHONE, height: 844 }, deviceScaleFactor, isMobile: true, hasTouch: true })
   const page = await context.newPage()
   const session = await context.newCDPSession(page)
   await session.send('Network.enable')
@@ -386,13 +402,14 @@ async function measureFirstVisit(address) {
 
 const reports = {
   performance: 'marmita-da-lu',
+  'performance-photos': 'brasa-27',
   'performance-product': 'sabor-da-serra/products/acai-no-copo',
   'performance-checkout': 'marmita-da-lu/checkout',
 }
 for (const [report, address] of Object.entries(reports)) {
   test(`the first visit to ${address} is usable in ${MAX_USABLE_MS} ms on simulated 4G`, async (context) => {
     const visits = []
-    for (let visit = 0; visit < 3; visit++) visits.push(await measureFirstVisit(address))
+    for (let visit = 0; visit < 3; visit++) visits.push(await measureFirstVisit(address, SCREEN_DENSITY))
     const { firstPaint, largestPaint, ready, usable, shift, kilobytes, requests } = visits.toSorted((a, b) => a.usable - b.usable)[1]
 
     const table = [

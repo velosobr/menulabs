@@ -40,14 +40,25 @@ A hora de fechar vem de `hours`, somando intervalos que se encostam. Se `availab
 ### D3. Fotos
 
 - **Tamanho:** `srcset` com os tamanhos do contrato e `sizes` com a largura real na tela. Em telas de densidade 3, a foto larga é pedida como em densidade 2: a diferença não se vê, e o arquivo cai quase pela metade.
-- **Ordem:** a capa tem prioridade alta. O destaque da primeira categoria vem junto. As demais usam `loading="lazy"`, que funciona sem script.
+- **Ordem:** a capa vem primeiro, sozinha, com prioridade alta. As demais, inclusive a do destaque, usam `loading="lazy"`, que funciona sem script.
 - **Espaço:** toda foto tem lugar reservado pelo estilo.
+
+Medido com 52 produtos e fotos perto do peso máximo que o `be-media` aceita, em tela de densidade 3 (meta de 3000 ms):
+
+| Capa | Destaque | Utilizável |
+|---|---|---|
+| Densidade 3 | Junto da capa | 3620 ms |
+| Densidade 2 | Junto da capa | 3440 ms |
+| **Densidade 2** | **Depois da capa** | **2144 ms** |
+| Densidade 1,6 | Depois da capa | 1926 ms |
+
+A última linha ganha 0,2 s e perde nitidez visível na foto que mais vende.
 
 Descartados: carregar por script, que deixaria a página sem fotos quando ele falhasse; paginar o cardápio, que quebraria as categorias sem script; prévia borrada embutida, que pesaria no HTML de 50 produtos e exigiria outro campo no contrato.
 
 O CI mede a página com capa e 50 produtos ou mais, com fotos servidas pelo próprio BFF, porque resposta simulada pelo navegador não passa pelo limite de rede.
 
-As fotos de exemplo são as do design, já no repositório. Como têm 640 px, os tamanhos maiores são ampliados e gravados com qualidade alta, para pesar como uma foto real.
+As fotos de exemplo são as do design, já no repositório. Como têm 640 px, os tamanhos maiores são ampliados e gravados perto do peso máximo de cada largura do `be-media` (38, 77, 115 e 154 KB).
 
 ### D4. Prévia
 
@@ -61,7 +72,7 @@ Só entra o que não muda no dia, porque os aplicativos guardam a prévia. Por i
 
 Descartado: desenhar uma imagem com o monograma. O BFF precisaria de biblioteca gráfica e de outra versão da fonte, para um caso que a loja resolve enviando o logo.
 
-A documentação do WhatsApp pede endereço completo, pelo menos 300 px de largura e menos de 600 KB. Ela não lista formatos; JPEG e PNG são os seguros. **`be-media` precisa oferecer um deles para o logo e a capa.**
+A documentação do WhatsApp pede endereço completo, pelo menos 300 px de largura e menos de 600 KB. Ela não lista formatos; JPEG e PNG são os seguros. O `be-media` só grava WebP. **O aparelho decide, e só dá para testar com um link público:** fica para `site-integration`, e, se o WhatsApp recusar, o logo precisa também de uma versão em JPEG.
 
 ### D5. Quando a página percebe a mudança
 

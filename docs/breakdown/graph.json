@@ -319,7 +319,8 @@
         "site-order-slice",
         "app-order-slice",
         "site-assembly-prototype"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-store-profile",

@@ -31,10 +31,11 @@ import kotlinx.html.p
 import kotlinx.html.role
 import kotlinx.html.span
 import kotlinx.html.ul
+import java.time.ZonedDateTime
 
 private const val PHOTO_SIZES = "(min-width: 700px) 104px, 80px"
 
-internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, context: PageContext) {
+internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, now: ZonedDateTime, context: PageContext) {
     val menuUrl = "/${store.slug}"
     header("topbar") {
         a(href = menuUrl, classes = "icon-button") {
@@ -55,15 +56,49 @@ internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, co
             emptyState(Icon.SHOPPING_BAG, context.texts.cart.empty, context)
             a(href = menuUrl, classes = "button") { +context.texts.product.seeMenu }
         }
-        cartForm(store, menu, menuUrl, context)
+        cartForm(store, menu, now, context)
+        div("undo") {
+            id = "undo"
+            role = "status"
+        }
     }
-    template("line-template") { line(context) }
+    template("line-template") { line(menuUrl, context) }
     template("sum-template") { sum(menu.fulfillment, context) }
-    template("minimum-template") { notice("info", context.texts.cart.belowMinimum, context) }
+    noticeTemplates(context)
+    template("undo-template") {
+        div("snackbar") {
+            span { +context.texts.cart.removed }
+            button(type = ButtonType.button, classes = "text-button") {
+                id = "undo-button"
+                +context.texts.cart.undo
+            }
+        }
+    }
     credit(context)
 }
 
-private fun FlowContent.cartForm(store: PublicStore, menu: StoreMenu, menuUrl: String, context: PageContext) {
+private fun FlowContent.noticeTemplates(context: PageContext) {
+    val texts = context.texts.cart
+    template("minimum-template") { notice("info", texts.belowMinimum, context) }
+    template("one-sold-out-template") { notice("warning", texts.oneSoldOut, context) }
+    template("many-sold-out-template") { notice("warning", texts.manySoldOut, context) }
+    template("price-up-template") { notice("warning", texts.priceWentUp, context) }
+    template("price-down-template") { notice("warning", texts.priceWentDown, context) }
+    template("many-prices-template") { notice("warning", texts.manyPrices, context) }
+}
+
+private fun FlowContent.closedNotice(menu: StoreMenu, now: ZonedDateTime, context: PageContext) {
+    val texts = context.texts.cart
+    div("store-notice") {
+        id = "store-notice"
+        role = "status"
+        val closed = menu.availability as? StoreAvailability.Closed ?: return@div
+        val opening = closed.nextOpening?.atZone(now.zone)?.toLocalDateTime()?.let { context.texts.store.opensAt(it, now.toLocalDate()) }
+        notice("info", ErrorTexts(texts.closed, listOfNotNull(opening, texts.keptHere).joinToString(". ")), context)
+    }
+}
+
+private fun FlowContent.cartForm(store: PublicStore, menu: StoreMenu, now: ZonedDateTime, context: PageContext) {
     val texts = context.texts.cart
     form(classes = "columns") {
         id = "cart"
@@ -72,12 +107,13 @@ private fun FlowContent.cartForm(store: PublicStore, menu: StoreMenu, menuUrl: S
         attributes["data-currency"] = store.currency
         div {
             id = "cart-items"
+            closedNotice(menu, now, context)
             div("notices") {
                 id = "notices"
                 role = "status"
             }
             ul("lines") { id = "lines" }
-            a(href = menuUrl, classes = "text-button more") {
+            a(href = "/${store.slug}", classes = "text-button more") {
                 icon(Icon.PLUS, context)
                 +texts.addMore
             }
@@ -102,7 +138,7 @@ private fun FlowContent.cartForm(store: PublicStore, menu: StoreMenu, menuUrl: S
     }
 }
 
-private fun FlowContent.line(context: PageContext) {
+private fun FlowContent.line(menuUrl: String, context: PageContext) {
     val texts = context.texts.cart
     ul {
         li("line") {
@@ -123,13 +159,34 @@ private fun FlowContent.line(context: PageContext) {
                     span("separator") { +". " }
                     span("note") { +texts.note }
                 }
+                flag("sold-out-flag", Icon.CIRCLE_ALERT, texts.soldOut, context)
+                flag("price-flag", Icon.INFO, texts.oldPrice, context)
                 div("line-foot") {
                     id = "foot-{id}"
                     b("price") { +"{price}" }
                     stepperButtons("{quantity}", "{name}", context)
                 }
             }
+            div("actions") {
+                id = "actions-{id}"
+                a(href = "$menuUrl/products/{product}?item={id}", classes = "icon-button edit") {
+                    attributes["aria-label"] = texts.edit
+                    icon(Icon.PENCIL, context)
+                }
+                button(type = ButtonType.button, classes = "icon-button remove") {
+                    attributes["aria-label"] = texts.remove
+                    icon(Icon.TRASH, context)
+                }
+            }
         }
+    }
+}
+
+private fun FlowContent.flag(kind: String, icon: Icon, text: String, context: PageContext) {
+    p("flag $kind") {
+        id = "$kind-{id}"
+        icon(icon, context)
+        span { +text }
     }
 }
 

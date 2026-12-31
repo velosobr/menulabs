@@ -21,6 +21,7 @@ import io.github.velosobr.menulabs.app.contractExample
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
+import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
@@ -220,10 +221,12 @@ class OrdersTest {
 
     @Test
     fun `a wide screen shows one line for each order`() = runDesktopComposeUiTest(width = 1024, height = 720) {
-        setContent { OrdersScreen(OrdersState(OrderFeedState.Following(listOf(orderOf(7)), null), openingTime), onAction = {}) }
+        val orders = listOf(orderOf(7).copy(items = listOf(OrderItem(1, "Suco"))), orderOf(6))
+        setContent { OrdersScreen(OrdersState(OrderFeedState.Following(orders, null), openingTime), onAction = {}) }
 
-        onNodeWithText("Cliente Exemplo", substring = true).assertIsDisplayed()
-        onNodeWithText("Retirada", substring = true).assertIsDisplayed()
+        onNodeWithText("6").assertIsDisplayed()
+        onAllNodesWithText("Cliente Exemplo", substring = true).assertCountEquals(3)
+        onNodeWithText("1 Suco").assertIsDisplayed()
         onNodeWithText("2 X-salada", substring = true).assertDoesNotExist()
     }
 

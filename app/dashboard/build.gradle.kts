@@ -48,6 +48,7 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.lifecycle.runtime.compose)
             implementation(libs.navigation.compose)
+            implementation(libs.navigationevent.compose)
         }
         named("jvmAndAndroidMain") {
             dependencies {

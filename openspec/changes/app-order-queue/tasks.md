@@ -13,9 +13,9 @@
 
 ## 3. Pedido aberto (PR 3)
 
-- [ ] 3.1 Abrir um pedido ao lado da lista ou em tela própria; verificar volta, mudança de estado, saída da fila e troca de tamanho
-- [ ] 3.2 Mostrar o aviso de conexão também sobre o pedido aberto; verificar no celular
-- [ ] 3.3 Produzir o entregável: telas ao lado do design e a lista de erros propositais; verificar que o CI passou
+- [x] 3.1 Abrir um pedido ao lado da lista ou em tela própria; verificar volta, mudança de estado, saída da fila e troca de tamanho
+- [x] 3.2 Mostrar o aviso de conexão também sobre o pedido aberto; verificar no celular
+- [x] 3.3 Produzir o entregável: telas ao lado do design e a lista de erros propositais; verificar que o CI passou
 
 ## 4. Alerta (PR 4)
 

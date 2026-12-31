@@ -48,3 +48,7 @@ Nome, logo, cor e link da loja e QR code para compartilhar.
 
 ## Perguntas em aberto para a sessão do chunk
 - O QR code sai pronto para imprimir?
+
+## Para esta sessão, de `be-store-profile`
+- Trocar o link não quebra o antigo, e a tela deve dizer isso. São até 5 links por loja (`SLUG_LIMIT_REACHED`).
+- `EDIT_CONFLICT`: recarregar o perfil antes de salvar de novo.

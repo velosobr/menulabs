@@ -37,13 +37,13 @@ class StorefrontTextsTest {
         val pausedPage = render { storePage(store, pausedStore.menu, now, it) }
         val emptyPage = render { storePage(store, emptyMenu, now, it) }
         val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
-        val productPage = render { productPage(pausedStore.store, sampleProduct, "{}", it) }
+        val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
-        val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) } +
-            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(sampleProduct) +
-            pausedStore.menu.sections.filter { it.products.isNotEmpty() }.flatMap { section -> section.products.flatMap { listOfNotNull(it.name, it.description) } + section.name }
+        val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } +
+            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(cup) +
+            pausedStore.menu.sections.filter { it.products.isNotEmpty() }.flatMap { section -> section.products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } + section.name }
         val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
@@ -73,8 +73,8 @@ class StorefrontTextsTest {
     private fun render(content: BODY.(PageContext) -> Unit): Document =
         Jsoup.parse(checkNotNull(renderer.render(HttpStatus.OK, "~title", content = content).body))
 
-    private fun textsOf(details: ProductDetails): List<String> = with(details.product) {
-        listOfNotNull(name, details.description) + variants.map { it.name } + groups.flatMap { group -> group.options.map { it.name } + group.name }
+    private fun textsOf(details: MenuProduct): List<String> = with(details.product) {
+        listOfNotNull(name, details.description, details.allergens) + variants.map { it.name } + groups.flatMap { group -> group.options.map { it.name } + group.name }
     }
 
     private fun textsOf(page: Document): List<String> {
@@ -103,11 +103,11 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
-    override val product = ProductTexts("~size", "~choose one", ErrorTexts("~scripts", "~needed"))
+    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~scripts", "~needed"))
 
     override fun choose(product: String) = "~choose $product"
 
-    override fun ruleOf(maximum: Int, included: Int) = "~up to $maximum, $included free"
+    override fun ruleOf(minimum: Int, maximum: Int, included: Int) = "~from $minimum to $maximum, $included free"
 
     override fun ofMaximum(maximum: Int) = "~of $maximum"
 }

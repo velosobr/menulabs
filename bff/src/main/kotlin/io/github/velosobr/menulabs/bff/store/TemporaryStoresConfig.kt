@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 
-// TODO(be-store-profile): replace with the stores of the backend.
+// TODO(bff-storefront): replace with the stores of the backend, at /storefront/stores/{slug}.
 @Configuration(proxyBeanMethods = false)
 class TemporaryStoresConfig {
 

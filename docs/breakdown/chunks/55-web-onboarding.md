@@ -49,3 +49,7 @@ Fluxo passo a passo da conta nova até o link pronto para compartilhar.
 ## Perguntas em aberto para a sessão do chunk
 - Quais passos são obrigatórios para abrir a loja?
 - Oferecemos um cardápio modelo de açaí?
+
+## Para esta sessão, de `be-store-profile`
+- Depois de `SLUG_UNAVAILABLE` ou de uma falha de rede, consultar `GET /account`: a loja pode já ter sido criada.
+- Uma conta tem até 5 lojas (`STORE_LIMIT_REACHED`).

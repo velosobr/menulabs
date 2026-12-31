@@ -19,21 +19,21 @@
 
 ## 2. Perfil (PR 3)
 
-- [ ] 2.1 Pedir a versão no contrato `0.2.0`; verificar com `npm run check` e com o painel e o app
-- [ ] 2.2 Salvar o perfil, com testes antes; verificar cor, WhatsApp, campos removidos e que uma recusa não muda nada
-- [ ] 2.3 Recusar a edição sobre versão antiga, com testes antes; verificar edições simultâneas
-- [ ] 2.4 Declarar logo e capa, com testes antes; verificar imagem de outra loja e troca do logo
-- [ ] 2.5 Trocar o link e manter os antigos, com testes antes; verificar disputa, volta ao antigo e o sexto link
-- [ ] 2.6 Incluir a loja no teste de vazamento; verificar que nome e WhatsApp não aparecem
-- [ ] 2.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.8 Produzir o entregável: Swagger com a marca alterada, a imagem de outra loja e a versão antiga recusadas; verificar que o CI passou
+- [x] 2.1 Pedir a versão no contrato `0.2.0`; verificar com `npm run check` e com o painel e o app
+- [x] 2.2 Salvar o perfil, com testes antes; verificar cor, WhatsApp, campos removidos e que uma recusa não muda nada
+- [x] 2.3 Recusar a edição sobre versão antiga, com testes antes; verificar edições simultâneas
+- [x] 2.4 Declarar logo e capa, com testes antes; verificar imagem de outra loja e troca do logo
+- [x] 2.5 Trocar o link e manter os antigos, com testes antes; verificar disputa, volta ao antigo e o sexto link
+- [x] 2.6 Incluir a loja no teste de vazamento; verificar que nome e WhatsApp não aparecem
+- [x] 2.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.8 Produzir o entregável: Swagger com a marca alterada, a imagem de outra loja e a versão antiga recusadas; verificar que o CI passou
 
 ## 3. Consulta pública (PR 4)
 
-- [ ] 3.1 Consultar a loja pelo link, com testes antes; verificar link atual, antigo e inexistente, sem sessão
-- [ ] 3.2 Comparar as lojas do BFF com as do backend no teste do ambiente local; verificar com o ambiente no ar
-- [ ] 3.3 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
-- [ ] 3.4 Produzir o entregável: Swagger com o link antigo levando à loja e a conta de exemplo com as duas lojas; verificar que o CI passou
+- [x] 3.1 Consultar a loja pelo link, com testes antes; verificar link atual, antigo e inexistente, sem sessão
+- [x] 3.2 Comparar as lojas do BFF com as do backend no teste do ambiente local; verificar com o ambiente no ar
+- [x] 3.3 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
+- [x] 3.4 Produzir o entregável: Swagger com o link antigo levando à loja e a conta de exemplo com as duas lojas; verificar que o CI passou
 
 ## Workflow follow-up
 

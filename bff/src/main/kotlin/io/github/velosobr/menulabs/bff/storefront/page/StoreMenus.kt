@@ -10,7 +10,9 @@ data class StoreMenu(
     val hours: List<OpeningHours>,
     val fulfillment: Fulfillment,
     val sections: List<MenuSection>,
-)
+) {
+    fun findProduct(id: String): MenuProduct? = sections.firstNotNullOfOrNull { section -> section.products.find { it.id == id } }
+}
 
 data class MenuSection(val id: String, val name: String, val products: List<MenuProduct>) {
 

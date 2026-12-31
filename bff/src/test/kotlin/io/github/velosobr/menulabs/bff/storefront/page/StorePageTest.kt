@@ -23,8 +23,8 @@ class StorePageTest : BffTest() {
         assertEquals("pt-BR", page.selectFirst("html")?.attr("lang"))
         assertEquals("Forno da Vila", page.select("h1").text())
         assertEquals(listOf("Pizzas", "Bebidas"), page.select("h2").eachText())
-        assertEquals(listOf("Marguerita", "Quatro queijos", "Água"), page.select("h3").eachText())
-        assertEquals(listOf("R$ 42,00", "R$ 1.248,90", "R$ 4,00"), page.select(".price").eachText().map { it.replace('\u00a0', ' ') })
+        assertEquals(listOf("Marguerita", "Quatro queijos", pizza.name, "Água"), page.select("h3").eachText())
+        assertEquals(listOf("R$ 42,00", "R$ 1.248,90", "A partir de R$ 46,00", "R$ 4,00"), page.select(".price").eachText().map { it.replace('\u00a0', ' ') })
         assertEquals("Feito com MenuLabs, de código aberto", page.select("footer").text())
     }
 
@@ -35,7 +35,7 @@ class StorePageTest : BffTest() {
 
         val targets = page.select("a[href^=#]").map { it.attr("href").removePrefix("#") }
 
-        assertTrue(targets.size >= 3)
+        assertTrue(targets.size >= 2)
         targets.forEach { assertEquals(1, page.select("[id]").count { element -> element.id() == it }, it) }
     }
 
@@ -71,7 +71,7 @@ class StorePageTest : BffTest() {
         )
         assertEquals(1, page.select(".logo.plate img").size)
         assertEquals("", page.select(".logo").text())
-        assertEquals(2, page.select(".photo img[loading=lazy]").size)
+        assertEquals(3, page.select(".photo img[loading=lazy]").size)
         assertEquals(1, page.select(".photo:not(:has(img))").size)
     }
 

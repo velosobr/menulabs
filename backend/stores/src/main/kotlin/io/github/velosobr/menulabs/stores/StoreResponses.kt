@@ -8,6 +8,8 @@ import java.util.UUID
 
 data class StoreResponse(val id: UUID, val profile: StoreProfileResponse, val profileVersion: Int)
 
+data class PublicStoreResponse(val id: UUID, val profile: StoreProfileResponse)
+
 data class StoreProfileResponse(
     val name: String,
     val slug: String,
@@ -24,6 +26,8 @@ data class StoreProfileResponse(
 class StoreResponses(private val storeImages: StoreImages, private val storefrontAddress: StorefrontAddress) {
 
     fun storeOf(profile: StoreProfile) = StoreResponse(profile.storeId.value, profileOf(profile), profile.version)
+
+    fun publicStoreOf(profile: StoreProfile) = PublicStoreResponse(profile.storeId.value, profileOf(profile))
 
     private fun profileOf(profile: StoreProfile): StoreProfileResponse {
         val images = storeImages.findImages(profile.storeId, setOfNotNull(profile.logoId, profile.coverId))

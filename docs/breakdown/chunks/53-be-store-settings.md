@@ -46,3 +46,7 @@ Horários, pausa manual, taxas por bairro ou fixa, retirada e pedido mínimo.
 ## Perguntas em aberto para a sessão do chunk
 - O pedido mínimo vale também para retirada?
 - Como tratar horário que passa da meia-noite?
+
+## Para esta sessão, de `be-store-profile`
+- Horários e entrega ficam no módulo `:backend:stores`, com versão própria: pausar a loja não pode derrubar a edição da marca.
+- As lojas de exemplo do backend ficam em `SampleStores`.

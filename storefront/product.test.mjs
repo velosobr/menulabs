@@ -81,6 +81,37 @@ describe('product', { concurrency: 3 }, () => {
     assert.equal(await page.getByRole('status').textContent().then((text) => text.replaceAll('\u00a0', ' ')), 'R$ 20,00')
   })
 
+  test('the photo is the first to arrive, in the size of the screen, and leaves its place when it fails', async (context) => {
+    const phone = await open(context, 'brasa-27/products/duplo-bacon', { deviceScaleFactor: 3 })
+    assert.equal(await phone.locator('.visual img').evaluate((photo) => new URL(photo.currentSrc).pathname), '/sample-photos/bacon/0/960.webp')
+
+    const complete = await phone.locator('h1').boundingBox()
+    await phone.route('**/sample-photos/**', (route) => route.abort())
+    await phone.reload({ waitUntil: 'networkidle' })
+    assert.equal(await phone.locator('.visual img').count(), 0)
+    assert.ok(await phone.locator('.visual .missing').isVisible())
+    assert.deepEqual(await phone.locator('h1').boundingBox(), complete)
+  })
+
+  test('on a computer, the photo stays beside the choices', async (context) => {
+    const page = await open(context, 'brasa-27/products/duplo-bacon', { width: 1280 })
+    const [photo, choices] = [await page.locator('.visual').boundingBox(), await page.locator('.choices').boundingBox()]
+
+    assert.ok(photo.x + photo.width <= choices.x && Math.abs(photo.y - choices.y) < 2, `${JSON.stringify(photo)} ${JSON.stringify(choices)}`)
+  })
+
+  test('what is sold out says so and has nothing to press', async (context) => {
+    const page = await open(context, 'marmita-da-lu/products/marmita')
+
+    assert.deepEqual(await page.locator('.sold-out').allInnerTexts().then((texts) => texts.map((text) => text.replace(/\s+/g, ' '))), ['Pequena Esgotado', 'Purê de batata Esgotado'])
+    assert.equal(await page.locator('.sold-out').locator('input, button, a').count(), 0)
+    assert.ok(await size(page, 'Média').isChecked())
+    for (const row of await page.locator('.sold-out').all()) {
+      const [outer, tag] = [await row.boundingBox(), await row.getByText('Esgotado').boundingBox()]
+      assert.ok(tag.y >= outer.y && tag.y + tag.height <= outer.y + outer.height && tag.x + tag.width <= outer.x + outer.width, `${JSON.stringify(outer)} ${JSON.stringify(tag)}`)
+    }
+  })
+
   test('without scripts, the options can be read, the page says why, and no total is wrong', async (context) => {
     const page = await open(context, PRODUCT, { javaScriptEnabled: false })
 

@@ -58,6 +58,13 @@ class SignInLimitTest : SessionTest() {
     }
 
     @Test
+    fun `someone who insists while blocked does not block the network`() {
+        repeat(150) { signIn() }
+
+        assertEquals(200, signIn(newEmail(), RIGHT))
+    }
+
+    @Test
     fun `the right password, a failure of the backend and an invalid field do not count`() {
         repeat(4) { signIn() }
         repeat(10) { assertEquals(200, signIn(password = RIGHT)) }

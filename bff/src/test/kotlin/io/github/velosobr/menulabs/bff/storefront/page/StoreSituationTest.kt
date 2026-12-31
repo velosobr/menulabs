@@ -87,7 +87,7 @@ class StoreSituationTest : BffTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("marmita-da-lu, 3", "roxo-gelado, 2", "brasa-27-fechada, 52")
+    @CsvSource("marmita-da-lu, 4", "roxo-gelado, 2", "brasa-27-fechada, 52")
     fun `products can be chosen while the store takes no orders`(slug: String, products: Int) {
         assertEquals(products, open(slug).select("a.add").size)
     }

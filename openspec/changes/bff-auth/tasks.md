@@ -12,8 +12,8 @@
 - [x] 2.4 Recusar outra origem e outro tipo de conteúdo, com testes antes; verificar em todas as rotas de sessão
 - [x] 2.5 Responder 503 na recuperação; verificar que o backend não é chamado
 - [x] 2.6 Incluir as sessões no teste de vazamento; verificar logs, métricas e rastreamento
-- [ ] 2.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.8 Produzir o entregável: log do login e da renovação nos dois formatos; verificar que o CI passou
+- [x] 2.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.8 Produzir o entregável: log do login e da renovação nos dois formatos; verificar que o CI passou
 
 ## 3. Identidade e conferência das lojas (PR 3)
 

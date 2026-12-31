@@ -27,9 +27,9 @@
 
 ## 5. Escolhas e conteúdo (PR 5)
 
-- [ ] 5.1 Criar filtros, alternador, opção, chave e quantidade, com testes; verificar papel, nome, estado e teclado
-- [ ] 5.2 Criar seção, linha, miniatura e resumo, com testes; verificar nomes longos
-- [ ] 5.3 Produzir o entregável: prints ao lado do design; verificar que o CI passou
+- [x] 5.1 Criar filtros, alternador, opção, chave e quantidade, com testes; verificar papel, nome, estado e teclado
+- [x] 5.2 Criar seção, linha, miniatura e resumo, com testes; verificar nomes longos
+- [x] 5.3 Produzir o entregável: prints ao lado do design; verificar que o CI passou
 
 ## 6. Avisos e diálogos (PR 6)
 

@@ -18,10 +18,11 @@ export async function placeOrder(browser, { store, name }) {
   return { number: Number(confirmed.replace('Pedido ', '')), sentAt }
 }
 
-/** Reads one order in each line of the input, as JSON, and answers in the same way. */
+/** Says when Chrome is open. Then reads one order in each line of the input, as JSON, and answers in the same way. */
 async function placeOrdersOfInput() {
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await chromium.launch({ channel: 'chrome', timeout: 25_000 })
   try {
+    console.log(JSON.stringify({ ready: true }))
     for await (const line of createInterface({ input: process.stdin })) {
       console.log(JSON.stringify(await placeOrder(browser, JSON.parse(line))))
     }

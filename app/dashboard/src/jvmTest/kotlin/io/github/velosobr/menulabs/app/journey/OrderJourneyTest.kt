@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
@@ -20,9 +19,12 @@ import io.github.velosobr.menulabs.app.startDashboard
 import java.io.File
 import java.net.URI
 import java.util.UUID
+import java.util.concurrent.Future
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
@@ -33,6 +35,7 @@ private val maxArrival = 5.seconds
 private val maxTypicalArrival = 1.seconds
 private val lost = 10.seconds
 private val longestReconnection = 30.seconds + lost
+private val longestConfirmation = 30.seconds + lost + 5.seconds
 
 private enum class SampleStore(val slug: String, val id: String) {
     BRASA("brasa-27", "b0a5a270-0000-4000-8000-000000000027"),
@@ -74,7 +77,7 @@ class OrderJourneyTest {
         val missed = List(3) { order(SampleStore.BRASA, isFollowed = false) }
         assertTrue(missed.none { it.customer in customersIn(SampleStore.BRASA) }) { "The app was still connected" }
         network.comeBack()
-        awaitOnScreen(missed.last(), longestReconnection)
+        awaitOnScreen(missed.last())
         order(SampleStore.BRASA)
 
         assertEveryOrderAppearsOnce()
@@ -93,17 +96,23 @@ class OrderJourneyTest {
 
         fun order(store: SampleStore, isFollowed: Boolean = true): ShownOrder {
             val name = "Zulmira $run ${sent.values.sumOf { it.size } + 1}"
-            customer.startOrder(store.slug, name)
-            val arrivedAt = if (isFollowed) awaitCustomer(store, name, lost + 15.seconds) else null
-            val confirmed = customer.awaitConfirmation()
+            val confirmation = customer.placeOrder(store.slug, name)
+            val shownAt = if (isFollowed) awaitCustomer(store, name, confirmation) else null
+            val confirmed = confirmation.get()
             val order = ShownOrder(confirmed.number.toString(), name, setOf("Recebido", "R$ 22,00", "1 X-salada", "Retirada"))
             sent.getValue(store) += order
-            if (arrivedAt != null) arrivals += arrivedAt - confirmed.sentAt
+            if (isFollowed) {
+                checkNotNull(shownAt) { "Lost: the app of ${store.slug} did not show order ${order.number}" }
+                arrivals += shownAt - confirmed.sentAt
+            }
             return order
         }
 
-        fun awaitOnScreen(order: ShownOrder, timeout: Duration) {
-            awaitCustomer(sent.entries.first { order in it.value }.key, order.customer, timeout)
+        fun awaitOnScreen(order: ShownOrder) {
+            val (store) = sent.entries.first { order in it.value }
+            ui.waitUntil("Order ${order.number} is in the app of ${store.slug}", longestReconnection.inWholeMilliseconds) {
+                order.customer in customersIn(store)
+            }
         }
 
         fun customersIn(store: SampleStore): List<String> = shownIn(store).map { it.customer }
@@ -112,11 +121,16 @@ class OrderJourneyTest {
             for ((store, orders) in sent) assertEquals(orders.reversed(), shownIn(store)) { "Orders in the app of ${store.slug}" }
         }
 
-        private fun awaitCustomer(store: SampleStore, name: String, timeout: Duration) = try {
-            ui.waitUntil(timeoutMillis = timeout.inWholeMilliseconds) { name in customersIn(store) }
-            Clock.System.now()
-        } catch (failure: ComposeTimeoutException) {
-            throw AssertionError("The order of $name did not appear in the app of ${store.slug}", failure)
+        private fun awaitCustomer(store: SampleStore, name: String, confirmation: Future<ConfirmedOrder>): Instant? {
+            var shownAt: Instant? = null
+            var confirmedAt: Instant? = null
+            ui.waitUntil("The storefront confirmed the order of $name", longestConfirmation.inWholeMilliseconds) {
+                val now = Clock.System.now()
+                if (shownAt == null && name in customersIn(store)) shownAt = now
+                if (confirmedAt == null && confirmation.isDone) confirmedAt = now
+                confirmedAt?.let { shownAt != null || now - it > lost } ?: false
+            }
+            return shownAt
         }
 
         private fun shownIn(store: SampleStore): List<ShownOrder> =
@@ -136,7 +150,7 @@ class OrderJourneyTest {
             Customer(site).use { customer ->
                 startDashboard("${network.url}/api", "desktop/0.1.0")
                 try {
-                    runDesktopComposeUiTest(width = 800, height = 8000) {
+                    runDesktopComposeUiTest(width = 800, height = 8000, testTimeout = 5.minutes) {
                         setContent {
                             Row {
                                 SampleStore.entries.forEach { Box(Modifier.width(400.dp).testTag(it.slug)) { DashboardApp(it.id) } }

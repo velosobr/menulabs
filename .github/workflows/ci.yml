@@ -374,7 +374,7 @@ jobs:
       - name: Follow orders from the storefront to the app
         run: ./gradlew :app:dashboard:localEnvironmentTest
       - name: Show the time of the orders
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('app/dashboard/build/order-journey.md') != '' }}
         run: cat app/dashboard/build/order-journey.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Look for the customers of the tests in the logs
         shell: bash

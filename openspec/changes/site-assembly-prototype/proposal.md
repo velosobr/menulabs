@@ -1,23 +1,19 @@
 # Proposal
 
 Chunk: `site-assembly-prototype` (`docs/breakdown/chunks/17-site-assembly-prototype.md`).
-Requisitos do PRD: CAR-04, CAR-08, NF-01 e NF-04, só na parte que decide a tecnologia.
+Requisitos do PRD: CAR-05, NF-01 e NF-04, só na parte da página do produto.
 
 ## Why
 
-A montagem animada é a parte mais arriscada do site: pode pesar no celular, atrapalhar o toque ou mudar o preço. O `m0-gate` só abre as funcionalidades depois que a tecnologia for escolhida e medida em um celular Android real.
+Escolher tamanho e acompanhamentos e ver o preço mudar é o centro da compra, e nenhuma página fazia isso. O chunk também devia escolher a tecnologia da montagem animada.
+
+Em 30/12/2026, com o copo animado já feito, o mantenedor adiou a animação para o M3: não há resposta para ingredientes sem desenho nem para comidas de combinações infinitas. Esta proposta foi reescrita para o que de fato foi entregue.
 
 ## What Changes
 
-- Página `/{loja}/products/{produto}`, com tamanho, acompanhamentos e preço que muda a cada escolha.
-- Copo de açaí do design aprovado, que recebe cada acompanhamento, em loja com a animação ligada.
-- A mesma página sem copo e sem nenhum código da animação, em loja que a desligou.
+- Página `/{loja}/products/{produto}`, com tamanho, acompanhamentos, limite e preço que muda a cada escolha.
 - Regra de preço em TypeScript, em `rules-ts/`, com a mesma tabela de exemplos do Kotlin (ADR 0011).
-- Limite de tamanho para a animação, verificado pelo CI.
-- Medição em celular real, com e sem animação, e o comando que a repete.
-- ADR 0013, com a tecnologia escolhida.
-
-São cinco PRs empilhados: regra de preço; página sem animação; copo animado; medição e ADR; arquivamento.
+- Montagem animada adiada para o M3, com o motivo e o que foi aprendido no ADR 0013.
 
 ### Provisório
 
@@ -32,21 +28,22 @@ São cinco PRs empilhados: regra de preço; página sem animação; copo animado
 |---|---|
 | Foto, alergênicos, observação, opção repetida, esgotada ou obrigatória, limites que mudam com o tamanho | `site-assembly` |
 | Carrinho | `site-cart` |
-| Opção da loja no painel | `web-store-settings`, `be-store-settings` |
-| Modelos de hambúrguer e pizza | M2 |
+| Medição em celular real | `m0-gate` |
+| Montagem animada | `site-assembly-animated` (M3) |
 
 ## Capabilities
 
 ### New Capabilities
 
-- `product-assembly`: como o cliente monta um produto no site, com e sem animação.
+- `product-assembly`: como o cliente monta um produto no site.
 
 ### Modified Capabilities
 
-- `storefront-pages`: a animação ganha limite próprio de tamanho.
+- `product-pricing`: sai a regra sobre dois modos de montagem.
+- `storefront-pages`: o limite de script deixa de ter exceção para a animação.
 
 ## Impact
 
-- `bff/`, `storefront/`, a pasta nova `rules-ts/` e o mapa de áreas do CI.
+- `bff/`, `storefront/`, a pasta nova `rules-ts/`, o mapa de áreas do CI, o PRD e o breakdown.
 - Nada muda em `app/`, `web/`, `design/`, `backend/` nem no contrato da API.
 - Nenhuma dependência nova.

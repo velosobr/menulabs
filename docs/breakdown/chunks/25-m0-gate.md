@@ -6,7 +6,7 @@
 | Área | Infraestrutura e qualidade |
 | Tamanho | S |
 | Onda | 7 |
-| Depende de | `site-order-slice` (página que cria um pedido real), `app-order-slice` (cliente de tempo real do app), `site-assembly-prototype` (tecnologia da animação decidida e medida) |
+| Depende de | `site-order-slice` (página que cria um pedido real), `app-order-slice` (cliente de tempo real do app), `site-assembly-prototype` (página do produto com preço a cada escolha) |
 | Libera | `be-metrics`, `be-push`, `be-store-profile`, `site-assembly`, `site-cart`, `site-checkout`, `site-menu`, `site-tracking`, `app-availability`, `app-history`, `app-manual-order`, `app-order-detail`, `app-order-queue`, `app-push`, `web-account-data`, `web-history`, `web-manual-order`, `web-menu-list`, `web-option-groups`, `web-order-detail`, `web-order-queue`, `web-payment-settings`, `web-product-editor`, `web-store-identity`, `web-store-settings` |
 | Requisitos do PRD | NF-01, NF-02, NF-03 |
 
@@ -19,6 +19,7 @@ Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente loca
 ## Dentro do escopo
 - Teste automático da fatia completa
 - Medição de NF-01 e NF-02 em ambiente local, com limitação de 4G
+- Medição de NF-01 em um celular Android real, nas páginas da loja, do produto e do pedido
 - Revisão dos ADRs do M0
 - Ajuste do grafo se algo falhar
 
@@ -28,7 +29,7 @@ Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente loca
 ## Parte de
 - `site-order-slice`: página que cria um pedido real.
 - `app-order-slice`: cliente de tempo real do app.
-- `site-assembly-prototype`: tecnologia da animação decidida e medida.
+- `site-assembly-prototype`: página do produto com preço a cada escolha.
 
 ## Entrega para os próximos
 - Arquitetura provada e teste da fatia.
@@ -46,5 +47,4 @@ Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente loca
 - Monorepo com código, commits e README principal em inglês.
 
 ## Perguntas em aberto para a sessão do chunk
-- Se a animação não atender NF-01, o que simplificar primeiro?
 - Quais metas mudam depois das medições?

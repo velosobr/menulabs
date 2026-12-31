@@ -113,7 +113,7 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 - Interface texts go in `StorefrontTexts`. Scripts have no text: they show what is already in the HTML.
 - Rules that the browser previews, such as the price, go in `rules-ts/`, tested with `domain-examples/`. The server always decides.
 - The files of `storefront/dist/` are generated and not versioned.
-- The scripts of a page have at most 30 KB compressed, and the styles 15 KB. The animation is separate and does not count.
+- The scripts of a page have at most 30 KB compressed, and the styles 15 KB.
 - What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. A button that sends it starts disabled, and the script enables it.
 - Pages never call third parties. Fonts, icons and scripts come from the BFF.
 

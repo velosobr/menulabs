@@ -48,5 +48,4 @@ Fluxo passo a passo da conta nova até o link pronto para compartilhar.
 
 ## Perguntas em aberto para a sessão do chunk
 - Quais passos são obrigatórios para abrir a loja?
-- O assistente pergunta se a loja quer a montagem animada?
 - Oferecemos um cardápio modelo de açaí?

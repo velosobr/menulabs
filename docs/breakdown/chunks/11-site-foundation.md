@@ -25,7 +25,7 @@ Geração de HTML em Kotlin, código TypeScript do navegador, componentes base, 
 
 ## Fora do escopo
 - Páginas reais (chunks `site-*` da onda 8)
-- Animação (`site-assembly-prototype`)
+- Montagem do produto (`site-assembly-prototype`)
 
 ## Parte de
 - `bff-scaffolding`: aplicação do BFF e cliente do backend.
@@ -45,19 +45,19 @@ Geração de HTML em Kotlin, código TypeScript do navegador, componentes base, 
 ## Decisões do breakdown
 - HTML gerado em Kotlin no BFF e TypeScript no navegador, para abrir rápido no 4G e ter prévia no WhatsApp (ADR 0004).
 - As regras de prévia existem em Kotlin e em TypeScript. As duas versões rodam a mesma tabela de exemplos de `domain-rules`.
-- A montagem animada é opcional para cada loja (CAR-08). Opções, regras e preço são os mesmos com ou sem ela.
+- O M1 tem só a montagem simples. A animada fica para o M3 (ADR 0013).
 
 ## Perguntas respondidas
 - **HTML:** kotlinx.html ([ADR 0011](../../decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md)).
 - **Interface no navegador:** TypeScript puro. Se `site-assembly` ou `site-checkout` ficarem difíceis de manter, rever; Preact cabe no limite.
-- **Limite:** 30 KB de script e 15 KB de estilo por página, comprimidos. A animação fica fora da conta e terá limite próprio.
+- **Limite:** 30 KB de script e 15 KB de estilo por página, comprimidos.
 - **Antes de o JavaScript carregar:** a página já está completa. O script só melhora o que existe.
 - **Regras em TypeScript:** um pacote só para site e painel web, `rules-ts/`, com `domain-examples/`. O primeiro chunk que precisar de uma regra no navegador o cria.
 
 ## Para os próximos chunks
 - Página nova: `PageRenderer` no BFF traz cores, política de segurança e textos. Os testes ficam em `storefront/pages.test.mjs`. O passo a passo está no `CONTRIBUTING.md`.
 - `site-order-slice`: criar os campos de formulário. A página da loja vende os mesmos produtos do backend local.
-- `site-assembly-prototype`: medir NF-01 em celular real e definir o limite da animação. Aqui o tempo é simulado e sem fotos.
+- `m0-gate`: medir NF-01 em celular real. Aqui o tempo é simulado e sem fotos.
 - `site-menu`: substituir `TemporaryMenuConfig`; horário, taxa, destaque, esgotado e prévia do link.
 - `site-assembly`: o botão "+" ainda leva ao próprio produto.
 - `site-tracking`: rever a compressão, porque a página terá um código secreto no endereço.

@@ -8,17 +8,16 @@
 | Onda | 8 |
 | Depende de | `m0-gate` (arquitetura provada e teste da fatia), `web-design-system` (tema e componentes React responsivos) |
 | Libera | `web-onboarding` |
-| Requisitos do PRD | CAR-01, CAR-04, CAR-05, CAR-06, CAR-09 |
+| Requisitos do PRD | CAR-01, CAR-05, CAR-06, CAR-09 |
 
 ## Unidades do inventário
 - Editor de produto
 
 ## Objetivo
-Foto, descrição, preço, alergênicos e modelo visual.
+Foto, descrição, preço e alergênicos.
 
 ## Dentro do escopo
 - Foto, descrição, preço e alergênicos
-- Escolha do modelo visual
 - Destacar o produto na categoria, com aviso ao substituir o destaque atual
 
 ## Fora do escopo
@@ -47,5 +46,4 @@ Foto, descrição, preço, alergênicos e modelo visual.
 
 ## Perguntas em aberto para a sessão do chunk
 - O lojista vê uma prévia da montagem?
-- O que mostrar no modelo visual quando a loja desligou a animação?
 - Como ligar cada topping ao desenho?

@@ -36,7 +36,7 @@ Página do design: [`design.html`](design.html)
 
 ## Restrições
 - Site utilizável em até 3 s em um Android intermediário com 4G.
-- A montagem animada é opcional; a simples é uma experiência completa.
+- O M1 tem só a montagem simples. A animada fica para o M3.
 - Regras, limites e estados do pedido em `docs/domain/rules.md`.
 
 ## Telas
@@ -133,3 +133,4 @@ O app usa as mesmas telas, com três abas: Pedidos, Esgotados e Histórico. Cria
 - 2026-12-29: na web, a aba Cardápio junta organizar, editar e marcar esgotado. A aba Loja reúne a configuração.
 - 2026-12-29: configuração aprovada. Trocar o link derruba o antigo, sem redirecionar; categoria com produtos não pode ser excluída.
 - 2026-12-29: o acompanhamento não mostra nome, celular nem endereço do cliente, porque o link pode ser repassado. As telas foram corrigidas depois da aprovação.
+- 2026-12-30: a montagem animada foi adiada para o M3 (ADR 0013). As duas telas animadas continuam aqui só como referência; no M1 vale a montagem simples. O desenho plano do copo foi recusado: se ela voltar, o estilo preferido é o realista.

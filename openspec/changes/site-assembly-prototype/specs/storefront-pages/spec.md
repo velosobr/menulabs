@@ -1,14 +1,18 @@
 # Spec Delta
 
-## ADDED Requirements
+## MODIFIED Requirements
 
-### Requirement: Peso da animação
-A animação de um produto, somando código e desenho, SHALL ter no máximo 10 KB comprimidos, além dos limites da página. A página MUST respeitar o mesmo limite de tempo com e sem ela.
+### Requirement: Peso e tempo da página
+Os scripts de uma página SHALL somar no máximo 30 KB comprimidos, e o estilo no máximo 15 KB. A página MUST ficar utilizável em até 3 segundos em um celular intermediário com 4G.
 
-#### Scenario: Animação pesada demais
-- **WHEN** o código e o desenho somam mais de 10 KB comprimidos
+#### Scenario: Script pesado demais
+- **WHEN** os scripts passam de 30 KB comprimidos
 - **THEN** o CI falha
 
-#### Scenario: Primeira visita com animação
-- **WHEN** o CI abre a página do produto com a rede e o processador limitados, com e sem animação
-- **THEN** as duas ficam utilizáveis em até 3 segundos, ou o CI falha
+#### Scenario: Primeira visita em 4G simulado
+- **WHEN** o CI abre a página com a rede e o processador limitados, sem nada em cache
+- **THEN** ela fica utilizável em até 3 segundos, ou o CI falha
+
+#### Scenario: Segunda visita
+- **WHEN** o cliente volta à página
+- **THEN** fontes, estilo e scripts que não mudaram não são baixados de novo

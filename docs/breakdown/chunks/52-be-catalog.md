@@ -6,29 +6,28 @@
 | Área | Backend |
 | Tamanho | M |
 | Onda | 9 |
-| Depende de | `be-store-profile` (loja, marca, link e opção de montagem animada) |
+| Depende de | `be-store-profile` (loja, marca e link) |
 | Libera | `be-orders` |
-| Requisitos do PRD | CAR-01, CAR-02, CAR-03, CAR-04, CAR-05, CAR-06, CAR-09 |
+| Requisitos do PRD | CAR-01, CAR-02, CAR-03, CAR-05, CAR-06, CAR-09 |
 
 ## Unidades do inventário
 - Nenhuma.
 
 ## Objetivo
-Categorias, produtos, grupos de opções, esgotado, alergênicos, modelo visual e interface de consulta para o pedido.
+Categorias, produtos, grupos de opções, esgotado, alergênicos e interface de consulta para o pedido.
 
 ## Dentro do escopo
 - Categorias, produtos e grupos de opções
 - Esgotado para produto e opção
-- Alergênicos e modelo visual
+- Alergênicos
 - Produto em destaque, no máximo um por categoria
 - Interface de consulta em `:common`
 
 ## Fora do escopo
 - Imagens (`be-media`)
-- Animação (`site-assembly`)
 
 ## Parte de
-- `be-store-profile`: loja, marca, link e opção de montagem animada.
+- `be-store-profile`: loja, marca e link.
 
 ## Entrega para os próximos
 - Cardápio e consulta de preços para o pedido.
@@ -48,4 +47,3 @@ Categorias, produtos, grupos de opções, esgotado, alergênicos, modelo visual 
 
 ## Perguntas em aberto para a sessão do chunk
 - Um grupo de toppings pode ser usado por vários produtos?
-- Como o modelo visual liga cada opção ao seu desenho?

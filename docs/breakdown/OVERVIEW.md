@@ -20,7 +20,7 @@ A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio del
 - Seção 5.2 do PRD, exceto o desktop, que entrou no M1.
 - Itens P1 e P2 do PRD.
 - Painel em iOS e app do entregador: M2.
-- Modelos de montagem de hambúrguer e pizza: M2.
+- Montagem animada do produto: M3, no grafo como `site-assembly-animated`.
 - Impressão do pedido na cozinha (PAI-07): M2, já no grafo como `app-order-printing`.
 - App para o cliente final: no máximo uma possibilidade para o M3.
 
@@ -46,7 +46,7 @@ A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio del
 | Infraestrutura e qualidade | Monorepo, CI, portões, publicação e backup | 7 |
 | Backend | Monólito modular, banco e integrações | 17 |
 | BFF | Porta de entrada única para os clientes e HTML do site | 6 |
-| Site da loja | Compra pelo cliente final | 9 |
+| Site da loja | Compra pelo cliente final | 10 |
 | App do painel (Compose) | Operação do dia em Android e desktop | 13 |
 | Painel web (React) | Painel completo do lojista no navegador | 17 |
 
@@ -92,7 +92,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 
 ## Regras do projeto
 - **Todo PR traz um entregável demonstrável:** print, vídeo, log, Swagger ou equivalente. Sem ele, o chunk não está pronto. Cada arquivo de chunk diz o que mostrar.
-- A montagem animada é opcional: o lojista liga ou desliga para a loja inteira, e ela começa ligada. A montagem simples é uma experiência completa, com as mesmas opções, regras e preço.
+- O M1 tem só a montagem simples, uma experiência completa para qualquer comida. A animada fica para o M3.
 - As regras do domínio são fechadas na onda 1, antes de quem as usa.
 - As telas são feitas sobre o contrato com API simulada. Um chunk de integração por cliente liga tudo ao BFF; na web são dois.
 - Nenhuma funcionalidade começa antes de `m0-gate` provar a arquitetura.
@@ -111,7 +111,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | HTML com kotlinx.html e TypeScript puro no site | [0011](../decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md) |
 | Conexão do app aberta só com a tela visível | [0014](../decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md) |
 | Build Gradle único no monorepo | [0005](../decisions/0005-use-a-single-gradle-build-for-the-monorepo.md) |
-| Tecnologia da animação (ADR 2) | Sai de `site-assembly-prototype` |
+| Montagem animada adiada para o M3 (ADR 2 do PRD) | [0013](../decisions/0013-postpone-the-animated-assembly-to-m3.md) |
 | Isolamento entre lojas (ADR 3 do PRD) | [0008](../decisions/0008-isolate-stores-with-row-level-security.md) |
 | Autenticação (ADR 4 do PRD) | [0012](../decisions/0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md) |
 | Tempo real e notificações (ADR 5 do PRD) | [0009](../decisions/0009-send-order-changes-with-server-sent-events.md) |
@@ -166,7 +166,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | 14 | [Contas e autenticação](chunks/14-be-auth.md) | Backend | M | 4 | `be-tenant-isolation`, `api-contract` | `be-account-recovery`, `bff-auth`, `be-push`, `be-store-profile` |
 | 15 | [Imagens](chunks/15-be-media.md) | Backend | S | 4 | `be-tenant-isolation` | `be-store-profile` |
 | 16 | [Fatia do pedido no backend](chunks/16-be-order-slice.md) | Backend | M | 4 | `be-tenant-isolation`, `shared-kernel`, `api-contract` | `bff-order-slice` |
-| 17 | [Protótipo da montagem animada](chunks/17-site-assembly-prototype.md) | Site da loja | M | 4 | `site-foundation` | `m0-gate` |
+| 17 | [Protótipo da montagem do produto](chunks/17-site-assembly-prototype.md) | Site da loja | M | 4 | `site-foundation` | `m0-gate` |
 | 18 | [Entrada no app](chunks/18-app-auth.md) | App do painel (Compose) | S | 4 | `app-design-system`, `api-contract` | `app-integration` |
 | 19 | [Conta e acesso na web](chunks/19-web-auth.md) | Painel web (React) | M | 4 | `web-design-system`, `api-contract` | `web-config-integration`, `web-operations-integration` |
 | 20 | [Recuperação de acesso por e-mail](chunks/20-be-account-recovery.md) | Backend | S | 5 | `be-auth` | `be-admin`, `bff-panel-config` |
@@ -221,8 +221,9 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | 69 | [Revisão de segurança da compra](chunks/69-purchase-security-review.md) | Infraestrutura e qualidade | M | 16 | `release-e2e` | `deploy` |
 | 70 | [Publicação](chunks/70-deploy.md) | Infraestrutura e qualidade | M | 17 | `purchase-security-review` | `backup` |
 | 71 | [Backup e restauração](chunks/71-backup.md) | Infraestrutura e qualidade | S | 18 | `deploy` | `pilot-readiness` |
-| 72 | [Prontidão para o piloto](chunks/72-pilot-readiness.md) | Infraestrutura e qualidade | S | 19 | `backup` | `app-order-printing` |
-| 73 | [Impressão do pedido (M2)](chunks/73-app-order-printing.md) | App do painel (Compose) | M | 20 | `pilot-readiness` | nenhum |
+| 72 | [Prontidão para o piloto](chunks/72-pilot-readiness.md) | Infraestrutura e qualidade | S | 19 | `backup` | `app-order-printing`, `site-assembly-animated` |
+| 73 | [Montagem animada (M3)](chunks/73-site-assembly-animated.md) | Site da loja | L | 20 | `pilot-readiness` | nenhum |
+| 74 | [Impressão do pedido (M2)](chunks/74-app-order-printing.md) | App do painel (Compose) | M | 20 | `pilot-readiness` | nenhum |
 
 ## Perguntas globais em aberto
 - O modelo de licenças da seção 9.2 do PRD está aprovado?

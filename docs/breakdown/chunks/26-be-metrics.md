@@ -14,11 +14,11 @@
 - Nenhuma.
 
 ## Objetivo
-Eventos anônimos do funil e consultas prontas de ativação, conversão e efeito da animação.
+Eventos anônimos do funil e consultas prontas de ativação e conversão.
 
 ## Dentro do escopo
 - Registro de eventos anônimos do funil
-- Consultas de ativação, conversão e efeito da animação
+- Consultas de ativação e conversão
 - Base para custo por loja
 
 ## Fora do escopo
@@ -46,4 +46,3 @@ Eventos anônimos do funil e consultas prontas de ativação, conversão e efeit
 
 ## Perguntas em aberto para a sessão do chunk
 - Quais eventos são indispensáveis no piloto?
-- Como comparar com e sem animação de forma justa?

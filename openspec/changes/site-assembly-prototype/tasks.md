@@ -15,22 +15,12 @@
 - [x] 2.4 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
 - [x] 2.5 Produzir o entregável: prints comparados com o design; verificar que o CI passou
 
-## 3. Copo animado (PR 3)
+## 3. Adiamento da montagem animada (PR 3)
 
-- [ ] 3.1 Desenhar o copo e os acompanhamentos no HTML, só em loja com a animação ligada, com testes antes
-- [ ] 3.2 Fazer cada escolha cair no copo, com testes no Chrome antes; verificar toque durante o movimento, retirada durante a queda, redução de movimento e script que não chega
-- [ ] 3.3 Comparar os dois modos no Chrome; verificar mesmas opções, mesmo preço a cada passo e nenhum arquivo da animação na loja que a desligou
-- [ ] 3.4 Limitar a animação a 10 KB e medir os dois modos em 4G simulado; verificar que o CI falha acima do limite
-- [ ] 3.5 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
-- [ ] 3.6 Produzir o entregável: gravação no Chrome e tabela de 4G simulado; verificar a aprovação do desenho novo e que o CI passou
-
-## 4. Medição no celular e decisão (PR 4)
-
-- [ ] 4.1 Criar o comando que mede no celular conectado; verificar que ele repete as medidas
-- [ ] 4.2 Comparar SVG e Canvas no celular, com o copo cheio, e experimentar pilha de hambúrguer e divisão de pizza; verificar quadros perdidos
-- [ ] 4.3 Escrever o ADR 0013 e atualizar o `CONTRIBUTING.md` e o breakdown; verificar os links
-- [ ] 4.4 Produzir o entregável: vídeo do copo sendo montado no celular real e tabela com as medições, com e sem animação; verificar que o CI passou
+- [x] 3.1 Escrever o ADR 0013 com o motivo e o que foi aprendido; verificar os links
+- [x] 3.2 Tirar a animação do M0, do M1 e do M2 no PRD, no breakdown, nas regras e no design; verificar que nenhum chunk do M1 a cita como escopo
+- [x] 3.3 Produzir o entregável: o plano antes e depois; verificar que o CI passou
 
 ## Workflow follow-up
 
-- Atualizar com a `main`, arquivar a mudança e marcar só este chunk como `done` em `docs/breakdown/graph.json` (PR 5).
+- Atualizar com a `main`, arquivar a mudança e marcar só este chunk como `done` em `docs/breakdown/graph.json` (PR 4).

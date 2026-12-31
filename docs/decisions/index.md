@@ -27,6 +27,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0018 | [Keep every link that a store has used](0018-keep-every-link-of-a-store.md) | accepted | 2026-12-31 |
 | 0019 | [Let the Origin header choose how a session travels](0019-let-the-origin-header-choose-how-a-session-travels.md) | accepted | 2026-12-31 |
 | 0020 | [Count requests in the memory of the BFF](0020-count-requests-in-the-memory-of-the-bff.md) | accepted | 2026-12-31 |
+| 0021 | [Recover access with links sent in the background](0021-recover-access-with-links-sent-in-the-background.md) | accepted | 2026-12-31 |
 | 0022 | [Keep the app session in the protected storage of each system](0022-keep-the-app-session-in-the-protected-storage-of-each-system.md) | accepted | 2026-12-31 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the

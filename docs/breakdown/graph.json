@@ -679,6 +679,7 @@
       "size": "M",
       "summary": "Entrar, criar conta e recuperar acesso, com sessão no navegador.",
       "doneWhen": "Os três fluxos passam com API simulada.",
+      "status": "done",
       "dependsOn": [
         "web-design-system",
         "api-contract"

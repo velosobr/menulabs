@@ -87,11 +87,11 @@ Um simulador só, em `src/mocks/`, com contas, sessões e as regras do ADR 12, i
 
 | Uso | Como |
 |---|---|
-| `npm run dev:stub` | MSW no navegador |
 | Testes de componente | MSW no Node |
-| Painel publicado no Chrome | Servidor HTTP com o cookie de verdade |
+| `npm run dev:stub` | No servidor do Vite, com o cookie de verdade |
+| Painel publicado no Chrome | O mesmo servidor, com o cookie de verdade |
 
-Só o terceiro prova `HttpOnly`, abas e recarga.
+Só os dois últimos provam `HttpOnly`, abas e recarga. O MSW sai do navegador: ele não guardaria a sessão em uma recarga.
 
 ## Risks / Trade-offs
 

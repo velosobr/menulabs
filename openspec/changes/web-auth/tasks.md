@@ -6,11 +6,11 @@
 
 ## 2. Sessão (PR 2)
 
-- [ ] 2.1 Criar o simulador com contas, sessões e as regras do ADR 12; verificar rotação, resposta perdida e reutilização
-- [ ] 2.2 Criar a sessão do painel, com o acesso só na memória; verificar que nada é gravado e que o refresh token do corpo é ignorado
-- [ ] 2.3 Renovar uma vez por vez, na aba e entre abas; verificar com cinco requisições juntas e com duas sessões que dividem o cookie
-- [ ] 2.4 Avisar as outras abas; verificar saída, fim e outra conta
-- [ ] 2.5 Produzir o entregável: log dos testes e dos erros propositais; verificar que o CI passou
+- [x] 2.1 Criar o simulador com contas, sessões e as regras do ADR 12; verificar rotação, resposta perdida e reutilização
+- [x] 2.2 Criar a sessão do painel, com o acesso só na memória; verificar que nada é gravado e que o refresh token do corpo é ignorado
+- [x] 2.3 Renovar uma vez por vez, na aba e entre abas; verificar com cinco requisições juntas e com duas sessões que dividem o cookie
+- [x] 2.4 Avisar as outras abas; verificar saída, fim e outra conta
+- [x] 2.5 Produzir o entregável: log dos testes e dos erros propositais; verificar que o CI passou
 
 ## 3. Entrar, sair e páginas protegidas (PR 3)
 

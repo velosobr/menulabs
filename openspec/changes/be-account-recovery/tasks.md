@@ -24,9 +24,9 @@
 
 ## 3. Ligação no BFF (PR 4)
 
-- [ ] 3.1 Ligar as duas rotas, com limite por rede e a máscara do token, com testes antes; verificar o caminho completo no ambiente local
+- [x] 3.1 Ligar as duas rotas, com limite por rede e a máscara do token, com testes antes; verificar o caminho completo no ambiente local
 - [ ] 3.2 Provar os testes com erros propositais, inclusive limite que não conta e token no log do BFF; verificar que cada um faz o build falhar
-- [ ] 3.3 Produzir o entregável: a recuperação pelo painel, contra o ambiente local; verificar que o CI passou
+- [x] 3.3 Produzir o entregável: a recuperação pelo painel, contra o ambiente local; verificar que o CI passou
 
 ## Workflow follow-up
 

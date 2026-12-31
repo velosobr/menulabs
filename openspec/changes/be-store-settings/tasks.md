@@ -16,11 +16,11 @@
 
 ## 2. Entrega e retirada (PR 3)
 
-- [ ] 2.1 Salvar entrega, retirada, mínimo e endereço com versão, com testes antes; verificar cada recusa e a retirada sem endereço
-- [ ] 2.2 Trazer abertura, horários e entrega na consulta pública, com testes antes; verificar que o endereço só aparece com a retirada
-- [ ] 2.3 Incluir os ajustes no teste de vazamento; verificar que o endereço não aparece em logs, métricas nem rastreamento
+- [x] 2.1 Salvar entrega, retirada, mínimo e endereço com versão, com testes antes; verificar cada recusa e a retirada sem endereço
+- [x] 2.2 Trazer abertura, horários e entrega na consulta pública, com testes antes; verificar que o endereço só aparece com a retirada
+- [x] 2.3 Incluir os ajustes no teste de vazamento; verificar que o endereço não aparece em logs, métricas nem rastreamento
 - [ ] 2.4 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.5 Produzir o entregável: Swagger com a taxa de bairros diferentes; verificar que o CI passou
+- [x] 2.5 Produzir o entregável: Swagger com a taxa de bairros diferentes; verificar que o CI passou
 
 ## 3. Pedido e lojas de exemplo (PR 4)
 

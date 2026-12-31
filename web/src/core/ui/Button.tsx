@@ -43,6 +43,8 @@ function Content({ icon, amount, children }: ButtonStyle & { children: ReactNode
   )
 }
 
+export type ButtonProps = ComponentProps<'button'> & ButtonStyle & { busy?: boolean }
+
 export function Button({
   variant,
   compact,
@@ -54,7 +56,7 @@ export function Button({
   onClick,
   children,
   ...props
-}: ComponentProps<'button'> & ButtonStyle & { busy?: boolean }) {
+}: ButtonProps) {
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => (busy ? event.preventDefault() : onClick?.(event))
   return (
     <button

@@ -2,7 +2,6 @@ package io.github.velosobr.menulabs.bff.dashboard
 
 import io.github.velosobr.menulabs.bff.DASHBOARD_URL
 import io.github.velosobr.menulabs.bff.respond
-import io.github.velosobr.menulabs.bff.sampleStore
 import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
 import io.github.velosobr.menulabs.bff.session.SessionTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,7 +20,7 @@ class AccountTest : SessionTest() {
                 200,
                 """
                 {"id":"user-1","name":"Beatriz Dias","email":"beatriz@example.com","stores":[
-                 {"id":"${sampleStore.id}","role":"OWNER"},{"id":"store-2","name":"Massa da Praça","role":"OWNER"}]}
+                 {"id":"store-1","name":"Brasa 27","role":"OWNER"},{"id":"store-2","name":"Massa da Praça","role":"OWNER"}]}
                 """,
             )
         }
@@ -29,7 +28,7 @@ class AccountTest : SessionTest() {
         val account = getAccount().json("Account", 200)
 
         assertEquals("Beatriz Dias", account["name"].asString())
-        assertEquals(listOf(sampleStore.profile.name, "Massa da Praça"), account["stores"].values().map { it["name"].asString() })
+        assertEquals(listOf("Brasa 27", "Massa da Praça"), account["stores"].values().map { it["name"].asString() })
         assertEquals("/account", backend.requests.single().path)
     }
 

@@ -81,7 +81,7 @@ class PostgresTestConfiguration {
         properties.add("spring.flyway.password") { "owner" }
         properties.add("menulabs.auth.signing-key", SIGNING_KEY::toString)
         properties.add("menulabs.media.directory", IMAGE_FOLDER::toString)
-        properties.add("menulabs.media.public-url") { "https://menulabs.example/" }
+        properties.add("menulabs.storefront.public-url") { "https://menulabs.example/" }
     }
 }
 

@@ -12,4 +12,4 @@ interface BackendAccountApi {
 
 data class BackendAccount(val id: String, val name: String, val email: String, val stores: List<BackendAccountStore>)
 
-data class BackendAccountStore(val id: String, val name: String?, val role: String)
+data class BackendAccountStore(val id: String, val name: String, val role: String)

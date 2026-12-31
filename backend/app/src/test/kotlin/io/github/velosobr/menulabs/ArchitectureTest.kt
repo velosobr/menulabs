@@ -31,7 +31,7 @@ class ArchitectureTest {
             }
             .toList()
 
-        assertTrue(setOf("accounts", "media", "orders").all { schema -> tables.any { it.second == schema } }) { "$tables" }
+        assertTrue(setOf("accounts", "media", "orders", "stores").all { schema -> tables.any { it.second == schema } }) { "$tables" }
         assertEquals(emptyList<Any>(), tables.filter { (module, schema) -> module != schema })
     }
 }

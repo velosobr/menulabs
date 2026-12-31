@@ -36,7 +36,8 @@ menulabs:
     signing-key: ${MENULABS_AUTH_SIGNING_KEY:}
   media:
     directory: ${MENULABS_MEDIA_DIRECTORY:}
-    public-url: ${MENULABS_MEDIA_PUBLIC_URL:}
+  storefront:
+    public-url: ${MENULABS_STOREFRONT_URL:}
 
 management:
   endpoint:

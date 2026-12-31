@@ -22,7 +22,7 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
 - Armazenamento de imagens e provedor de e-mail
 - Monitoramento e alertas
 - Entrega contínua com reversão
-- Pasta, disco ou serviço para as imagens, atrás de `ImageFiles` (ADR 0015), e `MENULABS_MEDIA_DIRECTORY` e `MENULABS_MEDIA_PUBLIC_URL`. Com uma CDN, `img-src` do site também muda
+- Pasta, disco ou serviço para as imagens, atrás de `ImageFiles` (ADR 0015), e `MENULABS_MEDIA_DIRECTORY` e `MENULABS_STOREFRONT_URL`. Com uma CDN, `img-src` do site também muda
 - Memória do backend: duas imagens do tamanho máximo ao mesmo tempo ocupam cerca de 700 MB
 
 ## Fora do escopo

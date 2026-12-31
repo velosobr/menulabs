@@ -20,7 +20,7 @@ Uma conta já existe, entra e envia imagens, mas não consegue criar uma loja. A
 - No ambiente local, uma conta de exemplo é dona de Brasa 27 e Massa da Praça, criadas na subida. `TemporaryStoreOwners` sai.
 - ADR 0018.
 
-São cinco PRs empilhados: plano e ADR; criação da loja; perfil; consulta pública e lojas de exemplo; arquivamento.
+São cinco PRs empilhados: plano e ADR; criação da loja e lojas de exemplo; perfil; consulta pública; arquivamento.
 
 ### Fora do escopo
 

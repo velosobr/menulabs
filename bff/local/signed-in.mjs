@@ -15,9 +15,8 @@ export async function signIn(bff) {
     })
     return { status: answer.status, body: await answer.json() }
   }
-  let answer = await send('sessions', owner)
-  if (answer.status === 422) answer = await send('registrations', { name: 'Dono de Exemplo', ...owner })
-  if (answer.status >= 300) throw new Error(`The BFF refused to sign in, with status ${answer.status}`)
+  const answer = await send('sessions', owner)
+  if (answer.status !== 200) throw new Error(`The BFF refused to sign in, with status ${answer.status}`)
 
   const session = { accessToken: answer.body.accessToken }
   let { refreshToken } = answer.body

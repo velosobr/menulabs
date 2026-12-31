@@ -258,7 +258,7 @@ The BFF forwards the access token and never reads it ([ADR 19](docs/decisions/00
 - A client opens the live channel with the token in the `Authorization` header, never in the address. The channel outlives the token and ends when the person signs out.
 - `MENULABS_DASHBOARD_URL` is the address of the dashboard. Only `/api` answers there. Locally it is http://localhost:5173, and outside the local profile the BFF does not start without it.
 
-Until stores can be created, each new local account owns the two sample stores. The sample account is `dono@example.com`, with `example-password`.
+The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
 
 The app cannot sign in yet, so this opens the local BFF at http://127.0.0.1:8083, already signed in with the sample account:
 
@@ -275,7 +275,7 @@ A store sends logos, covers and photos to `/stores/{storeId}/images`. The backen
 - Anyone reads an image at `/images/{imageId}/{width}.webp`, in the BFF. The pages accept images only from their own address, so use the `url` of the answer, and open the local pages at `localhost`, not at `127.0.0.1`.
 - Until `bff-panel-config`, only the backend receives an upload. The Swagger of the backend sends one.
 - A module that keeps the ID of an image calls `StoreImages.useImages`, in the transaction that saves it. The call refuses the image of another store. An image that nobody declares is removed after 24 hours, by a job that runs every hour.
-- Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_MEDIA_PUBLIC_URL`, the address of the storefront. It does not start without them.
+- Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_STOREFRONT_URL`, the address of the storefront. It does not start without them.
 - Locally, Docker keeps the images in a volume of its own, and `./gradlew :backend:app:bootRun` in `~/.menulabs/images`.
 - Another kind of storage is another implementation of `ImageFiles`.
 - Never read an uploaded file outside `ImageProcessor`. A few bytes can take gigabytes or hours.

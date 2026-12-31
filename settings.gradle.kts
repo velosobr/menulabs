@@ -37,6 +37,7 @@ rootProject.name = "menulabs"
 include(":backend:accounts")
 include(":backend:app")
 include(":backend:common")
+include(":backend:media")
 include(":backend:orders")
 include(":bff")
 include(":shared")

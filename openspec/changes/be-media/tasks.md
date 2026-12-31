@@ -6,12 +6,12 @@
 
 ## 1. Processamento (PR 2)
 
-- [ ] 1.1 Criar o módulo `:backend:media` e o leitor por conteúdo, com testes antes; verificar os três formatos, arquivo falso, formato não aceito e arquivo corrompido
-- [ ] 1.2 Limitar dimensões e memória, com testes antes; verificar imagem que explode e metadado que explode
-- [ ] 1.3 Gerar as versões em WebP com peso controlado, com testes antes; verificar larguras, proporção, transparência, posição e cores
-- [ ] 1.4 Verificar que nenhuma versão traz localização nem outro metadado
-- [ ] 1.5 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 1.6 Produzir o entregável: tabela com o peso de cada versão, tempo e memória; verificar que o CI passou
+- [x] 1.1 Criar o módulo `:backend:media` e o leitor por conteúdo, com testes antes; verificar os três formatos, arquivo falso, formato não aceito e arquivo corrompido
+- [x] 1.2 Limitar dimensões e memória, com testes antes; verificar imagem que explode e metadado que explode
+- [x] 1.3 Gerar as versões em WebP com peso controlado, com testes antes; verificar larguras, proporção, transparência, posição e cores
+- [x] 1.4 Verificar que nenhuma versão traz localização nem outro metadado
+- [x] 1.5 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 1.6 Produzir o entregável: tabela com o peso de cada versão, tempo e memória; verificar que o CI passou
 
 ## 2. Envio e armazenamento (PR 3)
 

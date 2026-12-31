@@ -40,6 +40,10 @@ O envio SHALL recusar arquivos com mais de 15 MB e imagens com mais de 50.331.64
 - **WHEN** uma imagem pequena traz um metadado compactado que ocuparia gigabytes
 - **THEN** o metadado não é descompactado
 
+#### Scenario: Arquivo cortado
+- **WHEN** o arquivo termina antes do fim da imagem
+- **THEN** ele é recusado ou aberto em poucos segundos, sem impedir o envio de outras lojas
+
 ### Requirement: Versões leves
 Cada imagem SHALL ter versões em WebP com até 320, 640, 960 e 1280 pixels de largura, da menor para a maior, sem nunca ampliar a original. Uma versão que passe do peso previsto para a sua largura SHALL ser gravada com qualidade menor, até um mínimo.
 

@@ -20,6 +20,8 @@ lifecycle = "2.11.0"
 navigation = "2.10.0"
 spring-boot = "4.2.1"
 springdoc = "3.3.1"
+twelvemonkeys = "3.15.3"
+webp-imageio = "0.11.0"
 
 [libraries]
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -71,6 +73,8 @@ spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-te
 spring-jdbc = { module = "org.springframework:spring-jdbc" }
 springdoc-openapi = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
+twelvemonkeys-imageio-webp = { module = "com.twelvemonkeys.imageio:imageio-webp", version.ref = "twelvemonkeys" }
+webp-imageio = { module = "com.github.usefulness:webp-imageio", version.ref = "webp-imageio" }
 
 [plugins]
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }

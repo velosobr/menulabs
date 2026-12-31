@@ -58,6 +58,8 @@ Cada versão pode ter até 120 bytes por pixel de largura: 38, 77, 115 e 154 KB.
 
 As dimensões são lidas do cabeçalho antes de abrir. Uma foto muito maior que 1280 é aberta pulando pontos. No máximo duas imagens são processadas por vez. Quem espera mais de 3 s recebe 503.
 
+O leitor de WebP trata o fim do arquivo como zeros e pode seguir por horas em um arquivo cortado de poucos bytes. Por isso a leitura falha depois de 100 tentativas além do fim. Sem isso, dois arquivos parariam o envio de todas as lojas.
+
 Metadados não são lidos, porque um PNG pode trazer um texto que vira gigabytes. A única exceção é a posição da foto, no JPEG, que não é compactada.
 
 ### D6. Pasta atrás de uma interface

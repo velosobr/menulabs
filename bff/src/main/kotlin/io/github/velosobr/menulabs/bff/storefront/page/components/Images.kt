@@ -1,6 +1,7 @@
 package io.github.velosobr.menulabs.bff.storefront.page.components
 
 import io.github.velosobr.menulabs.bff.store.Image
+import io.github.velosobr.menulabs.bff.storefront.page.PageContext
 import kotlinx.html.FlowOrPhrasingContent
 import kotlinx.html.IMG
 import kotlinx.html.img
@@ -14,4 +15,10 @@ internal fun FlowOrPhrasingContent.photo(image: Image, sizes: String, configure:
         attributes["sizes"] = sizes
         configure()
     }
+}
+
+/** Leaves an icon in the place of a photo that fails. */
+internal fun FlowOrPhrasingContent.photoOrIcon(image: Image, sizes: String, context: PageContext, configure: IMG.() -> Unit) {
+    icon(Icon.IMAGE_OFF, context, "missing")
+    photo(image, sizes, configure)
 }

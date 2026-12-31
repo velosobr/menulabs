@@ -23,7 +23,7 @@ interface StorefrontTexts {
 
     fun choose(product: String): String
 
-    fun ruleOf(maximum: Int, included: Int): String
+    fun ruleOf(minimum: Int, maximum: Int, included: Int): String
 
     fun ofMaximum(maximum: Int): String
 }
@@ -57,7 +57,13 @@ interface StoreTexts {
     fun priceFrom(value: String): String
 }
 
-data class ProductTexts(val size: String, val chooseOne: String, val scriptsNeeded: ErrorTexts)
+data class ProductTexts(
+    val size: String,
+    val required: String,
+    val soldOut: ErrorTexts,
+    val seeMenu: String,
+    val scriptsNeeded: ErrorTexts,
+)
 
 data class CheckoutTexts(
     val title: String,
@@ -132,16 +138,26 @@ class PortugueseTexts : StorefrontTexts {
 
     override val product = ProductTexts(
         size = "Tamanho",
-        chooseOne = "Escolha 1",
+        required = "Obrigatório",
+        soldOut = ErrorTexts("Este produto acabou", "Escolha outro produto do cardápio."),
+        seeMenu = "Ver cardápio",
         scriptsNeeded = ErrorTexts("Ative o JavaScript para montar", "Sem ele, esta página só mostra as opções."),
     )
 
     override fun choose(product: String) = "Escolher $product"
 
-    override fun ruleOf(maximum: Int, included: Int) = when (included) {
-        0 -> "Até $maximum"
-        1 -> "Até $maximum. O mais caro é por nossa conta."
-        else -> "Até $maximum. Os $included mais caros são por nossa conta."
+    override fun ruleOf(minimum: Int, maximum: Int, included: Int): String {
+        val limits = when (minimum) {
+            0 -> "Até $maximum"
+            maximum -> "Escolha $maximum"
+            else -> "Escolha de $minimum a $maximum"
+        }
+        return when (included) {
+            0 -> limits
+            maximum -> "$limits. Já no preço."
+            1 -> "$limits. O mais caro é por nossa conta."
+            else -> "$limits. Os $included mais caros são por nossa conta."
+        }
     }
 
     override fun ofMaximum(maximum: Int) = "de $maximum"

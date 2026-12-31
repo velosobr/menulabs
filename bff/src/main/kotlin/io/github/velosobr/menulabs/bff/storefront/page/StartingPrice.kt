@@ -20,6 +20,12 @@ internal fun Product.startingPrice(): StartingPrice? {
     return StartingPrice(lowest, dependsOnChoices = prices.max() > lowest)
 }
 
+/** The first size, in the order of the store, that still can be ordered. */
+internal val Product.initialVariant: ProductVariant? get() = variants.firstOrNull(::canBeOrderedIn)
+
+internal fun Product.canBeOrderedIn(variant: ProductVariant): Boolean =
+    copy(available = true).priceOfRequired(variant) { it.minorUnits } != null
+
 internal fun Product.withEverythingAvailable(): Product = copy(
     available = true,
     variants = variants.map { it.copy(available = true) },

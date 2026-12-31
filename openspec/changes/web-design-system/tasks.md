@@ -33,10 +33,10 @@
 
 ## 6. Avisos e diálogos (PR 6)
 
-- [ ] 6.1 Criar aviso fixo, aviso rápido, situação de tela inteira e carregando, com testes; verificar o que o leitor de tela anuncia
-- [ ] 6.2 Criar diálogo e folha; verificar no Chrome foco, Esc e a volta do foco
-- [ ] 6.3 Trocar as partes próprias das páginas de erro pelos componentes; verificar que os testes delas continuam passando
-- [ ] 6.4 Produzir o entregável: prints ao lado do design; verificar que o CI passou
+- [x] 6.1 Criar aviso fixo, aviso rápido, situação de tela inteira e carregando, com testes; verificar o que o leitor de tela anuncia
+- [x] 6.2 Criar diálogo e folha; verificar no Chrome foco, Esc e a volta do foco
+- [x] 6.3 Trocar as partes próprias das páginas de erro pelos componentes; verificar que os testes delas continuam passando
+- [x] 6.4 Produzir o entregável: prints ao lado do design; verificar que o CI passou
 
 ## 7. Navegação e layouts (PR 7)
 

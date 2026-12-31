@@ -1,15 +1,17 @@
-import { Link } from '@tanstack/react-router'
+import { createLink } from '@tanstack/react-router'
 import { texts } from '@/core/texts'
+import { ButtonLink } from '@/core/ui/Button'
+import { ScreenMessage } from '@/core/ui/feedback'
+
+const RouteButton = createLink(ButtonLink)
 
 export function NotFoundPage() {
   return (
     <>
       <title>{texts.common.pageTitle(texts.pages.notFound.title)}</title>
-      <h1 className="text-display font-bold">{texts.pages.notFound.title}</h1>
-      <p className="mt-2">{texts.pages.notFound.message}</p>
-      <Link to="/" className="mt-4 inline-flex min-h-touch items-center font-semibold text-action-background underline">
-        {texts.pages.notFound.goHome}
-      </Link>
+      <ScreenMessage heading="h1" title={texts.pages.notFound.title} action={<RouteButton to="/">{texts.pages.notFound.goHome}</RouteButton>}>
+        {texts.pages.notFound.message}
+      </ScreenMessage>
     </>
   )
 }

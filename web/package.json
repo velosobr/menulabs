@@ -16,7 +16,7 @@
     "lint": "oxlint --deny-warnings",
     "test": "npm run generate && vitest run",
     "test:build": "node --test build.test.mjs",
-    "test:catalog": "node --test --test-concurrency=1 --test-timeout=120000 catalog/checks.test.mjs catalog.test.mjs",
+    "test:catalog": "node --test --test-concurrency=1 --test-timeout=120000 catalog/checks.test.mjs catalog/behavior.test.mjs catalog.test.mjs",
     "check": "npm run lint && npm run build && npm test && npm run test:build && npm run test:catalog"
   },
   "dependencies": {

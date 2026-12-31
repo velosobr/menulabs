@@ -21,6 +21,11 @@ class HealthTest : BackendTest() {
         assertHealth("liveness", expectedStatus = 200, expected = "UP")
     }
 
+    @Test
+    fun `an e-mail server out of reach does not change the health`() {
+        assertHealth("", expectedStatus = 200, expected = "UP")
+    }
+
     private fun assertHealth(probe: String, expectedStatus: Int, expected: String) {
         client.get().uri("/actuator/health/$probe").exchange()
             .expectStatus().isEqualTo(expectedStatus)

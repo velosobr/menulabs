@@ -37,6 +37,17 @@ class AccountRepository(private val jdbcClient: JdbcClient) {
             .optional()
             .orElse(null)
 
+    fun lockPasswordHash(userId: UserId): String? =
+        jdbcClient.sql("SELECT password_hash FROM accounts.users WHERE id = ? FOR SHARE")
+            .param(userId.value)
+            .query(String::class.java)
+            .optional()
+            .orElse(null)
+
+    fun updatePasswordHash(userId: UserId, passwordHash: String) {
+        jdbcClient.sql("UPDATE accounts.users SET password_hash = ? WHERE id = ?").params(passwordHash, userId.value).update()
+    }
+
     fun findCredentials(email: String): Credentials? =
         jdbcClient.sql("SELECT id, password_hash FROM accounts.users WHERE email = ?")
             .param(email)

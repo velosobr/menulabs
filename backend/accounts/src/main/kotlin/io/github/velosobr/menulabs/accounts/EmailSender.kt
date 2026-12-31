@@ -10,7 +10,6 @@ import org.springframework.mail.javamail.JavaMailSenderImpl
 import org.springframework.mail.javamail.MimeMessageHelper
 import java.time.Duration
 
-// Not a data class: the text of a data class shows the address and the link.
 class Email(val recipient: String, val subject: String, val text: String, val html: String)
 
 interface EmailSender {

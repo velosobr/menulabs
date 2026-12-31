@@ -14,6 +14,9 @@ menulabs:
     signing-key: ${random.uuid}${random.uuid}
     # TODO(bff-auth): remove this line when the BFF sends the access token.
     store-access-check: ${MENULABS_STORE_ACCESS_CHECK:false}
+  media:
+    directory: ${MENULABS_MEDIA_DIRECTORY:${user.home}/.menulabs/images}
+    public-url: ${MENULABS_MEDIA_PUBLIC_URL:http://localhost:${MENULABS_BFF_PORT:8081}}
 
 management:
   endpoints:

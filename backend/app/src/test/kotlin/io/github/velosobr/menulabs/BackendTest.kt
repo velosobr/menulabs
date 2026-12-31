@@ -11,9 +11,13 @@ import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.MountableFile
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.UUID
 
 val SIGNING_KEY: String = "${UUID.randomUUID()}"
+
+val IMAGE_FOLDER: Path = Files.createTempDirectory("menulabs-images").also { it.toFile().deleteOnExit() }
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(PostgresTestConfiguration::class)
@@ -51,6 +55,8 @@ class PostgresTestConfiguration {
         properties.add("spring.flyway.user") { "menulabs_owner" }
         properties.add("spring.flyway.password") { "owner" }
         properties.add("menulabs.auth.signing-key", SIGNING_KEY::toString)
+        properties.add("menulabs.media.directory", IMAGE_FOLDER::toString)
+        properties.add("menulabs.media.public-url") { "https://menulabs.example/" }
     }
 }
 

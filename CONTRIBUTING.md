@@ -256,6 +256,16 @@ It also works with `./gradlew :backend:app:bootRun`. Then the dashboard routes o
 
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 
+## Images
+
+A store sends logos, covers and photos to `/stores/{storeId}/images`. The backend redraws each one as WebP, in up to four widths, and throws the original away ([ADR 15](docs/decisions/0015-redraw-every-image-and-serve-it-by-its-own-id.md)).
+
+- Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_MEDIA_PUBLIC_URL`, the address of the storefront. It does not start without them.
+- Locally, Docker keeps the images in a volume of its own, and `./gradlew :backend:app:bootRun` in `~/.menulabs/images`.
+- Another kind of storage is another implementation of `ImageFiles`.
+- Never read an uploaded file outside `ImageProcessor`. A few bytes can take gigabytes or hours.
+- For tests, `TestImages.kt` makes photos, fake files and metadata with a location. Do not add real photos to the repository.
+
 ## Personal data
 
 Names, e-mails, phones, addresses, passwords and tokens must not reach logs, metrics or traces.

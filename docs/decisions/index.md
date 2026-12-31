@@ -22,3 +22,4 @@ decision is captured as a new ADR that supersedes the old one.
 | 0013 | [Postpone the animated assembly to M3](0013-postpone-the-animated-assembly-to-m3.md) | accepted | 2026-12-30 |
 | 0014 | [Follow orders in the app only while it is visible](0014-follow-orders-in-the-app-only-while-it-is-visible.md) | accepted | 2026-12-30 |
 | 0016 | [Write the web dashboard components on native elements](0016-write-the-dashboard-components-on-native-elements.md) | accepted | 2026-12-30 |
+| 0017 | [Keep the web session in memory and in an HttpOnly cookie](0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md) | accepted | 2026-12-31 |

@@ -20,8 +20,8 @@
 - [x] 3.1 Guardar as fotos de exemplo e servi-las só no BFF de teste; verificar licença, peso e que não vão para o jar
 - [x] 3.2 Escolher tamanho e ordem de carga, com testes no Chrome antes; verificar que as fotos do fim não são baixadas
 - [x] 3.3 Medir no CI uma loja com capa e 50 produtos ou mais; verificar o limite de 3 s
-- [ ] 3.4 Provar os testes com foto pesada e com página que passa de 3 s; verificar que cada um faz a verificação falhar
-- [ ] 3.5 Produzir o entregável: prints com e sem fotos e relatório de tempo do CI; verificar que o CI passou
+- [x] 3.4 Provar os testes com foto pesada e com página que passa de 3 s; verificar que cada um faz a verificação falhar
+- [x] 3.5 Produzir o entregável: prints com e sem fotos e relatório de tempo do CI; verificar que o CI passou
 
 ## 4. Prévia do link (PR 5)
 

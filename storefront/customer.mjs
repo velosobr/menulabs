@@ -1,0 +1,33 @@
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+export const site = process.env.MENULABS_BFF_URL ?? 'http://127.0.0.1:8081'
+
+export async function placeOrder(browser, { store, name }) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  page.setDefaultTimeout(15_000)
+  await page.goto(`${site}/${store}/checkout`)
+  await page.getByLabel('Nome').fill(name)
+  await page.getByLabel('Celular').fill('(16) 99123-4567')
+  const sentAt = Date.now()
+  await page.getByRole('button', { name: 'Enviar pedido' }).dblclick({ force: true })
+  await page.getByRole('heading', { name: 'Pedido recebido' }).waitFor()
+  const confirmed = await page.getByRole('heading', { name: /^Pedido \d+$/ }).textContent()
+  await page.close()
+  return { number: Number(confirmed.replace('Pedido ', '')), sentAt }
+}
+
+/** Reads one order in each line of the input, as JSON, and answers in the same way. */
+async function placeOrdersOfInput() {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    for await (const line of createInterface({ input: process.stdin })) {
+      console.log(JSON.stringify(await placeOrder(browser, JSON.parse(line))))
+    }
+  } finally {
+    await browser.close()
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await placeOrdersOfInput()

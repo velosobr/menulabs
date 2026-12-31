@@ -76,10 +76,25 @@ tasks.withType<JavaExec>().named { it == "run" }.configureEach {
     systemProperty("menulabs.store-id", providers.gradleProperty("menulabs.store-id").get())
 }
 
+val localEnvironmentTag = "local-environment"
+
 tasks.named<Test>("jvmTest") {
+    useJUnitPlatform { excludeTags(localEnvironmentTag) }
     val contract = rootProject.layout.projectDirectory.dir("api-contract")
     inputs.files(contract.dir("examples"), contract.file("openapi.yaml")).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("menulabs.api-contract", contract.asFile.path)
+}
+
+tasks.register<Test>("localEnvironmentTest") {
+    description = "Follows orders from the storefront to the app, in the running local environment."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    val tests = kotlin.jvm().compilations.getByName("test")
+    testClassesDirs = tests.output.classesDirs
+    classpath = tests.output.allOutputs + tests.runtimeDependencyFiles
+    useJUnitPlatform { includeTags(localEnvironmentTag) }
+    systemProperty("menulabs.storefront", rootProject.layout.projectDirectory.dir("storefront").asFile.path)
+    systemProperty("menulabs.report", layout.buildDirectory.file("order-journey.md").get().asFile.path)
+    outputs.upToDateWhen { false }
 }
 
 compose.resources {

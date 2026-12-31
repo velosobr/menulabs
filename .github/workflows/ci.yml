@@ -337,8 +337,9 @@ jobs:
       contains(fromJSON(needs.changes.outputs.areas), 'local-environment')
       || contains(fromJSON(needs.changes.outputs.areas), 'backend')
       || contains(fromJSON(needs.changes.outputs.areas), 'bff')
+      || contains(fromJSON(needs.changes.outputs.areas), 'app')
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
@@ -370,6 +371,11 @@ jobs:
       - name: Order in the browser
         working-directory: storefront
         run: npm run test:local-order
+      - name: Follow orders from the storefront to the app
+        run: ./gradlew :app:dashboard:localEnvironmentTest
+      - name: Show the time of the orders
+        if: ${{ !cancelled() }}
+        run: cat app/dashboard/build/order-journey.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Look for the customers of the tests in the logs
         shell: bash
         run: |

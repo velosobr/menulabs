@@ -55,6 +55,7 @@ export function overflow(page) {
   })
 }
 
+// When Tab leaves the page, Chrome can move the focus to the first control again some steps later.
 export async function keyboard(page) {
   await page.evaluate(() => {
     const scope = document.querySelector('dialog:modal') ?? document
@@ -132,7 +133,7 @@ export async function keyboard(page) {
     const name = (element) => element.outerHTML.replace(/ class="[^"]*"/, '').slice(0, 120)
     window.focusStep = () => {
       const element = document.activeElement
-      if (!element || element === document.body) return { ended: true }
+      if (!element || element === document.body || element === end) return { ended: true }
       const repeated = seen.has(element)
       const stayed = element === last
       last = element
@@ -141,22 +142,30 @@ export async function keyboard(page) {
     }
     window.focusMissing = () => expected.filter((element) => !seen.has(element)).map(name)
     window.focusCount = expected.length
-    document.activeElement?.blur()
+
+    const mark = (tabIndex) => {
+      const element = document.createElement('span')
+      element.tabIndex = tabIndex
+      element.style.position = 'fixed'
+      return element
+    }
+    const start = mark(-1)
+    const end = mark(0)
+    const container = scope === document ? document.body : scope
+    container.prepend(start)
+    container.append(end)
+    window.focusClear = () => [start, end].forEach((element) => element.remove())
+    start.focus({ preventScroll: true })
   })
 
   const problems = []
-  let previous
+  let previous = 'the start'
   let stays = 0
-  let turns = 0
   const limit = (await page.evaluate('window.focusCount')) * 3 + 20
   for (let step = 0; step < limit; step++) {
     await page.keyboard.press('Tab')
     const { ended, repeated, stayed, name, problem } = await page.evaluate('window.focusStep()')
-    if (ended) {
-      turns++
-      if (turns === 2) break
-      continue
-    }
+    if (ended) break
     // Date and time fields have a stop for each part.
     stays = stayed ? stays + 1 : 0
     if (stays > 6 || (repeated && !stayed)) break
@@ -164,6 +173,7 @@ export async function keyboard(page) {
     previous = name
   }
   const missing = await page.evaluate('window.focusMissing()')
+  await page.evaluate('window.focusClear()')
   if (missing.length > 0) problems.push(`Tab stops at ${previous} and does not reach ${missing[0]}`)
   return problems
 }

@@ -11,6 +11,8 @@ const pages = {
   photos: 'forno-da-vila',
   'no-photos': 'marmita-da-lu',
   'no-color': 'sushi-do-porto',
+  closed: 'brasa-27-fechada',
+  paused: 'roxo-gelado',
   hostile: 'hostil',
   checkout: 'marmita-da-lu/checkout',
   product: 'sabor-da-serra/products/acai-no-copo',

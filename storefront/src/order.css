@@ -169,6 +169,11 @@ form.columns > .aside {
   line-height: var(--ml-text-label-line);
 }
 
+.notice.info {
+  background: var(--ml-color-info-background);
+  color: var(--ml-color-info-text);
+}
+
 .notice.warning {
   background: var(--ml-color-warning-background);
   color: var(--ml-color-warning-text);

@@ -6,6 +6,8 @@ import io.github.velosobr.menulabs.bff.store.StoreAddress
 import io.github.velosobr.menulabs.bff.store.Stores
 import io.github.velosobr.menulabs.bff.storefront.page.StoreMenus
 import io.github.velosobr.menulabs.bff.storefront.page.StoreProducts
+import io.github.velosobr.menulabs.bff.storefront.page.emptyMenu
+import io.github.velosobr.menulabs.bff.storefront.page.sampleNow
 import io.github.velosobr.menulabs.bff.storefront.page.sampleProducts
 import io.github.velosobr.menulabs.bff.storefront.page.sampleStorefronts
 import io.github.velosobr.menulabs.bff.storefront.page.storeWithPhotos
@@ -19,6 +21,8 @@ import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.test.web.servlet.client.RestTestClient
+import java.time.Clock
+import java.time.ZoneOffset
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(StubBackendConfiguration::class, SampleStoresConfiguration::class)
@@ -69,7 +73,11 @@ class SampleStoresConfiguration {
 
     @Bean
     @Primary
-    fun sampleMenus() = StoreMenus { store -> sampleStorefronts.find { it.store == store }?.menu.orEmpty() }
+    fun sampleMenus() = StoreMenus { store -> sampleStorefronts.find { it.store == store }?.menu ?: emptyMenu }
+
+    @Bean
+    @Primary
+    fun sampleClock(): Clock = Clock.fixed(sampleNow, ZoneOffset.UTC)
 
     @Bean
     @Primary

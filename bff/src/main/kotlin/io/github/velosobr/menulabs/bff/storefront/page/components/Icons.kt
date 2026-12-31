@@ -9,12 +9,16 @@ import kotlinx.html.visit
 
 enum class Icon(val fileName: String) {
     ARROW_LEFT("arrow-left"),
+    BIKE("bike"),
     CIRCLE_ALERT("circle-alert"),
+    CLOCK("clock"),
     CLOUD_OFF("cloud-off"),
     IMAGE_OFF("image-off"),
+    INFO("info"),
     MAP_PIN("map-pin"),
     PLUS("plus"),
     RECEIPT_TEXT("receipt-text"),
+    SHOPPING_BAG("shopping-bag"),
     STORE("store"),
     UTENSILS("utensils"),
     WALLET("wallet"),

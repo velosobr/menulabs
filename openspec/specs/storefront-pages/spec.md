@@ -129,3 +129,7 @@ A página SHALL oferecer cada foto nos tamanhos disponíveis, baixar primeiro o 
 #### Scenario: Fotos pesadas demais
 - **WHEN** as fotos da primeira tela pesam a ponto de a página passar de 3 segundos
 - **THEN** o CI falha
+
+#### Scenario: Página do produto com foto
+- **WHEN** o CI abre, na primeira visita e em 4G simulado, a página de um produto com foto perto do peso máximo
+- **THEN** ela fica utilizável em até 3 segundos, ou o CI falha

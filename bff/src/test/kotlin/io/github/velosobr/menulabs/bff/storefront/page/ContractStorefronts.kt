@@ -68,6 +68,7 @@ private fun JsonNode.toMenuProduct() = MenuProduct(
     ),
     description = this["description"].textOrNull(),
     isFeatured = this["featured"].asBoolean(),
+    allergens = this["allergens"].textOrNull(),
 )
 
 private fun JsonNode.toVariant() = ProductVariant(

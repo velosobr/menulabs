@@ -22,6 +22,7 @@ data class MenuProduct(
     val description: String?,
     val photo: Image? = null,
     val isFeatured: Boolean = false,
+    val allergens: String? = null,
 ) {
     private val currentPrice = product.startingPrice()
 

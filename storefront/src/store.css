@@ -238,6 +238,20 @@
   line-height: var(--ml-text-small-line);
 }
 
+.allergens {
+  display: flex;
+  gap: var(--ml-space-2);
+  align-items: flex-start;
+  margin: var(--ml-space-1) 0;
+  font-size: var(--ml-text-small-size);
+  line-height: var(--ml-text-small-line);
+}
+
+.allergens .icon {
+  flex: none;
+  margin-top: 1px;
+}
+
 .photo {
   position: relative;
   display: grid;

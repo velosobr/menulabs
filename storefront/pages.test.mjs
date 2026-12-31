@@ -68,6 +68,15 @@ for (const width of [PHONE, COMPUTER]) {
   })
 }
 
+test('the allergens are never cut', async (context) => {
+  const page = await open(context, 'brasa-27')
+  await page.evaluate('document.documentElement.style.fontSize = "200%"')
+
+  const cut = await page.locator('.allergens span').evaluateAll((texts) => texts.filter((text) => text.scrollHeight > text.clientHeight + 1 && getComputedStyle(text).overflow !== 'visible').length)
+  assert.ok((await page.locator('.allergens').count()) > 0)
+  assert.equal(cut, 0)
+})
+
 const current = (page) => page.locator('.chip[aria-current]').allTextContents()
 
 describe('categories', () => {

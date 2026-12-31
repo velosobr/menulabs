@@ -32,7 +32,7 @@ private val drinks = listOf(
 )
 
 private val largeMenu = arrayOf(
-    MenuSection("lanches", "Lanches", products("lanche", burgers, 2890, "classico") + highlight),
+    MenuSection("lanches", "Lanches", products("lanche", burgers, 2890, "classico", allergens = "Contém glúten e leite. Feito em cozinha que usa ovo, castanhas e soja.") + highlight),
     MenuSection("combos", "Combos", products("combo", combos, 4290, "combo")),
     MenuSection("acompanhamentos", "Acompanhamentos", products("acompanhamento", sides, 1290, "fritas", "frango")),
     MenuSection("bebidas", "Bebidas", products("bebida", drinks, 790, "shake", "acai")),
@@ -54,10 +54,11 @@ private val highlight
         description = "Duas carnes, cheddar, bacon crocante e cebola roxa",
         price = Money(3690),
         photo = samplePhoto("bacon", copy = 0, everyWidth),
-    ).copy(isFeatured = true)
+    ).copy(isFeatured = true, allergens = "Contém glúten, leite e ovo.")
 
-private fun products(id: String, names: List<String>, price: Long, vararg photos: String) = names.mapIndexed { index, name ->
+private fun products(id: String, names: List<String>, price: Long, vararg photos: String, allergens: String? = null) = names.mapIndexed { index, name ->
     MenuProduct("$id-$index", name, "Feito na hora, do jeito da casa", Money(price + index * 100), samplePhoto(photos[index % photos.size], index))
+        .copy(allergens = allergens.takeIf { index % 3 != 2 })
 }
 
 fun samplePhoto(name: String, copy: Int, widths: List<Int> = listOf(320)) =

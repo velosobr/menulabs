@@ -113,6 +113,14 @@ class MenuProductsTest {
         assertEquals("A partir de R$ 12,00", page.select("#product-smoothie .price").text().plain())
     }
 
+    @Test
+    fun `the allergens appear as the store wrote them, and nothing is said without them`() {
+        val page = pageWith(burger.copy(allergens = "Contém glúten e leite."), special)
+
+        assertEquals(listOf("Contém glúten e leite."), page.select(".allergens").eachText())
+        assertEquals("Hambúrguer", page.select("article:has(.allergens) h3").text())
+    }
+
     private fun assertSoldOut(page: Document, name: String) {
         val card = page.select("article").single { it.select("h3").text() == name }
         assertEquals("Esgotado", card.select(".tag").text())

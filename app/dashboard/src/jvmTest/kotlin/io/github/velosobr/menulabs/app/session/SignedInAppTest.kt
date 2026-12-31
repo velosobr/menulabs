@@ -158,6 +158,7 @@ class SignedInAppTest {
         onNodeWithText("Entre de novo").assertDoesNotExist()
         onNodeWithText(EMAIL).assertDoesNotExist()
         assertEquals(null, store.secret)
+        waitUntil("The server ended the session", timeoutMillis = 5_000) { server.openSessions == 0 }
 
         signInAs(OTHER_EMAIL, OTHER_PASSWORD)
         var sawPrevious = false

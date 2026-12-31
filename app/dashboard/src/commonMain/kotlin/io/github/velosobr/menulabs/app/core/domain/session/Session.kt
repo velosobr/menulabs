@@ -62,13 +62,13 @@ class Session(private val api: SessionApi, private val vault: SessionVault, priv
         }
     }.await()
 
-    suspend fun signOut() {
-        val closed = scope.async { changes.withLock { current?.also { close(isExpired = false) } } }.await() ?: return
+    suspend fun signOut() = scope.async {
+        val closed = changes.withLock { current?.also { close(isExpired = false) } } ?: return@async
         scope.launch {
             closed.renewal?.join()
             api.signOut(closed.refreshToken)
         }
-    }
+    }.await()
 
     suspend fun rememberStore(storeId: String) {
         changes.withLock {

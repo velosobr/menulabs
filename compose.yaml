@@ -20,6 +20,14 @@ services:
       timeout: 3s
       retries: 30
 
+  mailbox:
+    image: axllent/mailpit:v1.35.1
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+    ports:
+      - "127.0.0.1:${MENULABS_MAILBOX_PORT:-8025}:8025"
+      - "127.0.0.1:${MENULABS_SMTP_PORT:-1025}:1025"
+
   backend:
     profiles: [full]
     build:
@@ -30,11 +38,15 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/menulabs
       MENULABS_MEDIA_DIRECTORY: /var/lib/menulabs/images
       MENULABS_STOREFRONT_URL: http://localhost:${MENULABS_BFF_PORT:-8081}
+      MENULABS_DASHBOARD_URL: ${MENULABS_DASHBOARD_URL:-http://localhost:5173}
+      MENULABS_SMTP_HOST: mailbox
     ports:
       - "127.0.0.1:${MENULABS_BACKEND_PORT:-8080}:8080"
     volumes:
       - images:/var/lib/menulabs/images
     depends_on:
+      mailbox:
+        condition: service_healthy
       postgres:
         condition: service_healthy
     healthcheck:

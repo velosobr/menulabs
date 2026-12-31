@@ -7,11 +7,21 @@ spring:
   flyway:
     user: menulabs_owner
     password: menulabs_owner
+  mail:
+    host: ${MENULABS_SMTP_HOST:127.0.0.1}
+    port: ${MENULABS_SMTP_PORT:1025}
+    properties:
+      # The mailbox of the local environment does not encrypt.
+      "[mail.smtp.starttls.required]": false
 
 menulabs:
   auth:
     # A new key on every start. Clients renew their access tokens by themselves.
     signing-key: ${random.uuid}${random.uuid}
+  dashboard:
+    public-url: ${MENULABS_DASHBOARD_URL:http://localhost:5173}
+  email:
+    from: MenuLabs <nao-responda@menulabs.example>
   media:
     directory: ${MENULABS_MEDIA_DIRECTORY:${user.home}/.menulabs/images}
   storefront:

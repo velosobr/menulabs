@@ -21,6 +21,18 @@ spring:
         logServerErrorDetail: false
   flyway:
     default-schema: flyway
+  mail:
+    host: ${MENULABS_SMTP_HOST:}
+    port: ${MENULABS_SMTP_PORT:587}
+    username: ${MENULABS_SMTP_USERNAME:}
+    password: ${MENULABS_SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.starttls.enable]": true
+      "[mail.smtp.starttls.required]": true
+      # Without these, a server that does not answer holds the thread forever.
+      "[mail.smtp.connectiontimeout]": 10000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
   servlet:
     multipart:
       max-file-size: 15MB
@@ -34,6 +46,10 @@ spring:
 menulabs:
   auth:
     signing-key: ${MENULABS_AUTH_SIGNING_KEY:}
+  dashboard:
+    public-url: ${MENULABS_DASHBOARD_URL:}
+  email:
+    from: ${MENULABS_EMAIL_FROM:}
   media:
     directory: ${MENULABS_MEDIA_DIRECTORY:}
   storefront:
@@ -51,6 +67,9 @@ management:
     web:
       exposure:
         include: health
+  health:
+    mail:
+      enabled: false
   otlp:
     metrics:
       export:

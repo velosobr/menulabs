@@ -48,6 +48,7 @@ The first run downloads the dependencies and takes a few minutes. When it return
 | <http://127.0.0.1:8081/actuator/health> | Health of the BFF, which also asks the backend |
 | <http://127.0.0.1:8080/actuator/health/readiness> | Health of the backend |
 | <http://127.0.0.1:8080/swagger-ui/index.html> | Internal API of the backend |
+| <http://127.0.0.1:8025> | Mailbox with every e-mail that the backend sends. None leaves your machine |
 
 Until the menus exist, every store sells the same sample products locally. To see an order arrive live, follow a store in one terminal:
 
@@ -70,7 +71,7 @@ To measure how long an order takes to arrive, and check the answers against the 
 ./gradlew :bff:localEnvironmentTest
 ```
 
-To work on the backend, start only PostgreSQL and run the application with Gradle:
+To work on the backend, start only PostgreSQL and the mailbox, and run the application with Gradle:
 
 ```sh
 docker compose up --wait
@@ -97,7 +98,7 @@ The users are created with the database. If your local database was created befo
 
 The local environment does not check who reads the orders of a store yet. [Contributing](CONTRIBUTING.md#accounts-and-access) shows how to turn the check on.
 
-These credentials are for local development only. If port 5432, 8080 or 8081 is in use, choose another one:
+These credentials are for local development only. If port 5432, 8080, 8081, 8025 or 1025 is in use, choose another one. The last two are of the mailbox, `MENULABS_MAILBOX_PORT` and `MENULABS_SMTP_PORT`:
 
 ```sh
 MENULABS_POSTGRES_PORT=5433 MENULABS_BACKEND_PORT=8090 MENULABS_BFF_PORT=8091 docker compose --profile full up --build --wait

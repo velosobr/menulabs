@@ -15,7 +15,11 @@ class SessionResponse(val accessToken: String, val expiresInSeconds: Long, val r
 
 @RestController
 @RequestMapping("/auth")
-class AuthController(private val accounts: Accounts, private val sessions: Sessions) {
+class AuthController(
+    private val accounts: Accounts,
+    private val sessions: Sessions,
+    private val passwordResetRequests: PasswordResetRequests,
+) {
 
     @PostMapping("/registrations")
     @ResponseStatus(HttpStatus.CREATED)
@@ -37,6 +41,10 @@ class AuthController(private val accounts: Accounts, private val sessions: Sessi
     @PostMapping("/reauthentication")
     fun reauthenticate(@AuthenticationPrincipal token: Jwt, @Valid @RequestBody request: ReauthenticateRequest): SessionResponse =
         accounts.confirmPassword(token.userId, token.sessionId, request.password).toResponse()
+
+    @PostMapping("/password-reset-requests")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun requestPasswordReset(@Valid @RequestBody request: PasswordResetEmailRequest) = passwordResetRequests.requestLink(request.email)
 
     private fun IssuedSession.toResponse() = SessionResponse(accessToken, ACCESS_TOKEN_LIFETIME.toSeconds(), refreshToken)
 }

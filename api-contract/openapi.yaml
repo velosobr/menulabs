@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: MenuLabs client API
-  version: 0.2.0
+  version: 0.3.0
   license: { name: Apache-2.0, identifier: Apache-2.0 }
   description: |
     The API between the MenuLabs clients (storefront, web dashboard and dashboard app) and the BFF.
@@ -389,6 +389,7 @@ paths:
             examples: { week: { $ref: 'examples/store-hours-request.json' } }
       responses:
         '200': { $ref: '#/components/responses/Store' }
+        '409': { $ref: '#/components/responses/EditConflict' }
         default: { $ref: '#/components/responses/Failure' }
 
   /stores/{storeId}/pause:
@@ -398,6 +399,7 @@ paths:
       operationId: updateStorePause
       tags: [ Store ]
       summary: Pause or resume the store
+      description: Has no version, so it is never refused because of an edit. Repeating it is harmless.
       requestBody:
         required: true
         content:
@@ -419,12 +421,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/FulfillmentSettings' }
+            schema: { $ref: '#/components/schemas/StoreFulfillmentRequest' }
             examples:
-              fixedFee: { $ref: 'examples/fulfillment-settings-fixed.json' }
-              byNeighborhood: { $ref: 'examples/fulfillment-settings-by-neighborhood.json' }
+              fixedFee: { $ref: 'examples/store-fulfillment-request-fixed.json' }
+              byNeighborhood: { $ref: 'examples/store-fulfillment-request-by-neighborhood.json' }
       responses:
         '200': { $ref: '#/components/responses/Store' }
+        '409': { $ref: '#/components/responses/EditConflict' }
         default: { $ref: '#/components/responses/Failure' }
 
   /stores/{storeId}/payment:
@@ -1167,7 +1170,9 @@ components:
           description: 'Field of the request, such as `items[0].options.toppings.kiwi`. Absent when no field is to blame'
         params:
           type: object
-          description: Numbers for the message, such as `min` and `actual`. Absent when empty
+          description: |
+            Numbers for the message, such as `min` and `actual`. Absent when empty. `STORE_CLOSED` has `nextOpening`,
+            in seconds since 1970-01-01T00:00:00Z, when the store has a next opening.
           additionalProperties: { type: integer }
     ProblemCode:
       type: string
@@ -1305,7 +1310,7 @@ components:
       type: object
       required: [ id, name, fee ]
       properties:
-        id: { description: Created by the dashboard for a new area, $ref: '#/components/schemas/Id' }
+        id: { description: 'Created by the dashboard for a new area. Unique in the store, and kept when the name changes', $ref: '#/components/schemas/Id' }
         name: { type: string, minLength: 1, maxLength: 80 }
         fee: { $ref: '#/components/schemas/Price' }
     FulfillmentSettings:
@@ -1748,13 +1753,24 @@ components:
         assemblyAnimationEnabled: { type: boolean }
     StoreHoursRequest:
       type: object
-      required: [ hours ]
+      required: [ version, hours ]
       properties:
+        version:
+          description: The `hoursVersion` on the screen. If it is not the current one, the answer is 409
+          $ref: '#/components/schemas/Version'
         hours:
           type: array
           description: Intervals may touch but not overlap. Empty keeps the store closed
           maxItems: 50
           items: { $ref: '#/components/schemas/OpeningHours' }
+    StoreFulfillmentRequest:
+      type: object
+      required: [ version, fulfillment ]
+      properties:
+        version:
+          description: The `fulfillmentVersion` on the screen. If it is not the current one, the answer is 409
+          $ref: '#/components/schemas/Version'
+        fulfillment: { $ref: '#/components/schemas/FulfillmentSettings' }
     StorePauseRequest: { type: object, required: [ paused ], properties: { paused: { type: boolean } } }
     PaymentSettings:
       type: object
@@ -1776,7 +1792,7 @@ components:
         receiverCity: { type: string, minLength: 1, maxLength: 15 }
     Store:
       type: object
-      required: [ id, profile, profileVersion, assemblyAnimationEnabled, availability, paused, hours, fulfillment, payment ]
+      required: [ id, profile, profileVersion, assemblyAnimationEnabled, availability, paused, hours, hoursVersion, fulfillment, fulfillmentVersion, payment ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         profile: { $ref: '#/components/schemas/PublicStore' }
@@ -1787,7 +1803,13 @@ components:
         availability: { $ref: '#/components/schemas/StoreAvailability' }
         paused: { type: boolean }
         hours: { type: array, items: { $ref: '#/components/schemas/OpeningHours' } }
+        hoursVersion:
+          description: Send it back when saving the hours. A pause does not change it
+          $ref: '#/components/schemas/Version'
         fulfillment: { $ref: '#/components/schemas/FulfillmentSettings' }
+        fulfillmentVersion:
+          description: Send it back when saving delivery and pickup. A pause does not change it
+          $ref: '#/components/schemas/Version'
         payment: { $ref: '#/components/schemas/PaymentSettings' }
 
     CategoryRequest:

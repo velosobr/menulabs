@@ -32,8 +32,10 @@ if (product) {
   window.addEventListener('item-ready', (event) => {
     if (event.defaultPrevented) return
     const { detail } = event as CustomEvent<NewLine>
-    if (edited && kept.replace(edited.id, detail)) location.replace(cartUrl)
-    if (!edited && kept.add(detail)) location.assign(cartUrl)
+    const isKept = edited ? kept.replace(edited.id, detail) : kept.add(detail)
+    document.querySelector('#not-kept .notice')?.toggleAttribute('hidden', isKept)
+    if (isKept && edited) location.replace(cartUrl)
+    else if (isKept) location.assign(cartUrl)
   })
 }
 if (cart) showChangedCart = showCart(cart)

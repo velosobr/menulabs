@@ -68,7 +68,7 @@ A barra "Ver carrinho" soma os preços vistos, porque a página da loja não tem
 | O que mudou | O que o cliente vê | O pedido |
 |---|---|---|
 | Produto esgotou ou sumiu | "Acabou agora" no item, aviso com o nome, só a lixeira | O item sai do total e do pedido, mas fica à vista. Se voltar, conta de novo |
-| Tamanho ou opção acabou, ou o limite mudou | "Parte da escolha acabou", com Editar | Sai do total e do pedido até ser editado |
+| Tamanho ou opção acabou, ou o limite mudou | "Esta escolha não vale mais", com Editar | Sai do total e do pedido até ser editado |
 | Preço mudou | "Antes: R$ 40,90" no item e aviso com a diferença | Vale o preço novo |
 | Loja fechou ou pausou | Quando abre, e que o pedido fica guardado | "Continuar" fica desligado e diz por quê |
 

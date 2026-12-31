@@ -105,12 +105,13 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
-    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", "~save", ErrorTexts("~scripts", "~needed"))
+    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", "~save", ErrorTexts("~not kept", "~another browser"), ErrorTexts("~scripts", "~needed"))
 
     override val cart = CartTexts(
         "~open", "~your order", ErrorTexts("~nothing yet", "~choose one"), "~note {note}", "~edit {name}", "~remove {name}", "~removed {name}", "~undo", "~add more", "~delivery",
-        ErrorTexts("~missing {missing}", "~the minimum is {minimum}"), "~ended", ErrorTexts("~one ended", "~{names}"), ErrorTexts("~many ended", "~{names}"),
-        "~before {before}", ErrorTexts("~up", "~{names}"), ErrorTexts("~down", "~{names}"), ErrorTexts("~prices", "~updated"), "~closed", "~kept", "~go on", "~when open",
+        ErrorTexts("~missing {missing}", "~the minimum is {minimum}"), ErrorTexts("~missing", "~no pickup"), ErrorTexts("~too many", "~remove {excess}"), "~ended", ErrorTexts("~one ended", "~{names}"), ErrorTexts("~many ended", "~{names}"),
+        "~choice", ErrorTexts("~choices", "~{names}"), "~lost note", "~before {before}", ErrorTexts("~up", "~{names}"), ErrorTexts("~down", "~{names}"), ErrorTexts("~prices", "~updated"), "~closed", ErrorTexts("~paused", "~later"), "~kept", "~go on", "~when open", "~when back",
+        ErrorTexts("~scripts", "~needed"),
     )
 
     override fun choose(product: String) = "~choose $product"

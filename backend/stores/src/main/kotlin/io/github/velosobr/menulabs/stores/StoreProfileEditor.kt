@@ -1,6 +1,5 @@
 package io.github.velosobr.menulabs.stores
 
-import io.github.velosobr.menulabs.common.api.ApiError
 import io.github.velosobr.menulabs.common.api.ProblemException
 import io.github.velosobr.menulabs.common.api.ruleViolation
 import io.github.velosobr.menulabs.common.media.StoreImages
@@ -37,7 +36,7 @@ class StoreProfileEditor(
         val brandColor = change.brandColor?.let(::validColorOf)
         return storeTransactions.inStore(storeId) {
             val current = storeProfileRepository.findProfileForUpdate(storeId) ?: throw storeNotFound()
-            if (current.version != version) throw ProblemException(HttpStatus.CONFLICT, "EDIT_CONFLICT")
+            if (current.version != version) throw editConflict()
             takeLink(storeId, change.slug)
             useImages(storeId, change)
             val changed = current.copy(
@@ -72,7 +71,7 @@ class StoreProfileEditor(
             storeImages.useImages(storeId, "profile", setOfNotNull(change.logoId, change.coverId))
         } catch (failure: UnknownImageException) {
             val fields = mapOf("logoId" to change.logoId, "coverId" to change.coverId).filterValues { it in failure.imageIds }.keys
-            throw ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", fields.map { ApiError("INVALID_FIELD", it) })
+            throw invalidFields(fields)
         }
     }
 }

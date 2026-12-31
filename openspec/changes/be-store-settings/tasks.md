@@ -6,11 +6,11 @@
 
 ## 1. Horários e pausa (PR 2)
 
-- [ ] 1.1 Pedir as versões no contrato `0.3.0`; verificar com `npm run check`, `:bff:test` e as verificações do painel
-- [ ] 1.2 Calcular abertura, próxima abertura e sobreposição, com testes antes; verificar os exemplos do domínio, a mudança de relógio e o fuso
-- [ ] 1.3 Criar `stores.settings`, com a migração das lojas existentes e a linha de exemplo; verificar os ataques entre lojas e um banco que já tinha lojas
-- [ ] 1.4 Salvar horários com versão, com testes antes; verificar edições simultâneas, versão antiga e cada recusa
-- [ ] 1.5 Pausar e retomar, com testes antes; verificar a pausa durante uma edição e o corpo vazio
+- [x] 1.1 Pedir as versões no contrato `0.3.0`; verificar com `npm run check`, `:bff:test` e as verificações do painel
+- [x] 1.2 Calcular abertura, próxima abertura e sobreposição, com testes antes; verificar os exemplos do domínio, a mudança de relógio e o fuso
+- [x] 1.3 Criar `stores.settings`, com a migração das lojas existentes e a linha de exemplo; verificar os ataques entre lojas e um banco que já tinha lojas
+- [x] 1.4 Salvar horários com versão, com testes antes; verificar edições simultâneas, versão antiga e cada recusa
+- [x] 1.5 Pausar e retomar, com testes antes; verificar a pausa durante uma edição e o corpo vazio
 - [ ] 1.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
 - [ ] 1.7 Produzir o entregável: Swagger com a loja fictícia aberta, pausada e fechada; verificar que o CI passou
 

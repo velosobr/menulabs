@@ -95,11 +95,11 @@ class ImageProcessorTest {
         val image = picture(60, 40).encoded(format)
         val random = Random(7)
 
-        repeat(300) {
+        repeat(2_000) {
             val damaged = image.copyOf(random.nextInt(12, image.size + 1))
             repeat(random.nextInt(1, 6)) { damaged[random.nextInt(12, image.size).coerceAtMost(damaged.size - 1)] = random.nextInt().toByte() }
             try {
-                processor.createVersions(damaged)
+                readImage(damaged)
             } catch (refusal: ProblemException) {
                 assertEquals("IMAGE_INVALID", refusal.code)
             }

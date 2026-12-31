@@ -45,3 +45,31 @@ test('a quick message waits while the person is on it', () => {
   expect(undo).toHaveBeenCalledTimes(1)
   expect(onClose).toHaveBeenCalledTimes(1)
 })
+
+test('a screen that changes all the time does not keep the quick message', () => {
+  const onClose = vi.fn<() => void>()
+  const message = { text: 'Link copiado' }
+  const { rerender } = render(<Snackbar message={message} onClose={() => onClose()} />)
+
+  for (let second = 0; second < 9; second++) {
+    wait(1000)
+    rerender(<Snackbar message={message} onClose={() => onClose()} />)
+  }
+
+  expect(onClose).toHaveBeenCalledTimes(1)
+})
+
+test('the message after the one that was used also leaves by itself', () => {
+  const onClose = vi.fn<() => void>()
+  const first = { text: 'Fritas da casa esgotada', action: { label: 'Desfazer', onClick: () => {} } }
+  const { rerender } = render(<Snackbar message={first} onClose={onClose} />)
+  fireEvent.focus(screen.getByRole('button'))
+  fireEvent.click(screen.getByRole('button'))
+  rerender(<Snackbar message={null} onClose={onClose} />)
+  onClose.mockClear()
+
+  rerender(<Snackbar message={{ text: 'Link copiado' }} onClose={onClose} />)
+  wait(8100)
+
+  expect(onClose).toHaveBeenCalledTimes(1)
+})

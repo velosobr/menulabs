@@ -8,6 +8,11 @@ export async function openCatalog() {
   const context = await browser.newContext({ locale: 'pt-BR', reducedMotion: 'reduce', viewport: { width: 390, height: 844 } })
   context.setDefaultTimeout(15000)
 
+  async function ready(page) {
+    await page.getByRole('heading').first().waitFor()
+    await page.waitForFunction("document.fonts.status === 'loaded'", undefined, { polling: 100 })
+  }
+
   async function open(path = '') {
     const page = await context.newPage()
     const problems = []
@@ -17,9 +22,18 @@ export async function openCatalog() {
       if (!request.url().startsWith(address) && !request.url().startsWith('data:')) problems.push(request.url())
     })
     await page.goto(address + path)
-    await page.getByRole('heading').first().waitFor()
-    await page.waitForFunction("document.fonts.status === 'loaded'", undefined, { polling: 100 })
+    await ready(page)
     return { page, problems }
+  }
+
+  // Chrome repeats a part of the page in a screenshot taken after a change of size, so each picture has its own window.
+  async function picture(path, look, file) {
+    const window = await browser.newContext({ locale: 'pt-BR', reducedMotion: 'reduce', ...look })
+    const page = await window.newPage()
+    await page.goto(address + path)
+    await ready(page)
+    await page.screenshot({ path: file })
+    await window.close()
   }
 
   async function close() {
@@ -27,5 +41,5 @@ export async function openCatalog() {
     await server.close()
   }
 
-  return { context, open, close }
+  return { context, open, picture, close }
 }

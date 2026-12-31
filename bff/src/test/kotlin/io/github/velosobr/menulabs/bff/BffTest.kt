@@ -22,7 +22,9 @@ import org.springframework.test.web.servlet.client.RestTestClient
 import java.time.Clock
 import java.time.ZoneOffset
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+const val DASHBOARD_URL = "https://painel.menulabs.example"
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["menulabs.dashboard.url=$DASHBOARD_URL"])
 @Import(StubBackendConfiguration::class, SampleStoresConfiguration::class)
 abstract class BffTest {
 

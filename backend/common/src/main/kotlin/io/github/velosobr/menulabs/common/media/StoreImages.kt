@@ -21,4 +21,4 @@ data class StoreImage(val id: UUID, val sources: List<StoreImageSource>)
 /** From the smallest to the largest. */
 data class StoreImageSource(val url: String, val width: Int, val height: Int)
 
-class UnknownImageException : RuntimeException("The store does not have this image")
+class UnknownImageException(val imageIds: Set<UUID>) : RuntimeException("The store does not have this image")

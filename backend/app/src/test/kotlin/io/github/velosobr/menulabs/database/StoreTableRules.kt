@@ -9,6 +9,7 @@ private val sharedTables = mapOf(
     "accounts.store_members" to "Tells which stores an account may use, so it is read before the store is defined",
     "flyway.flyway_schema_history" to "History of the migrations, out of reach of the application",
     "media.stores_with_images" to "Lists the stores, so that a job can open a transaction for each one",
+    "stores.links" to "Turns a public link into a store, so it is read before the store is known",
     "sample.accounts" to "Test table that stands for the ones without a store",
 )
 

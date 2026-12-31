@@ -257,7 +257,7 @@ The BFF does not send the access token yet, so the local environment does not ch
 MENULABS_STORE_ACCESS_CHECK=true docker compose --profile full up --build --wait
 ```
 
-It also works with `./gradlew :backend:app:bootRun`. Then the dashboard routes of the BFF answer 401, and customers still place orders. Until stores can be created, each new local account owns the two sample stores. Outside the local profile the check is always on, and the backend does not start without it.
+It also works with `./gradlew :backend:app:bootRun`. Then the dashboard routes of the BFF answer 401, and customers still place orders. The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store. Outside the local profile the check is always on, and the backend does not start without it.
 
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 
@@ -268,7 +268,7 @@ A store sends logos, covers and photos to `/stores/{storeId}/images`. The backen
 - Anyone reads an image at `/images/{imageId}/{width}.webp`, in the BFF. The pages accept images only from their own address, so use the `url` of the answer, and open the local pages at `localhost`, not at `127.0.0.1`.
 - Until `bff-panel-config`, only the backend receives an upload. The Swagger of the backend sends one.
 - A module that keeps the ID of an image calls `StoreImages.useImages`, in the transaction that saves it. The call refuses the image of another store. An image that nobody declares is removed after 24 hours, by a job that runs every hour.
-- Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_MEDIA_PUBLIC_URL`, the address of the storefront. It does not start without them.
+- Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_STOREFRONT_URL`, the address of the storefront. It does not start without them.
 - Locally, Docker keeps the images in a volume of its own, and `./gradlew :backend:app:bootRun` in `~/.menulabs/images`.
 - Another kind of storage is another implementation of `ImageFiles`.
 - Never read an uploaded file outside `ImageProcessor`. A few bytes can take gigabytes or hours.

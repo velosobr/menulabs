@@ -60,6 +60,7 @@ tasks.withType<BootRun>().matching { it.name == "bootTestRun" }.configureEach {
 val localEnvironmentTag = "local-environment"
 
 tasks.withType<Test>().configureEach {
+    systemProperty("jdk.httpclient.allowRestrictedHeaders", "host")
     val contract = rootProject.layout.projectDirectory.dir("api-contract")
     val streamExample = "examples/order-changes-stream.json"
     inputs.files(contract.file("openapi.yaml"), contract.file(streamExample), contract.dir("examples").asFileTree).withPathSensitivity(PathSensitivity.NAME_ONLY)

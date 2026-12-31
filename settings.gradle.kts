@@ -39,6 +39,7 @@ include(":backend:app")
 include(":backend:common")
 include(":backend:media")
 include(":backend:orders")
+include(":backend:stores")
 include(":bff")
 include(":shared")
 

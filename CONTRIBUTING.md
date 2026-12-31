@@ -135,7 +135,7 @@ npm run test:pages
 
 The last command starts the BFF with sample stores and opens the pages in Google Chrome. The screenshots and the performance reports are in `storefront/dist-pages/`. To see the same pages while you work, run `./gradlew :bff:bootTestRun` and open http://localhost:8082/forno-da-vila.
 
-With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `MENULABS_BFF_URL=http://127.0.0.1:8083 npm run test:local-order` does the same in Chrome and looks for it in the backend, through the [signed-in address](#accounts-and-access).
+With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `npm run test:local-order` does the same in Chrome and looks for it in the backend, with the [sample account](#accounts-and-access).
 
 To measure the pages on a real Android phone, turn on USB debugging, connect the phone by cable, leave Chrome open on it, and run this with the local environment running:
 
@@ -163,14 +163,14 @@ An open store or product page reads itself again every 60 seconds while it is vi
 
 ## From the storefront to the app
 
-One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment and the [signed-in address](#accounts-and-access) running, and Node 24, Google Chrome and the Android SDK installed:
+One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment running, and Node 24, Google Chrome and the Android SDK installed:
 
 ```sh
 (cd storefront && npm ci)
-MENULABS_BFF_URL=http://127.0.0.1:8083 ./gradlew :app:dashboard:localEnvironmentTest
+./gradlew :app:dashboard:localEnvironmentTest
 ```
 
-It also cuts the connection of the app while customers order. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds.
+The app signs in with the [sample account](#accounts-and-access), like an owner. The test also cuts its connection while customers order, and makes the server refuse its access token. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds.
 
 ## Dashboard app
 
@@ -284,12 +284,6 @@ A change of the password ends the sessions in the same transaction. Code that op
 The BFF limits wrong passwords, registrations, orders and order status, counted in its memory ([ADR 20](docs/decisions/0020-count-requests-in-the-memory-of-the-bff.md)). A new route that checks a password uses `PasswordLimits`, and a new public one goes in `PublicRouteLimits`. Behind a proxy, `MENULABS_TRUSTED_PROXIES` lists its address or range. Without it, everyone counts as the proxy.
 
 The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
-
-The app cannot sign in yet, so this opens the local BFF at http://127.0.0.1:8083, already signed in with the sample account:
-
-```sh
-node bff/local/signed-in.mjs
-```
 
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 

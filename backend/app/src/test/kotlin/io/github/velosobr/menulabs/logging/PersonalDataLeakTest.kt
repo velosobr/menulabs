@@ -1,6 +1,9 @@
 package io.github.velosobr.menulabs.logging
 
+import io.github.velosobr.menulabs.ADMINISTRATOR_EMAIL
+import io.github.velosobr.menulabs.ADMINISTRATOR_ID
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.accounts.PASSWORD as OWNER_PASSWORD
 import io.github.velosobr.menulabs.accounts.StoreMemberRepository
 import io.github.velosobr.menulabs.accounts.TestInbox
 import io.github.velosobr.menulabs.accounts.UserId
@@ -277,6 +280,23 @@ class PersonalDataLeakTest : BackendTest() {
 
         assertNothingLeaked(output, expectedLog = "550 <[email]> refused")
         assertTrue(output.all.contains("/reset-password#token=[token]")) { output.all }
+    }
+
+    @Test
+    fun `help of an administrator to a person`(output: CapturedOutput) {
+        val email = "help-$EMAIL"
+        register(NAME, email)
+        registerAdministrator()
+        accessToken = JsonMapper.shared().readTree(
+            post("/auth/sessions", """{"email":"$ADMINISTRATOR_EMAIL","password":"$OWNER_PASSWORD"}""", expectedStatus = 200),
+        )["accessToken"].asString()
+
+        post("/admin/recovery-links", """{"email":"$email"}""", expectedStatus = 202)
+        inbox.awaitEmails(email)
+        post("/admin/recovery-links", """{"email":"unknown-$email"}""", expectedStatus = 404)
+        post("/admin/recovery-links", """{"email":"$email $NAME"}""", expectedStatus = 400)
+
+        assertNothingLeaked(output, expectedLog = "Administrative operation recorded: Operation(administratorId=$ADMINISTRATOR_ID, type=RECOVERY_LINK")
     }
 
     @Test

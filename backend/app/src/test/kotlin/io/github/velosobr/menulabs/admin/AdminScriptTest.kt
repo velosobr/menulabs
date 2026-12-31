@@ -1,0 +1,97 @@
+package io.github.velosobr.menulabs.admin
+
+import io.github.velosobr.menulabs.ADMINISTRATOR_EMAIL
+import io.github.velosobr.menulabs.ADMINISTRATOR_ID
+import io.github.velosobr.menulabs.accounts.PASSWORD
+import io.github.velosobr.menulabs.accounts.TestInbox
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import java.util.concurrent.TimeUnit
+
+private class ScriptResult(val exitCode: Int, val output: String)
+
+class AdminScriptTest : AdminTest() {
+
+    @Autowired
+    private lateinit var inbox: TestInbox
+
+    @BeforeEach
+    fun createAdministrator() = registerAdministrator()
+
+    @Test
+    fun `whoami shows the ID that goes in the configuration`() {
+        val id = accountId(openSession().accessToken)
+
+        assertSucceeded(id, run("whoami", email, PASSWORD))
+    }
+
+    @Test
+    fun `the administrator sends a link, sees the operation and leaves no session`() {
+        val id = accountId(openSession().accessToken)
+        val before = countSessionsOfTheAdministrator()
+
+        assertSucceeded("Done", run("recovery-link", ADMINISTRATOR_EMAIL, PASSWORD, email))
+
+        inbox.awaitEmails(email)
+        assertSucceeded("RECOVERY_LINK\taccount $id", run("operations", ADMINISTRATOR_EMAIL, PASSWORD))
+        assertEquals(before, countSessionsOfTheAdministrator())
+    }
+
+    @Test
+    fun `a common account is refused`() {
+        openSession()
+
+        assertRefused("403 FORBIDDEN", run("operations", email, PASSWORD))
+        assertRefused("403 FORBIDDEN", run("recovery-link", email, PASSWORD, email))
+    }
+
+    @Test
+    fun `a password with every kind of character works, and a wrong one is refused`() {
+        val password = """aspas " barra \ cifrão ${'$'}HOME açaí 'x' \n"""
+        register(password = password.replace("\\", "\\\\").replace("\"", "\\\"")).expectStatus().isCreated
+
+        assertSucceeded("\"id\"", run("whoami", email, password))
+        assertRefused("422 INVALID_CREDENTIALS", run("whoami", email, "$password wrong"))
+    }
+
+    @Test
+    fun `a password never goes in clear text to another computer`() {
+        assertRefused("https", run("whoami", email, PASSWORD, backend = "http://menulabs.example"))
+    }
+
+    @Test
+    fun `an unknown command asks for nothing and explains the others`() {
+        assertRefused("recovery-link", run("unknown"))
+    }
+
+    private fun assertSucceeded(expected: String, result: ScriptResult) {
+        assertTrue(result.exitCode == 0 && expected in result.output) { "${result.exitCode}: ${result.output}" }
+        assertNoSecrets(result)
+    }
+
+    private fun assertRefused(expected: String, result: ScriptResult) {
+        assertTrue(result.exitCode != 0 && expected in result.output) { "${result.exitCode}: ${result.output}" }
+        assertNoSecrets(result)
+    }
+
+    private fun assertNoSecrets(result: ScriptResult) {
+        assertEquals(emptyList<String>(), listOf(PASSWORD, "eyJ", "mlr_", "mlp_").filter { it in result.output })
+    }
+
+    private fun countSessionsOfTheAdministrator(): Int =
+        jdbcClient.sql("SELECT count(*) FROM accounts.sessions WHERE user_id = ?").param(ADMINISTRATOR_ID).query(Int::class.java).single()
+
+    private fun run(command: String, vararg answers: String, backend: String = baseUrl): ScriptResult {
+        val process = ProcessBuilder(listOf("sh", System.getProperty("menulabs.admin.script")) + command.split(" "))
+            .redirectErrorStream(true)
+            .apply { environment()["MENULABS_BACKEND_URL"] = backend }
+            .start()
+        process.outputStream.bufferedWriter().use { input -> answers.forEach { input.write("$it\n") } }
+        val output = process.inputStream.bufferedReader().readText()
+        assertTrue(process.waitFor(30, TimeUnit.SECONDS)) { output }
+        return ScriptResult(process.exitValue(), output)
+    }
+}

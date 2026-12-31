@@ -33,16 +33,16 @@
 
 ## 6. Avisos e diálogos (PR 6)
 
-- [ ] 6.1 Criar aviso fixo, aviso rápido, situação de tela inteira e carregando, com testes; verificar o que o leitor de tela anuncia
-- [ ] 6.2 Criar diálogo e folha; verificar no Chrome foco, Esc e a volta do foco
-- [ ] 6.3 Trocar as partes próprias das páginas de erro pelos componentes; verificar que os testes delas continuam passando
-- [ ] 6.4 Produzir o entregável: prints ao lado do design; verificar que o CI passou
+- [x] 6.1 Criar aviso fixo, aviso rápido, situação de tela inteira e carregando, com testes; verificar o que o leitor de tela anuncia
+- [x] 6.2 Criar diálogo e folha; verificar no Chrome foco, Esc e a volta do foco
+- [x] 6.3 Trocar as partes próprias das páginas de erro pelos componentes; verificar que os testes delas continuam passando
+- [x] 6.4 Produzir o entregável: prints ao lado do design; verificar que o CI passou
 
 ## 7. Navegação e layouts (PR 7)
 
-- [ ] 7.1 Criar abas, topo, situação da loja, barra de ação, lista e detalhe, duas colunas e página sem abas; verificar as três larguras, a letra ampliada e o formulário que continua preenchido quando a janela muda
-- [ ] 7.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
-- [ ] 7.3 Produzir o entregável: prints do catálogo completo no celular e no computador, claro e escuro, ao lado do design, e relatório de acessibilidade; verificar que o CI passou
+- [x] 7.1 Criar abas, topo, situação da loja, barra de ação, lista e detalhe, duas colunas e página sem abas; verificar as três larguras, a letra ampliada e o formulário que continua preenchido quando a janela muda
+- [x] 7.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
+- [x] 7.3 Produzir o entregável: prints do catálogo completo no celular e no computador, claro e escuro, ao lado do design, e relatório de acessibilidade; verificar que o CI passou
 
 ## Workflow follow-up
 

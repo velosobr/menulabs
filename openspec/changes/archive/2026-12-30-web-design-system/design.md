@@ -21,7 +21,7 @@
 
 ### D1. Componentes próprios sobre os elementos do navegador
 
-Registrado no [ADR 16](../../../docs/decisions/0016-write-the-dashboard-components-on-native-elements.md). As telas usam campo, escolha, chave, lista de opções e diálogo, e o navegador já traz teclado, foco e leitor de tela para todos. As bibliotecas medidas custam de 48 a 76 KB, e restam 29.
+Registrado no [ADR 16](../../../../docs/decisions/0016-write-the-dashboard-components-on-native-elements.md). As telas usam campo, escolha, chave, lista de opções e diálogo, e o navegador já traz teclado, foco e leitor de tela para todos. As bibliotecas medidas custam de 48 a 76 KB, e restam 29.
 
 ### D2. Navegação das 16 telas
 

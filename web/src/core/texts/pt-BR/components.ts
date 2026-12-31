@@ -4,6 +4,12 @@ export const components = {
   hidePassword: 'Esconder a senha',
   increase: (what: string) => `Aumentar ${what}`,
   decrease: (what: string) => `Diminuir ${what}`,
+  navigation: 'Principal',
+  storeStatus: {
+    open: 'Loja aberta',
+    paused: 'Loja pausada',
+    closed: 'Loja fechada',
+  },
   photo: {
     choose: 'Escolher foto',
     change: 'Trocar',

@@ -29,6 +29,12 @@ const mistakes = [
   [overflow, 'long word that leaves the screen', `<p>${'Residencial'.repeat(8)}</p>`, /in a screen of 390/],
   [overflow, 'text cut by its box', '<p style="height: 24px; overflow: hidden; width: 80px">Residencial das Palmeiras</p>', /is cut/],
   [overflow, 'text that leaves its box', '<p style="height: 24px; background: #eee; width: 80px">Residencial das Palmeiras</p>', /leaves its box/],
+  [
+    overflow,
+    'text over its neighbor',
+    '<div style="display: flex; width: 120px"><span style="flex: 1; min-width: 0">Acompanhamentos</span><span style="flex: 1; min-width: 0">Loja</span></div>',
+    /leaves its box/,
+  ],
   [keyboard, 'focus that does not show', '<button style="outline: none">Salvar</button>', /Salvar.*has no visible focus/],
   [keyboard, 'focus with low contrast', '<button style="outline-color: #ddd">Salvar</button>', /contrast of 1/],
   [keyboard, 'focus that is cut', '<div style="overflow: hidden"><button>Salvar</button></div>', /focus that is cut/],

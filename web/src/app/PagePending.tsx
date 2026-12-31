@@ -1,5 +1,5 @@
-import { texts } from '@/core/texts'
+import { Loading } from '@/core/ui/feedback'
 
 export function PagePending() {
-  return <output>{texts.common.loading}</output>
+  return <Loading />
 }

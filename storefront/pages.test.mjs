@@ -23,6 +23,7 @@ const pages = {
   'product-cup': 'roxo-gelado-aberta/products/acai-no-copo',
   'product-sold-out': 'roxo-gelado/products/acai-no-copo',
   'product-hostile': 'hostil/products/hostil',
+  'cart-empty': 'marmita-da-lu/cart',
   'checkout-hostile': 'hostil/checkout',
   'not-found': 'loja-que-mudou',
   failure: 'failing-pages/unexpected',
@@ -400,6 +401,16 @@ test('the second visit downloads only the page', async (context) => {
 const CPU_SLOWDOWN = 4
 const SCREEN_DENSITY = 3
 
+/** Runs in the page, before anything else. */
+function fillCart([slug, items]) {
+  const lines = items.map(([productId, options = []], index) => ({ id: `line-${index}`, item: { productId, options, quantity: 1 }, unitPrice: 1000, names: {}, hasNote: false }))
+  localStorage.setItem(`menulabs-cart:${slug}`, JSON.stringify({ version: 1, savedAt: Date.now(), lines }))
+}
+const largeCart = [
+  ['duplo-bacon', [{ groupId: 'ponto', optionId: 'ao-ponto', quantity: 1 }]],
+  ...['lanche-0', 'lanche-5', 'combo-1', 'combo-3', 'acompanhamento-0', 'acompanhamento-1', 'bebida-0', 'bebida-1'].map((id) => [id]),
+]
+
 async function measureFirstVisit(address, deviceScaleFactor) {
   const context = await browser.newContext({ viewport: { width: PHONE, height: 844 }, deviceScaleFactor, isMobile: true, hasTouch: true })
   const page = await context.newPage()
@@ -408,8 +419,10 @@ async function measureFirstVisit(address, deviceScaleFactor) {
   await session.send('Network.emulateNetworkConditions', slow4g)
   await session.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN })
   await page.addInitScript(observeVisit)
+  if (address.endsWith('/cart')) await page.addInitScript(fillCart, [address.split('/')[0], largeCart])
   await page.goto(`${site}/${address}`, { waitUntil: 'networkidle' })
   const result = await page.evaluate(readVisit)
+  if (address.endsWith('/cart')) assert.equal(await page.locator('.line').count(), largeCart.length)
   await context.close()
   return result
 }
@@ -418,6 +431,7 @@ const reports = {
   performance: 'marmita-da-lu',
   'performance-photos': 'brasa-27',
   'performance-product': 'brasa-27/products/duplo-bacon',
+  'performance-cart': 'brasa-27/cart',
   'performance-checkout': 'marmita-da-lu/checkout',
 }
 for (const [report, address] of Object.entries(reports)) {

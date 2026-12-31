@@ -13,6 +13,7 @@
       "cover": null,
       "whatsappPhone": "+5511900000000"
     },
+    "profileVersion": 7,
     "assemblyAnimationEnabled": true,
     "availability": { "open": true, "reason": null, "nextOpening": null },
     "paused": false,

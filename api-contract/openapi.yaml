@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: MenuLabs client API
-  version: 0.1.0
+  version: 0.2.0
   license: { name: Apache-2.0, identifier: Apache-2.0 }
   description: |
     The API between the MenuLabs clients (storefront, web dashboard and dashboard app) and the BFF.
@@ -349,6 +349,7 @@ paths:
       operationId: updateStoreProfile
       tags: [ Store ]
       summary: Change name, link, brand, contact and assembly mode
+      description: The store keeps its old addresses, and they lead to the current one.
       requestBody:
         required: true
         content:
@@ -357,7 +358,20 @@ paths:
             examples: { acai: { $ref: 'examples/store-profile.json' } }
       responses:
         '200': { $ref: '#/components/responses/Store' }
-        '409': { $ref: '#/components/responses/SlugUnavailable' }
+        '409':
+          description: The address is taken or reserved, or someone changed the profile first
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples:
+                slugUnavailable: { $ref: 'examples/problem-slug-unavailable.json' }
+                editConflict: { $ref: 'examples/problem-edit-conflict.json' }
+        '422':
+          description: The color is invalid, or the store already used 5 addresses
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { slugLimitReached: { $ref: 'examples/problem-slug-limit-reached.json' } }
         default: { $ref: '#/components/responses/Failure' }
 
   /stores/{storeId}/hours:
@@ -1162,7 +1176,7 @@ components:
         | 409 | `ORDER_CONFLICT` (with `errors`), `REQUEST_IN_PROGRESS`, `EDIT_CONFLICT`, `SLUG_UNAVAILABLE`, `EMAIL_UNAVAILABLE`, `CATEGORY_NOT_EMPTY`, `OPEN_ORDERS` |
         | 410 | `CURSOR_EXPIRED`, `APP_UPDATE_REQUIRED` |
         | 413, 415 | `CONTENT_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE` |
-        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED`, `STORE_LIMIT_REACHED` |
+        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED`, `STORE_LIMIT_REACHED`, `SLUG_LIMIT_REACHED` |
         | 429 | `TOO_MANY_REQUESTS` |
         | 500, 503 | `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE` |
       enum:
@@ -1192,6 +1206,7 @@ components:
         - IMAGE_INVALID
         - IMAGE_LIMIT_REACHED
         - STORE_LIMIT_REACHED
+        - SLUG_LIMIT_REACHED
         - TOO_MANY_REQUESTS
         - INTERNAL_ERROR
         - SERVICE_UNAVAILABLE
@@ -1699,8 +1714,11 @@ components:
     StoreName: { type: string, minLength: 1, maxLength: 60 }
     StoreProfile:
       type: object
-      required: [ name, slug, brandColor, logoId, whatsappPhone, assemblyAnimationEnabled ]
+      required: [ version, name, slug, brandColor, logoId, whatsappPhone, assemblyAnimationEnabled ]
       properties:
+        version:
+          description: The `profileVersion` on the screen. If it is not the current one, the answer is 409
+          $ref: '#/components/schemas/Version'
         name: { $ref: '#/components/schemas/StoreName' }
         slug: { $ref: '#/components/schemas/Slug' }
         brandColor:
@@ -1750,10 +1768,13 @@ components:
         receiverCity: { type: string, minLength: 1, maxLength: 15 }
     Store:
       type: object
-      required: [ id, profile, assemblyAnimationEnabled, availability, paused, hours, fulfillment, payment ]
+      required: [ id, profile, profileVersion, assemblyAnimationEnabled, availability, paused, hours, fulfillment, payment ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         profile: { $ref: '#/components/schemas/PublicStore' }
+        profileVersion:
+          description: Send it back when saving the profile. The other settings do not change it
+          $ref: '#/components/schemas/Version'
         assemblyAnimationEnabled: { type: boolean }
         availability: { $ref: '#/components/schemas/StoreAvailability' }
         paused: { type: boolean }

@@ -12,4 +12,7 @@ class StoreLinkRepository(private val jdbcClient: JdbcClient) {
         jdbcClient.sql("INSERT INTO stores.links (slug, store_id) VALUES (?, ?) ON CONFLICT (slug) DO NOTHING")
             .params(slug, storeId.value)
             .update() == 1
+
+    fun findLinks(storeId: StoreId): Set<String> =
+        jdbcClient.sql("SELECT slug FROM stores.links WHERE store_id = ?").param(storeId.value).query(String::class.java).set().filterNotNull().toSet()
 }

@@ -21,7 +21,7 @@
 
 ### D1. Onde fica a sessão
 
-Registrado no [ADR 17](../../../docs/decisions/0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md): acesso só na memória da aba, refresh token em cookie `HttpOnly` escrito pelo BFF. O ADR lista o que o `bff-auth` precisa cumprir.
+Registrado no [ADR 17](../../../../docs/decisions/0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md): acesso só na memória da aba, refresh token em cookie `HttpOnly` escrito pelo BFF. O ADR lista o que o `bff-auth` precisa cumprir.
 
 ### D2. Uma renovação por vez, com o cadeado do navegador
 

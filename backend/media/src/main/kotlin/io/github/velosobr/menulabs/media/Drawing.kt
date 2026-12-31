@@ -10,7 +10,6 @@ import kotlin.math.roundToInt
 internal fun heightFor(width: Int, sourceWidth: Int, sourceHeight: Int): Int =
     (sourceHeight.toDouble() * width / sourceWidth).roundToInt().coerceAtLeast(1)
 
-/** Halves the image until it is near the size, because a single big step skips pixels. */
 internal fun BufferedImage.scaledTo(width: Int, height: Int): BufferedImage {
     var current = this
     do {

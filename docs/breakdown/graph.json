@@ -229,7 +229,8 @@
       "doneWhen": "Uma imagem válida é gravada e servida localmente, e arquivos inválidos são recusados.",
       "dependsOn": [
         "be-tenant-isolation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "bff-auth",

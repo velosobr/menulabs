@@ -92,3 +92,14 @@ O backend SHALL falhar na subida quando a chave que assina os tokens de acesso e
 #### Scenario: Troca da chave
 - **WHEN** o backend volta com outra chave
 - **THEN** os tokens de acesso antigos recebem 401, e a renovação continua funcionando
+
+### Requirement: Armazenamento de imagens obrigatório
+O backend SHALL exigir na subida o local onde as imagens ficam e o endereço público delas. O ambiente local SHALL trazer os dois prontos e preservar as imagens entre execuções.
+
+#### Scenario: Subida sem a configuração
+- **WHEN** o backend sobe fora do ambiente local sem um dos dois
+- **THEN** a subida falha com uma mensagem que diz o que falta
+
+#### Scenario: Reinício do ambiente local
+- **WHEN** a pessoa para o ambiente e o sobe de novo
+- **THEN** as imagens enviadas antes continuam disponíveis

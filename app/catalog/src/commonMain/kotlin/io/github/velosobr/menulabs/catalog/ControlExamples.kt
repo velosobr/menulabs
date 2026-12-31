@@ -22,6 +22,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.SearchField
 import io.github.velosobr.menulabs.app.core.presentation.component.Segment
 import io.github.velosobr.menulabs.app.core.presentation.component.SegmentedRow
 import io.github.velosobr.menulabs.app.core.presentation.component.SwitchRow
+import io.github.velosobr.menulabs.app.core.presentation.component.WebAddressText
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.bike
 import io.github.velosobr.menulabs.app.resources.store
@@ -39,6 +40,7 @@ internal fun FieldExamples() = Examples {
     PasswordField(password, { password = it }, "Senha", help = "Pelo menos 8 caracteres.")
     InputField(reason, { reason = it }, "Conte o motivo", help = "Só a sua loja vê este texto.", minLines = 2, maxLength = 200)
     InputField("Centro", {}, "Bairro", isEnabled = false)
+    WebAddressText("Crie pelo navegador, em menulabs.example.", "menulabs.example", "https://menulabs.example")
 }
 
 @Composable

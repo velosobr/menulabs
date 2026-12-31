@@ -15,7 +15,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.velosobr.menulabs.app.AppConfig
 import io.github.velosobr.menulabs.app.DashboardApp
+import io.github.velosobr.menulabs.app.session.FakeSecretStore
 import io.github.velosobr.menulabs.app.startDashboard
 import java.io.File
 import java.net.URI
@@ -157,12 +159,12 @@ class OrderJourneyTest {
         val site = System.getenv("MENULABS_BFF_URL") ?: "http://127.0.0.1:8081"
         NetworkLink(URI(site)).use { network ->
             Customer(site).use { customer ->
-                startDashboard("${network.url}/api", "desktop/0.1.0")
+                startDashboard(AppConfig("${network.url}/api", "http://localhost:5173", "desktop/0.1.0"), FakeSecretStore())
                 try {
                     runDesktopComposeUiTest(width = 800, height = 8000, testTimeout = 5.minutes) {
                         setContent {
                             Row {
-                                SampleStore.entries.forEach { Box(Modifier.width(400.dp).testTag(it.slug)) { DashboardApp(it.id) } }
+                                SampleStore.entries.forEach { Box(Modifier.width(400.dp).testTag(it.slug)) { DashboardApp() } }
                             }
                         }
                         Journey(this, customer, network).apply { awaitOpenQueues() }.steps()

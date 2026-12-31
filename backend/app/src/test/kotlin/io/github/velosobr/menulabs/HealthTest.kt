@@ -12,8 +12,9 @@ class HealthTest : BackendTest() {
     private lateinit var postgres: PostgreSQLContainer
 
     @Test
-    fun `without the database the application is alive but not ready`() {
+    fun `without the database the application is alive but not ready, and the e-mail server does not matter`() {
         assertHealth("readiness", expectedStatus = 200, expected = "UP")
+        assertHealth("", expectedStatus = 200, expected = "UP")
 
         postgres.stop()
 

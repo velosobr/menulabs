@@ -29,6 +29,7 @@ private val publicRoutes = setOf(
     "POST /auth/sessions",
     "POST /auth/refresh",
     "POST /auth/sign-out",
+    "POST /auth/password-reset-requests",
     "POST /stores/{storeId}/orders",
     "GET /storefront/stores/{slug}",
     "GET /images/{imageId:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}/{width:[0-9]{1,4}}.webp",

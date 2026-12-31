@@ -185,6 +185,22 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `store of a person, with the phone of the person`(output: CapturedOutput) {
+        val slug = "store-${UUID.randomUUID()}".take(40)
+        val store = JsonMapper.shared().readTree(post("/stores", """{"name":"$NAME","slug":"$slug"}""", expectedStatus = 201))
+        post("/stores", """{"name":"$NAME","slug":"$slug"}""", expectedStatus = 409)
+
+        listOf("" to 200, "" to 409, "-changed" to 400).forEach { (phoneSuffix, status) ->
+            client.put().uri("/stores/${store["id"].asString()}/profile").headers { it.setBearerAuth(accessToken) }
+                .contentType(MediaType.APPLICATION_JSON)
+                .body("""{"version":1,"name":"$NAME","slug":"$slug","whatsappPhone":"$ORDER_PHONE$phoneSuffix"}""")
+                .exchange().expectStatus().isEqualTo(status)
+        }
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `order refused by a rule`(output: CapturedOutput) {
         post("/stores/${UUID.randomUUID()}/orders", body = order(NAME, expectedTotal = 1), expectedStatus = 422)
 

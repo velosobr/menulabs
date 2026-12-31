@@ -13,6 +13,7 @@
       "cover": null,
       "whatsappPhone": null
     },
+    "profileVersion": 1,
     "assemblyAnimationEnabled": true,
     "availability": { "open": false, "reason": "STORE_CLOSED", "nextOpening": null },
     "paused": false,

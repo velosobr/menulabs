@@ -330,6 +330,7 @@
       "size": "S",
       "summary": "Criação da loja, nome, logo, cor e link próprio.",
       "doneWhen": "Uma conta cria a loja com link único e altera a marca.",
+      "status": "done",
       "dependsOn": [
         "m0-gate",
         "be-auth",

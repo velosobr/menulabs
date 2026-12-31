@@ -48,3 +48,6 @@ Categorias, produtos, grupos de opções, esgotado, alergênicos e interface de 
 
 ## Perguntas em aberto para a sessão do chunk
 - Um grupo de toppings pode ser usado por vários produtos?
+
+## Para esta sessão, de `be-store-profile`
+- `SampleStores` cria Brasa 27 e Massa da Praça no ambiente local. O cardápio de exemplo entra ali, no lugar de `TemporaryMenuConfig`.

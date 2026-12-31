@@ -46,3 +46,7 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 
 ## Perguntas em aberto para a sessão do chunk
 - O que pode ficar em cache sem mostrar preço ou esgotado errado?
+
+## Para esta sessão, de `be-store-profile`
+- Buscar a loja em `/storefront/stores/{slug}` no backend e apagar `TemporaryStoresConfig`.
+- Se o link da resposta for diferente do pedido, redirecionar com 302, nunca com um permanente ([ADR 0018](../../decisions/0018-keep-every-link-of-a-store.md)).

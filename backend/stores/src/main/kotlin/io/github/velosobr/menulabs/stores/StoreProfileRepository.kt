@@ -14,8 +14,35 @@ class StoreProfileRepository(private val jdbcClient: JdbcClient) {
             .update()
     }
 
-    fun findProfile(storeId: StoreId): StoreProfile? =
-        jdbcClient.sql("SELECT * FROM stores.profiles WHERE store_id = ?")
+    fun updateProfile(profile: StoreProfile) {
+        jdbcClient.sql(
+            """
+            UPDATE stores.profiles
+            SET version = ?, name = ?, slug = ?, brand_color = ?, logo_id = ?, cover_id = ?, whatsapp_phone = ?
+            WHERE store_id = ?
+            """,
+        ).params(
+            listOf(
+                profile.version,
+                profile.name,
+                profile.slug,
+                profile.brandColor,
+                profile.logoId,
+                profile.coverId,
+                profile.whatsappPhone,
+                profile.storeId.value,
+            ),
+        ).update()
+    }
+
+    fun findProfile(storeId: StoreId): StoreProfile? = queryProfile(storeId, "SELECT * FROM stores.profiles WHERE store_id = ?")
+
+    /** Makes simultaneous edits of the same store wait for each other. */
+    fun findProfileForUpdate(storeId: StoreId): StoreProfile? =
+        queryProfile(storeId, "SELECT * FROM stores.profiles WHERE store_id = ? FOR UPDATE")
+
+    private fun queryProfile(storeId: StoreId, sql: String): StoreProfile? =
+        jdbcClient.sql(sql)
             .param(storeId.value)
             .query { row, _ ->
                 StoreProfile(

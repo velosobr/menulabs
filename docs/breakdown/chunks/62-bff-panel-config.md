@@ -47,3 +47,7 @@ Loja, cardápio, horários, entrega, pagamento, imagens, conta e dados.
 
 ## Perguntas em aberto para a sessão do chunk
 - O envio de imagem passa pelo BFF ou vai direto ao armazenamento?
+
+## Para esta sessão, de `be-store-profile`
+- O backend devolve identificador, perfil e `profileVersion`. O BFF junta o resto da loja e responde `assemblyAnimationEnabled` como `false`.
+- `version` é obrigatório ao salvar o perfil, e uma versão antiga recebe `EDIT_CONFLICT`.

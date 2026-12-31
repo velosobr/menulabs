@@ -14,7 +14,7 @@ import tools.jackson.databind.json.JsonMapper
 @Controller
 class ProductPageController(
     private val stores: Stores,
-    private val storeProducts: StoreProducts,
+    private val storeMenus: StoreMenus,
     private val brandStyles: BrandStyles,
     private val pageRenderer: PageRenderer,
     private val jsonMapper: JsonMapper,
@@ -23,13 +23,13 @@ class ProductPageController(
     @GetMapping("/{slug}/products/{productId}")
     fun showProduct(@PathVariable slug: String, @PathVariable productId: String): ResponseEntity<String> {
         val store = stores.findBySlug(slug) ?: throw storeNotFound()
-        val details = storeProducts.findProduct(store, productId) ?: throw ProblemException(problemOf(HttpStatus.NOT_FOUND))
-        val data = jsonMapper.writeValueAsString(details.product.toData())
+        val product = storeMenus.menuOf(store).findProduct(productId) ?: throw ProblemException(problemOf(HttpStatus.NOT_FOUND))
+        val data = jsonMapper.writeValueAsString(product.product.toData())
         return pageRenderer.render(
             status = HttpStatus.OK,
-            title = details.product.name,
+            title = product.name,
             brandCss = brandStyles.cssOf(store.profile.brandColor),
             iconUrl = store.profile.logo?.sources?.first()?.url,
-        ) { context -> productPage(store, details, data, context) }
+        ) { context -> productPage(store, product, data, context) }
     }
 }

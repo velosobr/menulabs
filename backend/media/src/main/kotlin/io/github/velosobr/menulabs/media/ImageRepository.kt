@@ -24,13 +24,15 @@ class ImageRepository(private val jdbcClient: JdbcClient) {
         jdbcClient.sql("SELECT count(*) FROM media.images WHERE store_id = ? AND removed_at IS NULL")
             .param(storeId.value).query(Int::class.java).single()
 
-    fun countImages(storeId: StoreId, imageIds: Set<UUID>): Int {
-        if (imageIds.isEmpty()) return 0
-        return jdbcClient.sql("SELECT count(*) FROM media.images WHERE store_id = :storeId AND id IN (:imageIds) AND removed_at IS NULL")
+    fun findImages(storeId: StoreId, imageIds: Set<UUID>): Set<UUID> {
+        if (imageIds.isEmpty()) return emptySet()
+        return jdbcClient.sql("SELECT id FROM media.images WHERE store_id = :storeId AND id IN (:imageIds) AND removed_at IS NULL")
             .param("storeId", storeId.value)
             .param("imageIds", imageIds)
-            .query(Int::class.java)
-            .single()
+            .query(UUID::class.java)
+            .list()
+            .filterNotNull()
+            .toSet()
     }
 
     fun insertImage(storeId: StoreId, imageId: UUID, versions: List<ImageVersion>) {

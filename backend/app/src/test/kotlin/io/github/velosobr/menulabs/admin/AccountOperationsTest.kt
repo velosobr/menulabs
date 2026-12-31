@@ -10,12 +10,20 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.postgresql.PostgreSQLContainer
 
 class AccountOperationsTest : AdminTest() {
 
     @Autowired
     private lateinit var inbox: TestInbox
+
+    @Autowired
+    private lateinit var accountOperations: AccountOperations
+
+    @Autowired
+    private lateinit var transactionManager: PlatformTransactionManager
 
     @Autowired
     private lateinit var postgres: PostgreSQLContainer
@@ -49,6 +57,18 @@ class AccountOperationsTest : AdminTest() {
         openSession()
 
         refusingRecords { sendRecoveryLink(email).expectStatus().is5xxServerError }
+
+        inbox.assertNoMoreThan(0, email)
+    }
+
+    @Test
+    fun `an operation that was undone sends no e-mail`() {
+        openSession()
+
+        TransactionTemplate(transactionManager).executeWithoutResult { transaction ->
+            accountOperations.sendRecoveryLink(ADMINISTRATOR_ID, email)
+            transaction.setRollbackOnly()
+        }
 
         inbox.assertNoMoreThan(0, email)
     }

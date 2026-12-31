@@ -14,11 +14,11 @@
 
 ## 3. Entrar, sair e páginas protegidas (PR 3)
 
-- [ ] 3.1 Proteger as páginas e voltar para a pedida; verificar sem sessão, com destino de fora e com sessão aberta
-- [ ] 3.2 Criar Entrar, com as situações do design; verificar recusa, espera, 404 e toque duplo
-- [ ] 3.3 Criar Sair na página provisória; verificar sem internet e em outra aba
-- [ ] 3.4 Abrir o painel publicado no Chrome com o simulador e o cookie de verdade; verificar recarga, abas e nada gravado
-- [ ] 3.5 Produzir o entregável: vídeo de entrar e sair no celular; verificar que o CI passou
+- [x] 3.1 Proteger as páginas e voltar para a pedida; verificar sem sessão, com destino de fora e com sessão aberta
+- [x] 3.2 Criar Entrar, com as situações do design; verificar recusa, espera, 404 e toque duplo
+- [x] 3.3 Criar Sair na página provisória; verificar sem internet e em outra aba
+- [x] 3.4 Abrir o painel publicado no Chrome com o simulador e o cookie de verdade; verificar recarga, abas e nada gravado
+- [x] 3.5 Produzir o entregável: vídeo de entrar e sair no celular; verificar que o CI passou
 
 ## 4. Criar conta e recuperar acesso (PR 4)
 

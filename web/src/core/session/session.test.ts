@@ -3,7 +3,7 @@ import { delay } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { FakeBff } from '@/mocks/fakeBff'
-import { fakeBffHandler, restartFakeBff } from '@/mocks/handlers'
+import { restartFakeBff } from '@/mocks/handlers'
 import { server } from '@/mocks/server'
 import account from '../../../../api-contract/examples/account.json'
 import registration from '../../../../api-contract/examples/register-request.json'
@@ -26,7 +26,6 @@ beforeEach(() => {
       await delay(20)
       renewals.now--
     }),
-    fakeBffHandler,
   )
 })
 
@@ -138,7 +137,7 @@ test('tells the page when the server ends the session', async () => {
   await expect(readAccount(tab)).rejects.toMatchObject({ code: 'UNAUTHORIZED' })
 
   expect(changed).toHaveBeenCalledTimes(1)
-  expect(tab.hasExpired()).toBe(true)
+  expect(tab.endReason()).toBe('expired')
 })
 
 test('ends the session when even the new access is refused', async () => {
@@ -149,7 +148,7 @@ test('ends the session when even the new access is refused', async () => {
   await expect(readAccount(tab)).rejects.toMatchObject({ code: 'UNAUTHORIZED' })
 
   expect(renewals.total).toBe(1)
-  expect(tab.hasExpired()).toBe(true)
+  expect(tab.endReason()).toBe('expired')
 })
 
 test('signing out reaches the other tabs, without a warning', async () => {
@@ -163,7 +162,7 @@ test('signing out reaches the other tabs, without a warning', async () => {
 
   await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(1))
   expect(await other.isActive()).toBe(false)
-  expect(other.hasExpired()).toBe(false)
+  expect(other.endReason()).toBe('signed-out')
 })
 
 test('signing out without an answer keeps the session', async () => {

@@ -1,5 +1,4 @@
 import { http, HttpResponse } from 'msw/http'
-import account from '../../../api-contract/examples/account.json'
 import { createFakeBff, type FakeBff } from './fakeBff'
 
 let refreshCookie: string | undefined
@@ -13,7 +12,7 @@ export function restartFakeBff() {
 
 restartFakeBff()
 
-export const fakeBffHandler = http.all('/api/*', async ({ request }) => {
+const fakeBffHandler = http.all('/api/*', async ({ request }) => {
   const text = await request.text()
   const response = bff.answer({
     method: request.method,
@@ -29,4 +28,4 @@ export const fakeBffHandler = http.all('/api/*', async ({ request }) => {
     : HttpResponse.json(response.body, { status: response.status, headers })
 })
 
-export const handlers = [http.get('/api/account', () => HttpResponse.json(account.value))]
+export const handlers = [fakeBffHandler]

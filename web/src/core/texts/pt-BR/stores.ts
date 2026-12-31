@@ -1,5 +1,8 @@
 export const stores = {
   title: 'Suas lojas',
-  empty: 'Você ainda não tem uma loja.',
+  empty: {
+    title: 'Sua conta está pronta',
+    message: 'Falta criar a sua loja. Essa parte do painel ainda está em construção.',
+  },
   owner: 'Responsável',
 }

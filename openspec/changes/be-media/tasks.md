@@ -27,11 +27,11 @@
 
 ## 3. Entrega pelo BFF (PR 4)
 
-- [ ] 3.1 Criar a rota pública no BFF, com testes antes; verificar tipo, cache, 404 e backend fora do ar
-- [ ] 3.2 Fechar formatos e tamanho no contrato; verificar com `npm run check`
-- [ ] 3.3 Enviar e ler uma foto no teste do ambiente local; verificar no CI, em x86_64
-- [ ] 3.4 Provar os testes com erros propositais e atualizar CONTRIBUTING; verificar que cada erro faz o build falhar
-- [ ] 3.5 Produzir o entregável: foto enviada ao backend e aberta pelo endereço do site; verificar que o CI passou
+- [x] 3.1 Criar a rota pública no BFF, com testes antes; verificar tipo, cache, 404 e backend fora do ar
+- [x] 3.2 Fechar formatos e tamanho no contrato; verificar com `npm run check`
+- [x] 3.3 Enviar e ler uma foto no teste do ambiente local; verificar no CI, em x86_64
+- [x] 3.4 Provar os testes com erros propositais e atualizar CONTRIBUTING; verificar que cada erro faz o build falhar
+- [x] 3.5 Produzir o entregável: foto enviada ao backend e aberta pelo endereço do site; verificar que o CI passou
 
 ## 4. Uso e remoção (PR 5)
 

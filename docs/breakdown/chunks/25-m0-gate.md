@@ -47,4 +47,4 @@ Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente loca
 - Monorepo com código, commits e README principal em inglês.
 
 ## Perguntas em aberto para a sessão do chunk
-- Quais metas mudam depois das medições?
+- Quais metas mudam depois das medições? **Respondida:** nenhum valor muda. O PRD passou a dizer como cada meta é medida, e o teste ganhou um limite de 1 s para o pedido típico. Veja a [revisão do M0](../../decisions/m0-review.md).

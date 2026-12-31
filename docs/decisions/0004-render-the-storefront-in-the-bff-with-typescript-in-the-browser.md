@@ -1,5 +1,5 @@
 ---
-status: "accepted"
+status: "accepted, changed in part by ADR 0013"
 date: 2026-12-25
 deciders: Lino Veloso
 ---

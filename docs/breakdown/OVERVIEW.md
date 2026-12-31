@@ -141,11 +141,15 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | 13 | `bff-panel-config` (BFF, M), `bff-panel-operations` (BFF, M), `site-integration` (Site da loja, M) |
 | 14 | `app-integration` (App do painel (Compose), M), `web-config-integration` (Painel web (React), M), `web-operations-integration` (Painel web (React), M) |
 | 15 | `release-e2e` (Infraestrutura e qualidade, M) |
-| 16 | `deploy` (Infraestrutura e qualidade, M) |
-| 17 | `backup` (Infraestrutura e qualidade, S) |
-| 18 | `pilot-readiness` (Infraestrutura e qualidade, S) |
+| 16 | `purchase-security-review` (Infraestrutura e qualidade, M) |
+| 17 | `deploy` (Infraestrutura e qualidade, M) |
+| 18 | `backup` (Infraestrutura e qualidade, S) |
+| 19 | `pilot-readiness` (Infraestrutura e qualidade, S) |
+| 20 | `app-order-printing` (App do painel (Compose), M, M2), `site-assembly-animated` (Site da loja, L, M3) |
 
-**Caminho crítico:** `repo-foundation` → `be-scaffolding` → `be-tenant-isolation` → `be-order-slice` → `bff-order-slice` → `site-order-slice` → `m0-gate` → `be-store-profile` → `be-catalog` → `be-orders` → `be-order-lifecycle` → `be-privacy` → `bff-panel-config` → `web-config-integration` → `release-e2e` → `deploy` → `backup` → `pilot-readiness`
+**Caminho crítico:** `repo-foundation` → `be-scaffolding` → `be-tenant-isolation` → `be-order-slice` → `bff-order-slice` → `site-order-slice` → `m0-gate` → `be-store-profile` → `be-catalog` → `be-orders` → `be-order-lifecycle` → `be-privacy` → `bff-panel-config` → `web-config-integration` → `release-e2e` → `purchase-security-review` → `deploy` → `backup` → `pilot-readiness`
+
+Depois do `m0-gate`, o caminho crítico continua por `be-media`, da onda 4, que `be-store-profile` também espera.
 
 ## Índice de chunks
 

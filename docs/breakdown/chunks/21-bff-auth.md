@@ -20,6 +20,7 @@ Sessão para web e app, repasse de identidade ao backend e limite de requisiçõ
 - Sessão para a web e para o app
 - Repasse de identidade ao backend
 - Limite de requisições em login, criação de pedido e consulta de status
+- Teste do pedido do site ao app (`OrderJourneyTest`) passando com a fila protegida e com o limite de pedidos
 
 ## Fora do escopo
 - Contas e senhas (`be-auth`)

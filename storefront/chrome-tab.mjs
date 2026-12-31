@@ -29,7 +29,11 @@ export async function openTab(devtools) {
   let sessionId
   socket.addEventListener('message', ({ data }) => {
     const { id, error, result, method, params } = JSON.parse(data)
-    if (!id) return listeners.get(method)?.(params)
+    if (!id) {
+      const listener = listeners.get(method)
+      if (typeof listener === 'function') listener(params)
+      return
+    }
     const { resolve, reject } = answers.get(id)
     answers.delete(id)
     if (error) reject(new Error(error.message))

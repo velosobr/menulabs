@@ -7,7 +7,7 @@ Garante que só quem tem vínculo com uma loja leia e opere os dados dela, antes
 ## Requirements
 
 ### Requirement: Rotas fechadas por padrão
-Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir também vínculo com ela. As exceções SHALL estar em uma lista única: cadastro, login, renovação, saída, saúde, documentação local, pedido do cliente, leitura de imagem e consulta pública de uma loja pelo link.
+Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir também vínculo com ela. As exceções SHALL estar em uma lista única: cadastro, login, renovação, saída, saúde, documentação local, pedido do cliente, leitura de imagem, consulta pública de uma loja pelo link e consulta pública do cardápio.
 
 #### Scenario: Rota nova
 - **WHEN** um módulo acrescenta uma rota sem declarar nada sobre acesso
@@ -23,6 +23,10 @@ Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir 
 
 #### Scenario: Perfil de outra loja
 - **WHEN** o dono de uma loja consulta ou edita o perfil de outra
+- **THEN** a resposta é 404, e nada muda
+
+#### Scenario: Cardápio de outra loja
+- **WHEN** o dono de uma loja tenta criar, mudar, reordenar ou apagar algo no cardápio de outra
 - **THEN** a resposta é 404, e nada muda
 
 ### Requirement: Loja de outra conta não revelada

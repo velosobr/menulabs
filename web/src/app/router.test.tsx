@@ -3,12 +3,14 @@ import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { createQueryClient } from '@/core/api/queryClient'
+import { session } from '@/core/session/session'
 import { server } from '@/mocks/server'
 import account from '../../../api-contract/examples/account.json'
 import accountWithoutStore from '../../../api-contract/examples/account-without-store.json'
 import notFound from '../../../api-contract/examples/problem-not-found.json'
+import registration from '../../../api-contract/examples/register-request.json'
 import { createAppRouter } from './router'
 
 // jsdom does not implement it, and the router calls it.
@@ -23,6 +25,8 @@ function openApp(path: string) {
     </QueryClientProvider>,
   )
 }
+
+beforeEach(() => session.signIn({ email: account.value.email, password: registration.value.password }))
 
 const answerAccount = (body: object, status = 200) =>
   server.use(http.get('/api/account', () => HttpResponse.json(body, { status })))
@@ -40,7 +44,7 @@ test('tells an account without stores what is missing', async () => {
 
   openApp('/')
 
-  expect(await screen.findByText('Você ainda não tem uma loja.')).toBeTruthy()
+  expect(await screen.findByRole('heading', { name: 'Sua conta está pronta' })).toBeTruthy()
 })
 
 test('keeps working when the API gains a field and an enum value', async () => {

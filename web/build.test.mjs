@@ -10,6 +10,7 @@ const MAX_SCRIPT_KB = 160
 
 const example = (name) => JSON.parse(readFileSync(new URL(`../api-contract/examples/${name}.json`, import.meta.url))).value
 const account = example('account')
+const session = example('session-cookie')
 const files = readdirSync(new URL('dist/assets/', import.meta.url)).map((name) => ({
   name,
   text: readFileSync(new URL(`dist/assets/${name}`, import.meta.url), 'utf8'),
@@ -18,7 +19,7 @@ const files = readdirSync(new URL('dist/assets/', import.meta.url)).map((name) =
 test('no stub reaches production', () => {
   assert.deepEqual(readdirSync(new URL('dist/', import.meta.url)).sort(), ['assets', 'index.html'])
   for (const { name, text } of files) {
-    assert.doesNotMatch(text, /mockServiceWorker|\bmsw\b/, name)
+    assert.doesNotMatch(text, /mockServiceWorker|\bmsw\b|menulabs-stub|fake-/, name)
     assert.ok(!text.includes(account.email), name)
   }
 })
@@ -71,6 +72,7 @@ describe('published pages', { concurrency: 4 }, () => {
           page.on('request', (request) => {
             if (!request.url().startsWith('http://localhost:4173/')) problems.push(request.url())
           })
+          await page.route('**/api/auth/refresh', (route) => route.fulfill({ json: session }))
           await page.route('**/api/account', (route) => route.fulfill(answer))
 
           await page.goto(`http://localhost:4173${path}`)

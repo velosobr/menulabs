@@ -4,12 +4,14 @@ import type { RegisterRequest, ResetPasswordRequest, SignInRequest } from '../ap
 import { zSession } from '../api/generated/zod.gen'
 import { postJson, requestJson } from '../api/requestJson'
 
+export type EndReason = 'absent' | 'signed-out' | 'expired'
+
 type State =
   | { status: 'unknown' }
   | { status: 'active'; accessToken: string }
-  | { status: 'ended'; expired: boolean }
+  | { status: 'ended'; reason: EndReason }
 
-type Change = 'signed-in' | 'signed-out' | 'expired'
+type Change = 'signed-in' | Exclude<EndReason, 'absent'>
 
 const name = 'menulabs-session'
 const lockTimeoutMs = 15_000
@@ -43,13 +45,13 @@ export function createSession() {
     become(next)
   }
 
-  const end = (expired: boolean) => change({ status: 'ended', expired }, expired ? 'expired' : 'signed-out')
+  const end = (reason: Exclude<EndReason, 'absent'>) => change({ status: 'ended', reason }, reason)
 
   const recheck = () => become({ status: 'unknown' })
 
   otherTabs.onmessage = ({ data }: MessageEvent<Change>) => {
     if (data === 'signed-in') recheck()
-    else if (state.status !== 'ended') become({ status: 'ended', expired: data === 'expired' })
+    else if (state.status !== 'ended') become({ status: 'ended', reason: data })
   }
 
   async function refresh(asked: State) {
@@ -59,8 +61,8 @@ export function createSession() {
       state = { status: 'active', accessToken }
     } catch (error) {
       if (!isUnauthorized(error)) throw error
-      if (asked.status === 'active') end(true)
-      else state = { status: 'ended', expired: false }
+      if (asked.status === 'active') end('expired')
+      else state = { status: 'ended', reason: 'absent' }
     }
   }
 
@@ -102,7 +104,7 @@ export function createSession() {
     try {
       return await send(renewed.accessToken)
     } catch (error) {
-      if (isUnauthorized(error) && state === renewed) end(true)
+      if (isUnauthorized(error) && state === renewed) end('expired')
       throw error
     }
   }
@@ -117,17 +119,17 @@ export function createSession() {
     isActive: async () => (await settled()).status === 'active',
     request,
     recheck,
-    hasExpired: () => state.status === 'ended' && state.expired,
+    endReason: () => (state.status === 'ended' ? state.reason : undefined),
     signIn: (credentials: Omit<SignInRequest, 'refreshTokenDelivery'>) => open('/auth/sessions', credentials),
     register: (person: Omit<RegisterRequest, 'refreshTokenDelivery'>) => open('/auth/registrations', person),
     signOut: () =>
       oneAtATimeInTheBrowser(async () => {
         await postJson('/auth/sign-out', {}, z.undefined())
-        end(false)
+        end('signed-out')
       }),
     async resetPassword(reset: ResetPasswordRequest) {
       await postJson('/auth/password-resets', reset, z.undefined())
-      end(false)
+      end('signed-out')
     },
     subscribe(listener: () => void) {
       listeners.add(listener)

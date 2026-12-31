@@ -30,7 +30,7 @@ export async function openDashboard() {
       traffic.requests.push(call)
       if (isRenewal) traffic.mostRenewals = Math.max(traffic.mostRenewals, ++traffic.renewalsNow)
       const delay = delays[call.path]
-      await wait(Array.isArray(delay) ? (delay.shift() ?? 0) : (delay ?? 0))
+      await wait(Array.isArray(delay) ? (delay.shift() ?? 0) : (delay ?? 0), undefined, { ref: false })
       const result = answer()
       if (isRenewal) traffic.renewalsNow--
       for (const token of [result.refreshCookie, result.body?.accessToken]) if (token) traffic.tokens.add(token)

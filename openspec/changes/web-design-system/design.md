@@ -97,11 +97,11 @@ O contraste do design continua conferido em `design/`. Lá se confere o par de c
 
 ### D7. Ícones
 
-Os ícones Lucide usados pelo design entram como arquivos em `web/src/core/ui/icons/`, como no site. São cerca de trinta, sem dependência nova.
+Os ícones Lucide usados pelo design entram em um componente, `Icon`, sem dependência nova. Cada chunk acrescenta os que faltam.
 
 ## Risks / Trade-offs
 
 - [Os testes só veem o que está no catálogo] → o CI exige que todo componente comum esteja lá.
 - [O calendário, o relógio e a lista de opções abertos têm a aparência do navegador] → é o que cada celular já mostra em outros sites, e funciona com leitor de tela.
 - [Componentes próprios são responsabilidade do projeto] → são finos, e o ADR diz quando rever.
-- [Os testes no Chrome demoram] → as seções rodam em paralelo, no mesmo navegador.
+- [Os testes no Chrome demoram] → as seções rodam em paralelo, e cada uma usa uma página só, que muda de largura e de tema.

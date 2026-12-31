@@ -9,6 +9,7 @@ node_modules/
 local.properties
 .env
 /web/dist/
+/web/dist-catalog/
 /web/dist-screenshots/
 /web/src/app/routeTree.gen.ts
 /web/src/core/api/generated/

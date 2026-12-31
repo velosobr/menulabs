@@ -17,6 +17,10 @@ O login SHALL aceitar 5 senhas erradas seguidas para um e-mail a partir de uma r
 - **WHEN** alguém é bloqueado, e outra pessoa da mesma rede entra na própria conta
 - **THEN** ela entra
 
+#### Scenario: Insistência de quem está bloqueado
+- **WHEN** alguém bloqueado continua tentando sem parar
+- **THEN** essas tentativas não gastam o limite da rede
+
 #### Scenario: Dono em outra rede
 - **WHEN** alguém erra a senha de uma conta até ser bloqueado
 - **THEN** o dono entra normalmente a partir de outra rede

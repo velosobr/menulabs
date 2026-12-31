@@ -27,12 +27,12 @@
 
 ## 4. Limites (PR 4)
 
-- [ ] 4.1 Criar a contagem, com testes antes; verificar tentativas simultâneas, volta aos poucos e tamanho máximo
-- [ ] 4.2 Identificar a rede, com testes antes; verificar cabeçalhos forjados, proxy declarado e IPv6
-- [ ] 4.3 Limitar login, cadastro e confirmação de senha, com testes antes; verificar outra pessoa na mesma rede e o dono em outra
-- [ ] 4.4 Limitar pedidos e consulta de status, com testes antes; verificar outra loja e `OrderJourneyTest`
-- [ ] 4.5 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 4.6 Produzir o entregável: log do bloqueio por excesso no ambiente real; verificar que o CI passou
+- [x] 4.1 Criar a contagem, com testes antes; verificar tentativas simultâneas, volta aos poucos e tamanho máximo
+- [x] 4.2 Identificar a rede, com testes antes; verificar cabeçalhos forjados, proxy declarado e IPv6
+- [x] 4.3 Limitar login, cadastro e confirmação de senha, com testes antes; verificar outra pessoa na mesma rede e o dono em outra
+- [x] 4.4 Limitar pedidos e consulta de status, com testes antes; verificar outra loja e `OrderJourneyTest`
+- [x] 4.5 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 4.6 Produzir o entregável: log do bloqueio por excesso no ambiente real; verificar que o CI passou
 
 ## 5. Painel real (PR 5)
 

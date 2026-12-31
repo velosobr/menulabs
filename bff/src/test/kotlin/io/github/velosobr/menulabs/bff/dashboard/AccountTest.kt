@@ -4,6 +4,9 @@ import io.github.velosobr.menulabs.bff.DASHBOARD_URL
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
 import io.github.velosobr.menulabs.bff.session.SessionTest
+import io.github.velosobr.menulabs.bff.session.respondWithAccount
+import io.github.velosobr.menulabs.bff.session.respondWithProblem
+import io.github.velosobr.menulabs.bff.session.respondWithSession
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -34,7 +37,7 @@ class AccountTest : SessionTest() {
 
     @Test
     fun `an account without a store`() {
-        backend.answer = { it.respond(200, """{"id":"user-1","name":"Beatriz Dias","email":"beatriz@example.com","stores":[]}""") }
+        backend.answer = { it.respondWithAccount() }
 
         assertTrue(getAccount().json("Account", 200)["stores"].isEmpty)
     }
@@ -48,7 +51,7 @@ class AccountTest : SessionTest() {
 
     @Test
     fun `confirming the password gives a new access token and never a refresh token`() {
-        answerWithSession()
+        backend.answer = { if (it.requestURI.path == "/account") it.respondWithAccount() else it.respondWithSession() }
 
         listOf(DASHBOARD_URL, null).forEach { origin ->
             val answer = confirmPassword(origin)
@@ -62,7 +65,7 @@ class AccountTest : SessionTest() {
 
     @Test
     fun `a wrong password does not end the session`() {
-        answerWithProblem(422, "INVALID_CREDENTIALS")
+        backend.answer = { if (it.requestURI.path == "/account") it.respondWithAccount() else it.respondWithProblem(422, "INVALID_CREDENTIALS") }
 
         val answer = confirmPassword(DASHBOARD_URL)
 

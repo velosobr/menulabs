@@ -258,6 +258,8 @@ The BFF forwards the access token and never reads it ([ADR 19](docs/decisions/00
 - A client opens the live channel with the token in the `Authorization` header, never in the address. The channel outlives the token and ends when the person signs out.
 - `MENULABS_DASHBOARD_URL` is the address of the dashboard. Only `/api` answers there. Locally it is http://localhost:5173, and outside the local profile the BFF does not start without it.
 
+The BFF limits wrong passwords, registrations, orders and order status, counted in its memory ([ADR 20](docs/decisions/0020-count-requests-in-the-memory-of-the-bff.md)). A new route that checks a password uses `PasswordLimits`, and a new public one goes in `PublicRouteLimits`. Behind a proxy, `MENULABS_TRUSTED_PROXIES` lists its address or range. Without it, everyone counts as the proxy.
+
 The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
 
 The app cannot sign in yet, so this opens the local BFF at http://127.0.0.1:8083, already signed in with the sample account:

@@ -20,6 +20,7 @@ Tela de login, sessão guardada com segurança e renovação.
 - Login e saída
 - Sessão guardada com segurança
 - Renovação automática
+- Entrada no teste do pedido do site ao app (`OrderJourneyTest`), que hoje abre a fila pela loja da configuração
 
 ## Fora do escopo
 - Criar conta e recuperar acesso (`web-auth`)

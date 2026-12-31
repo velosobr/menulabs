@@ -21,6 +21,7 @@ Fila, detalhe, pedido manual, histórico, esgotado, pausa e registro de push.
 - Pedido manual e histórico
 - Esgotado e pausa
 - Registro de push
+- Recusa de versões antigas do app com `APP_UPDATE_REQUIRED` (ADR 0006)
 
 ## Fora do escopo
 - Configuração (`bff-panel-config`)

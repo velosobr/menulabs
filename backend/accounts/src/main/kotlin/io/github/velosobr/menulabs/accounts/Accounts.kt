@@ -23,7 +23,7 @@ class Accounts(
         val passwordHash = passwordHasher.hashPassword(password)
         return transactions.execute {
             if (!accountRepository.insertAccount(account, passwordHash, Instant.now())) {
-                throw ProblemException(HttpStatus.CONFLICT, "EMAIL_UNAVAILABLE")
+                throw emailUnavailable()
             }
             sessions.openSession(account.id)
         }
@@ -48,5 +48,7 @@ class Accounts(
 }
 
 internal fun normalizeEmail(email: String): String = email.lowercase(Locale.ROOT)
+
+internal fun emailUnavailable() = ProblemException(HttpStatus.CONFLICT, "EMAIL_UNAVAILABLE")
 
 internal fun invalidCredentials() = ProblemException(HttpStatus.UNPROCESSABLE_CONTENT, "INVALID_CREDENTIALS")

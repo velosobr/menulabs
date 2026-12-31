@@ -36,6 +36,7 @@ internal fun FlowContent.storeStatus(store: PublicStore, menu: StoreMenu, now: Z
     div("store-notice") {
         id = "store-notice"
         role = "status"
+        if (menu.sections.all { it.products.isEmpty() }) return@div
         when (val availability = menu.availability) {
             StoreAvailability.Open -> Unit
             is StoreAvailability.Closed -> {

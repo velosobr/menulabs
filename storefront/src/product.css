@@ -48,16 +48,10 @@
   clear: both;
 }
 
-.tag {
+.group .tag {
   position: absolute;
   top: 14px;
   right: 0;
-  padding: var(--ml-space-1) 10px;
-  border-radius: var(--ml-radius-pill);
-  background: var(--ml-color-surface-sunken);
-  font-size: var(--ml-text-caption-size);
-  font-weight: 500;
-  line-height: var(--ml-text-caption-line);
 }
 
 .options {

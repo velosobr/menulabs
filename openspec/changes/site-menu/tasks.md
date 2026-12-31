@@ -31,11 +31,11 @@
 
 ## 5. Página que se atualiza (PR 6)
 
-- [ ] 5.1 Responder 304 quando nada mudou, com testes antes; verificar que a página comprimida continua assim
-- [ ] 5.2 Trocar no navegador só o que mudou, com testes no Chrome antes; verificar foco, rolagem, página escondida, falha e volta à página
-- [ ] 5.3 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
-- [ ] 5.4 Atualizar o CONTRIBUTING; verificar os links
-- [ ] 5.5 Produzir o entregável: vídeo ou prints da loja que fecha com a página aberta; verificar que o CI passou
+- [x] 5.1 Responder 304 quando nada mudou, com testes antes; verificar que a página comprimida continua assim
+- [x] 5.2 Trocar no navegador só o que mudou, com testes no Chrome antes; verificar foco, rolagem, página escondida, falha e volta à página
+- [x] 5.3 Provar os testes com erros propositais; verificar que cada um faz a verificação falhar
+- [x] 5.4 Atualizar o CONTRIBUTING; verificar os links
+- [x] 5.5 Produzir o entregável: vídeo ou prints da loja que fecha com a página aberta; verificar que o CI passou
 
 ## 6. Alergênicos (PR 7)
 

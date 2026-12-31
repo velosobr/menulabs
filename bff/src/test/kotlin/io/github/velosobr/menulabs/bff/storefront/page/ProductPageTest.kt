@@ -48,7 +48,7 @@ class ProductPageTest : BffTest() {
             assertEquals(HOSTILE_TEXT, page.selectFirst(it)?.wholeText(), it)
         }
         assertEquals("group-$HOSTILE_TEXT", page.selectFirst("input[type=checkbox]")?.attr("name"))
-        assertTrue(checkNotNull(page.selectFirst("form")).attr("data-product").contains("document.title"))
+        assertTrue(page.select("#product-data").attr("data-product").contains("document.title"))
         assertEquals(1, page.select("script").size)
         assertEquals(0, page.select("img").size)
     }
@@ -140,7 +140,7 @@ class ProductPageTest : BffTest() {
 
     @Test
     fun `the browser receives only the limits that a size changes`() {
-        val data = JsonMapper().readTree(open("/marmita-da-lu/products/marmita").select("form").attr("data-product"))
+        val data = JsonMapper().readTree(open("/marmita-da-lu/products/marmita").select("#product-data").attr("data-product"))
 
         assertEquals("""{"acompanhamentos":{"min":3,"max":4}}""", data["variants"][2]["groupOverrides"].toString())
     }

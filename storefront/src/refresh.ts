@@ -46,8 +46,11 @@ function update(live: Element, known: Element, next: Element, onAdded: OnAdded):
   return live
 }
 
-/** Must run before any other script changes the page. */
-export function followChanges(onAdded: OnAdded): void {
+/**
+ * Must run before any other script changes the page.
+ * `keep` runs before each change, and what it returns runs after it.
+ */
+export function followChanges(onAdded: OnAdded, keep?: () => () => void): void {
   let known: Element = document.implementation.createHTMLDocument().importNode(document.body, true)
   let lastRead = Date.now()
   let isReading = false
@@ -59,7 +62,9 @@ export function followChanges(onAdded: OnAdded): void {
       const response = await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(TIMEOUT_MS) })
       if (!response.ok) return
       const next = new DOMParser().parseFromString(await response.text(), 'text/html').body
+      const restore = keep?.()
       update(document.body, known, next, onAdded)
+      restore?.()
       known = next
       lastRead = Date.now()
     } catch {

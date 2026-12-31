@@ -104,6 +104,31 @@ val openIceCreamStore = storefront(
     MenuSection("copos", "Copos", listOf(cup)),
 )
 
+/** How the pages of the two stores above become when something changes. */
+private val changedStores = listOf(
+    changed("sem-banana", cup) { it.withoutOptions("banana") },
+    changed("sem-banana-nem-kiwi", cup) { it.withoutOptions("banana", "kiwi") },
+    changed("sem-500-ml", cup) { product -> product.copy(variants = product.variants.map { if (it.id == "medium") it.copy(available = false) else it }) },
+    changed("sem-acai", cup) { it.copy(available = false) },
+    changed("granola-mais-cara", cup) { product ->
+        product.copy(groups = product.groups.map { group -> group.copy(options = group.options.map { if (it.id == "granola") it.copy(price = Money(900)) else it }) })
+    },
+    changed("sem-barbecue", burger) { it.withoutOptions("barbecue") },
+    changed("fechada", cup, StoreAvailability.Closed(Instant.parse("2026-12-31T14:00:00Z"))) { it },
+)
+
+private fun changed(name: String, product: MenuProduct, availability: StoreAvailability = StoreAvailability.Open, change: (Product) -> Product): SampleStorefront {
+    val store = if (product == burger) storeWithManyPhotos else openIceCreamStore
+    return storefront(
+        store.store.profile.copy(slug = "${store.store.profile.slug}-$name"),
+        MenuSection("mudou", "Mudou", listOf(product.copy(product = change(product.product)))),
+        menu = openMenu.copy(availability = availability),
+    )
+}
+
+private fun Product.withoutOptions(vararg ids: String) =
+    copy(groups = groups.map { group -> group.copy(options = group.options.map { if (it.id in ids) it.copy(available = false) else it }) })
+
 val storeForPickup = storefront(
     PublicStore("Sabor da Serra", "sabor-da-serra", "https://menulabs.example/sabor-da-serra", "BRL", "America/Sao_Paulo", "#0B5C8A"),
     MenuSection("copos", "Copos", listOf(sampleProduct, productWithLowMaximum)),
@@ -119,7 +144,7 @@ val storeOfTheContract = storefront(
 val sampleStorefronts = listOf(
     storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeWithManyPhotos, storeThatOpensToday,
     storeOfTheContract,
-)
+) + changedStores
 
 fun hours(days: List<DayOfWeek>, opens: String, closes: String) = days.map { OpeningHours(it, LocalTime.parse(opens), LocalTime.parse(closes)) }
 

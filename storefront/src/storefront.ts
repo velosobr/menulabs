@@ -1,7 +1,7 @@
 import { followCategories } from './categories'
 import { removeFailedImages } from './images'
 import { sendOrders } from './order'
-import { assembleProduct } from './product'
+import { assembleProduct, type Assembly } from './product'
 import { followChanges } from './refresh'
 
 function improve(part: ParentNode): void {
@@ -10,13 +10,13 @@ function improve(part: ParentNode): void {
   removeFailedImages(part.querySelectorAll('img'))
 }
 
-if (document.querySelector('#store-notice')) followChanges(improve)
+const product = document.querySelector<HTMLFormElement>('#product')
+let assembly: Assembly | undefined
+if (document.querySelector('#store-notice')) followChanges(improve, () => assembly?.keep() ?? (() => {}))
+if (product) assembly = assembleProduct(product)
 
 const order = document.querySelector<HTMLFormElement>('#order')
 if (order) sendOrders(order)
-
-const product = document.querySelector<HTMLFormElement>('#product')
-if (product) assembleProduct(product)
 
 improve(document)
 

@@ -127,7 +127,7 @@ describe('product', { concurrency: 3 }, () => {
     assert.ok(await size(page, '500 ml').isChecked())
     assert.ok(await option(page, 'Granola').isChecked())
     assert.equal(await page.locator('.option:has(:focus)').evaluate((element) => getComputedStyle(element).outlineStyle), 'solid')
-    assert.equal(plain(await page.getByRole('status').textContent()), 'Total R$ 20,00')
+    assert.equal(plain(await page.locator('.spoken').textContent()), 'Total R$ 20,00')
   })
 
   test('without the required choice, the page goes to it, says what is missing, and gives no item', async (context) => {

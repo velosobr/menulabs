@@ -30,6 +30,26 @@
   color: var(--ml-color-text-secondary);
 }
 
+.urgent {
+  position: sticky;
+  z-index: 1;
+  top: 64px;
+}
+
+.urgent .notice {
+  box-shadow: 0 0 0 8px var(--ml-color-surface-raised);
+}
+
+/* Out of the way, but still there for a screen reader to announce what arrives. */
+.urgent:not(:has(.notice:not([hidden]))),
+.choices .store-notice:empty {
+  position: absolute;
+}
+
+#allergens:empty {
+  display: none;
+}
+
 .group {
   position: relative;
   min-width: 0;

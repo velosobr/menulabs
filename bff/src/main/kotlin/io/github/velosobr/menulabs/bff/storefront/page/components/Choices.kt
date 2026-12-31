@@ -29,16 +29,20 @@ import kotlinx.html.span
 
 internal fun FlowContent.sizes(product: Product, currency: String, context: PageContext) {
     if (product.variants.isEmpty()) return
-    group(context.texts.product.size) {
-        p("rule") { +context.texts.ruleOf(minimum = 1, maximum = 1, included = 0) }
+    group(context.texts.product.size, "sizes") {
+        div {
+            id = "limits-sizes"
+            p("rule") { +context.texts.ruleOf(minimum = 1, maximum = 1, included = 0) }
+            groupError("missing", context) { +context.texts.chooseMore(minimum = 1, maximum = 1) }
+        }
         div("options") {
             product.variants.forEach { variant ->
                 if (product.canBeOrderedIn(variant)) {
-                    choice(InputType.radio, "variant", variant.id, variant.name, variant.price.format(currency, context.texts.locale)) {
+                    choice("size-${variant.id}", InputType.radio, "variant", variant.id, variant.name, variant.price.format(currency, context.texts.locale)) {
                         checked = variant == product.initialVariant
                     }
                 } else {
-                    soldOutChoice(variant.name, context)
+                    soldOutChoice("size-${variant.id}", variant.name, context)
                 }
             }
         }
@@ -50,20 +54,20 @@ internal fun FlowContent.optionGroup(product: Product, group: OptionGroup, curre
     val isSingleChoice = limits.all { it.group.min == 1 && it.group.max == 1 }
     val canRepeat = group.allowRepeat && limits.any { it.group.max > 1 }
     val initial = limits.find { it.variant == product.initialVariant } ?: limits.first()
-    group(group.name, group.id) {
+    group(group.name, "group-${group.id}", group.id) {
         div {
-            id = "limits-${group.id}"
+            id = "limits-group-${group.id}"
             limits.forEach { limitsText(it, isSingleChoice, isHidden = it != initial, context) }
         }
         div("options") {
             group.options.forEach { option ->
                 val price = group.priceTextOf(option, currency, context)
                 when {
-                    !option.available -> soldOutChoice(option.name, context)
-                    canRepeat -> repeatableChoice("group-${group.id}", option, price, context)
+                    !option.available -> soldOutChoice("option-${group.id}-${option.id}", option.name, context)
+                    canRepeat -> repeatableChoice("option-${group.id}-${option.id}", "group-${group.id}", option, price, context)
                     else -> {
                         val type = if (isSingleChoice) InputType.radio else InputType.checkBox
-                        choice(type, "group-${group.id}", option.id, option.name, price)
+                        choice("option-${group.id}-${option.id}", type, "group-${group.id}", option.id, option.name, price)
                     }
                 }
             }
@@ -129,18 +133,18 @@ private fun OptionGroup.priceTextOf(option: Option, currency: String, context: P
     else -> "+ ${option.price.format(currency, context.texts.locale)}"
 }
 
-private fun FlowContent.group(name: String, id: String? = null, content: FIELDSET.() -> Unit) {
+private fun FlowContent.group(name: String, partId: String, groupId: String? = null, content: FIELDSET.() -> Unit) {
     fieldSet("group") {
-        id?.let {
-            attributes["data-group"] = it
-            attributes["aria-describedby"] = "limits-$it"
-        }
+        id = partId
+        groupId?.let { attributes["data-group"] = it }
+        attributes["aria-describedby"] = "limits-$partId"
         legend { +name }
         content()
     }
 }
 
 private fun FlowContent.choice(
+    partId: String,
     type: InputType,
     group: String,
     id: String,
@@ -149,6 +153,7 @@ private fun FlowContent.choice(
     configure: INPUT.() -> Unit = {},
 ) {
     label("option") {
+        this.id = partId
         span { +name }
         price?.let {
             +" "
@@ -161,8 +166,9 @@ private fun FlowContent.choice(
     }
 }
 
-private fun FlowContent.repeatableChoice(group: String, option: Option, price: String?, context: PageContext) {
+private fun FlowContent.repeatableChoice(partId: String, group: String, option: Option, price: String?, context: PageContext) {
     div("option repeatable") {
+        id = partId
         span { +option.name }
         price?.let {
             +" "
@@ -199,8 +205,9 @@ private fun SPAN.stepButton(step: Int, icon: Icon, label: String, context: PageC
     }
 }
 
-private fun FlowContent.soldOutChoice(name: String, context: PageContext) {
+private fun FlowContent.soldOutChoice(partId: String, name: String, context: PageContext) {
     div("option sold-out") {
+        id = partId
         span { +name }
         +" "
         span("tag") { +context.texts.store.soldOut }

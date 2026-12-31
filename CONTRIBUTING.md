@@ -158,7 +158,7 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 
 On the page of a product, the server writes the rule, the counter and the errors of each group once for every size that changes them, and the script shows the ones of the chosen size. "Adicionar" fires `item-ready` on the form, with an `OrderRequestItem` of the contract and the unit price that the customer saw. It never fires with an invalid choice. The menu of the contract is at http://localhost:8082/exemplos, and `product.test.mjs` makes there every choice of `domain-examples/product-price.json`.
 
-An open store page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. An answer with nothing new is a 304 without a body.
+An open store or product page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
 
 ## From the storefront to the app
 

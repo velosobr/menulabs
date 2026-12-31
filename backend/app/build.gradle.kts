@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":backend:accounts"))
+    implementation(project(":backend:catalog"))
     implementation(project(":backend:common"))
     implementation(project(":backend:media"))
     implementation(project(":backend:orders"))

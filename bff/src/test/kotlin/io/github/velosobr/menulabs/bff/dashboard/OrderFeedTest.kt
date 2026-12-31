@@ -8,6 +8,7 @@ import io.github.velosobr.menulabs.bff.contract.ClientContract
 import io.github.velosobr.menulabs.bff.otherSampleStore
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
+import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -74,7 +75,7 @@ class OrderFeedTest : BffTest() {
     }
 
     private fun get(path: String, schemaName: String, storeId: String = sampleStore.id, expectedStatus: Int = 200): JsonNode {
-        val body = client.get().uri("/api/stores/$storeId/$path").exchange()
+        val body = client.get().uri("/api/stores/$storeId/$path").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
             .expectStatus().isEqualTo(expectedStatus)
             .expectBody(String::class.java).returnResult().responseBody!!
         ClientContract.assertFollows(schemaName, body)

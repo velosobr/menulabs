@@ -2,9 +2,11 @@ package io.github.velosobr.menulabs.bff.session
 
 import io.github.velosobr.menulabs.bff.backend.BackendAuthApi
 import io.github.velosobr.menulabs.bff.backend.BackendCredentials
+import io.github.velosobr.menulabs.bff.backend.BackendPassword
 import io.github.velosobr.menulabs.bff.backend.BackendRefreshToken
 import io.github.velosobr.menulabs.bff.backend.BackendRegistration
 import io.github.velosobr.menulabs.bff.backend.BackendSession
+import io.github.velosobr.menulabs.bff.dashboard.AccessToken
 import io.github.velosobr.menulabs.bff.error.BackendProblems
 import io.github.velosobr.menulabs.bff.error.ProblemCode
 import io.github.velosobr.menulabs.bff.error.ProblemException
@@ -80,6 +82,12 @@ class SessionController(private val backendAuthApi: BackendAuthApi, private val 
         refuseTokenOfBody(request)
         refreshTokenOf(cookie)?.let { backendAuthApi.signOut(BackendRefreshToken(it)) }
         return answer.header(HttpHeaders.SET_COOKIE, deletedSessionCookie()).build()
+    }
+
+    @PostMapping("/reauthentication")
+    fun reauthenticate(accessToken: AccessToken, @RequestBody request: ReauthenticateRequest): SessionResponse {
+        val session = backendAuthApi.reauthenticate(accessToken.authorization, BackendPassword(request.password))
+        return SessionResponse(session.accessToken, session.expiresInSeconds, refreshToken = null)
     }
 
     // TODO(be-account-recovery): send both to the backend, with a request limit.

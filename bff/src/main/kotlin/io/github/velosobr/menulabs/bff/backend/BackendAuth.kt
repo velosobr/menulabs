@@ -1,6 +1,8 @@
 package io.github.velosobr.menulabs.bff.backend
 
+import org.springframework.http.HttpHeaders
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.service.annotation.PostExchange
 
 interface BackendAuthApi {
@@ -16,6 +18,9 @@ interface BackendAuthApi {
 
     @PostExchange("/auth/sign-out")
     fun signOut(@RequestBody token: BackendRefreshToken)
+
+    @PostExchange("/auth/reauthentication")
+    fun reauthenticate(@RequestHeader(HttpHeaders.AUTHORIZATION) authorization: String, @RequestBody password: BackendPassword): BackendSession
 }
 
 // Not data classes: the text of a data class shows the password and the tokens.
@@ -24,5 +29,7 @@ class BackendRegistration(val name: String, val email: String, val password: Str
 class BackendCredentials(val email: String, val password: String)
 
 class BackendRefreshToken(val refreshToken: String)
+
+class BackendPassword(val password: String)
 
 class BackendSession(val accessToken: String, val expiresInSeconds: Long, val refreshToken: String?)

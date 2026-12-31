@@ -107,21 +107,25 @@ class OrderStreamTest : OrdersTest() {
         }
     }
 
-    private fun consume(lastEventId: String) = OrderStreamConsumer(baseUrl, store, lastEventId)
+    private fun consume(lastEventId: String) = OrderStreamConsumer(baseUrl, store, lastEventId, ownerToken)
 }
 
 @TestPropertySource(properties = ["menulabs.test.context=shutdown"])
-class ContextToShutDown : OrdersTest()
+class ContextToShutDown : OrdersTest() {
+
+    fun followOrders() = OrderStreamConsumer(baseUrl, store, lastEventId = "0", ownerToken)
+}
 
 class OrderStreamShutdownTest {
 
     @Test
     fun `an open stream does not delay the shutdown`() {
-        val context = TestContextManager(ContextToShutDown::class.java).testContext.applicationContext as ConfigurableApplicationContext
-        val baseUrl = "http://localhost:${context.environment.getProperty("local.server.port")}"
+        val test = ContextToShutDown()
+        val manager = TestContextManager(ContextToShutDown::class.java).apply { prepareTestInstance(test) }
+        test.setUpClient()
 
-        OrderStreamConsumer(baseUrl, UUID.randomUUID(), lastEventId = "0").use { consumer ->
-            assertTimeout(Duration.ofSeconds(15)) { context.close() }
+        test.followOrders().use { consumer ->
+            assertTimeout(Duration.ofSeconds(15)) { (manager.testContext.applicationContext as ConfigurableApplicationContext).close() }
 
             assertTrue(consumer.awaitEnd(timeoutSeconds = 1))
         }

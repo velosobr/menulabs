@@ -15,5 +15,5 @@ class FailingPageController(private val backendOrderApi: BackendOrderApi) {
     fun fail(): Nothing = error(FAILURE_REASON)
 
     @GetMapping("/failing-pages/backend")
-    fun failInTheBackend(): Nothing = error(backendOrderApi.getQueue("store"))
+    fun failInTheBackend(): Nothing = error(backendOrderApi.getQueue("Bearer example", "store"))
 }

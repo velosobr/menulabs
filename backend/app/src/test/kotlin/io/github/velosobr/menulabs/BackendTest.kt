@@ -1,16 +1,24 @@
 package io.github.velosobr.menulabs
 
+import io.github.velosobr.menulabs.accounts.PASSWORD
+import io.github.velosobr.menulabs.accounts.StoreMemberRepository
+import io.github.velosobr.menulabs.accounts.UserId
+import io.github.velosobr.menulabs.common.store.StoreId
 import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
+import org.springframework.http.MediaType
 import org.springframework.jdbc.datasource.SingleConnectionDataSource
 import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.MountableFile
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
@@ -26,6 +34,9 @@ abstract class BackendTest {
     @LocalServerPort
     private var port = 0
 
+    @Autowired
+    private lateinit var storeMemberRepository: StoreMemberRepository
+
     protected val baseUrl: String get() = "http://localhost:$port"
 
     protected lateinit var client: RestTestClient
@@ -34,6 +45,20 @@ abstract class BackendTest {
     fun setUpClient() {
         client = RestTestClient.bindToServer().baseUrl(baseUrl).build()
     }
+
+    /** Creates an account that owns the stores, and returns its access token. */
+    protected fun signInAsOwnerOf(vararg stores: UUID): String {
+        val accessToken = answerOf(
+            client.post().uri("/auth/registrations").contentType(MediaType.APPLICATION_JSON)
+                .body("""{"name":"Marina Teste","email":"${UUID.randomUUID()}@example.com","password":"$PASSWORD"}"""),
+        )["accessToken"].asString()
+        val account = answerOf(client.get().uri("/account").headers { it.setBearerAuth(accessToken) })
+        stores.forEach { storeMemberRepository.insertOwner(UserId(UUID.fromString(account["id"].asString())), StoreId(it)) }
+        return accessToken
+    }
+
+    private fun answerOf(request: RestTestClient.RequestHeadersSpec<*>): JsonNode =
+        JsonMapper.shared().readTree(request.exchange().expectStatus().is2xxSuccessful.expectBody(String::class.java).returnResult().responseBody)
 }
 
 @TestConfiguration(proxyBeanMethods = false)

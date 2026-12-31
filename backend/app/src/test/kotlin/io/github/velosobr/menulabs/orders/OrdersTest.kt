@@ -19,6 +19,7 @@ abstract class OrdersTest : BackendTest() {
 
     protected val store: UUID = UUID.randomUUID()
     protected val otherStore: UUID = UUID.randomUUID()
+    protected val ownerToken: String by lazy { signInAsOwnerOf(store, otherStore) }
 
     protected val draft = OrderDraft(
         items = listOf(OrderDraftItem("x-salada", ProductSelection(), quantity = 1)),
@@ -32,7 +33,7 @@ abstract class OrdersTest : BackendTest() {
         client.post().uri("/stores/$storeId/orders").contentType(MediaType.APPLICATION_JSON).body(request).exchange()
 
     protected fun get(path: String, storeId: UUID = store): RestTestClient.ResponseSpec =
-        client.get().uri("/stores/$storeId/$path").exchange()
+        client.get().uri("/stores/$storeId/$path").headers { it.setBearerAuth(ownerToken) }.exchange()
 
     protected fun RestTestClient.ResponseSpec.json(expectedStatus: Int): JsonNode {
         val body = expectStatus().isEqualTo(expectedStatus).expectBody(String::class.java).returnResult().responseBody

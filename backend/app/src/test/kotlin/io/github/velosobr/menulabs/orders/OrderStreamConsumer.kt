@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 data class ReceivedChange(val cursor: String, val data: String)
 
-class OrderStreamConsumer(baseUrl: String, storeId: UUID, lastEventId: String, accessToken: String? = null) : AutoCloseable {
+class OrderStreamConsumer(baseUrl: String, storeId: UUID, lastEventId: String, accessToken: String) : AutoCloseable {
 
     private val http: HttpClient = HttpClient.newHttpClient()
     private val received = LinkedBlockingQueue<ReceivedChange>()
@@ -24,7 +24,7 @@ class OrderStreamConsumer(baseUrl: String, storeId: UUID, lastEventId: String, a
         val request = HttpRequest.newBuilder(URI("$baseUrl/stores/$storeId/order-changes/stream"))
             .header("Accept", "text/event-stream")
             .header("Last-Event-ID", lastEventId)
-            .apply { accessToken?.let { header("Authorization", "Bearer $it") } }
+            .header("Authorization", "Bearer $accessToken")
             .build()
         val response = http.send(request, BodyHandlers.ofInputStream())
         check(response.statusCode() == 200) { "Status ${response.statusCode()}" }

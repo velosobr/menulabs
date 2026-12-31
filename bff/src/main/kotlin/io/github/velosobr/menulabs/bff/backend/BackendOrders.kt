@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.bff.backend
 
+import org.springframework.http.HttpHeaders
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
@@ -19,10 +20,14 @@ interface BackendOrderApi {
     ): BackendOrder
 
     @GetExchange("/stores/{storeId}/queue")
-    fun getQueue(@PathVariable storeId: String): BackendQueue
+    fun getQueue(@RequestHeader(HttpHeaders.AUTHORIZATION) authorization: String, @PathVariable storeId: String): BackendQueue
 
     @GetExchange("/stores/{storeId}/order-changes")
-    fun getChanges(@PathVariable storeId: String, @RequestParam after: String): BackendChanges
+    fun getChanges(
+        @RequestHeader(HttpHeaders.AUTHORIZATION) authorization: String,
+        @PathVariable storeId: String,
+        @RequestParam after: String,
+    ): BackendChanges
 }
 
 data class BackendPlaceOrderRequest(

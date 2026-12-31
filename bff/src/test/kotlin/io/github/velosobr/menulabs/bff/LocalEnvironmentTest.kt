@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.springframework.core.io.ByteArrayResource
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.util.LinkedMultiValueMap
@@ -31,10 +32,13 @@ class LocalEnvironmentTest {
 
     private val url = System.getenv("MENULABS_BFF_URL") ?: "http://127.0.0.1:8081"
     private val backendUrl = System.getenv("MENULABS_BACKEND_URL") ?: "http://127.0.0.1:8080"
+    private val dashboardUrl = System.getenv("MENULABS_DASHBOARD_URL") ?: "http://localhost:5173"
     private val client = RestTestClient.bindToServer().baseUrl(url).build()
     private val jsonMapper = JsonMapper()
     private val store = sampleStore("brasa-27")
     private val otherStore = sampleStore("massa-da-praca")
+    private val session by lazy { signInAsOwner() }
+    private val accessToken get() = session["accessToken"].asString()
 
     @Test
     fun `an order reaches every open dashboard of the store in time`() {
@@ -116,6 +120,62 @@ class LocalEnvironmentTest {
         }
     }
 
+    @Test
+    fun `the app signs in, renews and signs out with the token in the body`() {
+        val renewed = postToSession("refresh", """{"refreshToken":"${session["refreshToken"].asString()}"}""").checked("Session", expectedStatus = 200)
+        val refreshToken = renewed["refreshToken"].asString()
+        getAccount(renewed["accessToken"].asString()).checked("Account", expectedStatus = 200)
+
+        postToSession("sign-out", """{"refreshToken":"$refreshToken"}""").expectStatus().isNoContent()
+
+        getAccount(renewed["accessToken"].asString()).checked("Problem", expectedStatus = 401)
+        postToSession("refresh", """{"refreshToken":"$refreshToken"}""").checked("Problem", expectedStatus = 401)
+    }
+
+    @Test
+    fun `the browser signs in, renews and signs out with the cookie`() {
+        accessToken
+        val signedIn = postToSession(
+            "sessions",
+            """{"email":"dono@example.com","password":"example-password","refreshTokenDelivery":"COOKIE"}""",
+            dashboardUrl,
+        )
+        assertTrue(signedIn.checked("Session", expectedStatus = 200)["refreshToken"].isNull)
+        val renewed = postToSession("refresh", "{}", dashboardUrl, signedIn.sessionCookie().substringBefore(';'))
+        assertTrue(renewed.checked("Session", expectedStatus = 200)["refreshToken"].isNull)
+        val cookie = renewed.sessionCookie().substringBefore(';')
+
+        val signedOut = postToSession("sign-out", "{}", dashboardUrl, cookie)
+
+        signedOut.expectStatus().isNoContent()
+        assertTrue("Max-Age=0" in signedOut.sessionCookie())
+        val ended = postToSession("refresh", "{}", dashboardUrl, cookie)
+        ended.checked("Problem", expectedStatus = 401)
+        assertTrue("Max-Age=0" in ended.sessionCookie())
+    }
+
+    @Test
+    fun `signing out ends the open channel, and the next order does not arrive by it`() {
+        follow(store, queueCursor(store)).use { dashboard ->
+            placeOrder(store)
+            dashboard.nextChange()
+
+            postToSession("sign-out", """{"refreshToken":"${session["refreshToken"].asString()}"}""").expectStatus().isNoContent()
+            placeOrder(store)
+
+            assertTrue(dashboard.awaitEnd(timeoutSeconds = 5))
+            assertTrue(dashboard.hasNoChange())
+        }
+    }
+
+    @Test
+    fun `without a session nobody reads the orders, neither through the BFF nor in the backend`() {
+        client.get().uri("/api/stores/${store.id}/queue").exchange().checked("Problem", expectedStatus = 401)
+        RestTestClient.bindToServer().baseUrl(backendUrl).build().get().uri("/stores/${store.id}/queue").exchange().expectStatus().isEqualTo(401)
+    }
+
+    private fun getAccount(accessToken: String) = client.get().uri("/api/account").headers { it.setBearerAuth(accessToken) }.exchange()
+
     // TODO(bff-panel-config): send it through the BFF.
     private fun upload(content: ByteArray): RestTestClient.ResponseSpec {
         val form = LinkedMultiValueMap<String, Any>()
@@ -123,6 +183,7 @@ class LocalEnvironmentTest {
             override fun getFilename() = "photo.jpg"
         })
         return RestTestClient.bindToServer().baseUrl(backendUrl).build().post().uri("/stores/${store.id}/images")
+            .headers { it.setBearerAuth(accessToken) }
             .contentType(MediaType.MULTIPART_FORM_DATA)
             .body(form)
             .exchange()
@@ -130,7 +191,7 @@ class LocalEnvironmentTest {
 
     private fun sampleStore(slug: String): Store = checkNotNull(TemporaryStoresConfig().sampleStores().findBySlug(slug))
 
-    private fun follow(store: Store, cursor: String) = OrderStreamConsumer(url, store.id, cursor)
+    private fun follow(store: Store, cursor: String) = OrderStreamConsumer(url, store.id, cursor, accessToken = accessToken)
 
     private fun queueCursor(store: Store): String = get(store, "queue", "OrderQueue")["cursor"].asString()
 
@@ -153,7 +214,30 @@ class LocalEnvironmentTest {
     }
 
     private fun get(store: Store, path: String, schemaName: String, expectedStatus: Int = 200): JsonNode =
-        client.get().uri("/api/stores/${store.id}/$path").exchange().checked(schemaName, expectedStatus)
+        client.get().uri("/api/stores/${store.id}/$path").headers { it.setBearerAuth(accessToken) }.exchange().checked(schemaName, expectedStatus)
+
+    private fun signInAsOwner(): JsonNode {
+        val credentials = """"email":"dono@example.com","password":"example-password","refreshTokenDelivery":"BODY""""
+        val answer = postToSession("sessions", "{$credentials}")
+        // TODO(be-store-profile): the environment will start with this account.
+        if (answer.returnResult(String::class.java).status.value() == 422) {
+            return postToSession("registrations", """{"name":"Dono de Exemplo",$credentials}""").checked("Session", expectedStatus = 201)
+        }
+        return answer.checked("Session", expectedStatus = 200)
+    }
+
+    private fun postToSession(path: String, body: String, origin: String? = null, cookie: String? = null): RestTestClient.ResponseSpec =
+        client.post().uri("/api/auth/$path")
+            .headers { headers ->
+                origin?.let { headers.set(HttpHeaders.ORIGIN, it) }
+                cookie?.let { headers.set(HttpHeaders.COOKIE, it) }
+            }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+
+    private fun RestTestClient.ResponseSpec.sessionCookie(): String =
+        checkNotNull(returnResult(String::class.java).responseHeaders.getFirst(HttpHeaders.SET_COOKIE))
 
     private fun RestTestClient.ResponseSpec.checked(schemaName: String, expectedStatus: Int): JsonNode {
         val body = expectStatus().isEqualTo(expectedStatus).expectBody(String::class.java).returnResult().responseBody!!

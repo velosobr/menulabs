@@ -4,6 +4,7 @@ import io.github.velosobr.menulabs.bff.BffTest
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
+import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -68,7 +69,9 @@ class StorefrontAssetsTest : BffTest() {
 
     // RestTestClient decompresses the answer and hides the header.
     private fun encodingOf(uri: String): String? {
-        val request = HttpRequest.newBuilder(URI("$baseUrl$uri")).header(HttpHeaders.ACCEPT_ENCODING, "gzip").build()
+        val request = HttpRequest.newBuilder(URI("$baseUrl$uri")).header(HttpHeaders.ACCEPT_ENCODING, "gzip")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer $ACCESS_TOKEN")
+            .build()
         val response = HttpClient.newHttpClient().use { it.send(request, HttpResponse.BodyHandlers.ofByteArray()) }
         assertEquals(200, response.statusCode())
         assertTrue(response.body().size > 1024)

@@ -3,6 +3,7 @@ package io.github.velosobr.menulabs.bff.backend
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.task.support.ContextPropagatingTaskDecorator
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.stereotype.Component
@@ -37,10 +38,11 @@ class BackendOrderStreams(
         .requestFactory(JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1)).build()))
         .build()
 
-    fun openStream(storeId: String, after: String): BackendOrderStream =
+    fun openStream(authorization: String, storeId: String, after: String): BackendOrderStream =
         BackendOrderStream(jsonMapper) { read ->
             restClient.get()
                 .uri("/stores/{storeId}/order-changes/stream?after={after}", storeId, after)
+                .header(HttpHeaders.AUTHORIZATION, authorization)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .exchange { _, response ->
                     if (response.statusCode.isError) throw response.createException()

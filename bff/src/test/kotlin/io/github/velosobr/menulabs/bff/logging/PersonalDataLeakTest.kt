@@ -150,7 +150,7 @@ class PersonalDataLeakTest : BffTest() {
     fun `queue of the dashboard`(output: CapturedOutput) {
         backend.answer = { it.respond(200, """{"orders":[${backendOrder(customerName = NAME, customerPhone = PHONE)}],"cursor":"1"}""") }
 
-        val queue = client.get().uri("/api/stores/${sampleStore.id}/queue").exchange()
+        val queue = client.get().uri("/api/stores/${sampleStore.id}/queue").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
             .expectStatus().isOk()
             .expectBody(String::class.java).returnResult().responseBody
         awaitSpan("http get /")
@@ -199,6 +199,10 @@ class PersonalDataLeakTest : BffTest() {
             }
         }
         sendToSession("refresh", "{}", DASHBOARD_URL, cookies = "$SESSION_COOKIE=$REFRESH_TOKEN; broken cookie=\"$PASSWORD")
+        for (password in listOf(PASSWORD, "")) {
+            sendToSession("reauthentication", """{"password":"$password"}""", DASHBOARD_URL)
+        }
+        client.get().uri("/api/account").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
         sendToSession("password-reset-requests", """{"email":"$EMAIL"}""", DASHBOARD_URL)
 
         awaitSpan("http post /api/auth/password-reset-requests")
@@ -311,6 +315,7 @@ class PersonalDataLeakTest : BffTest() {
         client.post().uri("/api/auth/$path")
             .headers { headers -> origin?.let { headers.set(HttpHeaders.ORIGIN, it) } }
             .header(HttpHeaders.COOKIE, cookies)
+            .headers { it.setBearerAuth(ACCESS_TOKEN) }
             .contentType(MediaType.APPLICATION_JSON)
             .body(body)
             .exchange()

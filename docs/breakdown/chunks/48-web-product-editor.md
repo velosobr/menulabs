@@ -48,3 +48,8 @@ Foto, descrição, preço e alergênicos.
 ## Perguntas em aberto para a sessão do chunk
 - O lojista vê uma prévia da montagem?
 - Como ligar cada topping ao desenho?
+
+## Para esta sessão, de `be-catalog`
+- `EDIT_CONFLICT` também aparece quando outro produto tomou o destaque deste.
+- Mudar de categoria é uma ordem nova do cardápio, e não parte da edição do produto.
+- Se a resposta da criação se perder, consultar o cardápio antes de repetir, para não criar o produto duas vezes.

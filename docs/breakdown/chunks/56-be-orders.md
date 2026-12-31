@@ -50,3 +50,7 @@ Total calculado no servidor, cópia de nomes e preços, proteção contra duplic
 ## Perguntas em aberto para a sessão do chunk
 - O que responder quando o preço mudou com o carrinho aberto?
 - Pedido manual aceita item fora do cardápio?
+
+## Para esta sessão, de `be-catalog`
+- `StoreMenus.findProducts` já traz tamanhos, grupos e esgotados. Falta o pedido receber tamanho, opções e observação, e guardar a cópia deles.
+- O identificador do produto no pedido é só uma referência: o produto pode ter sido apagado.

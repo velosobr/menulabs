@@ -19,6 +19,7 @@ class MenuCategories(private val storeTransactions: StoreTransactions, private v
     }
 
     fun renameCategory(storeId: StoreId, categoryId: String, name: String) = storeTransactions.inStore(storeId) {
+        menuRepository.lockMenu(storeId)
         if (!menuRepository.renameCategory(storeId, categoryId, name.trim())) throw notFound()
     }
 

@@ -21,6 +21,7 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_17
         }
+        withDeviceTest {}
     }
 
     @OptIn(ExperimentalKotlinGradlePluginApi::class)
@@ -55,7 +56,14 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
+            implementation(libs.jna)
+            implementation(libs.jna.platform)
             implementation(libs.kotlinx.coroutines.swing)
+        }
+        named("androidDeviceTest") {
+            dependencies {
+                implementation(libs.androidx.test.runner)
+            }
         }
         jvmTest.dependencies {
             implementation(libs.archunit)
@@ -69,6 +77,7 @@ kotlin {
 compose.desktop.application {
     mainClass = "io.github.velosobr.menulabs.app.MainKt"
     jvmArgs("-Dmenulabs.api-url=${providers.gradleProperty("menulabs.api-url").get()}", "-Dmenulabs.version=0.1.0")
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
 
 // TODO(app-auth): use the store of the session.
@@ -77,9 +86,14 @@ tasks.withType<JavaExec>().named { it == "run" }.configureEach {
 }
 
 val localEnvironmentTag = "local-environment"
+val protectedStorageTag = "protected-storage"
+
+tasks.withType<Test>().configureEach {
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
 
 tasks.named<Test>("jvmTest") {
-    useJUnitPlatform { excludeTags(localEnvironmentTag) }
+    useJUnitPlatform { excludeTags(localEnvironmentTag, protectedStorageTag) }
     val contract = rootProject.layout.projectDirectory.dir("api-contract")
     inputs.files(contract.dir("examples"), contract.file("openapi.yaml")).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("menulabs.api-contract", contract.asFile.path)
@@ -94,6 +108,17 @@ tasks.register<Test>("localEnvironmentTest") {
     useJUnitPlatform { includeTags(localEnvironmentTag) }
     systemProperty("menulabs.storefront", rootProject.layout.projectDirectory.dir("storefront").asFile.path)
     systemProperty("menulabs.report", layout.buildDirectory.file("order-journey.md").get().asFile.path)
+    outputs.upToDateWhen { false }
+}
+
+tasks.register<Test>("protectedStorageTest") {
+    description = "Stores a secret in the protected storage of this computer."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    val tests = kotlin.jvm().compilations.getByName("test")
+    testClassesDirs = tests.output.classesDirs
+    classpath = tests.output.allOutputs + tests.runtimeDependencyFiles
+    useJUnitPlatform { includeTags(protectedStorageTag) }
+    testLogging.showStandardStreams = true
     outputs.upToDateWhen { false }
 }
 

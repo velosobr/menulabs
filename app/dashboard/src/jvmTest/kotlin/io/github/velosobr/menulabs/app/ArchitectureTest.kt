@@ -4,7 +4,6 @@ import com.tngtech.archunit.base.DescribedPredicate.alwaysTrue
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage
 import com.tngtech.archunit.core.domain.JavaClasses
 import com.tngtech.archunit.core.importer.ClassFileImporter
-import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices
@@ -15,7 +14,7 @@ private const val APP = "io.github.velosobr.menulabs.app"
 class ArchitectureTest {
 
     private val productionClasses: JavaClasses = ClassFileImporter()
-        .withImportOption(ImportOption.DoNotIncludeTests())
+        .withImportOption { location -> !location.contains("/jvm/test/") }
         .importPackages(APP)
 
     @Test

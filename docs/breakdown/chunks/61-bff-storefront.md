@@ -54,3 +54,8 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 ## Para esta sessão, de `be-catalog`
 - Buscar o cardápio em `/storefront/stores/{storeId}/menu` no backend e apagar `TemporaryMenuConfig`. Depois disso, `SampleMenu` pode ganhar tamanhos, opções e fotos.
 - O backend não devolve `assemblyTemplate`, `assemblyRole` nem `drawing`. O BFF responde `null`.
+
+## Para esta sessão, de `be-store-settings`
+- `/storefront/stores/{slug}`, no backend, também traz abertura, horários e entrega, no formato do contrato. O endereço só vem com a retirada ligada, e `Store`, no BFF, hoje o exige.
+- Faltam os meios de pagamento, que são de `be-payments`.
+- `nextOpening`, no erro `STORE_CLOSED`, vem em segundos. O texto da página usa o instante de `availability`.

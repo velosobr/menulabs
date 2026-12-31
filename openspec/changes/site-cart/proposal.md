@@ -18,7 +18,7 @@ A montagem entrega um item pronto, mas nada o guarda. O cliente não consegue ju
 - "Continuar" entrega um pedido válido, no formato do contrato, para `site-checkout`.
 - NF-01 medida no CI com o carrinho cheio.
 
-São cinco PRs empilhados: plano, regra do total, carrinho com itens, edição e avisos do design, e situações que o design não desenhou. O último espera a aprovação do mantenedor. O arquivamento vem depois.
+São seis PRs empilhados: plano, regra do total, carrinho guardado, página do carrinho, edição e avisos do design, e situações que o design não desenhou. O último espera a aprovação do mantenedor. O arquivamento vem depois.
 
 ### Fora do escopo
 

@@ -153,7 +153,7 @@ export function GatePage({ title, text, notice, footer, children }: { title: str
         <span className="mb-[20px]">
           <Logo />
         </span>
-        <h1 className="text-display font-bold wrap-anywhere">{title}</h1>
+        <h1 className="text-display font-bold tracking-[-0.2px] wrap-anywhere">{title}</h1>
         <p className="text-text-secondary wrap-anywhere">{text}</p>
         {notice}
         {children && <div className="mt-2 grid grid-cols-1 gap-4">{children}</div>}

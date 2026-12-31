@@ -28,9 +28,9 @@
 
 ## 5. Situações e guia (PR 5)
 
-- [ ] 5.1 Abrir cada situação no Chrome, em claro e escuro; verificar contraste, nome, foco, toque, 320 px e letra em 200%
-- [ ] 5.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
-- [ ] 5.3 Produzir o entregável: vídeo dos três fluxos no celular e as 13 situações ao lado do design, em claro e escuro; verificar que o CI passou
+- [x] 5.1 Abrir cada situação no Chrome, em claro e escuro; verificar contraste, nome, foco, toque, 320 px e letra em 200%
+- [x] 5.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
+- [x] 5.3 Produzir o entregável: vídeo dos três fluxos no celular e as 13 situações ao lado do design, em claro e escuro; verificar que o CI passou
 
 ## Workflow follow-up
 

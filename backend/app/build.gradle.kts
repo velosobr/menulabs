@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":backend:accounts"))
     implementation(project(":backend:common"))
+    implementation(project(":backend:media"))
     implementation(project(":backend:orders"))
     implementation(libs.flyway.database.postgresql)
     implementation(libs.micrometer.tracing.bridge.otel)
@@ -16,6 +17,7 @@ dependencies {
     implementation(libs.springdoc.openapi)
     runtimeOnly(libs.postgresql)
 
+    testImplementation(testFixtures(project(":backend:media")))
     testImplementation(libs.archunit)
     testImplementation(libs.opentelemetry.sdk.testing)
     testImplementation(libs.spring.boot.starter.opentelemetry.test)
@@ -24,6 +26,11 @@ dependencies {
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.testcontainers.postgresql)
+}
+
+tasks.bootJar {
+    // The encoder of the images is native.
+    manifest { attributes("Enable-Native-Access" to "ALL-UNNAMED") }
 }
 
 tasks.test {

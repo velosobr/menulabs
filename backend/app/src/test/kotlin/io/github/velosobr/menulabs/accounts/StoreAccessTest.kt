@@ -32,6 +32,7 @@ private val publicRoutes = setOf(
     "POST /auth/refresh",
     "POST /auth/sign-out",
     "POST /stores/{storeId}/orders",
+    "GET /images/{imageId:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}/{width:[0-9]{1,4}}.webp",
 )
 
 @TestPropertySource(properties = ["menulabs.auth.store-access-check=true"])

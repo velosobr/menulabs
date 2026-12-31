@@ -7,6 +7,9 @@ import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
+import io.github.velosobr.menulabs.media.encoded
+import io.github.velosobr.menulabs.media.picture
+import io.github.velosobr.menulabs.media.withSegment
 import io.github.velosobr.menulabs.orders.OrderStreamConsumer
 import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.OrderSettings
@@ -38,9 +41,11 @@ import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.TestPropertySource
+import org.springframework.util.LinkedMultiValueMap
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -167,6 +172,19 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `image accepted, refused and read`(output: CapturedOutput) {
+        val store = UUID.randomUUID()
+        storeMemberRepository.insertOwner(UserId(UUID.fromString(accountOf(accessToken)["id"].asString())), StoreId(store))
+        val photo = picture(400, 300).encoded("jpeg").withSegment(marker = 0xE1, NAME.toByteArray())
+
+        val image = JsonMapper.shared().readTree(upload(store, photo, expectedStatus = 201))
+        upload(store, "<html>$NAME</html>".toByteArray(), expectedStatus = 422)
+        client.get().uri("/images/${image["id"].asString()}/320.webp?customer={name}", NAME).exchange().expectStatus().isOk
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `order refused by a rule`(output: CapturedOutput) {
         post("/stores/${UUID.randomUUID()}/orders", body = order(NAME, expectedTotal = 1), expectedStatus = 422)
 
@@ -242,12 +260,20 @@ class PersonalDataLeakTest : BackendTest() {
     private fun send(action: String, body: String, expectedStatus: Int) =
         post("/leak-test/$TRACKING_CODE/$action", body, expectedStatus)
 
-    private fun post(path: String, body: String, expectedStatus: Int): String? {
+    private fun upload(store: UUID, content: ByteArray, expectedStatus: Int): String {
+        val form = LinkedMultiValueMap<String, Any>()
+        form.add("file", object : ByteArrayResource(content) {
+            override fun getFilename() = "$NAME $PHONE.jpg"
+        })
+        return post("/stores/$store/images", form, expectedStatus, MediaType.MULTIPART_FORM_DATA).orEmpty()
+    }
+
+    private fun post(path: String, body: Any, expectedStatus: Int, type: MediaType = MediaType.APPLICATION_JSON): String? {
         val answer = client.post().uri("$path?customer={name}", NAME)
             .headers { it.setBearerAuth(accessToken) }
             .header("X-Customer", NAME)
             .header("traceparent", "00-$TRACE_ID-b7ad6b7169203331-01")
-            .contentType(MediaType.APPLICATION_JSON)
+            .contentType(type)
             .body(body)
             .exchange()
             .expectStatus().isEqualTo(expectedStatus)

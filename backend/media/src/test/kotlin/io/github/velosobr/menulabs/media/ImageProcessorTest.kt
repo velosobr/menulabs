@@ -150,11 +150,12 @@ class ImageProcessorTest {
     fun `the place where the photo was taken does not survive`(byteOrder: String) {
         val order = if (byteOrder == "BIG_ENDIAN") ByteOrder.BIG_ENDIAN else ByteOrder.LITTLE_ENDIAN
         val photo = picture(400, 300).encoded("jpeg").withPhoneMetadata(orientation = 1, order)
-        assertTrue(LOCATION in String(photo, Charsets.ISO_8859_1))
+        val latitude = String(latitudeBytes(order), Charsets.ISO_8859_1)
+        assertTrue(LOCATION in String(photo, Charsets.ISO_8859_1) && latitude in String(photo, Charsets.ISO_8859_1))
 
         val versions = processor.createVersions(photo)
 
-        versions.forEach { version -> listOf(LOCATION, "Exif", "EXIF", "XMP ", "ICCP").forEach { assertFalse(it in version.text()) { it } } }
+        versions.forEach { version -> listOf(LOCATION, latitude, "Exif", "EXIF", "XMP ", "ICCP").forEach { assertFalse(it in version.text()) { it } } }
     }
 
     @ParameterizedTest

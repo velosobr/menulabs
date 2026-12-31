@@ -29,6 +29,7 @@ class ApiDocumentationTest {
                 .jsonPath("$.info.title").isEqualTo("MenuLabs backend")
                 .jsonPath("$.paths['/actuator/health']").exists()
                 .jsonPath("$.paths['/auth/registrations']").exists()
+                .jsonPath("$.paths['/stores/{storeId}/images'].post.requestBody.content['multipart/form-data']").exists()
                 .jsonPath("$.components.securitySchemes.accessToken.scheme").isEqualTo("bearer")
                 .jsonPath("$.paths['/error']").doesNotExist()
         }

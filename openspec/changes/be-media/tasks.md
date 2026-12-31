@@ -15,15 +15,15 @@
 
 ## 2. Envio e armazenamento (PR 3)
 
-- [ ] 2.1 Criar as tabelas e as linhas de exemplo; verificar que os ataques entre lojas passam a cobri-las
-- [ ] 2.2 Criar o armazenamento em pasta atrás da interface e a configuração obrigatória, com testes antes; verificar a subida sem ela
-- [ ] 2.3 Criar o envio, com testes antes; verificar 201, 413, 422 e envio para outra loja
-- [ ] 2.4 Criar o limite por loja, com testes antes; verificar envios simultâneos no limite
-- [ ] 2.5 Criar a leitura pública no backend, com testes antes; verificar tipo, cache e 404
-- [ ] 2.6 Incluir o envio no teste de vazamento; verificar que nome do arquivo e localização não aparecem
-- [ ] 2.7 Configurar o volume no ambiente local; verificar envio, reinício e leitura no contêiner
-- [ ] 2.8 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.9 Produzir o entregável: Swagger com uma foto aceita e um arquivo falso recusado; verificar que o CI passou
+- [x] 2.1 Criar as tabelas e as linhas de exemplo; verificar que os ataques entre lojas passam a cobri-las
+- [x] 2.2 Criar o armazenamento em pasta atrás da interface e a configuração obrigatória, com testes antes; verificar a subida sem ela
+- [x] 2.3 Criar o envio, com testes antes; verificar 201, 413, 422 e envio para outra loja
+- [x] 2.4 Criar o limite por loja, com testes antes; verificar envios simultâneos no limite
+- [x] 2.5 Criar a leitura pública no backend, com testes antes; verificar tipo, cache e 404
+- [x] 2.6 Incluir o envio no teste de vazamento; verificar que nome do arquivo e localização não aparecem
+- [x] 2.7 Configurar o volume no ambiente local; verificar envio, reinício e leitura no contêiner
+- [x] 2.8 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.9 Produzir o entregável: Swagger com uma foto aceita e um arquivo falso recusado; verificar que o CI passou
 
 ## 3. Entrega pelo BFF (PR 4)
 

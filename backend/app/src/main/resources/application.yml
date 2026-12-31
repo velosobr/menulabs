@@ -5,6 +5,11 @@ logging:
     json:
       customizer: io.github.velosobr.menulabs.logging.MaskingLogCustomizer
 
+server:
+  tomcat:
+    # Above this, a file that is too large closes the connection before the answer.
+    max-swallow-size: 32MB
+
 spring:
   application:
     name: menulabs-backend
@@ -16,6 +21,12 @@ spring:
         logServerErrorDetail: false
   flyway:
     default-schema: flyway
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
+      # An uploaded photo carries its location, so it never touches the disk.
+      file-size-threshold: 16MB
   threads:
     virtual:
       enabled: true
@@ -23,6 +34,9 @@ spring:
 menulabs:
   auth:
     signing-key: ${MENULABS_AUTH_SIGNING_KEY:}
+  media:
+    directory: ${MENULABS_MEDIA_DIRECTORY:}
+    public-url: ${MENULABS_MEDIA_PUBLIC_URL:}
 
 management:
   endpoint:

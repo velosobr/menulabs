@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(project(":backend:common"))
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.jdbc)
     implementation(libs.twelvemonkeys.imageio.webp)
     implementation(libs.webp.imageio)
 

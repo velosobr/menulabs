@@ -18,6 +18,9 @@ import kotlin.random.Random
 
 const val LOCATION = "place-where-the-photo-was-taken"
 
+// 10 degrees, 15 minutes and 30 seconds, each one as a fraction.
+private val LATITUDE = listOf(10, 1, 15, 1, 30, 1)
+
 private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
 
 fun picture(width: Int, height: Int, type: Int = BufferedImage.TYPE_INT_RGB): BufferedImage = BufferedImage(width, height, type).apply {
@@ -60,17 +63,28 @@ fun BufferedImage.encoded(format: String): ByteArray = ByteArrayOutputStream().a
 
 fun read(content: ByteArray): BufferedImage = checkNotNull(ImageIO.read(content.inputStream()))
 
-/** A JPEG as a phone writes it: the position and the place are in the metadata. */
+/** A JPEG as a phone writes it: the position, a text and the GPS coordinates are in the metadata. */
 fun ByteArray.withPhoneMetadata(orientation: Int, byteOrder: ByteOrder = ByteOrder.BIG_ENDIAN): ByteArray {
     val text = LOCATION.toByteArray()
-    val tiff = ByteBuffer.allocate(8 + 2 + 2 * 12 + 4 + text.size).order(byteOrder)
+    val gpsDirectory = 8 + 2 + 3 * 12 + 4 + text.size
+    val latitude = gpsDirectory + 2 + 2 * 12 + 4
+    val tiff = ByteBuffer.allocate(latitude + LATITUDE.size * 4).order(byteOrder)
     tiff.put((if (byteOrder == ByteOrder.BIG_ENDIAN) "MM" else "II").toByteArray()).putShort(42).putInt(8)
-    tiff.putShort(2)
-    tiff.putShort(0x010E).putShort(2).putInt(text.size).putInt(38)
+    tiff.putShort(3)
+    tiff.putShort(0x010E).putShort(2).putInt(text.size).putInt(gpsDirectory - text.size)
     tiff.putShort(0x0112).putShort(3).putInt(1).putShort(orientation.toShort()).putShort(0)
+    tiff.putShort(0x8825.toShort()).putShort(4).putInt(1).putInt(gpsDirectory)
     tiff.putInt(0).put(text)
+    tiff.putShort(2)
+    tiff.putShort(1).putShort(2).putInt(2).put("S\u0000\u0000\u0000".toByteArray())
+    tiff.putShort(2).putShort(5).putInt(3).putInt(latitude)
+    tiff.putInt(0)
+    LATITUDE.forEach(tiff::putInt)
     return withSegment(marker = 0xE1, "Exif\u0000\u0000".toByteArray() + tiff.array())
 }
+
+fun latitudeBytes(byteOrder: ByteOrder): ByteArray =
+    ByteBuffer.allocate(LATITUDE.size * 4).order(byteOrder).also { buffer -> LATITUDE.forEach(buffer::putInt) }.array()
 
 fun ByteArray.withSegment(marker: Int, data: ByteArray): ByteArray {
     val header = ByteBuffer.allocate(4).put(0xFF.toByte()).put(marker.toByte()).putShort((data.size + 2).toShort()).array()

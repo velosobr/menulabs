@@ -18,9 +18,11 @@ class PasswordLimits(private val backendProblems: BackendProblems) {
 
     fun <T> limitSignIn(network: String, email: String, signIn: () -> T): T {
         val account = email.trim().lowercase(Locale.ROOT)
-        signInsOfNetwork.spendOrRefuse(network)
         return mistakesOfAccountInNetwork.countOnly(ProblemCode.INVALID_CREDENTIALS, network, account) {
-            mistakesOfAccount.countOnly(ProblemCode.INVALID_CREDENTIALS, account, action = signIn)
+            mistakesOfAccount.countOnly(ProblemCode.INVALID_CREDENTIALS, account) {
+                signInsOfNetwork.spendOrRefuse(network)
+                signIn()
+            }
         }
     }
 

@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import java.time.Clock
+import java.time.ZoneId
 
 @Controller
 class StorePageController(
@@ -14,17 +16,19 @@ class StorePageController(
     private val storeMenus: StoreMenus,
     private val brandStyles: BrandStyles,
     private val pageRenderer: PageRenderer,
+    private val clock: Clock,
 ) {
 
     @GetMapping("/{slug}")
     fun showStore(@PathVariable slug: String): ResponseEntity<String> {
         val store = stores.findBySlug(slug) ?: throw storeNotFound()
         val menu = storeMenus.menuOf(store)
+        val now = clock.instant().atZone(ZoneId.of(store.profile.timeZone))
         return pageRenderer.render(
             status = HttpStatus.OK,
             title = store.profile.name,
             brandCss = brandStyles.cssOf(store.profile.brandColor),
             iconUrl = store.profile.logo?.sources?.first()?.url,
-        ) { context -> storePage(store.profile, menu, context) }
+        ) { context -> storePage(store.profile, menu, now, context) }
     }
 }

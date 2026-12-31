@@ -62,7 +62,7 @@ internal fun FlowContent.notice(
             attributes["tabindex"] = "-1"
             hide()
         }
-        icon(Icon.CIRCLE_ALERT, context)
+        icon(if (kind == "info") Icon.INFO else Icon.CIRCLE_ALERT, context)
         div {
             strong { +texts.title }
             p { +texts.explanation }

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
+import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.io.File
 
@@ -28,6 +29,9 @@ object ClientContract {
             .validate(jsonMapper.readTree(json)) { context -> context.executionConfig { it.formatAssertionsEnabled(true) } }
             .map { it.toString() }
     }
+
+    fun exampleOf(name: String): JsonNode =
+        jsonMapper.readTree(File(System.getProperty("menulabs.api-contract")).resolveSibling("examples/$name.json"))["value"]
 
     private fun withoutUnknownFields(node: Any?): Any? = when (node) {
         is Map<*, *> -> node.mapValues { withoutUnknownFields(it.value) } +

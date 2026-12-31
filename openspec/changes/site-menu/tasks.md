@@ -2,11 +2,11 @@
 
 ## 1. Situação da loja (PR 2)
 
-- [ ] 1.1 Levar situação, horários e entrega ao modelo da página, com teste que lê os exemplos do contrato; verificar com `:bff:test`
-- [ ] 1.2 Calcular a hora de fechar, com testes antes; verificar madrugada, intervalos que se encostam e loja que não fecha
-- [ ] 1.3 Mostrar situação, taxa, mínimo e avisos, com testes antes; verificar aberta, fechada, sem próxima abertura e pausada
-- [ ] 1.4 Provar os testes com erros propositais, inclusive loja fechada mostrada como aberta; verificar que cada um faz a verificação falhar
-- [ ] 1.5 Produzir o entregável: prints da loja aberta, fechada e pausada, no celular e no computador; verificar que o CI passou
+- [x] 1.1 Levar situação, horários e entrega ao modelo da página, com teste que lê os exemplos do contrato; verificar com `:bff:test`
+- [x] 1.2 Calcular a hora de fechar, com testes antes; verificar madrugada, intervalos que se encostam e loja que não fecha
+- [x] 1.3 Mostrar situação, taxa, mínimo e avisos, com testes antes; verificar aberta, fechada, sem próxima abertura e pausada
+- [x] 1.4 Provar os testes com erros propositais, inclusive loja fechada mostrada como aberta; verificar que cada um faz a verificação falhar
+- [x] 1.5 Produzir o entregável: prints da loja aberta, fechada e pausada, no celular e no computador; verificar que o CI passou
 
 ## 2. Produtos (PR 3)
 

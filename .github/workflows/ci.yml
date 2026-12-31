@@ -211,6 +211,44 @@ jobs:
             ~/.konan
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
+  app-protected-storage:
+    needs: changes
+    if: contains(fromJSON(needs.changes.outputs.areas), 'app')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - name: Store a secret in the system
+        if: runner.os != 'Linux'
+        run: ./gradlew :app:dashboard:protectedStorageTest
+      - name: Store a secret in the Secret Service
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update --quiet=2
+          sudo apt-get install --quiet=2 --no-install-recommends gnome-keyring libsecret-1-0 dbus
+          dbus-run-session -- sh -c '
+            echo example | gnome-keyring-daemon --unlock --components=secrets
+            ./gradlew :app:dashboard:protectedStorageTest
+          '
+
   design:
     needs: changes
     if: contains(fromJSON(needs.changes.outputs.areas), 'design')
@@ -408,7 +446,7 @@ jobs:
           docker compose --profile full logs --tail 50
 
   ci-ok:
-    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, app, design, api-contract, web, storefront, local-environment]
+    needs: [changes, secrets, dependency-graph, dependency-review, gradle-build, app, app-protected-storage, design, api-contract, web, storefront, local-environment]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

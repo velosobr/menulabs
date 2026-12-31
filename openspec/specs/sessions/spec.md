@@ -99,5 +99,5 @@ Uma ação sensível SHALL exigir que a senha tenha sido digitada nos últimos 5
 - **THEN** a ação sensível é recusada
 
 #### Scenario: Ação sensível sem sessão
-- **WHEN** uma ação sensível é chamada sem token, mesmo com a conferência das lojas desligada
+- **WHEN** uma ação sensível é chamada sem token
 - **THEN** a resposta é 401

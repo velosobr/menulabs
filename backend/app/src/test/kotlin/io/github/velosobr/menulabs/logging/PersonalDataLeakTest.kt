@@ -381,7 +381,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

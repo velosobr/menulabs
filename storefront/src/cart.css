@@ -25,6 +25,13 @@
   font-weight: inherit;
 }
 
+.without-scripts {
+  display: grid;
+  gap: var(--ml-space-4);
+  justify-items: start;
+  padding: var(--ml-space-3) var(--page-margin);
+}
+
 .notices {
   display: grid;
   gap: var(--ml-space-2);
@@ -95,7 +102,7 @@
 .flag {
   display: flex;
   gap: 6px;
-  align-items: center;
+  align-items: flex-start;
   font-size: var(--ml-text-label-size);
   font-weight: var(--ml-font-weight-semibold);
   line-height: var(--ml-text-label-line);
@@ -103,9 +110,11 @@
 
 .flag .icon {
   flex: none;
+  margin-top: 2px;
 }
 
-.sold-out-flag {
+.sold-out-flag,
+.choice-flag {
   color: var(--ml-color-error-text);
 }
 

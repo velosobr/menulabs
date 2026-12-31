@@ -82,6 +82,11 @@ internal fun BODY.productPage(
                         if (product.isSoldOut) soldOutNotice(menuUrl, context)
                     }
                     lostChoices(context)
+                    div("urgent") {
+                        id = "not-kept"
+                        role = "status"
+                        notice("error", context.texts.product.notKept, context, isHidden = true)
+                    }
                     storeNotice()
                     h1 { +product.name }
                     product.description?.let {

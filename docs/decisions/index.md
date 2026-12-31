@@ -32,6 +32,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0023 | [Keep the options inside each product](0023-keep-the-options-inside-each-product.md) | accepted | 2026-12-31 |
 | 0024 | [Ring in the app until each order is opened on that device](0024-ring-in-the-app-until-each-order-is-opened.md) | accepted | 2026-12-31 |
 | 0025 | [Operate the platform with recorded operations](0025-operate-the-platform-with-recorded-operations.md) | accepted | 2026-12-31 |
+| 0026 | [Give each setting of a store its own version](0026-give-each-setting-of-a-store-its-own-version.md) | accepted | 2026-12-31 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the
 [review](m0-review.md).

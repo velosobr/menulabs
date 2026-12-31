@@ -24,8 +24,11 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.circle_alert
 import io.github.velosobr.menulabs.app.resources.order_item
+import io.github.velosobr.menulabs.app.resources.wallet
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,6 +54,7 @@ internal fun OrderCard(order: Order, now: Instant, modifier: Modifier = Modifier
             order.items.forEach { Text(stringResource(Res.string.order_item, it.quantity, it.productName)) }
         }
         FulfillmentLine(order)
+        PaymentLine(order)
     }
 }
 
@@ -96,10 +100,25 @@ private fun ElapsedTime(order: Order, now: Instant) {
 
 @Composable
 private fun FulfillmentLine(order: Order) {
-    val text = fulfillmentText(order) ?: return
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    IconLine(order.fulfillment.icon ?: return, fulfillmentText(order) ?: return)
+}
+
+@Composable
+private fun PaymentLine(order: Order) {
+    val isPending = order.payment.needsAction
+    IconLine(if (isPending) Res.drawable.circle_alert else Res.drawable.wallet, paymentText(order) ?: return, isPending)
+}
+
+@Composable
+private fun IconLine(icon: DrawableResource, text: String, isStrong: Boolean = false) {
+    val color = if (isStrong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2)) {
-        order.fulfillment.icon?.let { Icon(painterResource(it), contentDescription = null, Modifier.size(20.dp), tint = color) }
-        Text(text, color = color, style = MaterialTheme.typography.bodyMedium)
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = color)
+        Text(
+            text,
+            color = color,
+            fontWeight = if (isStrong) DesignTokens.fontWeightSemibold else null,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

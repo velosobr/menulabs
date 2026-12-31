@@ -47,3 +47,8 @@ Categorias, ordem dos produtos, esgotado e pausa.
 
 ## Perguntas em aberto para a sessão do chunk
 - Como reordenar no celular?
+
+## Para esta sessão, de `be-catalog`
+- A ordem envia o cardápio inteiro. Se outra tela criou ou apagou algo, a resposta é `EDIT_CONFLICT`: recarregar.
+- Trocar um produto de categoria tira o destaque dele.
+- Limites: 50 categorias e 250 produtos, com `MENU_LIMIT_REACHED`.

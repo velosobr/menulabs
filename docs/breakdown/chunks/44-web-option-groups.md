@@ -46,3 +46,7 @@ Grupos com mínimo, máximo e preço adicional.
 
 ## Perguntas em aberto para a sessão do chunk
 - Como explicar mínimo e máximo sem jargão?
+
+## Para esta sessão, de `be-catalog`
+- O grupo pertence a um produto ([ADR 0023](../../decisions/0023-keep-the-options-inside-each-product.md)). Para reaproveitar, copiar o grupo de outro produto, com os mesmos identificadores.
+- Limites: 20 grupos, 60 opções por grupo e 200 por produto.

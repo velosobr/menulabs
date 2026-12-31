@@ -291,6 +291,17 @@ A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-lin
 - A new address at the root of the BFF goes in `StoreSlug.kt`, in `shared/`. `ReservedLinksTest` fails without it.
 - The answer of a route that saves what a screen shows has a version, and the request sends it back. An old one gets 409 with `EDIT_CONFLICT`.
 
+## Menus
+
+Each store has its own menu, in `:backend:catalog`. A product carries its sizes and groups of options ([ADR 23](docs/decisions/0023-keep-the-options-inside-each-product.md)).
+
+- To price an order, use `StoreMenus.findProducts`, in `:common`. A product that the store does not have is absent.
+- Everything that changes a menu calls `MenuRepository.lockMenu` first, inside `inStore`.
+- Change the version of a product when something that the editor sends changes. Availability and order do not change it.
+- The sizes and groups are saved as JSON, by `OptionsDocument`. A new field needs a default value, because old products do not have it.
+- Anyone reads a menu at `/storefront/stores/{storeId}/menu`, in the backend.
+- `SampleMenu` and `TemporaryMenuConfig`, in the BFF, sell the same products. The test of the local environment fails when they are different.
+
 ## Images
 
 A store sends logos, covers and photos to `/stores/{storeId}/images`. The backend redraws each one as WebP, in up to four widths, and throws the original away ([ADR 15](docs/decisions/0015-redraw-every-image-and-serve-it-by-its-own-id.md)).

@@ -27,12 +27,12 @@
 
 ## 3. Pedido e site (PR 4)
 
-- [ ] 3.1 Trocar `StoreMenus` e criar `StoreOrderRules`, com testes antes; verificar preço antigo, item esgotado, produto de outra loja e pedido antigo depois da exclusão
-- [ ] 3.2 Criar o cardápio das lojas de exemplo e apagar `TemporaryMenuConfig` do backend; verificar banco antigo, cardápio alterado e fora do ambiente local
-- [ ] 3.3 Abrir a consulta pública, com testes antes; verificar loja inexistente e ausência de sessão
-- [ ] 3.4 Comparar o cardápio do BFF com o do backend no teste do ambiente local; verificar com o ambiente no ar
-- [ ] 3.5 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
-- [ ] 3.6 Produzir o entregável: Swagger com um cardápio fictício completo; verificar que o CI passou
+- [x] 3.1 Trocar `StoreMenus` e criar `StoreOrderRules`, com testes antes; verificar preço antigo, item esgotado, produto de outra loja e pedido antigo depois da exclusão
+- [x] 3.2 Criar o cardápio das lojas de exemplo e apagar `TemporaryMenuConfig` do backend; verificar banco antigo, cardápio alterado e fora do ambiente local
+- [x] 3.3 Abrir a consulta pública, com testes antes; verificar loja inexistente e ausência de sessão
+- [x] 3.4 Comparar o cardápio do BFF com o do backend no teste do ambiente local; verificar com o ambiente no ar
+- [x] 3.5 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
+- [x] 3.6 Produzir o entregável: Swagger com um cardápio fictício completo; verificar que o CI passou
 
 ## Workflow follow-up
 

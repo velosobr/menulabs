@@ -50,3 +50,6 @@ Horários, pausa manual, taxas por bairro ou fixa, retirada e pedido mínimo.
 ## Para esta sessão, de `be-store-profile`
 - Horários e entrega ficam no módulo `:backend:stores`, com versão própria: pausar a loja não pode derrubar a edição da marca.
 - As lojas de exemplo do backend ficam em `SampleStores`.
+
+## Para esta sessão, de `be-catalog`
+- Implementar `StoreOrderRules`, em `:common`, com moeda, horários, entrega e pagamento da loja, e apagar `TemporaryOrderRulesConfig`. Hoje só o ambiente local aceita pedidos, para retirada.

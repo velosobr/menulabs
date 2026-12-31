@@ -12,8 +12,8 @@
 - [x] 1.4 Recusar o produto incoerente, com testes antes; verificar cada campo e que nada muda
 - [x] 1.5 Declarar a foto, com testes antes; verificar foto de outra loja
 - [x] 1.6 Aplicar os limites, com testes antes; verificar criações simultâneas no limite, `npm run check` e `:bff:test` com o código novo
-- [ ] 1.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 1.8 Produzir o entregável: Swagger com um produto completo e um recusado; verificar que o CI passou
+- [x] 1.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 1.8 Produzir o entregável: Swagger com um produto completo e um recusado; verificar que o CI passou
 
 ## 2. Edição e operação (PR 3)
 

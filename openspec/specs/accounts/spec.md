@@ -40,7 +40,7 @@ O backend MUST NOT guardar a senha nem algo que permita recuperá-la, e contas c
 - **THEN** não encontra a senha nem descobre quem usa a mesma
 
 ### Requirement: Consulta da própria conta
-Uma pessoa com sessão SHALL poder ver nome, e-mail e as lojas que pode usar, com o papel em cada uma. Uma conta SHALL poder ter nenhuma, uma ou várias lojas.
+Uma pessoa com sessão SHALL poder ver nome, e-mail e as lojas que pode usar, com o nome de cada loja e o papel nela. Uma conta SHALL poder ter nenhuma, uma ou várias lojas.
 
 #### Scenario: Conta sem loja
 - **WHEN** a pessoa acabou de se cadastrar
@@ -48,4 +48,4 @@ Uma pessoa com sessão SHALL poder ver nome, e-mail e as lojas que pode usar, co
 
 #### Scenario: Duas lojas
 - **WHEN** a conta é dona de duas lojas
-- **THEN** as duas aparecem, e nenhuma de outra conta
+- **THEN** as duas aparecem com o nome atual, e nenhuma de outra conta

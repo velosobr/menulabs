@@ -27,6 +27,9 @@ export async function requestJson<T>(path: string, schema: z.ZodType<T>, init: R
   return result.data
 }
 
+export const postJson = <T>(path: string, body: object, schema: z.ZodType<T>) =>
+  requestJson(path, schema, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+
 function problemCode(status: number, body: unknown): ApiErrorCode {
   const problem = zProblem.safeParse(body)
   if (problem.success) return problem.data.code

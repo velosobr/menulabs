@@ -6,7 +6,7 @@
 | Área | Backend |
 | Tamanho | M |
 | Onda | 9 |
-| Depende de | `be-store-profile` (loja, marca, link e opção de montagem animada) |
+| Depende de | `be-store-profile` (loja, marca e link) |
 | Libera | `be-orders` |
 | Requisitos do PRD | LOJ-03, LOJ-04 |
 
@@ -25,7 +25,7 @@ Horários, pausa manual, taxas por bairro ou fixa, retirada e pedido mínimo.
 - Taxa por distância (LOJ-07)
 
 ## Parte de
-- `be-store-profile`: loja, marca, link e opção de montagem animada.
+- `be-store-profile`: loja, marca e link.
 
 ## Entrega para os próximos
 - Loja aberta ou fechada e taxa de entrega.

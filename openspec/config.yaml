@@ -8,9 +8,7 @@ context: |
   Projeto: MenuLabs. Contexto em docs/breakdown/OVERVIEW.md e PRD.md.
   Cada mudança pertence a um chunk de docs/breakdown/chunks/ e fica dentro do escopo dele.
   Código, commits e README principal em inglês.
-  A montagem animada é opcional: o lojista liga ou desliga para a loja inteira (CAR-08). Começa ligada em loja nova.
-  A montagem simples é uma experiência completa, com as mesmas opções, regras e preço.
-  Toda especificação que envolva montagem deve cobrir os dois modos.
+  O M1 tem só a montagem simples do produto, para qualquer tipo de comida. A animada fica para o M3 (ADR 0013).
 
 rules:
   proposal:

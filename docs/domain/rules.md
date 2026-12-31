@@ -16,7 +16,7 @@ Situação: decididas por delegação em 26/12/2026. As hipóteses a confirmar c
 | Tamanho | `ProductVariant` | Versão do produto, com preço e limites próprios |
 | Grupo de opções | `OptionGroup` | Conjunto de escolhas com limites |
 | Opção | `Option` | Uma escolha, com preço adicional |
-| Modelo visual | `AssemblyTemplate` | Desenho da montagem animada. O primeiro é `ACAI_CUP` |
+| Modelo visual | `AssemblyTemplate` | Desenho da montagem animada, adiada para o M3. O contrato já tem `ACAI_CUP` |
 | Pedido | `Order` | Compra feita em uma loja |
 | Item do pedido | `OrderItem` | Linha do pedido |
 | Opção escolhida | `SelectedOption` | Opção e quantidade em um item |
@@ -47,7 +47,7 @@ Situação: decididas por delegação em 26/12/2026. As hipóteses a confirmar c
 - A mesma opção só se repete em grupos que permitem.
 - **Inclusos:** com N unidades inclusas, as N mais caras saem de graça e as demais são cobradas.
 - Item esgotado ou inexistente é recusado. Um grupo obrigatório que não pode mais ser preenchido torna o produto indisponível.
-- A montagem animada e a simples usam estas mesmas regras.
+- Nenhuma forma de montagem muda estas regras.
 
 **Exemplo:** copo de R$ 20 com 3 inclusos e opções de R$ 2, R$ 2, R$ 3 e R$ 5. Ficam inclusas a de R$ 5, a de R$ 3 e uma de R$ 2. O copo sai por R$ 22.
 

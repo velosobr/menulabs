@@ -8,18 +8,17 @@
 | Onda | 8 |
 | Depende de | `m0-gate` (arquitetura provada e teste da fatia), `be-auth` (contas, identidade e reautenticação), `be-media` (envio e entrega de imagens) |
 | Libera | `be-admin`, `be-catalog`, `be-store-settings` |
-| Requisitos do PRD | LOJ-01, LOJ-02, CAR-08 |
+| Requisitos do PRD | LOJ-01, LOJ-02 |
 
 ## Unidades do inventário
 - Nenhuma.
 
 ## Objetivo
-Criação da loja, nome, logo, cor, link próprio e opção de ligar ou desligar a montagem animada.
+Criação da loja, nome, logo, cor e link próprio.
 
 ## Dentro do escopo
 - Criação da loja
 - Nome, logo, cor, foto de capa e link único
-- Opção de montagem animada para a loja inteira, ligada por padrão
 
 ## Fora do escopo
 - Horários e entrega (`be-store-settings`)
@@ -31,10 +30,10 @@ Criação da loja, nome, logo, cor, link próprio e opção de ligar ou desligar
 - `be-media`: envio e entrega de imagens.
 
 ## Entrega para os próximos
-- Loja, marca, link e opção de montagem animada.
+- Loja, marca e link.
 
 ## Pronto quando
-- Uma conta cria a loja com link único, altera a marca e desliga a montagem animada.
+- Uma conta cria a loja com link único e altera a marca.
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR

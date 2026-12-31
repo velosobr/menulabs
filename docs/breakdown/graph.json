@@ -297,11 +297,11 @@
     },
     {
       "id": "site-assembly-prototype",
-      "title": "Protótipo da montagem animada",
+      "title": "Protótipo da montagem do produto",
       "area": "site",
       "size": "M",
-      "summary": "Um modelo de montagem animado, com redução de movimento, para decidir a tecnologia.",
-      "doneWhen": "Protótipo medido em celular Android real, com a decisão de tecnologia registrada em ADR.",
+      "summary": "Página do produto com tamanho, acompanhamentos e preço a cada escolha. A montagem animada foi estudada e adiada para o M3.",
+      "doneWhen": "A página mostra o preço certo a cada escolha, e o adiamento da animação está registrado em ADR.",
       "dependsOn": [
         "site-foundation"
       ]
@@ -311,7 +311,7 @@
       "title": "Portão do M0",
       "area": "infra",
       "size": "S",
-      "summary": "Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente local e revisão das decisões de arquitetura.",
+      "summary": "Teste automático da fatia completa, medição de NF-01 e NF-02 em ambiente local e em celular real, e revisão das decisões de arquitetura.",
       "doneWhen": "O teste da fatia passa, as medidas estão registradas e a arquitetura está aprovada.",
       "dependsOn": [
         "site-order-slice",
@@ -324,8 +324,8 @@
       "title": "Loja e marca",
       "area": "backend",
       "size": "S",
-      "summary": "Criação da loja, nome, logo, cor, link próprio e opção de ligar ou desligar a montagem animada.",
-      "doneWhen": "Uma conta cria a loja com link único, altera a marca e desliga a montagem animada.",
+      "summary": "Criação da loja, nome, logo, cor e link próprio.",
+      "doneWhen": "Uma conta cria a loja com link único e altera a marca.",
       "dependsOn": [
         "m0-gate",
         "be-auth",
@@ -348,7 +348,7 @@
       "title": "Cardápio",
       "area": "backend",
       "size": "M",
-      "summary": "Categorias, produtos, grupos de opções, esgotado, alergênicos, modelo visual e interface de consulta para o pedido.",
+      "summary": "Categorias, produtos, grupos de opções, esgotado, alergênicos e interface de consulta para o pedido.",
       "doneWhen": "Um cardápio completo é criado, alterado e consultado pela interface de :common.",
       "dependsOn": [
         "be-store-profile"
@@ -440,7 +440,7 @@
       "title": "Métricas de produto",
       "area": "backend",
       "size": "S",
-      "summary": "Eventos anônimos do funil e consultas prontas de ativação, conversão e efeito da animação.",
+      "summary": "Eventos anônimos do funil e consultas prontas de ativação e conversão.",
       "doneWhen": "As consultas respondem sobre dados de exemplo, sem dado pessoal nos eventos.",
       "dependsOn": [
         "m0-gate"
@@ -502,8 +502,8 @@
       "title": "Montagem do produto",
       "area": "site",
       "size": "M",
-      "summary": "Montagem simples, completa para qualquer produto, e o primeiro modelo animado, usado só quando a loja deixa a animação ligada.",
-      "doneWhen": "O produto pode ser montado com e sem animação, com o mesmo resultado e preço.",
+      "summary": "Montagem simples, completa para qualquer produto.",
+      "doneWhen": "Qualquer produto pode ser montado, com limites, erros e preço certos.",
       "dependsOn": [
         "m0-gate"
       ]
@@ -746,7 +746,7 @@
       "title": "Editor de produto",
       "area": "web",
       "size": "M",
-      "summary": "Foto, descrição, preço, alergênicos e modelo visual.",
+      "summary": "Foto, descrição, preço e alergênicos.",
       "doneWhen": "Um produto com foto é criado e editado com API simulada.",
       "dependsOn": [
         "m0-gate",
@@ -770,8 +770,8 @@
       "title": "Marca e divulgação",
       "area": "web",
       "size": "S",
-      "summary": "Nome, logo, cor e link da loja, opção de ligar ou desligar a montagem animada e QR code para compartilhar.",
-      "doneWhen": "A marca é alterada, a montagem animada é ligada e desligada e o QR code abre o link da loja.",
+      "summary": "Nome, logo, cor e link da loja e QR code para compartilhar.",
+      "doneWhen": "A marca é alterada e o QR code abre o link da loja.",
       "dependsOn": [
         "m0-gate",
         "web-design-system"
@@ -930,6 +930,18 @@
         "pilot-readiness"
       ],
       "status": "m2"
+    },
+    {
+      "id": "site-assembly-animated",
+      "title": "Montagem animada (M3)",
+      "area": "site",
+      "size": "L",
+      "summary": "Montagem animada opcional, depois de resolver os ingredientes sem desenho e as comidas de combinações infinitas. Fica para o M3.",
+      "doneWhen": "Uma loja de qualquer ramo liga a animação, e todo ingrediente tem uma representação.",
+      "dependsOn": [
+        "pilot-readiness"
+      ],
+      "status": "m3"
     }
   ]
 }

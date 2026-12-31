@@ -76,9 +76,10 @@ O responsável conhece empreendedores que hoje resolvem tudo pelo WhatsApp e tes
 
 1. **Pedidos ilimitados no plano gratuito.** **[PROPOSTA]**
 2. **Código aberto de ponta a ponta**, incluindo o backend. **[DECIDIDO]** quanto a ser open source; a divisão exata está na seção 9.
-3. **Montagem animada do pedido, opcional para cada loja.** O hambúrguer empilha camadas, a marmita enche, o açaí recebe os toppings. **[DECIDIDO]**
-4. **WhatsApp integrado**, sem obrigar o lojista a abandonar o canal que já usa. **[DECIDIDO]**
-5. **White label:** o cliente vê a marca da loja. **[DECIDIDO]**
+3. **WhatsApp integrado**, sem obrigar o lojista a abandonar o canal que já usa. **[DECIDIDO]**
+4. **White label:** o cliente vê a marca da loja. **[DECIDIDO]**
+
+Visão futura, no M3: montagem animada do pedido, opcional para cada loja ([ADR 13](docs/decisions/0013-postpone-the-animated-assembly-to-m3.md)).
 
 ---
 
@@ -103,7 +104,7 @@ O responsável conhece empreendedores que hoje resolvem tudo pelo WhatsApp e tes
 
 Uma loja real consegue: criar o cardápio, divulgar o link, receber pedidos, confirmar o Pix, atualizar o status e ver o histórico.
 
-- Site da loja, com um modelo de montagem animada
+- Site da loja, com montagem simples para qualquer produto
 - Painel web completo, que também funciona no navegador do celular
 - App do painel em Android e desktop, com a operação do dia
 - BFF e backend multiloja
@@ -119,6 +120,7 @@ Uma loja real consegue: criar o cardápio, divulgar o link, receber pedidos, con
 - App do entregador (entra no M2)
 - App do painel em iOS (entra no M2; no M1, quem usa iPhone acessa pelo navegador)
 - App para o cliente final (no máximo uma possibilidade para o M3)
+- Montagem animada do produto (M3)
 - Rastreamento em mapa ao vivo
 - Pagamento online com confirmação automática
 - API oficial do WhatsApp e robô de atendimento
@@ -132,7 +134,7 @@ Uma loja real consegue: criar o cardápio, divulgar o link, receber pedidos, con
 
 **J1. Lojista cria a loja:** cadastra-se → informa nome, logo, cor, horário e área de entrega → cadastra produtos → informa a chave Pix → recebe link e QR code → compartilha no WhatsApp.
 
-**J2. Cliente faz o pedido:** abre o link → escolhe o produto → monta com animação → revisa o carrinho → informa nome, telefone e endereço → escolhe o pagamento → confirma → vê a página de acompanhamento → se quiser, abre a conversa com o resumo pronto.
+**J2. Cliente faz o pedido:** abre o link → escolhe o produto → escolhe tamanho e opções → revisa o carrinho → informa nome, telefone e endereço → escolhe o pagamento → confirma → vê a página de acompanhamento → se quiser, abre a conversa com o resumo pronto.
 
 **J3. Lojista atende:** ouve o alerta → aceita ou recusa → confirma o Pix → prepara → envia ou libera para retirada → conclui.
 
@@ -142,7 +144,7 @@ Uma loja real consegue: criar o cardápio, divulgar o link, receber pedidos, con
 
 ## 7. Requisitos funcionais
 
-Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois.
+Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois. **M3** = só no M3.
 
 ### 7.1 Loja e conta (LOJ)
 
@@ -163,19 +165,19 @@ Prioridade: **P0** = obrigatório no M1. **P1** = M2. **P2** = depois.
 | CAR-01 | Criar categorias e produtos com foto, descrição e preço | P0 |
 | CAR-02 | Criar grupos de opções com mínimo, máximo e preço adicional | P0 |
 | CAR-03 | Marcar produto ou opção como esgotado com um toque | P0 |
-| CAR-04 | Escolher um modelo visual de montagem pronto, sem desenhar nada | P0 |
-| CAR-05 | Usar montagem simples, sem animação, em produtos sem modelo | P0 |
+| CAR-04 | Escolher um modelo visual de montagem pronto, sem desenhar nada | M3 |
+| CAR-05 | Usar a montagem simples, com foto, tamanhos e opções, em qualquer produto | P0 |
 | CAR-06 | Informar alergênicos em texto | P0 |
-| CAR-07 | Oferecer mais modelos além do copo de açaí: hambúrguer e pizza primeiro, depois compartimentos | P1 |
-| CAR-08 | Ligar ou desligar a montagem animada da loja inteira, nas configurações do painel | P0 |
+| CAR-07 | Oferecer modelos visuais para tipos diferentes de comida, como copo, hambúrguer e pizza | M3 |
+| CAR-08 | Ligar ou desligar a montagem animada da loja inteira, nas configurações do painel | M3 |
 | CAR-09 | Destacar um produto por categoria, escolhido pela loja | P0 |
 
-O primeiro modelo, no M1, é o copo de açaí com toppings. **[DECIDIDO]**
+A montagem simples é a do M1: escolha de tamanho e opções no formato convencional do mercado, com visual moderno, para qualquer comida. **[DECIDIDO]**
 
-**Regras da animação:**
+**Montagem animada, no M3:** só começa depois de responder o que aparece quando um ingrediente não tem desenho e como atender comidas de combinações infinitas, como pizza e hambúrguer ([ADR 13](docs/decisions/0013-postpone-the-animated-assembly-to-m3.md)). **[DECIDIDO]** Quando existir:
 
-- É opcional, e quem decide é o lojista. Em uma loja nova, começa ligada. Desligada, todos os produtos usam a montagem simples: escolha de itens e opções no formato convencional do mercado, com visual moderno. **[DECIDIDO]**
-- A montagem simples é uma experiência completa, não uma versão de reserva. Vale para qualquer modelo: açaí, hambúrguer, pizza e os próximos.
+- É opcional, e quem decide é o lojista.
+- A montagem simples continua sendo uma experiência completa, não uma versão de reserva.
 - Com ou sem animação, opções, regras e preço são os mesmos.
 - Nunca bloqueia nem atrasa a compra. O cliente pode tocar na próxima opção durante o movimento.
 - Respeita a preferência de "reduzir movimento" do sistema.
@@ -320,7 +322,7 @@ O código é público, então a segurança não pode depender de segredo no cód
 | Site com a marca da loja | Várias unidades |
 | Painel completo para uma loja | Relatórios avançados |
 | Pix direto, WhatsApp por link | Avisos automáticos no WhatsApp |
-| Montagem animada | Fidelidade e cupons |
+| Montagem animada, no M3 | Fidelidade e cupons |
 | App do entregador | App com a marca da loja |
 | Exportação dos dados | Suporte prioritário |
 
@@ -371,7 +373,7 @@ Orientam o planejamento, mas não substituem os ADRs.
 ### 10.2 Decisões que exigem ADR
 
 1. Framework do site da loja: HTML em Kotlin no BFF com TypeScript no navegador, registrado no ADR 0004 [8]
-2. Tecnologia da animação no site e o que é compartilhado com os apps
+2. Tecnologia da animação no site: adiada para o M3 (ADR 13)
 3. Estratégia de isolamento entre lojas
 4. Autenticação de lojista, entregador e link do cliente
 5. Canal de tempo real e notificações: SSE com cursor, registrado no ADR 0009
@@ -391,7 +393,7 @@ Cada marco termina por critério de saída, não por data.
 ### M0. Fundação e prova técnica
 
 - Monorepo, CI, ambiente local e ADRs 1 a 6
-- Protótipo da animação no site, medido em celular real
+- Protótipo da montagem do produto no site
 - Fatia mínima: site cria um pedido, backend salva, painel mostra
 
 **Saída:** a fatia funciona em ambiente local e as metas NF-01 e NF-02 foram medidas, com nova medição no ambiente publicado antes do piloto.
@@ -406,7 +408,7 @@ Cada marco termina por critério de saída, não por data.
 
 ### M2. Lançamento aberto
 
-- App do entregador, app do painel em iOS, modelos de hambúrguer e pizza, e demais itens P1
+- App do entregador, app do painel em iOS e demais itens P1
 - Site do projeto, documentação e README em inglês, vídeo de demonstração e loja de exemplo
 - Revisão geral de segurança, termos de uso e privacidade. A revisão da compra acontece antes, no M1 (`purchase-security-review`)
 
@@ -416,6 +418,7 @@ Cada marco termina por critério de saída, não por data.
 
 - Cobrança e os primeiros recursos Pro escolhidos com base no piloto
 - App para o cliente final, se o piloto mostrar necessidade
+- Montagem animada do produto, se as perguntas do ADR 13 tiverem resposta
 
 **Saída:** lojas pagantes cobrem o custo da infraestrutura.
 
@@ -429,7 +432,6 @@ Cada marco termina por critério de saída, não por data.
 |---|---|
 | Ativação | Tempo entre cadastro e primeiro pedido real |
 | Cliente | Percentual que abre o site e conclui o pedido |
-| Animação | Conclusão do pedido com e sem animação |
 | Retenção | Lojas ativas após 4 semanas |
 | Qualidade | Pedidos perdidos, duplicados ou corrigidos à mão |
 | Custo | Infraestrutura e tempo de suporte por loja ativa |
@@ -442,12 +444,11 @@ Cada marco termina por critério de saída, não por data.
 | Risco | Resposta |
 |---|---|
 | Lojista volta ao WhatsApp puro | Testar com o piloto cedo; o link precisa economizar trabalho já no primeiro dia |
-| "Grátis" não diferencia | Destacar pedidos ilimitados, montagem animada e código aberto |
+| "Grátis" não diferencia | Destacar pedidos ilimitados, marca própria e código aberto |
 | Pedido chega e ninguém vê | Alerta repetido, push e aviso de falta de conexão |
 | Golpe do falso comprovante de Pix | Confirmação manual com orientação para conferir o extrato |
 | Vazamento entre lojas | SEG-01 e SEG-02 como condição para o piloto |
 | Escopo grande demais para uma pessoa | Seguir a seção 5.2 e os critérios de saída |
-| Animação pesada | Medir no M0; se falhar NF-01, simplificar |
 | Suporte consome o projeto | Autoatendimento e crescimento controlado |
 
 **Sinal para rever a ideia:** se, no piloto, as lojas não divulgarem o link por conta própria após a primeira semana, pare de adicionar recursos e descubra o motivo.

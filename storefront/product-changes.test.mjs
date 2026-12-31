@@ -21,7 +21,10 @@ async function openAndChange(context, address) {
   })
   await page.evaluate(() => {
     window.items = []
-    document.addEventListener('item-ready', ({ detail }) => window.items.push(detail))
+    document.addEventListener('item-ready', (event) => {
+    event.preventDefault()
+    window.items.push(event.detail)
+  })
   })
   const changeTo = async (change) => {
     state.change = change

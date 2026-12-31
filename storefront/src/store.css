@@ -349,7 +349,7 @@
   text-align: center;
 }
 
-.menu .empty h2 {
+.empty h2 {
   font-size: var(--ml-text-title-size);
   font-weight: var(--ml-font-weight-semibold);
   line-height: var(--ml-text-title-line);

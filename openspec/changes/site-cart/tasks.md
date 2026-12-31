@@ -15,14 +15,14 @@
 
 ## 3. Página do carrinho (PR 4)
 
-- [ ] 3.1 Mandar o cardápio e os modelos na página do carrinho, com testes no BFF antes; verificar texto hostil e loja inexistente
-- [ ] 3.2 Mostrar itens, quantidade, total, carrinho vazio e pedido mínimo, com testes no Chrome antes; verificar recarga, duas lojas, duas abas, teclado e letra em 200%
-- [ ] 3.3 Abrir o carrinho ao adicionar e mostrar a barra "Ver carrinho", com testes antes; verificar a volta pelo navegador
-- [ ] 3.4 Entregar o pedido no evento `order-ready`, com testes antes; verificar contra o contrato
-- [ ] 3.5 Medir no CI o carrinho cheio; verificar o limite de 3 s
-- [ ] 3.6 Atualizar o CONTRIBUTING, inclusive a exceção da observação; verificar os comandos
-- [ ] 3.7 Provar os testes no Chrome com os mesmos erros propositais, e com total diferente do servidor; verificar que cada um faz a verificação falhar
-- [ ] 3.8 Produzir o entregável: prints vazio, abaixo do mínimo e completo, ao lado do design; verificar que o CI passou
+- [x] 3.1 Mandar o cardápio e os modelos na página do carrinho, com testes no BFF antes; verificar texto hostil e loja inexistente
+- [x] 3.2 Mostrar itens, quantidade, total, carrinho vazio e pedido mínimo, com testes no Chrome antes; verificar recarga, duas lojas, duas abas, teclado e letra em 200%
+- [x] 3.3 Abrir o carrinho ao adicionar e mostrar a barra "Ver carrinho", com testes antes; verificar a volta pelo navegador
+- [x] 3.4 Entregar o pedido no evento `order-ready`, com testes antes; verificar contra o contrato
+- [x] 3.5 Medir no CI o carrinho cheio; verificar o limite de 3 s
+- [x] 3.6 Atualizar o CONTRIBUTING, inclusive a exceção da observação; verificar os comandos
+- [x] 3.7 Provar os testes no Chrome com os mesmos erros propositais, e com total diferente do servidor; verificar que cada um faz a verificação falhar
+- [x] 3.8 Produzir o entregável: prints vazio, abaixo do mínimo e completo, ao lado do design; verificar que o CI passou
 
 ## 4. Edição e avisos do design (PR 5)
 

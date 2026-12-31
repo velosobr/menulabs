@@ -21,7 +21,7 @@
 
 ### D1. Onde guardar o refresh token
 
-Registrado no [ADR 22](../../../docs/decisions/0022-keep-the-app-session-in-the-protected-storage-of-each-system.md).
+Registrado no [ADR 22](../../../../docs/decisions/0022-keep-the-app-session-in-the-protected-storage-of-each-system.md).
 
 | Sistema | Onde |
 |---|---|
@@ -65,6 +65,7 @@ Descartado: dividir a sessão entre processos. Sair ou trocar de conta em um del
 ### D4. O que acontece com a fila quando a sessão termina
 
 - Cada sessão tem o próprio conjunto de telas e ViewModels. Quando ela termina, tudo é descartado: o canal fecha na hora, e os pedidos saem da memória. Uma conta nova começa do zero.
+- As telas trocam sem animação, para a fila anterior sair na hora.
 - A pessoa vê Entrar. Com aviso, se o servidor encerrou; sem aviso, se ela saiu.
 - Descartado: manter a lista na tela com um pedido de senha por cima. A sessão só termina por saída, troca de senha ou 60 dias sem uso, e nesses casos os dados do cliente não devem continuar à vista.
 
@@ -72,7 +73,7 @@ Descartado: dividir a sessão entre processos. Sair ou trocar de conta em um del
 
 O aparelho esquece a sessão primeiro e avisa o servidor depois. Na web, sair falha sem internet, porque a página não consegue apagar o cookie. No app, o token está no aparelho, então a saída sempre funciona. Se o aviso não chegar, a sessão fica no servidor até vencer, sem ninguém com o token.
 
-O aviso espera a renovação em andamento, para encerrar a sessão com o token mais novo.
+O aviso espera a renovação em andamento, para encerrar a sessão com o token mais novo. Ele roda no escopo do app, porque a tela que pediu a saída é descartada antes.
 
 ### D6. Qual loja abrir
 

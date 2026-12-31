@@ -8,7 +8,7 @@ const proxy = {
   '/api': { target: `http://127.0.0.1:${process.env.MENULABS_BFF_PORT ?? 8081}`, changeOrigin: false },
 }
 
-const contentSecurityPolicy = [
+export const contentSecurityPolicy = [
   "default-src 'self'",
   "img-src 'self' data:",
   "object-src 'none'",

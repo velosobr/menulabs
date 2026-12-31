@@ -9,6 +9,7 @@
     "types": ["vite/client", "msw/vite/client", "node"],
     "paths": { "@/*": ["./src/*"] },
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
@@ -18,5 +19,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "*.ts"]
+  "include": ["src", "catalog", "*.ts"]
 }

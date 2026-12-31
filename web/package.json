@@ -9,13 +9,15 @@
   "scripts": {
     "generate": "openapi-ts --silent",
     "dev": "npm run generate && vite",
+    "catalog": "vite --config vite.catalog.config.ts",
     "dev:stub": "npm run generate && vite --mode stub",
-    "build": "npm run generate && vite build && tsc",
+    "build": "npm run generate && vite build && vite build --config vite.catalog.config.ts && tsc",
     "preview": "vite preview",
     "lint": "oxlint --deny-warnings",
     "test": "npm run generate && vitest run",
     "test:build": "node --test build.test.mjs",
-    "check": "npm run lint && npm run build && npm test && npm run test:build"
+    "test:catalog": "node --test --test-concurrency=1 --test-timeout=120000 catalog/checks.test.mjs catalog.test.mjs",
+    "check": "npm run lint && npm run build && npm test && npm run test:build && npm run test:catalog"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.10",

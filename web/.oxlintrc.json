@@ -2,7 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "react", "jsx-a11y", "import", "oxc", "vitest"],
   "categories": { "correctness": "error" },
-  "ignorePatterns": ["dist", "src/core/api/generated", "src/app/routeTree.gen.ts"],
+  "ignorePatterns": ["dist", "dist-catalog", "src/core/api/generated", "src/app/routeTree.gen.ts"],
   "rules": {
     "import/no-cycle": "error",
     "no-console": "error",
@@ -53,7 +53,7 @@
     {
       "files": ["src/app/**"],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": [{ "regex": "^@/mocks/|^msw", "message": "Stubs are only for development and tests." }] }]
+        "no-restricted-imports": ["error", { "patterns": [{ "regex": "^@/mocks/|^msw|/catalog/", "message": "Stubs and the catalog are only for development and tests." }] }]
       }
     },
     { "files": ["src/core/api/requestJson.ts"], "rules": { "no-restricted-globals": "off" } },

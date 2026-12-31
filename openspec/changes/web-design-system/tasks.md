@@ -13,11 +13,11 @@
 
 ## 3. Catálogo, medidas e botões (PR 3)
 
-- [ ] 3.1 Criar o catálogo fora do painel publicado; verificar que o build publicado não tem nada dele
-- [ ] 3.2 Criar botões, ícones e etiquetas, com testes; verificar o envio em andamento
-- [ ] 3.3 Medir contraste, nome, foco, toque, largura e corte em cada seção; verificar cada medida com uma página errada de propósito
-- [ ] 3.4 Exigir que todo componente esteja no catálogo; verificar com um componente esquecido
-- [ ] 3.5 Produzir o entregável: prints no celular e no computador, claro e escuro, ao lado do design; verificar que o CI passou
+- [x] 3.1 Criar o catálogo fora do painel publicado; verificar que o build publicado não tem nada dele
+- [x] 3.2 Criar botões, ícones e etiquetas, com testes; verificar o envio em andamento
+- [x] 3.3 Medir contraste, nome, foco, toque, largura e corte em cada seção; verificar cada medida com uma página errada de propósito
+- [x] 3.4 Exigir que todo componente esteja no catálogo; verificar com um componente esquecido
+- [x] 3.5 Produzir o entregável: prints no celular e no computador, claro e escuro, ao lado do design; verificar que o CI passou
 
 ## 4. Campos e formulários (PR 4)
 

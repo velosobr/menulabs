@@ -30,6 +30,7 @@ test.each([
   ['src/features/stores/components/A.tsx', '@/mocks/handlers'],
   ['src/app/routes/a.tsx', '@/mocks/handlers'],
   ['src/app/routes/a.tsx', 'msw/http'],
+  ['src/app/routes/a.tsx', '../../../catalog/sections'],
 ])('%s must not import %s', (file, path) => {
   expect(lint(file, importing(path)).stdout).toContain('no-restricted-imports')
 })

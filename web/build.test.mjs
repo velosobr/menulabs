@@ -23,6 +23,10 @@ test('no stub reaches production', () => {
   }
 })
 
+test('no part of the catalog reaches production', () => {
+  for (const { name, text } of files) assert.doesNotMatch(text, /menulabs-catalog|Brasa 27|61\.5rem/, name)
+})
+
 test(`the scripts have at most ${MAX_SCRIPT_KB} KB compressed`, () => {
   const scripts = files.filter(({ name }) => name.endsWith('.js'))
   const size = scripts.reduce((total, { text }) => total + gzipSync(text).length, 0) / 1024

@@ -27,7 +27,7 @@ The OpenSpec skills in `.agents/skills/` come from [OpenSpec](https://github.com
 
 The photos embedded in `docs/design/` come from Unsplash and keep the [Unsplash License](https://unsplash.com/license). They illustrate the design and are not part of the product.
 
-The Lucide icons in `storefront/icons/` keep their ISC license.
+The Lucide icons in `storefront/icons/` and `web/src/core/ui/Icon.tsx` keep their ISC license.
 
 The Gabarito and Figtree fonts in `design/fonts/` keep their SIL Open Font License 1.1.
 

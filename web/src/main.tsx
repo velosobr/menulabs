@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createAppRouter } from './app/router'
 import { createQueryClient } from './core/api/queryClient'
+import { language } from './core/texts'
 
 if (import.meta.env.DEV && import.meta.env.MODE === 'stub') {
   const { network } = await import('virtual:msw')
@@ -13,6 +14,8 @@ if (import.meta.env.DEV && import.meta.env.MODE === 'stub') {
   network.configure({ handlers })
   await network.enable()
 }
+
+document.documentElement.lang = language
 
 const queryClient = createQueryClient()
 

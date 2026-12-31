@@ -6,10 +6,10 @@
 
 ## 2. Textos e tema escuro (PR 2)
 
-- [ ] 2.1 Levar os textos que existem para `src/core/texts/pt-BR/`; verificar que as telas mostram o mesmo de antes
-- [ ] 2.2 Recusar texto fora da pasta e tradução incompleta; verificar com um erro proposital de cada
-- [ ] 2.3 Ligar o tema escuro e o logo de cada tema; verificar as páginas publicadas no claro e no escuro
-- [ ] 2.4 Produzir o entregável: prints das páginas nos dois temas e log dos erros propositais; verificar que o CI passou
+- [x] 2.1 Levar os textos que existem para `src/core/texts/pt-BR/`; verificar que as telas mostram o mesmo de antes
+- [x] 2.2 Recusar texto fora da pasta e tradução incompleta; verificar com um erro proposital de cada
+- [x] 2.3 Ligar o tema escuro e o logo de cada tema; verificar as páginas publicadas no claro e no escuro
+- [x] 2.4 Produzir o entregável: prints das páginas nos dois temas e log dos erros propositais; verificar que o CI passou
 
 ## 3. Catálogo, medidas e botões (PR 3)
 

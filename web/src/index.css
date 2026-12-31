@@ -8,6 +8,7 @@
   --color-surface-base: var(--ml-color-surface-base);
   --color-surface-raised: var(--ml-color-surface-raised);
   --color-surface-sunken: var(--ml-color-surface-sunken);
+  --color-surface-floating: var(--ml-color-surface-floating);
   --color-text-primary: var(--ml-color-text-primary);
   --color-text-secondary: var(--ml-color-text-secondary);
   --color-border-control: var(--ml-color-border-control);
@@ -26,7 +27,13 @@
   --color-warning-background: var(--ml-color-warning-background);
   --color-error-text: var(--ml-color-error-text);
   --color-error-background: var(--ml-color-error-background);
-
+  --color-error-notice: var(--ml-color-error-notice);
+  --color-danger-background: var(--ml-color-danger-background);
+  --color-danger-text: var(--ml-color-danger-text);
+  --color-inverse-background: var(--ml-color-inverse-background);
+  --color-inverse-text: var(--ml-color-inverse-text);
+  --color-inverse-action: var(--ml-color-inverse-action);
+  --color-scrim: var(--ml-color-scrim);
   --color-info-text: var(--ml-color-info-text);
   --color-info-background: var(--ml-color-info-background);
 
@@ -34,6 +41,7 @@
   --font-heading: var(--ml-font-family-heading);
 
   --font-weight-regular: var(--ml-font-weight-regular);
+  --font-weight-medium: var(--ml-font-weight-medium);
   --font-weight-semibold: var(--ml-font-weight-semibold);
   --font-weight-bold: var(--ml-font-weight-bold);
 

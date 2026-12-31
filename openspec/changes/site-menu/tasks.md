@@ -39,7 +39,7 @@
 
 ## 6. Alergênicos (PR 7)
 
-- [ ] 6.1 Mostrar os alergênicos no cartão, com testes antes; verificar texto longo e em 200%
+- [x] 6.1 Mostrar os alergênicos no cartão, com testes antes; verificar texto longo e em 200%
 - [ ] 6.2 Produzir o entregável: prints no celular e no computador, com a aprovação do mantenedor antes do merge
 
 ## Workflow follow-up

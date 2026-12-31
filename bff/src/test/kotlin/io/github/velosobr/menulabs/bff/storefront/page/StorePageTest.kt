@@ -44,7 +44,7 @@ class StorePageTest : BffTest() {
         val page = open("hostil")
 
         assertEquals(HOSTILE_TEXT, page.title())
-        listOf("h1", "h2", "h3", ".chip", ".description").forEach { assertEquals(HOSTILE_TEXT, page.selectFirst(it)?.wholeText(), it) }
+        listOf("h1", "h2", "h3", ".chip", ".description", ".allergens").forEach { assertEquals(HOSTILE_TEXT, page.selectFirst(it)?.wholeText(), it) }
         assertEquals("Escolher $HOSTILE_TEXT", page.selectFirst(".add")?.attr("aria-label"))
         assertEquals(1, page.select("script").size)
         assertEquals(0, page.select("img").size)

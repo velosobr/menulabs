@@ -28,6 +28,7 @@ internal fun FlowContent.productCard(product: MenuProduct, currency: String, men
         div {
             h3 { +product.name }
             product.description?.let { p("description") { +it } }
+            allergens(product, context)
             price(product, currency, context)
         }
         if (product.isSoldOut) {
@@ -51,6 +52,14 @@ private fun ARTICLE.productPhoto(product: MenuProduct, context: PageContext) {
             icon(Icon.IMAGE_OFF, context, "missing")
             photo(image, sizes = if (product.isHighlighted) HIGHLIGHT_SIZES else CARD_SIZES) { attributes["loading"] = "lazy" }
         }
+    }
+}
+
+private fun FlowContent.allergens(product: MenuProduct, context: PageContext) {
+    val allergens = product.allergens ?: return
+    p("allergens") {
+        icon(Icon.INFO, context)
+        span { +allergens }
     }
 }
 

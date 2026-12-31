@@ -64,7 +64,7 @@ val storeWithoutPhotos = storefront(
         "hoje",
         "Hoje",
         listOf(
-            MenuProduct("tigela", "Tigela da casa", "Arroz, ovo, legumes e carne refogada", Money(2400)),
+            MenuProduct("tigela", "Tigela da casa", "Arroz, ovo, legumes e carne refogada", Money(2400)).copy(allergens = "Contém ovo."),
             MenuProduct("frango", "Frango com salada", "Frango grelhado, ovo, milho e repolho roxo", Money(2600)),
             MenuProduct("suco", "Suco de laranja", "Copo de 300 ml", Money(800)),
         ),
@@ -79,7 +79,7 @@ val storeWithoutPhotos = storefront(
 
 val hostileStore = storefront(
     PublicStore(HOSTILE_TEXT, "hostil", "https://menulabs.example/hostil", "BRL", "America/Sao_Paulo", HOSTILE_COLOR),
-    MenuSection(HOSTILE_TEXT, HOSTILE_TEXT, listOf(MenuProduct(HOSTILE_TEXT, HOSTILE_TEXT, HOSTILE_TEXT, Money(100)))),
+    MenuSection(HOSTILE_TEXT, HOSTILE_TEXT, listOf(MenuProduct(HOSTILE_TEXT, HOSTILE_TEXT, HOSTILE_TEXT, Money(100)).copy(allergens = HOSTILE_TEXT))),
     menu = emptyMenu,
 )
 

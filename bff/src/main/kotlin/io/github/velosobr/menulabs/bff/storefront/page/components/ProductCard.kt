@@ -13,6 +13,9 @@ import kotlinx.html.id
 import kotlinx.html.p
 import kotlinx.html.span
 
+private const val CARD_SIZES = "104px"
+private const val HIGHLIGHT_SIZES = "(min-width: 700px) 570px, (min-resolution: 2.5dppx) 62vw, calc(100vw - 32px)"
+
 internal fun FlowContent.productCard(product: MenuProduct, currency: String, menuHasPhotos: Boolean, context: PageContext) {
     val classes = when {
         !menuHasPhotos -> "product plain"
@@ -46,7 +49,7 @@ private fun ARTICLE.productPhoto(product: MenuProduct, context: PageContext) {
             icon(Icon.UTENSILS, context)
         } else {
             icon(Icon.IMAGE_OFF, context, "missing")
-            photo(image, sizes = if (product.isHighlighted) "100vw" else "104px") { attributes["loading"] = "lazy" }
+            photo(image, sizes = if (product.isHighlighted) HIGHLIGHT_SIZES else CARD_SIZES) { attributes["loading"] = "lazy" }
         }
     }
 }

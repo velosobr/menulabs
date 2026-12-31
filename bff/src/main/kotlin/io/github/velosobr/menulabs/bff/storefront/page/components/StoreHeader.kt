@@ -8,10 +8,12 @@ import kotlinx.html.h1
 import kotlinx.html.header
 import kotlinx.html.span
 
+private const val COVER_SIZES = "(min-width: 700px) 100vw, (min-resolution: 2.5dppx) 67vw, 100vw"
+
 internal fun FlowContent.storeHeader(store: PublicStore, status: FlowContent.() -> Unit) {
     header {
         div(if (store.cover == null) "cover plain" else "cover") {
-            store.cover?.let { photo(it, sizes = "100vw") { attributes["fetchpriority"] = "high" } }
+            store.cover?.let { photo(it, COVER_SIZES) { attributes["fetchpriority"] = "high" } }
         }
         div("store-head") {
             storeLogo(store, sizes = "88px")

@@ -17,7 +17,8 @@ const val HOSTILE_TEXT = """<script>document.title='hacked'</script>"><img src=x
 const val HOSTILE_COLOR = "red}</style><script>document.title='hacked'</script>"
 
 // Same address as StorefrontPreview, because the pages only accept images of their own address.
-const val SAMPLE_IMAGES_URL = "http://localhost:8082/sample-images"
+const val SAMPLE_SITE_URL = "http://localhost:8082"
+const val SAMPLE_IMAGES_URL = "$SAMPLE_SITE_URL/sample-images"
 
 data class SampleStorefront(val store: Store, val menu: StoreMenu)
 
@@ -29,7 +30,7 @@ private val noon = hours(everyDay, "11:00", "00:00")
 private val fixedDelivery = Fulfillment(Delivery.Fixed(Money(500)), minimumOrder = Money(2000))
 
 val emptyMenu = StoreMenu(StoreAvailability.Closed(nextOpening = null), emptyList(), Fulfillment(delivery = null, Money.ZERO), emptyList())
-private val openMenu = StoreMenu(StoreAvailability.Open, noon, fixedDelivery, emptyList())
+internal val openMenu = StoreMenu(StoreAvailability.Open, noon, fixedDelivery, emptyList())
 
 val storeWithPhotos = storefront(
     PublicStore(
@@ -103,21 +104,8 @@ val storeForPickup = storefront(
     menu = StoreMenu(StoreAvailability.Open, hours(everyDay, "00:00", "00:00"), Fulfillment(delivery = null, Money(2000)), emptyList()),
 )
 
-val storeThatOpensToday = storefront(
-    PublicStore("Brasa 27", "brasa-27-fechada", "https://menulabs.example/brasa-27-fechada", "BRL", "America/Sao_Paulo", "#C62E1F"),
-    MenuSection(
-        "lanches",
-        "Lanches",
-        listOf(
-            MenuProduct("duplo-bacon", "Duplo bacon", "Duas carnes, cheddar, bacon crocante e cebola roxa", Money(3690)),
-            MenuProduct("classico", "Brasa clássico", "Carne de 160 g, queijo prato, alface, tomate e molho da casa", Money(2890)),
-        ),
-    ),
-    menu = openMenu.copy(availability = StoreAvailability.Closed(Instant.parse("2026-12-30T21:00:00Z"))),
-)
-
 val sampleStorefronts = 
-    listOf(storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, storeForPickup, storeThatOpensToday)
+    listOf(storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, storeForPickup, storeWithManyPhotos, storeThatOpensToday)
 
 private val productWithLowMaximum = sampleProduct.copy(
     product = sampleProduct.product.copy(
@@ -151,7 +139,7 @@ val sampleProducts = StoreProducts { store, productId ->
 
 fun hours(days: List<DayOfWeek>, opens: String, closes: String) = days.map { OpeningHours(it, LocalTime.parse(opens), LocalTime.parse(closes)) }
 
-private fun storefront(profile: PublicStore, vararg sections: MenuSection, menu: StoreMenu = openMenu) = SampleStorefront(
+internal fun storefront(profile: PublicStore, vararg sections: MenuSection, menu: StoreMenu = openMenu) = SampleStorefront(
     Store("b0a5a270-0000-4000-8000-${profile.slug.hashCode().toUInt().toString().padStart(12, '0')}", profile, address),
     menu.copy(sections = sections.toList()),
 )

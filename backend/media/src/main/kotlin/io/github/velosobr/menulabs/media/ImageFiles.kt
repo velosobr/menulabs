@@ -10,6 +10,9 @@ interface ImageFiles {
     fun saveVersion(imageId: UUID, version: ImageVersion)
 
     fun findVersion(imageId: UUID, width: Int): ByteArray?
+
+    /** Can be repeated after a failure. */
+    fun deleteImage(imageId: UUID)
 }
 
 class FolderImageFiles(private val folder: Path) : ImageFiles {
@@ -32,5 +35,14 @@ class FolderImageFiles(private val folder: Path) : ImageFiles {
             null
         }
 
-    private fun fileOf(imageId: UUID, width: Int): Path = folder.resolve("$imageId").resolve("$width.webp")
+    override fun deleteImage(imageId: UUID) {
+        val files = folderOf(imageId)
+        if (Files.notExists(files)) return
+        Files.list(files).use { it.forEach(Files::delete) }
+        Files.delete(files)
+    }
+
+    private fun fileOf(imageId: UUID, width: Int): Path = folderOf(imageId).resolve("$width.webp")
+
+    private fun folderOf(imageId: UUID): Path = folder.resolve("$imageId")
 }

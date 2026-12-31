@@ -19,6 +19,7 @@ Foto, descrição, preço e alergênicos.
 ## Dentro do escopo
 - Foto, descrição, preço e alergênicos
 - Destacar o produto na categoria, com aviso ao substituir o destaque atual
+- Campo de foto que pede só JPEG, PNG e WebP: assim o iPhone converte HEIC sozinho
 
 ## Fora do escopo
 - Grupos de opções (`web-option-groups`)

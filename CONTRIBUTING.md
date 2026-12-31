@@ -262,6 +262,7 @@ A store sends logos, covers and photos to `/stores/{storeId}/images`. The backen
 
 - Anyone reads an image at `/images/{imageId}/{width}.webp`, in the BFF. The pages accept images only from their own address, so use the `url` of the answer, and open the local pages at `localhost`, not at `127.0.0.1`.
 - Until `bff-panel-config`, only the backend receives an upload. The Swagger of the backend sends one.
+- A module that keeps the ID of an image calls `StoreImages.useImages`, in the transaction that saves it. The call refuses the image of another store. An image that nobody declares is removed after 24 hours, by a job that runs every hour.
 - Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_MEDIA_PUBLIC_URL`, the address of the storefront. It does not start without them.
 - Locally, Docker keeps the images in a volume of its own, and `./gradlew :backend:app:bootRun` in `~/.menulabs/images`.
 - Another kind of storage is another implementation of `ImageFiles`.

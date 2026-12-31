@@ -19,6 +19,8 @@ Criação da loja, nome, logo, cor e link próprio.
 ## Dentro do escopo
 - Criação da loja
 - Nome, logo, cor, foto de capa e link único
+- Uso das imagens declarado com `StoreImages`, na mesma transação que grava logo e capa
+- `images`, `api` e `assets` entre os links reservados
 
 ## Fora do escopo
 - Horários e entrega (`be-store-settings`)

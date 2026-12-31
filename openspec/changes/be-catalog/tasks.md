@@ -6,14 +6,14 @@
 
 ## 1. Categorias e criação de produto (PR 2)
 
-- [ ] 1.1 Criar o módulo `:backend:catalog`, as tabelas e as linhas de exemplo; verificar que os ataques entre lojas cobrem `catalog.categories` e `catalog.products`
-- [ ] 1.2 Criar, renomear e apagar categorias, com testes antes; verificar 201, 204, 400, 404 e 409, e a corrida com a criação de produto
-- [ ] 1.3 Criar o produto e consultar o cardápio, com testes antes; verificar o produto completo, a ordem e a categoria de outra loja
-- [ ] 1.4 Recusar o produto incoerente, com testes antes; verificar cada campo e que nada muda
-- [ ] 1.5 Declarar a foto, com testes antes; verificar foto de outra loja
-- [ ] 1.6 Aplicar os limites, com testes antes; verificar criações simultâneas no limite, `npm run check` e `:bff:test` com o código novo
-- [ ] 1.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 1.8 Produzir o entregável: Swagger com um produto completo e um recusado; verificar que o CI passou
+- [x] 1.1 Criar o módulo `:backend:catalog`, as tabelas e as linhas de exemplo; verificar que os ataques entre lojas cobrem `catalog.categories` e `catalog.products`
+- [x] 1.2 Criar, renomear e apagar categorias, com testes antes; verificar 201, 204, 400, 404 e 409, e a corrida com a criação de produto
+- [x] 1.3 Criar o produto e consultar o cardápio, com testes antes; verificar o produto completo, a ordem e a categoria de outra loja
+- [x] 1.4 Recusar o produto incoerente, com testes antes; verificar cada campo e que nada muda
+- [x] 1.5 Declarar a foto, com testes antes; verificar foto de outra loja
+- [x] 1.6 Aplicar os limites, com testes antes; verificar criações simultâneas no limite, `npm run check` e `:bff:test` com o código novo
+- [x] 1.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 1.8 Produzir o entregável: Swagger com um produto completo e um recusado; verificar que o CI passou
 
 ## 2. Edição e operação (PR 3)
 

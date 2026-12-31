@@ -545,6 +545,7 @@ paths:
       operationId: createCategory
       tags: [ Menu ]
       summary: Create a category at the end of the menu
+      description: Up to 50 for each store. Above that, the answer is 422 with `MENU_LIMIT_REACHED`
       requestBody: { $ref: '#/components/requestBodies/Category' }
       responses:
         '201':
@@ -586,6 +587,7 @@ paths:
       operationId: createProduct
       tags: [ Menu ]
       summary: Create a product at the end of its category
+      description: Up to 250 for each store. Above that, the answer is 422 with `MENU_LIMIT_REACHED`
       requestBody:
         required: true
         content:
@@ -1176,7 +1178,7 @@ components:
         | 409 | `ORDER_CONFLICT` (with `errors`), `REQUEST_IN_PROGRESS`, `EDIT_CONFLICT`, `SLUG_UNAVAILABLE`, `EMAIL_UNAVAILABLE`, `CATEGORY_NOT_EMPTY`, `OPEN_ORDERS` |
         | 410 | `CURSOR_EXPIRED`, `APP_UPDATE_REQUIRED` |
         | 413, 415 | `CONTENT_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE` |
-        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED`, `STORE_LIMIT_REACHED`, `SLUG_LIMIT_REACHED` |
+        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED`, `STORE_LIMIT_REACHED`, `SLUG_LIMIT_REACHED`, `MENU_LIMIT_REACHED` |
         | 429 | `TOO_MANY_REQUESTS` |
         | 500, 503 | `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE` |
       enum:
@@ -1207,6 +1209,7 @@ components:
         - IMAGE_LIMIT_REACHED
         - STORE_LIMIT_REACHED
         - SLUG_LIMIT_REACHED
+        - MENU_LIMIT_REACHED
         - TOO_MANY_REQUESTS
         - INTERNAL_ERROR
         - SERVICE_UNAVAILABLE
@@ -1824,7 +1827,8 @@ components:
       type: object
       description: |
         Has either `price` or `variants`. The dashboard creates the IDs of new variants, groups and options, which only
-        need to be unique inside the product. What is new starts available.
+        need to be unique inside the product. What is new starts available. A product has up to 200 options, in all groups
+        together. An impossible combination, such as a minimum above the maximum, gets 400 with the fields.
       required: [ name, price, variants, groups ]
       properties:
         name: { type: string, minLength: 1, maxLength: 80 }

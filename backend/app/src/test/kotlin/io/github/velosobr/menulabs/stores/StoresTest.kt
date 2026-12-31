@@ -1,14 +1,20 @@
 package io.github.velosobr.menulabs.stores
 
 import io.github.velosobr.menulabs.accounts.AccountsTest
+import io.github.velosobr.menulabs.media.encoded
+import io.github.velosobr.menulabs.media.picture
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.client.RestTestClient
+import org.springframework.util.LinkedMultiValueMap
 import tools.jackson.databind.JsonNode
 import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
+
+private val photo = picture(400, 300).encoded("jpeg")
 
 abstract class StoresTest : AccountsTest() {
 
@@ -31,6 +37,21 @@ abstract class StoresTest : AccountsTest() {
     protected fun RestTestClient.ResponseSpec.status(): Int = returnResult(String::class.java).status.value()
 
     protected fun storesOf(accessToken: String): List<JsonNode> = getAccount(accessToken).json(expectedStatus = 200)["stores"].values().toList()
+
+    protected val JsonNode.id: String get() = this["id"].asString()
+
+    protected fun uploadImage(storeId: String, accessToken: String): JsonNode {
+        val form = LinkedMultiValueMap<String, Any>()
+        form.add("file", object : ByteArrayResource(photo) {
+            override fun getFilename() = "photo.jpg"
+        })
+        return client.post().uri("/stores/$storeId/images")
+            .headers { it.setBearerAuth(accessToken) }
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(form)
+            .exchange()
+            .json(expectedStatus = 201)
+    }
 
     protected fun <T> atTheSameTime(times: Int, block: (Int) -> T): List<T> {
         val start = CyclicBarrier(times)

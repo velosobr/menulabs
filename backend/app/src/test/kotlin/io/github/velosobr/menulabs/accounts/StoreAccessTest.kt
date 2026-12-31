@@ -151,7 +151,7 @@ class StoreAccessTest : OrdersTest() {
 
     private fun userId() = UserId(UUID.fromString(claimsOf(accessToken)["sub"].asString()))
 
-    private fun String.inStore(storeId: UUID) = replace("{storeId}", "$storeId")
+    private fun String.inStore(storeId: UUID) = replace("{storeId}", "$storeId").replace(Regex("""\{\w+}"""), "unknown")
 
     private fun assertCode(code: String, status: Int, response: RestTestClient.ResponseSpec) {
         assertEquals(code, response.json(status)["code"].asString())

@@ -279,6 +279,8 @@ The BFF forwards the access token and never reads it ([ADR 19](docs/decisions/00
 - A client opens the live channel with the token in the `Authorization` header, never in the address. The channel outlives the token and ends when the person signs out.
 - `MENULABS_DASHBOARD_URL` is the address of the dashboard. Only `/api` answers there. Locally it is http://localhost:5173, and outside the local profile the BFF does not start without it.
 
+A change of the password ends the sessions in the same transaction. Code that opens a session after checking a password locks the account and compares the stored password again, as `Accounts.signIn` does.
+
 The BFF limits wrong passwords, registrations, orders and order status, counted in its memory ([ADR 20](docs/decisions/0020-count-requests-in-the-memory-of-the-bff.md)). A new route that checks a password uses `PasswordLimits`, and a new public one goes in `PublicRouteLimits`. Behind a proxy, `MENULABS_TRUSTED_PROXIES` lists its address or range. Without it, everyone counts as the proxy.
 
 The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
@@ -296,6 +298,7 @@ Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, w
 `POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment, ask for one at the [Swagger of the backend](http://127.0.0.1:8080/swagger-ui/index.html) with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
 
 - The answer goes out before the backend looks for the account. Do not put anything in the request that depends on it, not even a log.
+- `POST /auth/password-resets` sets the new password with the token of the link. It works once, and ends every session and every other link of the account.
 - An account has at most 3 valid links. After that, nothing is sent, and the previous ones still work.
 - Another e-mail uses `EmailSender`. It has a version in plain text, and never shows a text that someone else could have written, such as the name of the account.
 - Tests use `TestInbox`, which keeps the e-mails in memory and can fail or wait.

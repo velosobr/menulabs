@@ -1,6 +1,5 @@
 package io.github.velosobr.menulabs.accounts
 
-import io.github.velosobr.menulabs.common.api.ApiError
 import io.github.velosobr.menulabs.common.api.ProblemException
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -19,9 +18,7 @@ class Accounts(
 ) {
 
     fun registerAccount(name: String, email: String, password: String): IssuedSession {
-        if (passwordRule.isTooCommon(password, email)) {
-            throw ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", listOf(ApiError("PASSWORD_TOO_COMMON", "password")))
-        }
+        passwordRule.requireUncommon(password, email, field = "password")
         val account = Account(UserId(UUID.randomUUID()), name, normalizeEmail(email))
         val passwordHash = passwordHasher.hashPassword(password)
         return transactions.execute {
@@ -36,7 +33,12 @@ class Accounts(
         val credentials = accountRepository.findCredentials(normalizeEmail(email))
         val matches = passwordHasher.matchesPassword(password, credentials?.passwordHash)
         if (credentials == null || !matches) throw invalidCredentials()
-        return sessions.openSession(credentials.userId)
+        return openSessionWhilePasswordIsTheSame(credentials)
+    }
+
+    private fun openSessionWhilePasswordIsTheSame(credentials: Credentials): IssuedSession = transactions.execute {
+        if (accountRepository.lockPasswordHash(credentials.userId) != credentials.passwordHash) throw invalidCredentials()
+        sessions.openSession(credentials.userId)
     }
 
     fun confirmPassword(userId: UserId, sessionId: UUID, password: String): IssuedSession {

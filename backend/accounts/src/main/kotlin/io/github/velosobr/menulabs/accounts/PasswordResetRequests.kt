@@ -48,7 +48,7 @@ class PasswordResetRequests(
             .build(),
     )
 
-    /** Returns before looking for the account, so the answer and its time do not reveal whether it exists. */
+    /** Returns before looking for the account. */
     fun requestLink(email: String) {
         try {
             executor.execute { sendLink(normalizeEmail(email)) }

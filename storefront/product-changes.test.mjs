@@ -151,11 +151,14 @@ describe('a product that changes while it is assembled', { concurrency: 3 }, () 
     assert.equal((await page.evaluate(() => window.items)).length, 1)
   })
 
-  test('follows a new price', async (context) => {
+  test('follows a new price, and keeps the focus on the option', async (context) => {
     const { page, changeTo } = await openAndChange(context, CUP)
     await chooseCup(page)
+    await option(page, 'Granola').focus()
 
     await changeTo('granola-mais-cara')
+
+    assert.equal(await page.evaluate('document.activeElement.value'), 'granola', 'The focus did not stay')
 
     assert.ok(await option(page, 'Granola').isChecked())
     assert.equal(await page.locator('#option-toppings-granola small').innerText().then((text) => text.replaceAll('\u00a0', ' ')), '+ R$ 9,00')

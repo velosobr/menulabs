@@ -5,6 +5,7 @@ import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.dashboard.ReceivedChange
 import io.github.velosobr.menulabs.bff.store.Store
 import io.github.velosobr.menulabs.bff.store.TemporaryStoresConfig
+import io.github.velosobr.menulabs.bff.storefront.page.TemporaryMenuConfig
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -117,6 +118,25 @@ class LocalEnvironmentTest {
                 with(expected.profile) { listOf(name, slug, brandColor, currency, timeZone) },
                 listOf("name", "slug", "brandColor", "currency", "timeZone").map { profile[it].stringValue(null) },
             )
+        }
+    }
+
+    @Test
+    fun `the backend sells the products that the pages show`() {
+        listOf(store, otherStore).forEach { store ->
+            val body = RestTestClient.bindToServer().baseUrl(backendUrl).build().get().uri("/storefront/stores/${store.id}/menu").exchange()
+                .expectStatus().isOk()
+                .expectBody(String::class.java).returnResult().responseBody
+            val sold = jsonMapper.readTree(body)["categories"].values().flatMap { category ->
+                category["products"].values().filter { it["available"].asBoolean() }.map { product ->
+                    listOf(category["name"], product["id"], product["name"], product["description"]).map { it.asString() } + product["price"].asLong()
+                }
+            }
+
+            val shown = TemporaryMenuConfig().sampleMenus().menuOf(store).sections.flatMap { section ->
+                section.products.map { listOf(section.name, it.id, it.name, it.description, it.product.price?.minorUnits) }
+            }
+            assertEquals(shown, sold)
         }
     }
 

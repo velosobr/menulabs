@@ -46,3 +46,7 @@ Marcar produto ou opção como esgotado e pausar a loja.
 
 ## Perguntas em aberto para a sessão do chunk
 - A pausa termina sozinha?
+
+## Para esta sessão, de `be-catalog`
+- Esgotar não muda a versão do produto. Se um alvo não existe mais, a resposta é 404 e nada muda: recarregar e repetir.
+- A mesma opção em vários produtos é uma cópia em cada um. Juntar pelos identificadores de grupo e opção ([ADR 0023](../../decisions/0023-keep-the-options-inside-each-product.md)).

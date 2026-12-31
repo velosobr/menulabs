@@ -51,3 +51,6 @@ Loja, cardápio, horários, entrega, pagamento, imagens, conta e dados.
 ## Para esta sessão, de `be-store-profile`
 - O backend devolve identificador, perfil e `profileVersion`. O BFF junta o resto da loja e responde `assemblyAnimationEnabled` como `false`.
 - `version` é obrigatório ao salvar o perfil, e uma versão antiga recebe `EDIT_CONFLICT`.
+
+## Para esta sessão, de `be-catalog`
+- As rotas do cardápio no backend têm os mesmos caminhos e formatos do contrato, sem `assemblyTemplate`, `assemblyRole` e `drawing`. O BFF responde `null`.

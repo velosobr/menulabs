@@ -1,6 +1,5 @@
 package io.github.velosobr.menulabs.orders
 
-import io.github.velosobr.menulabs.BackendTest
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.github.velosobr.menulabs.ownerDataSource
@@ -9,7 +8,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -116,23 +114,5 @@ class OrderPlacementTest : OrdersTest() {
 
     private fun savedTotals(storeId: UUID): List<Long> = storeTransactions.inStore(StoreId(storeId)) {
         jdbcClient.sql("SELECT total FROM orders.orders").query(Long::class.java).list().filterNotNull()
-    }
-}
-
-class OrdersWithoutMenuTest : BackendTest() {
-
-    @Test
-    fun `outside the local environment there is nothing to sell yet`() {
-        client.post().uri("/stores/${UUID.randomUUID()}/orders")
-            .contentType(MediaType.APPLICATION_JSON)
-            .body(
-                """
-                {"items":[{"productId":"x-salada","quantity":1}],"fulfillment":"PICKUP","payment":{"method":"CARD"},
-                 "expectedTotal":2200,"customer":{"name":"Marina Teste","phone":"+5511900000000"}}
-                """,
-            )
-            .exchange()
-            .expectStatus().isEqualTo(422)
-            .expectBody().jsonPath("$.errors[?(@.code == 'PRODUCT_UNAVAILABLE')]").exists()
     }
 }

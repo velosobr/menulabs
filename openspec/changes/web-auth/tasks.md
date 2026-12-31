@@ -1,0 +1,37 @@
+# Tasks
+
+## 1. Plano (PR 1)
+
+- [x] 1.1 Escrever a proposta, as especificações, o design e o ADR 17; verificar com `openspec validate web-auth --strict`
+
+## 2. Sessão (PR 2)
+
+- [ ] 2.1 Criar o simulador com contas, sessões e as regras do ADR 12; verificar rotação, resposta perdida e reutilização
+- [ ] 2.2 Criar a sessão do painel, com o acesso só na memória; verificar que nada é gravado e que o refresh token do corpo é ignorado
+- [ ] 2.3 Renovar uma vez por vez, na aba e entre abas; verificar com cinco requisições juntas e com duas sessões que dividem o cookie
+- [ ] 2.4 Avisar as outras abas; verificar saída, fim e outra conta
+- [ ] 2.5 Produzir o entregável: log dos testes e dos erros propositais; verificar que o CI passou
+
+## 3. Entrar, sair e páginas protegidas (PR 3)
+
+- [ ] 3.1 Proteger as páginas e voltar para a pedida; verificar sem sessão, com destino de fora e com sessão aberta
+- [ ] 3.2 Criar Entrar, com as situações do design; verificar recusa, espera, 404 e toque duplo
+- [ ] 3.3 Criar Sair na página provisória; verificar sem internet e em outra aba
+- [ ] 3.4 Abrir o painel publicado no Chrome com o simulador e o cookie de verdade; verificar recarga, abas e nada gravado
+- [ ] 3.5 Produzir o entregável: vídeo de entrar e sair no celular; verificar que o CI passou
+
+## 4. Criar conta e recuperar acesso (PR 4)
+
+- [ ] 4.1 Criar a conta e o que aparece depois; verificar campos com erro, e-mail indisponível e senha comum
+- [ ] 4.2 Pedir o link e criar a senha nova; verificar resposta igual, link vencido e código fora do endereço
+- [ ] 4.3 Produzir o entregável: vídeo dos dois fluxos no celular; verificar que o CI passou
+
+## 5. Situações e guia (PR 5)
+
+- [ ] 5.1 Abrir cada situação no Chrome, em claro e escuro; verificar contraste, nome, foco, toque, 320 px e letra em 200%
+- [ ] 5.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
+- [ ] 5.3 Produzir o entregável: vídeo dos três fluxos no celular e as 13 situações ao lado do design, em claro e escuro; verificar que o CI passou
+
+## Workflow follow-up
+
+- Atualizar com a `main`, arquivar a mudança e marcar o chunk como `done` em `docs/breakdown/graph.json` (PR 6).

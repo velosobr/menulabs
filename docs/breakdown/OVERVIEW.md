@@ -115,6 +115,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Montagem animada adiada para o M3 (ADR 2 do PRD) | [0013](../decisions/0013-postpone-the-animated-assembly-to-m3.md) |
 | Isolamento entre lojas (ADR 3 do PRD) | [0008](../decisions/0008-isolate-stores-with-row-level-security.md) |
 | Autenticação (ADR 4 do PRD) | [0012](../decisions/0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md) |
+| Sessão do painel web na memória e em cookie `HttpOnly` | [0017](../decisions/0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md) |
 | Tempo real e notificações (ADR 5 do PRD) | [0009](../decisions/0009-send-order-changes-with-server-sent-events.md) |
 | Uma conexão do BFF com o backend por painel | [0010](../decisions/0010-keep-one-backend-stream-for-each-dashboard.md) |
 | Contrato e versionamento (ADR 6 do PRD) | [0006](../decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md) |

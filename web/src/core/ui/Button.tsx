@@ -86,16 +86,27 @@ export function ButtonLink({ variant, compact, icon, amount, className, children
   )
 }
 
+const iconButtonClass =
+  'inline-grid size-touch flex-none cursor-pointer place-items-center rounded-pill text-text-secondary hover:bg-text-primary/8 disabled:cursor-not-allowed disabled:text-text-primary/38'
+
 export function IconButton({ icon, label, className = '', ...props }: Omit<ComponentProps<'button'>, 'children'> & { icon: IconName; label: string }) {
   return (
     <button
       type="button"
       aria-label={label}
-      className={`inline-grid size-touch flex-none cursor-pointer place-items-center rounded-pill text-text-secondary hover:bg-text-primary/8 disabled:cursor-not-allowed disabled:text-text-primary/38 ${className}`}
+      className={`${iconButtonClass} ${className}`}
       {...props}
     >
       <Icon name={icon} />
     </button>
+  )
+}
+
+export function IconLink({ icon, label, className = '', ...props }: Omit<ComponentProps<'a'>, 'children'> & { icon: IconName; label: string }) {
+  return (
+    <a aria-label={label} className={`${iconButtonClass} ${className}`} {...props}>
+      <Icon name={icon} />
+    </a>
   )
 }
 

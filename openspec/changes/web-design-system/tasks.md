@@ -40,9 +40,9 @@
 
 ## 7. Navegação e layouts (PR 7)
 
-- [ ] 7.1 Criar abas, topo, situação da loja, barra de ação, lista e detalhe, duas colunas e página sem abas; verificar as três larguras, a letra ampliada e o formulário que continua preenchido quando a janela muda
-- [ ] 7.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
-- [ ] 7.3 Produzir o entregável: prints do catálogo completo no celular e no computador, claro e escuro, ao lado do design, e relatório de acessibilidade; verificar que o CI passou
+- [x] 7.1 Criar abas, topo, situação da loja, barra de ação, lista e detalhe, duas colunas e página sem abas; verificar as três larguras, a letra ampliada e o formulário que continua preenchido quando a janela muda
+- [x] 7.2 Atualizar `CONTRIBUTING.md` e o arquivo do chunk; verificar os comandos
+- [x] 7.3 Produzir o entregável: prints do catálogo completo no celular e no computador, claro e escuro, ao lado do design, e relatório de acessibilidade; verificar que o CI passou
 
 ## Workflow follow-up
 

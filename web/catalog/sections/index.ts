@@ -6,6 +6,7 @@ import { confirm, sheet } from './dialogs'
 import { notices, quick, situations } from './feedback'
 import { fields } from './fields'
 import { form } from './form'
+import { entrance, queue, settings } from './pages'
 import { tags } from './tags'
 
-export const sections: Section[] = [buttons, tags, fields, form, choices, content, notices, quick, situations, confirm, sheet]
+export const sections: Section[] = [buttons, tags, fields, form, choices, content, notices, quick, situations, confirm, sheet, queue, settings, entrance]

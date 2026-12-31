@@ -43,9 +43,9 @@ export function overflow(page) {
       for (let box = parent; box && box !== document.body; box = box.parentElement) {
         const style = getComputedStyle(box)
         if (scrolls(style) || style.clipPath !== 'none') break
-        if (style.display === 'inline' || style.display === 'contents' || !paints(style)) continue
+        if (style.display === 'inline' || style.display === 'contents') continue
         const { left, right, top, bottom } = box.getBoundingClientRect()
-        if (text.left < left - 1 || text.right > right + 1 || text.top < top - 4 || text.bottom > bottom + 4) {
+        if (text.left < left - 1 || text.right > right + 1 || (paints(style) && (text.top < top - 4 || text.bottom > bottom + 4))) {
           problems.push(`"${describe(parent)}" is cut or leaves its box`)
           break
         }

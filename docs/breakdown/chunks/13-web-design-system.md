@@ -43,6 +43,19 @@ Componentes base, formulários e layout responsivo que funcione no celular.
 - React com as 16 telas do painel, responsivo, porque também atende quem usa iPhone.
 - Login por e-mail e senha.
 
-## Perguntas em aberto para a sessão do chunk
-- Como a navegação das 16 telas se comporta no celular?
-- Haverá tema escuro no M1?
+## Perguntas respondidas
+- **Navegação das 16 telas:** quatro abas, como no design. Embaixo no celular, à esquerda a partir de 700 px. Uma tela de dentro troca as abas por Voltar e pela ação dela.
+- **Tema escuro no M1:** sim, seguindo o sistema.
+- **Componentes:** os controles básicos e o que mais de um chunk usa. A lista está no catálogo. Não há tabela, porque nenhuma tela aprovada usa.
+- **Biblioteca:** nenhuma. Os componentes usam os elementos do navegador ([ADR 0016](../../decisions/0016-write-the-dashboard-components-on-native-elements.md)).
+- **Catálogo:** `npm run catalog`, em `web/`. Não vai no painel publicado.
+- **Textos:** em `web/src/core/texts/pt-BR/`, uma pasta por idioma.
+
+## Para os próximos chunks
+- `web-auth`: `GatePage`, `Form` e `PasswordField`. O cabeçalho provisório de `__root.tsx` sai quando as rotas usarem `DashboardShell`.
+- `web-order-queue`: o cartão de pedido do celular e o aviso de pedido novo.
+- `web-order-detail`: o registro do pedido.
+- `web-history`: o total do dia.
+- `web-menu-list`: mudar a ordem.
+- `web-store-identity`: escolha de cor, prévia da loja, link e QR code. `web-onboarding` também usa cor, prévia e link, então eles vão para os componentes comuns.
+- O script publicado tem no máximo 160 KB. Cada tela deve ser carregada separadamente quando ele chegar perto.

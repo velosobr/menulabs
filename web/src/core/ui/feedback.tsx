@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react'
 import { texts } from '../texts'
 import { Icon, type IconName } from './Icon'
 
@@ -40,42 +40,45 @@ export interface SnackbarMessage {
 const visibleTime = 8000
 
 export function Snackbar({ message, onClose }: { message: SnackbarMessage | null; onClose: () => void }) {
+  return (
+    <output className="pointer-events-none fixed inset-x-4 bottom-[88px] z-30 flex justify-center wide:right-auto wide:bottom-5 wide:left-[256px] wide:w-[440px]">
+      {message && <QuickMessage message={message} onClose={onClose} />}
+    </output>
+  )
+}
+
+function QuickMessage({ message, onClose }: { message: SnackbarMessage; onClose: () => void }) {
   const [held, setHeld] = useState(false)
+  const close = useEffectEvent(onClose)
 
   useEffect(() => {
-    if (!message || held) return
-    const timer = setTimeout(onClose, visibleTime)
+    if (held) return
+    const timer = setTimeout(() => close(), visibleTime)
     return () => clearTimeout(timer)
-  }, [message, held, onClose])
+  }, [message, held])
 
   return (
-    <output
-      className="pointer-events-none fixed inset-x-4 bottom-[88px] z-30 flex justify-center wide:right-auto wide:bottom-5 wide:left-[256px] wide:w-[440px]"
+    <div
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+      className="pointer-events-auto flex min-h-touch w-full max-w-[560px] items-center gap-3 rounded-tag bg-inverse-background py-2 pr-2 pl-4 text-small text-inverse-text shadow-floating"
     >
-      {message && (
-        <div
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
-          onBlur={() => setHeld(false)}
-          className="pointer-events-auto flex min-h-touch w-full max-w-[560px] items-center gap-3 rounded-tag bg-inverse-background py-2 pr-2 pl-4 text-small text-inverse-text shadow-floating"
+      <span className="min-w-0 flex-1 wrap-anywhere">{message.text}</span>
+      {message.action && (
+        <button
+          type="button"
+          onClick={() => {
+            message.action?.onClick()
+            onClose()
+          }}
+          className="min-h-[44px] min-w-[44px] flex-none cursor-pointer rounded-pill px-3 text-label font-semibold text-inverse-action focus-visible:-outline-offset-3 focus-visible:outline-inverse-action"
         >
-          <span className="min-w-0 flex-1 wrap-anywhere">{message.text}</span>
-          {message.action && (
-            <button
-              type="button"
-              onClick={() => {
-                message.action?.onClick()
-                onClose()
-              }}
-              className="min-h-[44px] min-w-[44px] flex-none cursor-pointer rounded-pill px-3 text-label font-semibold text-inverse-action focus-visible:-outline-offset-3 focus-visible:outline-inverse-action"
-            >
-              {message.action.label}
-            </button>
-          )}
-        </div>
+          {message.action.label}
+        </button>
       )}
-    </output>
+    </div>
   )
 }
 

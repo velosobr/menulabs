@@ -93,6 +93,9 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-block: 5rem 7rem;
+  }
   html:has(dialog:modal) {
     overflow: hidden;
   }

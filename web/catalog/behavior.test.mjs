@@ -55,3 +55,47 @@ describe('dialogs', { concurrency: 3 }, () => {
     assert.equal(await isOpen(page), false)
   })
 })
+
+const place = (page, selector) => page.evaluate((target) => {
+  const element = document.querySelector(target)
+  if (!element.checkVisibility()) return 'hidden'
+  const { left, bottom, width, height } = element.getBoundingClientRect()
+  return width > height ? (Math.abs(bottom - innerHeight) < 2 ? 'bottom' : 'top') : left === 0 ? 'left' : 'right'
+}, selector)
+
+const detail = 'section[aria-label="Pedido 148"]'
+const tabs = '.group\\/shell > header'
+
+describe('layouts', { concurrency: 3 }, () => {
+  for (const [name, width, fontSize, tabsPlace, showsDetail] of [
+    ['phone', 390, 16, 'bottom', false],
+    ['narrow window', 800, 16, 'left', false],
+    ['computer', 1280, 16, 'left', true],
+    ['computer with the text at 200%', 1280, 32, 'bottom', false],
+  ]) {
+    test(`${name}: the tabs are at the ${tabsPlace}${showsDetail ? ', and the list and the detail are side by side' : ''}`, async (context) => {
+      const { page } = await catalog.open('?section=page-tab')
+      context.after(() => page.close())
+      const session = await catalog.context.newCDPSession(page)
+      await session.send('Page.setFontSizes', { fontSizes: { standard: fontSize, fixed: fontSize } })
+      await page.setViewportSize({ width, height: 844 })
+
+      assert.equal(await place(page, tabs), tabsPlace)
+      assert.equal((await place(page, detail)) !== 'hidden', showsDetail)
+    })
+  }
+
+  test('an inner page gives the place of the tabs to its action on a phone, and keeps what was typed', async (context) => {
+    const { page } = await catalog.open('?section=page-inner')
+    context.after(() => page.close())
+    assert.equal(await place(page, tabs), 'hidden')
+    assert.equal(await page.getByRole('link', { name: 'Voltar' }).isVisible(), true)
+    const key = page.getByRole('textbox', { name: 'Chave Pix' })
+    await key.fill('00000000-0000-4000-8000-000000000000')
+
+    await page.setViewportSize({ width: 1280, height: 844 })
+
+    assert.equal(await place(page, tabs), 'left')
+    assert.equal(await key.inputValue(), '00000000-0000-4000-8000-000000000000')
+  })
+})

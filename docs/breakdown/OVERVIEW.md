@@ -121,6 +121,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Contrato e versionamento (ADR 6 do PRD) | [0006](../decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md) |
 | App no build só com o SDK do Android | [0007](../decisions/0007-build-the-app-only-when-the-android-sdk-is-present.md) |
 | Imagens redesenhadas e servidas pelo próprio identificador | [0015](../decisions/0015-redraw-every-image-and-serve-it-by-its-own-id.md) |
+| Link da loja pode mudar, e os antigos continuam dela | [0018](../decisions/0018-keep-every-link-of-a-store.md) |
 | Hospedagem (ADR 7 do PRD) | Sai de `deploy` |
 | Fronteira entre núcleo aberto e Pro (ADR 8) | Em aberto; não bloqueia o M1 |
 

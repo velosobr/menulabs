@@ -24,6 +24,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0015 | [Redraw every uploaded image and serve it by its own ID](0015-redraw-every-image-and-serve-it-by-its-own-id.md) | accepted | 2026-12-31 |
 | 0016 | [Write the web dashboard components on native elements](0016-write-the-dashboard-components-on-native-elements.md) | accepted | 2026-12-30 |
 | 0017 | [Keep the web session in memory and in an HttpOnly cookie](0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md) | accepted | 2026-12-31 |
+| 0018 | [Keep every link that a store has used](0018-keep-every-link-of-a-store.md) | accepted | 2026-12-31 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the
 [review](m0-review.md).

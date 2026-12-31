@@ -17,7 +17,7 @@ sealed interface StoreAvailability {
 
 data class OpeningHours(val day: DayOfWeek, val opens: LocalTime, val closes: LocalTime)
 
-data class Fulfillment(val delivery: Delivery?, val minimumOrder: Money)
+data class Fulfillment(val delivery: Delivery?, val minimumOrder: Money, val pickupEnabled: Boolean = true)
 
 sealed interface Delivery {
 

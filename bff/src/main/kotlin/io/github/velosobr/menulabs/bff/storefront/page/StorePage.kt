@@ -3,17 +3,23 @@ package io.github.velosobr.menulabs.bff.storefront.page
 import io.github.velosobr.menulabs.bff.storefront.page.components.categoryNav
 import io.github.velosobr.menulabs.bff.storefront.page.components.credit
 import io.github.velosobr.menulabs.bff.storefront.page.components.emptyMenu
+import io.github.velosobr.menulabs.bff.storefront.page.components.hide
 import io.github.velosobr.menulabs.bff.storefront.page.components.productCard
 import io.github.velosobr.menulabs.bff.storefront.page.components.skipLink
 import io.github.velosobr.menulabs.bff.storefront.page.components.storeHeader
 import io.github.velosobr.menulabs.bff.storefront.page.components.storeStatus
 import io.github.velosobr.menulabs.bff.store.PublicStore
 import kotlinx.html.BODY
+import kotlinx.html.FlowContent
+import kotlinx.html.a
+import kotlinx.html.b
 import kotlinx.html.div
 import kotlinx.html.h2
 import kotlinx.html.id
 import kotlinx.html.main
+import kotlinx.html.role
 import kotlinx.html.section
+import kotlinx.html.span
 import java.time.ZonedDateTime
 
 private const val MENU_ID = "menu"
@@ -38,6 +44,25 @@ internal fun BODY.storePage(store: PublicStore, menu: StoreMenu, now: ZonedDateT
         }
     }
     credit(context)
+    cartBar(store, context)
+}
+
+private fun FlowContent.cartBar(store: PublicStore, context: PageContext) {
+    div("cart-bar") {
+        id = "cart-bar"
+        role = "region"
+        attributes["aria-label"] = context.texts.cart.title
+        hide()
+        attributes["data-store"] = store.slug
+        attributes["data-currency"] = store.currency
+        a(href = "/${store.slug}/cart", classes = "button") {
+            span("count") {}
+            +" "
+            span { +context.texts.cart.open }
+            +" "
+            b("amount") {}
+        }
+    }
 }
 
 internal val MenuSection.anchor: String get() = "category-$id"

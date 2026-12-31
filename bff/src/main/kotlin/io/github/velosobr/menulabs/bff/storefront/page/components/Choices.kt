@@ -184,16 +184,28 @@ private fun FlowContent.repeatableChoice(partId: String, group: String, option: 
 }
 
 internal fun FlowContent.stepper(name: String, value: Int, what: String, context: PageContext, configure: INPUT.() -> Unit) {
-    span("stepper") {
-        if (value == 0) hide()
-        stepButton(-1, Icon.MINUS, context.texts.decrease(what), context)
-        b { +value.toString() }
-        stepButton(1, Icon.PLUS, context.texts.increase(what), context)
+    stepperButtons(value.toString(), what, context, isHidden = value == 0) {
         input(type = InputType.number, name = name) {
             hide()
             this.value = value.toString()
             configure()
         }
+    }
+}
+
+internal fun FlowContent.stepperButtons(
+    value: String,
+    what: String,
+    context: PageContext,
+    isHidden: Boolean = false,
+    content: SPAN.() -> Unit = {},
+) {
+    span("stepper") {
+        if (isHidden) hide()
+        stepButton(-1, Icon.MINUS, context.texts.decrease(what), context)
+        b { +value }
+        stepButton(1, Icon.PLUS, context.texts.increase(what), context)
+        content()
     }
 }
 

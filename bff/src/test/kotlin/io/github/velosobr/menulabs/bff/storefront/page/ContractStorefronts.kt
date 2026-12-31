@@ -39,7 +39,7 @@ fun JsonNode.toStoreMenu() = StoreMenu(
     hours = this["hours"].values().map {
         OpeningHours(DayOfWeek.valueOf(it["day"].asString()), LocalTime.parse(it["opens"].asString()), LocalTime.parse(it["closes"].asString()))
     },
-    fulfillment = Fulfillment(this["fulfillment"]["delivery"].toDelivery(), this["fulfillment"]["minimumOrder"].toMoney()),
+    fulfillment = Fulfillment(this["fulfillment"]["delivery"].toDelivery(), this["fulfillment"]["minimumOrder"].toMoney(), this["fulfillment"]["pickupEnabled"].asBoolean()),
     sections = this["menu"]["categories"].values().map { category ->
         MenuSection(category["id"].asString(), category["name"].asString(), category["products"].values().map { it.toMenuProduct() })
     },

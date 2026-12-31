@@ -15,3 +15,7 @@ export function Example({ title, children }: { title: string; children: ReactNod
     </section>
   )
 }
+
+export function Examples({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-1 items-start gap-4 wide:grid-cols-2">{children}</div>
+}

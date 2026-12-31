@@ -68,6 +68,7 @@ export async function keyboard(page) {
       return element === (group.find((other) => other.checked) ?? group[0])
     })
     const seen = new Set()
+    let last
 
     const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
     const colors = new Map()
@@ -133,8 +134,10 @@ export async function keyboard(page) {
       const element = document.activeElement
       if (!element || element === document.body) return { ended: true }
       const repeated = seen.has(element)
+      const stayed = element === last
+      last = element
       seen.add(element)
-      return { id: expected.indexOf(element), repeated, name: name(element), problem: repeated ? undefined : problemOf(element) }
+      return { repeated, stayed, name: name(element), problem: repeated ? undefined : problemOf(element) }
     }
     window.focusMissing = () => expected.filter((element) => !seen.has(element)).map(name)
     window.focusCount = expected.length
@@ -143,17 +146,20 @@ export async function keyboard(page) {
 
   const problems = []
   let previous
-  let repetitions = 0
-  const limit = (await page.evaluate('window.focusCount')) * 2 + 20
+  let stays = 0
+  let turns = 0
+  const limit = (await page.evaluate('window.focusCount')) * 3 + 20
   for (let step = 0; step < limit; step++) {
     await page.keyboard.press('Tab')
-    const { ended, id, repeated, name, problem } = await page.evaluate('window.focusStep()')
-    if (ended && previous === undefined) continue
-    if (ended) break
-    repetitions = repeated && name === previous ? repetitions + 1 : 0
-    if (repeated && name !== previous && id !== -1) break
+    const { ended, repeated, stayed, name, problem } = await page.evaluate('window.focusStep()')
+    if (ended) {
+      turns++
+      if (turns === 2) break
+      continue
+    }
     // Date and time fields have a stop for each part.
-    if (repetitions > 6) break
+    stays = stayed ? stays + 1 : 0
+    if (stays > 6 || (repeated && !stayed)) break
     if (problem) problems.push(`${name} ${problem}`)
     previous = name
   }

@@ -121,6 +121,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Limite de requisições contado na memória do BFF | [0020](../decisions/0020-count-requests-in-the-memory-of-the-bff.md) |
 | Sessão do app na área protegida de cada sistema | [0022](../decisions/0022-keep-the-app-session-in-the-protected-storage-of-each-system.md) |
 | Opções dentro de cada produto do cardápio | [0023](../decisions/0023-keep-the-options-inside-each-product.md) |
+| Operações administrativas registradas, por contas listadas na configuração | [0025](../decisions/0025-operate-the-platform-with-recorded-operations.md) |
 | Versão própria para cada ajuste da loja, e nenhuma para a pausa | [0026](../decisions/0026-give-each-setting-of-a-store-its-own-version.md) |
 | Tempo real e notificações (ADR 5 do PRD) | [0009](../decisions/0009-send-order-changes-with-server-sent-events.md) |
 | Uma conexão do BFF com o backend por painel | [0010](../decisions/0010-keep-one-backend-stream-for-each-dashboard.md) |

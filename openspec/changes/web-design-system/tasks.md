@@ -21,9 +21,9 @@
 
 ## 4. Campos e formulários (PR 4)
 
-- [ ] 4.1 Criar os campos, com testes; verificar nome, ajuda e erro lidos juntos, e o valor em centavos
-- [ ] 4.2 Criar o formulário; verificar que o foco vai para o primeiro erro
-- [ ] 4.3 Produzir o entregável: prints ao lado do design; verificar que o CI passou
+- [x] 4.1 Criar os campos, com testes; verificar nome, ajuda e erro lidos juntos, e o valor em centavos
+- [x] 4.2 Criar o formulário; verificar que o foco vai para o primeiro erro
+- [x] 4.3 Produzir o entregável: prints ao lado do design; verificar que o CI passou
 
 ## 5. Escolhas e conteúdo (PR 5)
 

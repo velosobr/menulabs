@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { allChecks, overflow, touchArea } from './catalog/checks.mjs'
 
+const screenHeight = 844
 const looks = [390, 1280].flatMap((width) => ['light', 'dark'].map((colorScheme) => ({ width, colorScheme, checks: allChecks })))
 const tight = [
   { width: 320, checks: { overflow, touchArea } },
@@ -39,6 +40,16 @@ async function open(path) {
   return { page, problems }
 }
 
+// Chrome repeats the first part of the page in a screenshot taken before it draws the new size.
+async function capture(page, width, path) {
+  await page.evaluate('document.activeElement.blur(); window.scrollTo(0, 0)')
+  const height = await page.evaluate('document.documentElement.scrollHeight')
+  await page.setViewportSize({ width, height: Math.max(height, screenHeight) })
+  await page.evaluate('new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(drawn, 50))))')
+  await page.screenshot({ path })
+  await page.setViewportSize({ width, height: screenHeight })
+}
+
 const index = await open('')
 const sections = await index.page
   .locator('a')
@@ -56,10 +67,10 @@ describe('catalog', { concurrency: 4 }, () => {
 
       for (const { width, colorScheme = 'light', fontSize = 16, checks } of [...looks, ...tight]) {
         const look = `${width}-${colorScheme}${fontSize === 16 ? '' : '-200%'}`
-        await page.setViewportSize({ width, height: 844 })
+        await page.setViewportSize({ width, height: screenHeight })
         await page.emulateMedia({ colorScheme })
         await session.send('Page.setFontSizes', { fontSizes: { standard: fontSize, fixed: fontSize } })
-        await page.screenshot({ path: `dist-screenshots/catalog-${section}-${look}.png`, fullPage: true })
+        await capture(page, width, `dist-screenshots/catalog-${section}-${look}.png`)
         for (const [check, run] of Object.entries(checks)) {
           const found = await run(page)
           report.push({ section, look, check, problems: found.length })

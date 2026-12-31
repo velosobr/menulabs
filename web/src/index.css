@@ -5,6 +5,9 @@
 @theme inline {
   --*: initial;
 
+  --breakpoint-wide: 43.75rem;
+  --breakpoint-split: 64rem;
+
   --color-surface-base: var(--ml-color-surface-base);
   --color-surface-raised: var(--ml-color-surface-raised);
   --color-surface-sunken: var(--ml-color-surface-sunken);

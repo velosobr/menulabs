@@ -55,9 +55,11 @@ internal fun FlowContent.notice(
     context: PageContext,
     failure: String? = null,
     canTryAgain: Boolean = false,
+    isHidden: Boolean = false,
     action: FlowContent.() -> Unit = {},
 ) {
     div("notice $kind") {
+        if (isHidden) hide()
         failure?.let {
             attributes["data-failure"] = it
             attributes["tabindex"] = "-1"

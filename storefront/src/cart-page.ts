@@ -1,4 +1,4 @@
-import { amountsOf, MAX_QUANTITY, subtotalErrors, type DeliverySettings, type OrderAmounts, type OrderSelection } from '../../rules-ts/order-price.ts'
+import { amountsOf, MAX_ITEMS, MAX_QUANTITY, subtotalErrors, type DeliverySettings, type OrderAmounts, type OrderSelection } from '../../rules-ts/order-price.ts'
 import { priceProduct, type Product } from '../../rules-ts/product-price.ts'
 import { cartOf, type CartLine, type ChosenItem } from './cart'
 import { followCart } from './cart-bar'
@@ -33,6 +33,7 @@ interface Row {
   product: MenuProduct | undefined
   /** `undefined` when the item cannot be ordered. */
   unitPrice: number | undefined
+  canBeEdited: boolean
 }
 
 type AvailableRow = Row & { unitPrice: number }
@@ -50,7 +51,8 @@ export function showCart(form: HTMLFormElement): () => void {
     const rows = cart.read().map((line): Row => {
       const product = products.find(({ product: { id } }) => id === line.item.productId)
       const price = priceProduct(product?.product, line.item)
-      return { line, product, unitPrice: 'unitPrice' in price ? price.unitPrice : undefined }
+      if ('unitPrice' in price) return { line, product, unitPrice: price.unitPrice, canBeEdited: true }
+      return { line, product, unitPrice: undefined, canBeEdited: price.errors.every(({ code }) => code !== 'PRODUCT_UNAVAILABLE') }
     })
     const items = rows.filter(isAvailable).map(({ line }) => line.item)
     prices = new Map(rows.filter(isAvailable).map(({ line, unitPrice }) => [line.id, unitPrice]))
@@ -62,10 +64,12 @@ export function showCart(form: HTMLFormElement): () => void {
     parts.sum?.show(amounts ? [sumOf(amounts, format)] : [])
     parts.notices?.show([
       ...soldOutNotice(rows),
+      ...invalidChoiceNotice(rows),
+      ...tooManyNotice(items.length),
       ...priceNotice(rows.filter(isAvailable), format),
       ...(amounts ? minimumNotice(amounts.subtotal, selection, settings, format) : []),
     ])
-    for (const price of form.querySelectorAll('#send .price, .spoken .price')) write(price, amounts ? format(amounts.total) : '')
+    for (const price of form.querySelectorAll('#send .price, .spoken .price')) write(price, document.querySelector('#sum .total dd')?.textContent ?? '')
     const button = form.querySelector<HTMLButtonElement>('#send button')
     if (button) button.disabled = !order
     form.hidden = rows.length === 0
@@ -132,9 +136,15 @@ const canBeOrdered = (subtotal: number, settings: DeliverySettings) =>
   (settings.pickupEnabled && subtotalErrors(subtotal, 'PICKUP', settings).length === 0) ||
   (settings.delivery !== null && subtotalErrors(subtotal, 'DELIVERY', settings).length === 0)
 
-function lineOf({ line, product, unitPrice }: Row, format: (value: number) => string): HTMLElement {
+function lineOf({ line, product, unitPrice, canBeEdited }: Row, format: (value: number) => string): HTMLElement {
   const { id, item } = line
-  const isSoldOut = unitPrice === undefined
+  const isOut = unitPrice === undefined
+  const flags = {
+    '.sold-out-flag': isOut && !canBeEdited,
+    '.choice-flag': isOut && canBeEdited,
+    '.price-flag': !isOut && unitPrice !== line.unitPrice,
+    '.note-flag': canBeEdited && line.hasNote && !item.note,
+  }
   const element = fromTemplate('line-template', {
     id,
     product: encodeURIComponent(item.productId),
@@ -145,9 +155,10 @@ function lineOf({ line, product, unitPrice }: Row, format: (value: number) => st
     quantity: String(item.quantity),
     before: format(line.unitPrice * item.quantity),
   })
-  element.classList.toggle('sold-out', isSoldOut)
-  const unused = isSoldOut ? '.price-flag, .stepper, .edit' : unitPrice === line.unitPrice ? '.flag' : '.sold-out-flag'
-  for (const part of element.querySelectorAll(unused)) part.remove()
+  element.classList.toggle('sold-out', isOut)
+  for (const [flag, isShown] of Object.entries(flags)) if (!isShown) element.querySelector(flag)?.remove()
+  if (isOut) element.querySelector('.stepper')?.remove()
+  if (!canBeEdited) element.querySelector('.edit')?.remove()
   const hasChoices = Boolean(item.variantId) || item.options.length > 0
   if (!hasChoices || !item.note) element.querySelector('.separator')?.remove()
   if (!hasChoices) element.querySelector('.chosen')?.remove()
@@ -167,10 +178,18 @@ const isAvailable = (row: Row): row is AvailableRow => row.unitPrice !== undefin
 const nameOf = ({ product, line }: Pick<Row, 'product' | 'line'>) => product?.name ?? line.names.product ?? ''
 
 function soldOutNotice(rows: Row[]): HTMLElement[] {
-  const names = [...new Set(rows.filter((row) => !isAvailable(row)).map(nameOf))]
+  const names = [...new Set(rows.filter(({ canBeEdited }) => !canBeEdited).map(nameOf))]
   if (names.length === 0) return []
   return [fromTemplate(names.length === 1 ? 'one-sold-out-template' : 'many-sold-out-template', { names: names.join(', ') })]
 }
+
+function invalidChoiceNotice(rows: Row[]): HTMLElement[] {
+  const names = [...new Set(rows.filter((row) => !isAvailable(row) && row.canBeEdited).map(nameOf))]
+  return names.length > 0 ? [fromTemplate('invalid-choice-template', { names: names.join(', ') })] : []
+}
+
+const tooManyNotice = (count: number) =>
+  count > MAX_ITEMS ? [fromTemplate('too-many-template', { max: String(MAX_ITEMS), excess: String(count - MAX_ITEMS) })] : []
 
 function priceNotice(rows: AvailableRow[], format: (value: number) => string): HTMLElement[] {
   const [changed, ...others] = rows.filter(({ line, unitPrice }) => unitPrice !== line.unitPrice)

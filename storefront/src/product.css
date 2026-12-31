@@ -79,7 +79,7 @@
   flex: none;
 }
 
-.group.invalid .option:not(.sold-out) {
+.group.invalid .option:not(.sold-out, :has(:disabled)) {
   box-shadow: inset 0 0 0 2px var(--ml-color-error-text);
 }
 

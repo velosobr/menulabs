@@ -268,6 +268,14 @@ node bff/local/signed-in.mjs
 
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 
+## Links of the stores
+
+A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-link-of-a-store.md)). When it changes, the old one leads to the same store.
+
+- Anyone finds a store at `/storefront/stores/{slug}`, in the backend. When `profile.slug` is not the link that was asked for, redirect with a 302. A permanent redirect would become a loop if the store returned to the old link.
+- A new address at the root of the BFF goes in `StoreSlug.kt`, in `shared/`. `ReservedLinksTest` fails without it.
+- The answer of a route that saves what a screen shows has a version, and the request sends it back. An old one gets 409 with `EDIT_CONFLICT`.
+
 ## Images
 
 A store sends logos, covers and photos to `/stores/{storeId}/images`. The backend redraws each one as WebP, in up to four widths, and throws the original away ([ADR 15](docs/decisions/0015-redraw-every-image-and-serve-it-by-its-own-id.md)).

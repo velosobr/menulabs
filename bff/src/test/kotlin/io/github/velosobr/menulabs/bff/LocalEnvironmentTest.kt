@@ -103,6 +103,24 @@ class LocalEnvironmentTest {
     }
 
     @Test
+    fun `the backend has the same sample stores`() {
+        listOf(store, otherStore).forEach { expected ->
+            val body = RestTestClient.bindToServer().baseUrl(backendUrl).build().get().uri("/storefront/stores/${expected.profile.slug}").exchange()
+                .expectStatus().isOk()
+                .expectBody(String::class.java).returnResult().responseBody
+            val found = jsonMapper.readTree(body)
+            val profile = found["profile"]
+
+            ClientContract.assertFollows("PublicStore", profile.toString())
+            assertEquals(expected.id, found["id"].asString())
+            assertEquals(
+                with(expected.profile) { listOf(name, slug, brandColor, currency, timeZone) },
+                listOf("name", "slug", "brandColor", "currency", "timeZone").map { profile[it].stringValue(null) },
+            )
+        }
+    }
+
+    @Test
     fun `a photo sent to the backend opens at the address of the storefront`() {
         val photo = ByteArrayOutputStream().also { ImageIO.write(BufferedImage(1600, 1200, BufferedImage.TYPE_INT_RGB), "jpeg", it) }.toByteArray()
 

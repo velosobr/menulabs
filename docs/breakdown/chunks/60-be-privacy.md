@@ -51,3 +51,6 @@ Exportação da loja, exclusão de conta, exclusão de dados de um cliente e ano
 - Qual o prazo de retenção? Está aberto no PRD.
 - Como localizar o cliente: só pelo telefone?
 - Há prazo de arrependimento na exclusão da conta?
+
+## Para esta sessão, de `be-store-profile`
+- Decidir o que acontece com os links de uma loja excluída. Liberar um link entrega os clientes dele a outra loja ([ADR 0018](../../decisions/0018-keep-every-link-of-a-store.md)). A aplicação ainda não tem permissão de apagar em `stores`.

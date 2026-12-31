@@ -55,6 +55,7 @@ internal fun FlowContent.notice(
     context: PageContext,
     failure: String? = null,
     canTryAgain: Boolean = false,
+    action: FlowContent.() -> Unit = {},
 ) {
     div("notice $kind") {
         failure?.let {
@@ -72,6 +73,7 @@ internal fun FlowContent.notice(
                     +context.texts.tryAgain
                 }
             }
+            action()
         }
     }
 }

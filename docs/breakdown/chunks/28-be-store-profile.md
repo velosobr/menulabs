@@ -39,7 +39,7 @@ Criação da loja, nome, logo, cor e link próprio.
 - O entregável abaixo está anexado ao PR.
 
 ## Entregável do PR
-- Swagger criando o Açaí do Brunão e recusando um link repetido.
+- Swagger criando uma loja fictícia e recusando um link repetido.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
@@ -48,6 +48,8 @@ Criação da loja, nome, logo, cor e link próprio.
 - Todo dado de negócio é isolado por loja, com Row Level Security.
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 
-## Perguntas em aberto para a sessão do chunk
-- O link pode mudar depois de divulgado? O antigo redireciona?
-- Quais nomes de link são reservados?
+## Perguntas respondidas
+- **O link pode mudar depois de divulgado?** Pode. O antigo continua da loja para sempre e leva ao atual, com redirecionamento temporário no site ([ADR 0018](../../decisions/0018-keep-every-link-of-a-store.md)).
+- **Quais links são reservados?** As rotas do BFF, palavras que a plataforma pode precisar e tudo que começa com `menulabs`. A lista fica em `shared/`, e um teste do BFF confere as rotas.
+- **Quantas lojas e quantos links?** Até 5 lojas por conta e até 5 links por loja, contando os antigos.
+- **Duas edições ao mesmo tempo:** o perfil tem versão própria, e a edição sobre uma versão antiga é recusada.

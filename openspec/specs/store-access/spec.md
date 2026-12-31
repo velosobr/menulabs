@@ -7,7 +7,7 @@ Garante que só quem tem vínculo com uma loja leia e opere os dados dela, antes
 ## Requirements
 
 ### Requirement: Rotas fechadas por padrão
-Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir também vínculo com ela. As exceções SHALL estar em uma lista única: cadastro, login, renovação, saída, saúde, documentação local, pedido do cliente e leitura de imagem.
+Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir também vínculo com ela. As exceções SHALL estar em uma lista única: cadastro, login, renovação, saída, saúde, documentação local, pedido do cliente, leitura de imagem e consulta pública de uma loja pelo link.
 
 #### Scenario: Rota nova
 - **WHEN** um módulo acrescenta uma rota sem declarar nada sobre acesso
@@ -20,6 +20,10 @@ Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir 
 #### Scenario: Envio de imagem para outra loja
 - **WHEN** o dono de uma loja envia uma imagem para outra
 - **THEN** a resposta é 404, e nada é guardado
+
+#### Scenario: Perfil de outra loja
+- **WHEN** o dono de uma loja consulta ou edita o perfil de outra
+- **THEN** a resposta é 404, e nada muda
 
 ### Requirement: Loja de outra conta não revelada
 Quem não tem vínculo com a loja SHALL receber 404, igual ao de uma loja que não existe.
@@ -56,4 +60,4 @@ A conferência das rotas de loja SHALL estar ligada por padrão e só MUST poder
 
 #### Scenario: Ligada no ambiente local
 - **WHEN** o ambiente local sobe com a variável
-- **THEN** as rotas de pedido exigem vínculo, e uma conta nova é dona das lojas de exemplo
+- **THEN** as rotas de pedido exigem vínculo, a conta de exemplo é dona das lojas de exemplo, e uma conta nova não tem loja

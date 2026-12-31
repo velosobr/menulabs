@@ -17,6 +17,11 @@ const pages = {
   hostile: 'hostil',
   checkout: 'marmita-da-lu/checkout',
   product: 'sabor-da-serra/products/acai-no-copo',
+  'product-burger': 'brasa-27/products/duplo-bacon',
+  'product-pizza': 'forno-da-vila/products/pizza-da-casa',
+  'product-lunch': 'marmita-da-lu/products/marmita',
+  'product-cup': 'roxo-gelado-aberta/products/acai-no-copo',
+  'product-sold-out': 'roxo-gelado/products/acai-no-copo',
   'product-hostile': 'hostil/products/hostil',
   'checkout-hostile': 'hostil/checkout',
   'not-found': 'loja-que-mudou',
@@ -83,7 +88,7 @@ describe('categories', () => {
   test('work as links without scripts', async (context) => {
     const page = await open(context, 'forno-da-vila', { height: 200, javaScriptEnabled: false })
 
-    assert.deepEqual(await page.getByRole('heading', { level: 3 }).allTextContents(), ['Marguerita', 'Quatro queijos', 'Água'])
+    assert.deepEqual(await page.getByRole('heading', { level: 3 }).allTextContents(), ['Marguerita', 'Quatro queijos', 'Pizza grande de frango desfiado com requeijão cremoso, milho e azeitonas pretas', 'Água'])
     await page.getByRole('link', { name: 'Bebidas', exact: true }).click()
 
     const title = await page.getByRole('heading', { name: 'Bebidas' }).boundingBox()
@@ -412,7 +417,7 @@ async function measureFirstVisit(address, deviceScaleFactor) {
 const reports = {
   performance: 'marmita-da-lu',
   'performance-photos': 'brasa-27',
-  'performance-product': 'sabor-da-serra/products/acai-no-copo',
+  'performance-product': 'brasa-27/products/duplo-bacon',
   'performance-checkout': 'marmita-da-lu/checkout',
 }
 for (const [report, address] of Object.entries(reports)) {

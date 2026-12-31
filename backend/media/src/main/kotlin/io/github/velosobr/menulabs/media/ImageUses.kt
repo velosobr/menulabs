@@ -18,7 +18,8 @@ class ImageUses(
 
     override fun useImages(storeId: StoreId, usedBy: String, imageIds: Set<UUID>) = storeTransactions.inStore(storeId) {
         imageRepository.lockStore(storeId)
-        if (imageRepository.countImages(storeId, imageIds) != imageIds.size) throw UnknownImageException()
+        val unknown = imageIds - imageRepository.findImages(storeId, imageIds)
+        if (unknown.isNotEmpty()) throw UnknownImageException(unknown)
         imageRepository.replaceUses(storeId, usedBy, imageIds)
     }
 

@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.bff.storefront.page.components
 
+import io.github.velosobr.menulabs.bff.store.PublicStore
 import io.github.velosobr.menulabs.bff.storefront.page.MenuProduct
 import io.github.velosobr.menulabs.bff.storefront.page.PageContext
 import io.github.velosobr.menulabs.bff.storefront.page.format
@@ -16,7 +17,7 @@ import kotlinx.html.span
 private const val CARD_SIZES = "104px"
 private const val HIGHLIGHT_SIZES = "(min-width: 700px) 570px, (min-resolution: 2.5dppx) 62vw, calc(100vw - 32px)"
 
-internal fun FlowContent.productCard(product: MenuProduct, currency: String, menuHasPhotos: Boolean, context: PageContext) {
+internal fun FlowContent.productCard(product: MenuProduct, store: PublicStore, menuHasPhotos: Boolean, context: PageContext) {
     val classes = when {
         !menuHasPhotos -> "product plain"
         product.isHighlighted && product.photo != null -> "product highlight"
@@ -29,13 +30,12 @@ internal fun FlowContent.productCard(product: MenuProduct, currency: String, men
             h3 { +product.name }
             product.description?.let { p("description") { +it } }
             allergens(product, context)
-            price(product, currency, context)
+            price(product, store.currency, context)
         }
         if (product.isSoldOut) {
             span("tag") { +context.texts.store.soldOut }
         } else {
-            // TODO(site-assembly): open the page where the product is chosen.
-            a(href = "#${product.anchor}", classes = "add") {
+            a(href = "/${store.slug}/products/${product.id}", classes = "add") {
                 attributes["aria-label"] = context.texts.choose(product.name)
                 icon(Icon.PLUS, context)
             }
@@ -49,13 +49,12 @@ private fun ARTICLE.productPhoto(product: MenuProduct, context: PageContext) {
         if (image == null) {
             icon(Icon.UTENSILS, context)
         } else {
-            icon(Icon.IMAGE_OFF, context, "missing")
-            photo(image, sizes = if (product.isHighlighted) HIGHLIGHT_SIZES else CARD_SIZES) { attributes["loading"] = "lazy" }
+            photoOrIcon(image, sizes = if (product.isHighlighted) HIGHLIGHT_SIZES else CARD_SIZES, context) { attributes["loading"] = "lazy" }
         }
     }
 }
 
-private fun FlowContent.allergens(product: MenuProduct, context: PageContext) {
+internal fun FlowContent.allergens(product: MenuProduct, context: PageContext) {
     val allergens = product.allergens ?: return
     p("allergens") {
         icon(Icon.INFO, context)

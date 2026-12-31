@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":backend:common"))
     implementation(project(":backend:media"))
     implementation(project(":backend:orders"))
+    implementation(project(":backend:stores"))
     implementation(libs.flyway.database.postgresql)
     implementation(libs.micrometer.tracing.bridge.otel)
     implementation(libs.spring.boot.starter.actuator)

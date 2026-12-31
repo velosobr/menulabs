@@ -177,18 +177,9 @@ class StoreAccessTest : OrdersTest() {
 class StoreAccessTurnedOffTest : OrdersTest() {
 
     @Test
-    fun `the local environment works without a token, and a new account owns the sample stores`() {
+    fun `the local environment works without a token`() {
         placeOrder()
+
         assertEquals(1, get("queue").json(expectedStatus = 200)["orders"].size())
-
-        val accessToken = client.post().uri("/auth/registrations").contentType(MediaType.APPLICATION_JSON)
-            .body("""{"name":"Marina Teste","email":"${UUID.randomUUID()}@example.com","password":"$PASSWORD"}""")
-            .exchange().json(expectedStatus = 201)["accessToken"].asString()
-        val account = client.get().uri("/account").headers { it.setBearerAuth(accessToken) }.exchange().json(expectedStatus = 200)
-
-        assertEquals(
-            listOf("b0a5a270-0000-4000-8000-000000000027", "b0a5a270-0000-4000-8000-000000000028"),
-            account["stores"].texts("id"),
-        )
     }
 }

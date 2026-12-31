@@ -8,8 +8,22 @@ import java.util.UUID
 @Repository
 class StoreMemberRepository(private val jdbcClient: JdbcClient) {
 
+    /** Makes the simultaneous stores of the same account wait for each other, until the end of the transaction. */
+    fun lockStoresOf(userId: UserId) {
+        jdbcClient.sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")
+            .param("stores of ${userId.value}")
+            .query { _, _ -> true }
+            .single()
+    }
+
+    fun countOwnedStores(userId: UserId): Int =
+        jdbcClient.sql("SELECT count(*) FROM accounts.store_members WHERE user_id = ? AND role = ?")
+            .params(userId.value, StoreRole.OWNER.name)
+            .query(Int::class.java)
+            .single()
+
     fun insertOwner(userId: UserId, storeId: StoreId) {
-        jdbcClient.sql("INSERT INTO accounts.store_members (user_id, store_id, role) VALUES (?, ?, ?)")
+        jdbcClient.sql("INSERT INTO accounts.store_members (user_id, store_id, role) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
             .params(userId.value, storeId.value, StoreRole.OWNER.name)
             .update()
     }

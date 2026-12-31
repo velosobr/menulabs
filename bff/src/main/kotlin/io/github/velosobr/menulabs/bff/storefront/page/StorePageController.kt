@@ -16,6 +16,7 @@ class StorePageController(
     private val storeMenus: StoreMenus,
     private val brandStyles: BrandStyles,
     private val pageRenderer: PageRenderer,
+    private val texts: StorefrontTexts,
     private val clock: Clock,
 ) {
 
@@ -29,6 +30,7 @@ class StorePageController(
             title = store.profile.name,
             brandCss = brandStyles.cssOf(store.profile.brandColor),
             iconUrl = store.profile.logo?.sources?.first()?.url,
+            preview = store.profile.linkPreview(texts),
         ) { context -> storePage(store.profile, menu, now, context) }
     }
 }

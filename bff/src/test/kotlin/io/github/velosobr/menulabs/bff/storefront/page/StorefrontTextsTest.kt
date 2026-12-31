@@ -113,6 +113,7 @@ private object OtherLanguage : StorefrontTexts {
 }
 
 private object OtherStoreTexts : StoreTexts {
+    override val invitation = "~invitation"
     override val open = "~open"
     override val closed = "~closed"
     override val paused = "~paused"

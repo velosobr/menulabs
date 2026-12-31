@@ -37,6 +37,7 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
         title: String,
         brandCss: String? = null,
         iconUrl: String? = null,
+        preview: LinkPreview? = null,
         content: BODY.(PageContext) -> Unit,
     ): ResponseEntity<String> = ResponseEntity.status(status)
         .contentType(htmlType)
@@ -44,9 +45,15 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
         .header("Content-Security-Policy", contentSecurityPolicy(brandCss))
         .header("Referrer-Policy", "same-origin")
         .header("X-Content-Type-Options", "nosniff")
-        .body(htmlOf(title, brandCss, iconUrl, content))
+        .body(htmlOf(title, brandCss, iconUrl, preview, content))
 
-    private fun htmlOf(pageTitle: String, brandCss: String?, iconUrl: String?, content: BODY.(PageContext) -> Unit): String =
+    private fun htmlOf(
+        pageTitle: String,
+        brandCss: String?,
+        iconUrl: String?,
+        preview: LinkPreview?,
+        content: BODY.(PageContext) -> Unit,
+    ): String =
         buildString {
             append("<!DOCTYPE html>")
             appendHTML(prettyPrint = false).html {
@@ -55,6 +62,7 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
                     meta(charset = "utf-8")
                     meta(name = "viewport", content = "width=device-width, initial-scale=1")
                     title(pageTitle)
+                    preview?.let { linkPreview(it, texts.locale) }
                     listOf("figtree.woff2", "gabarito.woff2").forEach { font ->
                         link(rel = "preload", href = assets.urlOf(font), type = "font/woff2") {
                             htmlAs = LinkAs.font

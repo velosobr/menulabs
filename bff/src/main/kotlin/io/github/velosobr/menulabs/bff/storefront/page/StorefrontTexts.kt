@@ -32,6 +32,7 @@ data class ErrorTexts(val title: String, val explanation: String)
 
 interface StoreTexts {
 
+    val invitation: String
     val open: String
     val closed: String
     val paused: String
@@ -151,6 +152,7 @@ object PortugueseStoreTexts : StoreTexts {
     private val weekday = DateTimeFormatter.ofPattern("EEEE", portuguese)
     private val date = DateTimeFormatter.ofPattern("d 'de' MMMM", portuguese)
 
+    override val invitation = "Veja o cardápio e faça seu pedido."
     override val open = "Aberto"
     override val closed = "Fechado"
     override val paused = "Pausado"

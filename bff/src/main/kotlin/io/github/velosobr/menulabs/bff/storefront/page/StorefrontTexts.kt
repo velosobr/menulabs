@@ -25,7 +25,19 @@ interface StorefrontTexts {
 
     fun ruleOf(minimum: Int, maximum: Int, included: Int): String
 
+    fun forSize(size: String): String
+
     fun ofMaximum(maximum: Int): String
+
+    fun chooseMore(minimum: Int, maximum: Int): String
+
+    fun tooMany(maximum: Int): String
+
+    fun add(option: String): String
+
+    fun increase(what: String): String
+
+    fun decrease(what: String): String
 }
 
 data class ErrorTexts(val title: String, val explanation: String)
@@ -62,6 +74,10 @@ data class ProductTexts(
     val required: String,
     val soldOut: ErrorTexts,
     val seeMenu: String,
+    val note: String,
+    val noteExample: String,
+    val quantity: String,
+    val add: String,
     val scriptsNeeded: ErrorTexts,
 )
 
@@ -141,6 +157,10 @@ class PortugueseTexts : StorefrontTexts {
         required = "Obrigatório",
         soldOut = ErrorTexts("Este produto acabou", "Escolha outro produto do cardápio."),
         seeMenu = "Ver cardápio",
+        note = "Alguma observação?",
+        noteExample = "Ex.: sem cebola",
+        quantity = "quantidade",
+        add = "Adicionar",
         scriptsNeeded = ErrorTexts("Ative o JavaScript para montar", "Sem ele, esta página só mostra as opções."),
     )
 
@@ -160,7 +180,22 @@ class PortugueseTexts : StorefrontTexts {
         }
     }
 
+    override fun forSize(size: String) = "$size: "
+
     override fun ofMaximum(maximum: Int) = "de $maximum"
+
+    override fun chooseMore(minimum: Int, maximum: Int): String {
+        val options = if (minimum == 1) "1 opção" else "$minimum opções"
+        return if (minimum == maximum) "Escolha $options para continuar." else "Escolha pelo menos $options para continuar."
+    }
+
+    override fun tooMany(maximum: Int) = "Agora o limite é $maximum. Retire"
+
+    override fun add(option: String) = "Adicionar $option"
+
+    override fun increase(what: String) = "Aumentar $what"
+
+    override fun decrease(what: String) = "Diminuir $what"
 }
 
 object PortugueseStoreTexts : StoreTexts {

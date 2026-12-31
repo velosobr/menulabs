@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.bff.storefront.page
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import io.github.velosobr.menulabs.shared.Product
 
 /** What `priceProduct`, in `rules-ts/`, reads in the browser. */
@@ -11,7 +12,10 @@ internal class ProductData(
     val groups: List<GroupData>,
 )
 
-internal class VariantData(val id: String, val price: Long, val available: Boolean)
+internal class VariantData(val id: String, val price: Long, val available: Boolean, val groupOverrides: Map<String, LimitsData>)
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+internal class LimitsData(val min: Int?, val max: Int?, val includedQuantity: Int?)
 
 internal class GroupData(
     val id: String,
@@ -24,12 +28,14 @@ internal class GroupData(
 
 internal class OptionData(val id: String, val price: Long, val available: Boolean)
 
-// TODO(site-assembly): send the limits that change with the size, and show them in the text of each group.
 internal fun Product.toData() = ProductData(
     id = id,
     available = available,
     price = price?.minorUnits,
-    variants = variants.map { VariantData(it.id, it.price.minorUnits, it.available) },
+    variants = variants.map { variant ->
+        val overrides = variant.groupOverrides.mapValues { (_, limits) -> LimitsData(limits.min, limits.max, limits.includedQuantity) }
+        VariantData(variant.id, variant.price.minorUnits, variant.available, overrides)
+    },
     groups = groups.map { group ->
         GroupData(
             group.id,

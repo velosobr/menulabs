@@ -1,7 +1,7 @@
 import { followCategories } from './categories'
 import { removeFailedImages } from './images'
 import { sendOrders } from './order'
-import { followChoices } from './product'
+import { assembleProduct } from './product'
 import { followChanges } from './refresh'
 
 function improve(part: ParentNode): void {
@@ -16,7 +16,7 @@ const order = document.querySelector<HTMLFormElement>('#order')
 if (order) sendOrders(order)
 
 const product = document.querySelector<HTMLFormElement>('#product')
-if (product) followChoices(product)
+if (product) assembleProduct(product)
 
 improve(document)
 

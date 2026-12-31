@@ -8,12 +8,18 @@ import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.Option
 import io.github.velosobr.menulabs.shared.OptionGroup
 import io.github.velosobr.menulabs.shared.Product
+import io.github.velosobr.menulabs.shared.ProductVariant
+import kotlinx.html.ButtonType
 import kotlinx.html.FIELDSET
 import kotlinx.html.FlowContent
 import kotlinx.html.INPUT
 import kotlinx.html.InputType
+import kotlinx.html.SPAN
+import kotlinx.html.b
+import kotlinx.html.button
 import kotlinx.html.div
 import kotlinx.html.fieldSet
+import kotlinx.html.id
 import kotlinx.html.input
 import kotlinx.html.label
 import kotlinx.html.legend
@@ -39,28 +45,81 @@ internal fun FlowContent.sizes(product: Product, currency: String, context: Page
     }
 }
 
-internal fun FlowContent.optionGroup(group: OptionGroup, currency: String, context: PageContext) {
-    val isSingleChoice = group.min == 1 && group.max == 1
+internal fun FlowContent.optionGroup(product: Product, group: OptionGroup, currency: String, context: PageContext) {
+    val limits = product.limitsOf(group)
+    val isSingleChoice = limits.all { it.group.min == 1 && it.group.max == 1 }
+    val canRepeat = group.allowRepeat && limits.any { it.group.max > 1 }
+    val initial = limits.find { it.variant == product.initialVariant } ?: limits.first()
     group(group.name, group.id) {
-        p("rule") { +context.texts.ruleOf(group.min, group.max, group.includedQuantity) }
-        if (group.min > 0) {
-            p("tag required") { +context.texts.product.required }
-        } else {
-            p("tag") {
-                span("count") { +"0" }
-                +" ${context.texts.ofMaximum(group.max)}"
-            }
+        div {
+            id = "limits-${group.id}"
+            limits.forEach { limitsText(it, isSingleChoice, isHidden = it != initial, context) }
         }
         div("options") {
             group.options.forEach { option ->
-                if (option.available) {
-                    val type = if (isSingleChoice) InputType.radio else InputType.checkBox
-                    choice(type, "group-${group.id}", option.id, option.name, group.priceTextOf(option, currency, context))
-                } else {
-                    soldOutChoice(option.name, context)
+                val price = group.priceTextOf(option, currency, context)
+                when {
+                    !option.available -> soldOutChoice(option.name, context)
+                    canRepeat -> repeatableChoice("group-${group.id}", option, price, context)
+                    else -> {
+                        val type = if (isSingleChoice) InputType.radio else InputType.checkBox
+                        choice(type, "group-${group.id}", option.id, option.name, price)
+                    }
                 }
             }
         }
+    }
+}
+
+private class Limits(val variant: ProductVariant?, val group: OptionGroup)
+
+private fun Product.limitsOf(group: OptionGroup): List<Limits> {
+    if (variants.none { group.id in it.groupOverrides }) return listOf(Limits(variant = null, group))
+    return variants.map { variant ->
+        val override = variant.groupOverrides[group.id]
+        Limits(
+            variant,
+            group.copy(
+                min = override?.min ?: group.min,
+                max = override?.max ?: group.max,
+                includedQuantity = override?.includedQuantity ?: group.includedQuantity,
+            ),
+        )
+    }
+}
+
+private fun FlowContent.limitsText(limits: Limits, isSingleChoice: Boolean, isHidden: Boolean, context: PageContext) {
+    val group = limits.group
+    div("limits") {
+        limits.variant?.let { attributes["data-size"] = it.id }
+        if (isHidden) hide()
+        p("rule") {
+            limits.variant?.let { span("size-name") { +context.texts.forSize(it.name) } }
+            +context.texts.ruleOf(group.min, group.max, group.includedQuantity)
+        }
+        if (group.min > 0) p("tag required") { +context.texts.product.required }
+        if (!isSingleChoice) {
+            p("tag units") {
+                if (group.min > 0) hide()
+                span { +"0" }
+                +" ${context.texts.ofMaximum(group.max)}"
+            }
+        }
+        groupError("missing", context) { +context.texts.chooseMore(group.min, group.max) }
+        groupError("excess", context) {
+            +"${context.texts.tooMany(group.max)} "
+            span("excess-units") {}
+            +"."
+        }
+    }
+}
+
+private fun FlowContent.groupError(kind: String, context: PageContext, text: SPAN.() -> Unit) {
+    p("group-error") {
+        attributes["data-error"] = kind
+        hide()
+        icon(Icon.CIRCLE_ALERT, context)
+        span { text() }
     }
 }
 
@@ -72,7 +131,10 @@ private fun OptionGroup.priceTextOf(option: Option, currency: String, context: P
 
 private fun FlowContent.group(name: String, id: String? = null, content: FIELDSET.() -> Unit) {
     fieldSet("group") {
-        id?.let { attributes["data-group"] = it }
+        id?.let {
+            attributes["data-group"] = it
+            attributes["aria-describedby"] = "limits-$it"
+        }
         legend { +name }
         content()
     }
@@ -96,6 +158,44 @@ private fun FlowContent.choice(
             value = id
             configure()
         }
+    }
+}
+
+private fun FlowContent.repeatableChoice(group: String, option: Option, price: String?, context: PageContext) {
+    div("option repeatable") {
+        span { +option.name }
+        price?.let {
+            +" "
+            small { +it }
+        }
+        button(type = ButtonType.button, classes = "add") {
+            attributes["data-step"] = "1"
+            attributes["aria-label"] = context.texts.add(option.name)
+            icon(Icon.PLUS, context)
+        }
+        stepper(group, value = 0, what = option.name, context) { attributes["data-option"] = option.id }
+    }
+}
+
+internal fun FlowContent.stepper(name: String, value: Int, what: String, context: PageContext, configure: INPUT.() -> Unit) {
+    span("stepper") {
+        if (value == 0) hide()
+        stepButton(-1, Icon.MINUS, context.texts.decrease(what), context)
+        b { +value.toString() }
+        stepButton(1, Icon.PLUS, context.texts.increase(what), context)
+        input(type = InputType.number, name = name) {
+            hide()
+            this.value = value.toString()
+            configure()
+        }
+    }
+}
+
+private fun SPAN.stepButton(step: Int, icon: Icon, label: String, context: PageContext) {
+    button(type = ButtonType.button) {
+        attributes["data-step"] = step.toString()
+        attributes["aria-label"] = label
+        icon(icon, context)
     }
 }
 

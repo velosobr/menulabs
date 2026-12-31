@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay } from 'msw'
 import { http, HttpResponse } from 'msw/http'
@@ -205,6 +205,157 @@ test('signing out without a connection says so and keeps the session', async () 
 
   expect(await screen.findByText('Não foi possível sair. Confira sua internet.')).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'Suas lojas' })).toBeTruthy()
+})
+
+async function signUp({ name = 'Rafael Torres', email = 'rafael@massadapraca.example', password = 'nhoque de domingo' } = {}) {
+  for (const [label, value] of [['Seu nome', name], ['E-mail', email], ['Senha', password]] as const) {
+    const field = await screen.findByLabelText(label)
+    await userEvent.clear(field)
+    if (value) await userEvent.type(field, value)
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+}
+
+test('a new account is signed in and learns what is missing', async () => {
+  const { router } = openApp('/sign-in')
+  await userEvent.click(await screen.findByRole('link', { name: 'Criar conta' }))
+
+  await signUp()
+
+  expect(await screen.findByRole('heading', { name: 'Sua conta está pronta' })).toBeTruthy()
+  expect(router.state.location.href).toBe('/')
+})
+
+test('each wrong field is explained, the first one receives the focus, and nothing is sent', async () => {
+  const sent = vi.fn<() => void>()
+  server.use(http.post('/api/auth/registrations', () => sent()))
+  openApp('/sign-up')
+  await screen.findByText('Pelo menos 8 caracteres.')
+
+  await signUp({ name: '', email: 'beatriz@', password: '123' })
+
+  expect(screen.getByText('Informe seu nome.')).toBeTruthy()
+  expect(screen.getByText('Use um e-mail como nome@exemplo.com.')).toBeTruthy()
+  expect(screen.getByText('Use pelo menos 8 caracteres.')).toBeTruthy()
+  expect(document.activeElement).toBe(screen.getByLabelText('Seu nome'))
+  expect(sent).not.toHaveBeenCalled()
+})
+
+test('a password that everyone uses is explained in the field, and can be changed', async () => {
+  openApp('/sign-up')
+
+  await signUp({ password: '12345678' })
+
+  expect(await screen.findByText('Essa senha é muito usada. Junte três ou quatro palavras.')).toBeTruthy()
+  expect(document.activeElement).toBe(screen.getByLabelText('Senha'))
+  expect(screen.queryByRole('alert')).toBeNull()
+  await userEvent.type(screen.getByLabelText('Senha'), 'x')
+  expect(screen.queryByText('Essa senha é muito usada. Junte três ou quatro palavras.')).toBeNull()
+  await signUp()
+  expect(await screen.findByRole('heading', { name: 'Sua conta está pronta' })).toBeTruthy()
+})
+
+test('an e-mail that cannot be used suggests signing in', async () => {
+  openApp('/sign-up')
+
+  await signUp({ email: credentials.email })
+
+  expect(await screen.findByText('Não foi possível usar este e-mail')).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+  expect(await findSignIn()).toBeTruthy()
+})
+
+test('a password of 129 characters is not cut in silence', async () => {
+  openApp('/sign-up')
+  await userEvent.click(await screen.findByLabelText('Senha'))
+  await userEvent.paste('a'.repeat(129))
+
+  await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }))
+
+  expect(screen.getByText('Use no máximo 128 caracteres.')).toBeTruthy()
+})
+
+async function askForLink(email: string) {
+  await userEvent.type(await screen.findByLabelText('E-mail'), email)
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar link' }))
+}
+
+test('asking for a link says the same with or without an account', async () => {
+  const seen: string[] = []
+  for (const email of [credentials.email, 'nobody@example.com']) {
+    openApp('/recover-password')
+    await askForLink(email)
+    await screen.findByRole('heading', { name: 'Confira o seu e-mail' })
+    seen.push(document.body.textContent.replace(email, ''))
+    cleanup()
+    leave()
+  }
+  expect(seen[0]).toContain('Se houver uma conta com ,')
+  expect(seen[1]).toBe(seen[0])
+})
+
+test('a recovery that the server refuses does not say why', async () => {
+  server.use(http.post('/api/auth/password-reset-requests', () => HttpResponse.json(notFound.value, { status: 404 })))
+  openApp('/recover-password')
+
+  await askForLink('nobody@example.com')
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Não foi possível enviar o linkAlgo deu errado do nosso lado. Tente de novo.')
+})
+
+async function savePassword(password: string) {
+  await userEvent.type(await screen.findByLabelText('Nova senha'), password)
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar senha' }))
+}
+
+test('the link of the e-mail changes the password, and its code leaves the address', async () => {
+  const { router } = openApp('/reset-password#token=example-reset-token')
+  await screen.findByLabelText('Nova senha')
+  await waitFor(() => expect(router.state.location.href).toBe('/reset-password'))
+
+  await savePassword('pão na chapa cedo')
+
+  expect(await screen.findByText('Senha trocada')).toBeTruthy()
+  await signIn({ password: 'pão na chapa cedo' })
+  expect(await findHome()).toBeTruthy()
+})
+
+test('a common password is explained, and the same link still works', async () => {
+  openApp('/reset-password#token=example-reset-token')
+
+  await savePassword('12345678')
+  await screen.findByText('Essa senha é muito usada. Junte três ou quatro palavras.')
+  await userEvent.clear(screen.getByLabelText('Nova senha'))
+  await savePassword('pão na chapa cedo')
+
+  expect(await screen.findByText('Senha trocada')).toBeTruthy()
+})
+
+test.each(['/reset-password', '/reset-password#token='])('the link %s, without a code, offers another one', async (path) => {
+  openApp(path)
+
+  await userEvent.click(await screen.findByRole('link', { name: 'Pedir outro link' }))
+
+  expect(await screen.findByRole('heading', { name: 'Recuperar a senha' })).toBeTruthy()
+})
+
+test('a link that was already used offers another one', async () => {
+  openApp('/reset-password#token=used')
+
+  await savePassword('pão na chapa cedo')
+
+  expect(await screen.findByRole('heading', { name: 'Este link não vale mais' })).toBeTruthy()
+})
+
+test('a newer link opened in the same page takes the place of the old one', async () => {
+  const { router } = openApp('/reset-password#token=used')
+  await savePassword('pão na chapa cedo')
+  await screen.findByRole('heading', { name: 'Este link não vale mais' })
+
+  router.history.push('/reset-password#token=example-reset-token')
+  await savePassword('pão na chapa cedo')
+
+  expect(await screen.findByText('Senha trocada')).toBeTruthy()
 })
 
 test('without an answer about the session, the page explains the failure and recovers', async () => {

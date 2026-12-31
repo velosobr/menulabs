@@ -10,9 +10,9 @@ const COMPUTER = 1280
 const pages = {
   photos: 'forno-da-vila',
   'no-photos': 'marmita-da-lu',
-  'no-color': 'sushi-do-porto',
   closed: 'brasa-27-fechada',
   paused: 'roxo-gelado',
+  empty: 'sushi-do-porto',
   hostile: 'hostil',
   checkout: 'marmita-da-lu/checkout',
   product: 'sabor-da-serra/products/acai-no-copo',
@@ -51,6 +51,19 @@ for (const width of [PHONE, COMPUTER]) {
         assert.equal(await page.evaluate('document.documentElement.scrollWidth'), width, 'with letters of twice the size')
       })
     }
+  })
+}
+
+for (const width of [PHONE, COMPUTER]) {
+  test(`a sold out product says so inside its card and has nothing to press, at ${width} px`, async (context) => {
+    const page = await open(context, 'roxo-gelado', { width })
+    const card = page.locator('article', { hasText: 'Açaí no copo' })
+
+    const outer = await card.boundingBox()
+    const tag = await card.getByText('Esgotado').boundingBox()
+    assert.ok(tag.x >= outer.x && tag.y >= outer.y && tag.x + tag.width <= outer.x + outer.width && tag.y + tag.height <= outer.y + outer.height)
+    assert.equal(await card.locator('a, button').count(), 0)
+    assert.equal(await page.locator('.add').count(), 2)
   })
 }
 

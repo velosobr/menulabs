@@ -3,6 +3,7 @@ package io.github.velosobr.menulabs.bff.storefront.page.components
 import io.github.velosobr.menulabs.bff.storefront.page.MenuProduct
 import io.github.velosobr.menulabs.bff.storefront.page.PageContext
 import io.github.velosobr.menulabs.bff.storefront.page.format
+import kotlinx.html.ARTICLE
 import kotlinx.html.FlowContent
 import kotlinx.html.a
 import kotlinx.html.article
@@ -13,32 +14,47 @@ import kotlinx.html.p
 import kotlinx.html.span
 
 internal fun FlowContent.productCard(product: MenuProduct, currency: String, menuHasPhotos: Boolean, context: PageContext) {
-    article(if (menuHasPhotos) "product" else "product plain") {
+    val classes = when {
+        !menuHasPhotos -> "product plain"
+        product.isHighlighted && product.photo != null -> "product highlight"
+        else -> "product"
+    }
+    article(if (product.isSoldOut) "$classes sold-out" else classes) {
         id = product.anchor
         if (menuHasPhotos) productPhoto(product, context)
         div {
             h3 { +product.name }
             product.description?.let { p("description") { +it } }
-            p("price") { +product.price.format(currency, context.texts.locale) }
+            price(product, currency, context)
         }
-        // TODO(site-assembly): open the page where the product is chosen.
-        a(href = "#${product.anchor}", classes = "add") {
-            attributes["aria-label"] = context.texts.choose(product.name)
-            icon(Icon.PLUS, context)
+        if (product.isSoldOut) {
+            span("tag") { +context.texts.store.soldOut }
+        } else {
+            // TODO(site-assembly): open the page where the product is chosen.
+            a(href = "#${product.anchor}", classes = "add") {
+                attributes["aria-label"] = context.texts.choose(product.name)
+                icon(Icon.PLUS, context)
+            }
         }
     }
 }
 
-private fun FlowContent.productPhoto(product: MenuProduct, context: PageContext) {
+private fun ARTICLE.productPhoto(product: MenuProduct, context: PageContext) {
     val image = product.photo
     span("photo") {
         if (image == null) {
             icon(Icon.UTENSILS, context)
         } else {
             icon(Icon.IMAGE_OFF, context, "missing")
-            photo(image, sizes = "104px") { attributes["loading"] = "lazy" }
+            photo(image, sizes = if (product.isHighlighted) "100vw" else "104px") { attributes["loading"] = "lazy" }
         }
     }
+}
+
+private fun FlowContent.price(product: MenuProduct, currency: String, context: PageContext) {
+    val price = product.startingPrice ?: return
+    val value = price.value.format(currency, context.texts.locale)
+    p("price") { +if (price.dependsOnChoices) context.texts.store.priceFrom(value) else value }
 }
 
 private val MenuProduct.anchor: String get() = "product-$id"

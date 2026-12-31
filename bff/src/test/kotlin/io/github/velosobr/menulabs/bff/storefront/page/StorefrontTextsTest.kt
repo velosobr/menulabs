@@ -33,16 +33,18 @@ class StorefrontTextsTest {
         val store = storeWithPhotos.store.profile
         val now = sampleNow.atZone(ZoneId.of(store.timeZone))
         val storePage = render { storePage(store, storeWithPhotos.menu, now, it) }
-        val closedPage = render { storePage(store, storeThatOpensToday.menu.copy(sections = emptyList()), now, it) }
-        val pausedPage = render { storePage(store, pausedStore.menu.copy(sections = emptyList()), now, it) }
+        val closedPage = render { storePage(store, storeThatOpensToday.menu.copy(sections = storeWithPhotos.menu.sections), now, it) }
+        val pausedPage = render { storePage(store, pausedStore.menu, now, it) }
+        val emptyPage = render { storePage(store, emptyMenu, now, it) }
         val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
         val productPage = render { productPage(pausedStore.store, sampleProduct, "{}", it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
         val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) } +
-            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(sampleProduct)
-        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
+            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(sampleProduct) +
+            pausedStore.menu.sections.filter { it.products.isNotEmpty() }.flatMap { section -> section.products.flatMap { listOfNotNull(it.name, it.description) } + section.name }
+        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
@@ -119,6 +121,8 @@ private object OtherStoreTexts : StoreTexts {
     override val pausedNotice = ErrorTexts("~paused now", "~wait")
     override val freeDelivery = "~free"
     override val onlyPickup = "~pickup"
+    override val soldOut = "~sold out"
+    override val emptyMenu = ErrorTexts("~empty", "~soon")
 
     override fun openUntil(time: LocalTime) = "~until $time"
 
@@ -129,4 +133,6 @@ private object OtherStoreTexts : StoreTexts {
     override fun deliveryFrom(fee: String) = "~delivery from $fee"
 
     override fun minimumOrder(value: String) = "~minimum $value"
+
+    override fun priceFrom(value: String) = "~from $value"
 }

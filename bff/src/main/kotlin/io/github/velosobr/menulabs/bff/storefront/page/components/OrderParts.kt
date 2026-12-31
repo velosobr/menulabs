@@ -3,6 +3,7 @@ package io.github.velosobr.menulabs.bff.storefront.page.components
 import io.github.velosobr.menulabs.bff.storefront.page.MenuProduct
 import io.github.velosobr.menulabs.bff.storefront.page.PageContext
 import io.github.velosobr.menulabs.bff.storefront.page.format
+import io.github.velosobr.menulabs.bff.storefront.page.orderPrice
 import kotlinx.html.DL
 import kotlinx.html.FlowContent
 import kotlinx.html.SPAN
@@ -34,7 +35,7 @@ internal fun FlowContent.iconLine(icon: Icon, context: PageContext, content: SPA
 
 internal fun FlowContent.orderSummary(product: MenuProduct, currency: String, context: PageContext) {
     val texts = context.texts.checkout
-    val price = product.price.format(currency, context.texts.locale)
+    val price = product.orderPrice.format(currency, context.texts.locale)
     ul("order-items") {
         li {
             span { +"1 ${product.name}" }

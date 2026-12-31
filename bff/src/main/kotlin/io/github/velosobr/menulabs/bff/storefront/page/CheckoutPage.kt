@@ -11,6 +11,7 @@ import io.github.velosobr.menulabs.bff.storefront.page.components.notice
 import io.github.velosobr.menulabs.bff.storefront.page.components.orderSummary
 import io.github.velosobr.menulabs.bff.storefront.page.components.storeLogo
 import io.github.velosobr.menulabs.bff.storefront.page.components.textField
+import io.github.velosobr.menulabs.shared.Money
 import kotlinx.html.BODY
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
@@ -33,6 +34,8 @@ import kotlinx.html.section
 import kotlinx.html.span
 
 private const val MAX_NAME_LENGTH = 80
+
+internal val MenuProduct.orderPrice: Money get() = checkNotNull(startingPrice).value
 
 internal fun BODY.checkoutPage(store: Store, product: MenuProduct, context: PageContext) {
     div {
@@ -64,7 +67,7 @@ private fun FlowContent.orderForm(store: Store, product: MenuProduct, context: P
         id = "order"
         novalidate = true
         attributes["data-product-id"] = product.id
-        attributes["data-total"] = product.price.minorUnits.toString()
+        attributes["data-total"] = product.orderPrice.minorUnits.toString()
         div {
             noScript { notice("warning", texts.scriptsNeeded, context) }
             notice("error", texts.offline, context, failure = "offline", canTryAgain = true)
@@ -95,7 +98,7 @@ private fun FlowContent.orderForm(store: Store, product: MenuProduct, context: P
                     disabled = true
                     span { +texts.send }
                     +" "
-                    b { +product.price.format(store.profile.currency, context.texts.locale) }
+                    b { +product.orderPrice.format(store.profile.currency, context.texts.locale) }
                 }
             }
         }

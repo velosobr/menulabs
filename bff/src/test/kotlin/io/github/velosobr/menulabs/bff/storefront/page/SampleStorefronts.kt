@@ -47,7 +47,11 @@ val storeWithPhotos = storefront(
         "Pizzas",
         listOf(
             MenuProduct("marguerita", "Marguerita", "Molho de tomate, muçarela e manjericão", Money(4200), image("marguerita", 320 to 240)),
-            MenuProduct("quatro-queijos", "Quatro queijos", null, Money(124_890), image("missing", 320 to 240)),
+            MenuProduct(
+                Product("quatro-queijos", "Quatro queijos", available = true, price = Money(124_890), groups = emptyList()),
+                description = null,
+                photo = image("missing", 320 to 240),
+            ),
         ),
     ),
     MenuSection("bebidas", "Bebidas", listOf(MenuProduct("agua", "Água", "Garrafa de 500 ml", Money(400)))),
@@ -80,13 +84,22 @@ val hostileStore = storefront(
 
 val pausedStore = storefront(
     PublicStore("Roxo Gelado", "roxo-gelado", "https://menulabs.example/roxo-gelado", "BRL", "America/Sao_Paulo", "#6B2C91"),
-    MenuSection("copos", "Copos", listOf(MenuProduct("acai-no-copo", "Açaí no copo", "Monte do seu jeito", Money(1600)))),
+    MenuSection(
+        "copos",
+        "Copos",
+        listOf(
+            MenuProduct(sampleProduct.product.copy(available = false), "Escolha o tamanho e até 6 acompanhamentos", isFeatured = true),
+            MenuProduct("shake", "Shake de chocolate", "Com biscoito e calda", Money(1900)),
+            MenuProduct("agua", "Água", "Garrafa de 500 ml", Money(400)),
+        ),
+    ),
+    MenuSection("novidades", "Novidades", emptyList()),
     menu = openMenu.copy(availability = StoreAvailability.Paused),
 )
 
 val storeForPickup = storefront(
     PublicStore("Sabor da Serra", "sabor-da-serra", "https://menulabs.example/sabor-da-serra", "BRL", "America/Sao_Paulo", "#0B5C8A"),
-    MenuSection("copos", "Copos", listOf(MenuProduct("acai-no-copo", "Açaí no copo", "Monte do seu jeito", Money(1600)))),
+    MenuSection("copos", "Copos", listOf(MenuProduct(sampleProduct.product, "Monte do seu jeito"))),
     menu = StoreMenu(StoreAvailability.Open, hours(everyDay, "00:00", "00:00"), Fulfillment(delivery = null, Money(2000)), emptyList()),
 )
 
@@ -145,5 +158,5 @@ private fun storefront(profile: PublicStore, vararg sections: MenuSection, menu:
 
 private val address get() = StoreAddress("Rua das Palmeiras", "100", "Centro", "Cidade Exemplo", "SP")
 
-private fun image(name: String, vararg sizes: Pair<Int, Int>) =
+internal fun image(name: String, vararg sizes: Pair<Int, Int>) =
     Image(name, sizes.map { (width, height) -> ImageSource("$SAMPLE_IMAGES_URL/$name-$width.svg", width, height) })

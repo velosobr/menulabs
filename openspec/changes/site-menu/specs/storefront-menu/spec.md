@@ -101,7 +101,7 @@ Uma loja sem produtos SHALL mostrar que o cardápio está chegando, e uma catego
 
 #### Scenario: Loja recém-criada
 - **WHEN** a loja não tem produtos
-- **THEN** a página mostra "O cardápio está chegando", sem a navegação de categorias
+- **THEN** a página mostra "O cardápio está chegando", sem a navegação de categorias e sem o convite para montar o pedido
 
 ### Requirement: Mudança percebida com a página aberta
 Com a página visível, uma mudança na situação da loja ou de um produto SHALL aparecer em até 60 segundos, e logo ao voltar para ela depois de 30 segundos ou mais. O cliente MUST NOT perder a posição na página nem o foco.

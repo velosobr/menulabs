@@ -50,3 +50,7 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 ## Para esta sessão, de `be-store-profile`
 - Buscar a loja em `/storefront/stores/{slug}` no backend e apagar `TemporaryStoresConfig`.
 - Se o link da resposta for diferente do pedido, redirecionar com 302, nunca com um permanente ([ADR 0018](../../decisions/0018-keep-every-link-of-a-store.md)).
+
+## Para esta sessão, de `be-catalog`
+- Buscar o cardápio em `/storefront/stores/{storeId}/menu` no backend e apagar `TemporaryMenuConfig`. Depois disso, `SampleMenu` pode ganhar tamanhos, opções e fotos.
+- O backend não devolve `assemblyTemplate`, `assemblyRole` nem `drawing`. O BFF responde `null`.

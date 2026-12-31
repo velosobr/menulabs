@@ -5,8 +5,9 @@ import io.github.velosobr.menulabs.accounts.StoreMemberRepository
 import io.github.velosobr.menulabs.accounts.TestInbox
 import io.github.velosobr.menulabs.accounts.UserId
 import io.github.velosobr.menulabs.accounts.resetToken
-import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
+import io.github.velosobr.menulabs.common.order.OrderRules
+import io.github.velosobr.menulabs.common.order.StoreOrderRules
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.github.velosobr.menulabs.media.encoded
@@ -363,12 +364,12 @@ class LeakTestConfiguration {
 
     @Bean
     @Primary
-    fun leakTestMenus() = StoreMenus {
-        StoreMenu(
-            currency = "BRL",
-            settings = OrderSettings(delivery = null, pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)),
-            products = listOf(Product("x-salada", "X-salada", available = true, price = Money(2200), groups = emptyList())),
-        )
+    fun leakTestMenus() = StoreMenus { _, _ -> listOf(Product("x-salada", "X-salada", available = true, price = Money(2200), groups = emptyList())) }
+
+    @Bean
+    @Primary
+    fun leakTestOrderRules() = StoreOrderRules {
+        OrderRules(currency = "BRL", OrderSettings(delivery = null, pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)))
     }
 
     @Bean

@@ -93,14 +93,11 @@ class MenuRepository(private val jdbcClient: JdbcClient, private val optionsDocu
         ).params(columnsOf(storeId, product)).update()
     }
 
-    fun findProducts(storeId: StoreId, productIds: Set<String>): List<MenuProduct> {
-        if (productIds.isEmpty()) return emptyList()
-        return jdbcClient.sql("SELECT * FROM catalog.products WHERE store_id = :storeId AND id IN (:productIds)")
-            .param("storeId", storeId.value)
-            .param("productIds", productIds)
+    fun findProducts(storeId: StoreId, productIds: Set<String>): List<MenuProduct> =
+        jdbcClient.sql("SELECT * FROM catalog.products WHERE store_id = ? AND id = ANY(?)")
+            .params(storeId.value, productIds.toTypedArray())
             .query { row, _ -> row.toProduct() }
             .list()
-    }
 
     fun updateProduct(storeId: StoreId, product: MenuProduct) {
         jdbcClient.sql(

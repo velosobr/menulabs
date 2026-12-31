@@ -1,12 +1,16 @@
 package io.github.velosobr.menulabs.orders
 
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.sample.SampleMenu
 import io.github.velosobr.menulabs.shared.Fulfillment
 import io.github.velosobr.menulabs.shared.OrderDraft
 import io.github.velosobr.menulabs.shared.OrderDraftItem
 import io.github.velosobr.menulabs.shared.PaymentChoice
 import io.github.velosobr.menulabs.shared.PaymentMethod
 import io.github.velosobr.menulabs.shared.ProductSelection
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.client.RestTestClient
@@ -17,6 +21,9 @@ import java.util.UUID
 @ActiveProfiles("local")
 abstract class OrdersTest : BackendTest() {
 
+    @Autowired
+    private lateinit var sampleMenu: SampleMenu
+
     protected val store: UUID = UUID.randomUUID()
     protected val otherStore: UUID = UUID.randomUUID()
     protected val ownerToken: String by lazy { signInAsOwnerOf(store, otherStore) }
@@ -26,6 +33,9 @@ abstract class OrdersTest : BackendTest() {
         fulfillment = Fulfillment.PICKUP,
         payment = PaymentChoice(PaymentMethod.CARD),
     )
+
+    @BeforeEach
+    fun createMenus() = listOf(store, otherStore).forEach { sampleMenu.createIfMissing(StoreId(it)) }
 
     protected fun placeOrder(storeId: UUID = store): JsonNode = post(orderRequest(), storeId).json(expectedStatus = 201)
 

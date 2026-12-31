@@ -36,9 +36,15 @@ class SampleStores(
     private val storeRegistration: StoreRegistration,
     private val storeProfiles: StoreProfiles,
     private val storeProfileEditor: StoreProfileEditor,
+    private val sampleMenu: SampleMenu,
 ) : ApplicationRunner {
 
     override fun run(args: ApplicationArguments) {
+        createMissingStores()
+        sampleStores.forEach { sampleMenu.createIfMissing(it.id) }
+    }
+
+    private fun createMissingStores() {
         val missing = sampleStores.filter { storeProfiles.findProfile(it.id) == null }
         if (missing.isEmpty()) return
         val ownerId = findOwner() ?: registerOwner()

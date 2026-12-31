@@ -1,8 +1,8 @@
 package io.github.velosobr.menulabs.orders
 
 import io.github.velosobr.menulabs.common.api.ruleViolation
-import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
+import io.github.velosobr.menulabs.common.order.StoreOrderRules
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.github.velosobr.menulabs.shared.OrderDraft
@@ -22,19 +22,20 @@ import java.util.UUID
 class OrderPlacement(
     private val storeTransactions: StoreTransactions,
     private val storeMenus: StoreMenus,
+    private val storeOrderRules: StoreOrderRules,
     private val orderRepository: OrderRepository,
     private val orderChangeRepository: OrderChangeRepository,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     fun placeOrder(storeId: StoreId, draft: OrderDraft, customer: Customer): Order = storeTransactions.inStore(storeId) {
-        val menu = storeMenus.findMenu(storeId)
-        val products = menu.products.associateBy { it.id }
-        val price = when (val priced = priceOrder(draft, menu.settings, products)) {
+        val rules = storeOrderRules.findOrderRules(storeId)
+        val products = storeMenus.findProducts(storeId, draft.items.map { it.productId }.toSet()).associateBy { it.id }
+        val price = when (val priced = priceOrder(draft, rules.settings, products)) {
             is Validated.Valid -> priced.value
             is Validated.Invalid -> throw ruleViolation(priced.errors)
         }
-        val order = newOrder(orderRepository.nextOrderNumber(storeId), draft, customer, menu, price, products)
+        val order = newOrder(orderRepository.nextOrderNumber(storeId), draft, customer, rules.currency, price, products)
         orderRepository.insertOrder(storeId, order)
         orderChangeRepository.insertChange(storeId, order.id)
         eventPublisher.publishEvent(OrderChanged(storeId))
@@ -45,7 +46,7 @@ class OrderPlacement(
         number: Int,
         draft: OrderDraft,
         customer: Customer,
-        menu: StoreMenu,
+        currency: String,
         price: OrderPrice,
         products: Map<String, Product>,
     ) = Order(
@@ -59,7 +60,7 @@ class OrderPlacement(
         items = draft.items.zip(price.items) { item, itemPrice ->
             OrderItem(item.productId, products.getValue(item.productId).name, item.quantity, itemPrice.unitPrice, itemPrice.total)
         },
-        currency = menu.currency,
+        currency = currency,
         subtotal = price.subtotal,
         deliveryFee = price.deliveryFee,
         total = price.total,

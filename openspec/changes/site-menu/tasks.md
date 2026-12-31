@@ -25,9 +25,9 @@
 
 ## 4. Prévia do link (PR 5)
 
-- [ ] 4.1 Acrescentar os metadados, com testes antes; verificar com logo, só com capa, sem imagem, com HTML malicioso e na página de erro
-- [ ] 4.2 Provar os testes com erros propositais, inclusive prévia sem nome; verificar que cada um faz a verificação falhar
-- [ ] 4.3 Produzir o entregável: print dos metadados das três situações; verificar que o CI passou
+- [x] 4.1 Acrescentar os metadados, com testes antes; verificar com logo, só com capa, sem imagem, com HTML malicioso e na página de erro
+- [x] 4.2 Provar os testes com erros propositais, inclusive prévia sem nome; verificar que cada um faz a verificação falhar
+- [x] 4.3 Produzir o entregável: print dos metadados das três situações; verificar que o CI passou
 
 ## 5. Página que se atualiza (PR 6)
 

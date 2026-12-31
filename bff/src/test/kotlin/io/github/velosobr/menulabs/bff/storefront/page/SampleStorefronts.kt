@@ -40,7 +40,7 @@ val storeWithPhotos = storefront(
         "BRL",
         "America/Sao_Paulo",
         brandColor = "#F2B01E",
-        logo = image("logo", 200 to 100),
+        logo = image("logo", 200 to 100, 400 to 200),
         cover = image("cover", 640 to 360, 1280 to 720),
     ),
     MenuSection(

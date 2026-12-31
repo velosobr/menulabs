@@ -104,7 +104,7 @@ class StorePageTest : BffTest() {
     fun `styles, scripts, fonts and icons come from the BFF`() {
         val page = open("forno-da-vila")
 
-        val files = page.select("link:not([rel=icon])").eachAttr("href") + page.select("script").eachAttr("src") +
+        val files = page.select("link:not([rel=icon], [rel=canonical])").eachAttr("href") + page.select("script").eachAttr("src") +
             page.select("use").eachAttr("href")
 
         assertTrue(files.size > 5)

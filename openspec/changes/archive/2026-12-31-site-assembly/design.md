@@ -67,7 +67,7 @@ O botão mostra o preço do que está escolhido, mesmo com algo faltando ou sobr
 | Aceita repetição e mais de 1 | Botão "+", que vira contador |
 | Os demais | Caixa de seleção; no máximo, as outras ficam desligadas |
 
-O design desenha a borda opcional da pizza ("Até 1") como escolha única. Uma escolha única não pode ser desfeita, então aqui ela é uma caixa de seleção.
+O design desenha a borda opcional da pizza ("Até 1") como escolha única. Uma escolha única não pode ser desfeita, então aqui ela é uma caixa de seleção. O mantenedor aprovou a diferença em 2026-12-31.
 
 A marca "Obrigatório" some quando o mínimo é atingido e dá lugar ao contador. Em escolha única, fica, como no design.
 
@@ -92,7 +92,7 @@ A página do produto usa a mesma releitura do cardápio: a cada 60 s, enquanto v
 
 Os avisos de produto esgotado e de escolha perdida ficam presos abaixo do topo, porque o cliente costuma estar no meio da página. O de escolha perdida sai com "Entendi" ou ao tocar em "Adicionar".
 
-Os avisos de escolha perdida e de loja fechada usam o componente aprovado, mas o design não os tem nesta página. Ficam no último PR, que espera a aprovação. O título "O Duplo bacon acabou agora" virou "Este produto acabou", porque o artigo depende do nome e quem abre um link antigo não viu acabar.
+Os avisos de escolha perdida e de loja fechada usam o componente aprovado, mas o design não os tem nesta página. O mantenedor aprovou os dois em 2026-12-31. O título "O Duplo bacon acabou agora" virou "Este produto acabou", porque o artigo depende do nome e quem abre um link antigo não viu acabar.
 
 ### D7. A montagem termina em um evento
 
@@ -122,7 +122,7 @@ Além de `rules-ts/`, um teste no Chrome abre os produtos do contrato e faz na p
 
 ### D11. Sem ADR
 
-Nada aqui muda a arquitetura do ADR 0011. O 0019 continua sem uso.
+Nada aqui muda a arquitetura do ADR 0011.
 
 ## Risks / Trade-offs
 

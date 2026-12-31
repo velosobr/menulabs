@@ -511,6 +511,7 @@
       "size": "M",
       "summary": "Montagem simples, completa para qualquer produto.",
       "doneWhen": "Qualquer produto pode ser montado, com limites, erros e preço certos.",
+      "status": "done",
       "dependsOn": [
         "m0-gate"
       ]

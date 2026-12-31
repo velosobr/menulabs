@@ -18,14 +18,14 @@
 - [x] 2.5 Fazer no Chrome cada escolha da tabela de exemplos; verificar preço e recusa
 - [x] 2.6 Provar os testes com erros propositais: obrigatório pulado, máximo ultrapassado, opção esgotada que pode ser escolhida, limite que não muda com o tamanho e preço diferente do Kotlin; verificar que cada um faz a verificação falhar
 - [x] 2.7 Atualizar o CONTRIBUTING; verificar os comandos
-- [ ] 2.8 Produzir o entregável: vídeo no celular com produtos dos quatro ramos e prints comparados com o design; verificar que o CI passou
+- [x] 2.8 Produzir o entregável: vídeo no celular com produtos dos quatro ramos e prints comparados com o design; verificar que o CI passou
 
 ## 3. Mudanças durante a montagem (PR 4)
 
 - [x] 3.1 Reler a página do produto e devolver as escolhas, com testes no Chrome antes; verificar opção, tamanho e produto que esgotam
 - [x] 3.2 Mostrar os avisos de escolha perdida e de loja fechada, com testes antes; verificar leitor de tela, foco e posição
 - [x] 3.3 Provar os testes com erros propositais, inclusive escolha perdida sem aviso; verificar que cada um faz a verificação falhar
-- [ ] 3.4 Produzir o entregável: prints de cada aviso, com a aprovação do mantenedor antes do merge
+- [x] 3.4 Produzir o entregável: prints de cada aviso, com a aprovação do mantenedor antes do merge
 
 ## Workflow follow-up
 

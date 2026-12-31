@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.app.core.data
 
+import io.github.velosobr.menulabs.app.core.data.session.NoAccessException
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.ktor.client.HttpClient
@@ -33,6 +34,7 @@ private val temporaryStatuses =
 internal val apiJson = Json { ignoreUnknownKeys = true }
 
 internal fun createApiClient(apiUrl: String, clientVersion: String, engine: HttpClientEngine) = HttpClient(engine) {
+    followRedirects = false
     install(HttpRequestRetry) {
         maxRetries = 1
         retryIf { request, response ->
@@ -53,7 +55,16 @@ internal fun createApiClient(apiUrl: String, clientVersion: String, engine: Http
 internal suspend inline fun <reified T> HttpClient.requestJson(
     path: String,
     configure: HttpRequestBuilder.() -> Unit = {},
-): ApiResult<T> {
+): ApiResult<T> = when (val answer = requestText(path, configure)) {
+    is ApiResult.Failure -> answer
+    is ApiResult.Success -> try {
+        ApiResult.Success(apiJson.decodeFromString<T>(answer.value))
+    } catch (_: SerializationException) {
+        ApiResult.Failure(ApiError.INVALID_RESPONSE)
+    }
+}
+
+internal suspend inline fun HttpClient.requestText(path: String, configure: HttpRequestBuilder.() -> Unit = {}): ApiResult<String> {
     val response: HttpResponse
     val body: String
     try {
@@ -61,14 +72,10 @@ internal suspend inline fun <reified T> HttpClient.requestJson(
         body = response.bodyAsText()
     } catch (_: IOException) {
         return ApiResult.Failure(ApiError.NETWORK)
+    } catch (ex: NoAccessException) {
+        return ex.failure
     }
-    if (!response.status.isSuccess()) return ApiResult.Failure(apiErrorOf(response.status, body))
-
-    return try {
-        ApiResult.Success(apiJson.decodeFromString<T>(body))
-    } catch (_: SerializationException) {
-        ApiResult.Failure(ApiError.INVALID_RESPONSE)
-    }
+    return if (response.status.isSuccess()) ApiResult.Success(body) else ApiResult.Failure(apiErrorOf(response.status, body), response.retryAfter())
 }
 
 internal fun apiErrorOf(status: HttpStatusCode, body: String): ApiError {

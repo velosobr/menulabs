@@ -1,8 +1,10 @@
 package io.github.velosobr.menulabs.app.core.domain
 
+import kotlin.time.Duration
+
 sealed interface ApiResult<out T> {
     data class Success<T>(val value: T) : ApiResult<T>
-    data class Failure(val error: ApiError) : ApiResult<Nothing>
+    data class Failure(val error: ApiError, val retryAfter: Duration? = null) : ApiResult<Nothing>
 }
 
 inline fun <T, R> ApiResult<T>.map(transform: (T) -> R): ApiResult<R> = when (this) {

@@ -6,6 +6,7 @@ import io.github.velosobr.menulabs.app.core.data.apiErrorOf
 import io.github.velosobr.menulabs.app.core.data.apiJson
 import io.github.velosobr.menulabs.app.core.data.requestJson
 import io.github.velosobr.menulabs.app.core.data.retryAfter
+import io.github.velosobr.menulabs.app.core.data.session.NoAccessException
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.github.velosobr.menulabs.app.core.domain.map
@@ -82,6 +83,7 @@ internal class KtorOrderDataSource(private val client: HttpClient) : OrderDataSo
     }
 
     private fun Throwable.toEnd(): OrderSignal.Ended = when (val cause = unwrapCancellationException()) {
+        is NoAccessException -> OrderSignal.Ended(cause.failure.error, cause.failure.retryAfter ?: Duration.ZERO)
         is StreamRefusedException -> OrderSignal.Ended(cause.error, cause.retryAfter)
         is SerializationException -> OrderSignal.Ended(ApiError.INVALID_RESPONSE)
         is TimeoutCancellationException, is IOException -> OrderSignal.Ended(ApiError.NETWORK)

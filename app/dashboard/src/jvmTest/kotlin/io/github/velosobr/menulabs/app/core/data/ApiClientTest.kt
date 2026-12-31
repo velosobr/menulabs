@@ -145,7 +145,7 @@ class ApiClientTest {
     }
 
     private suspend fun TestScope.assertFailure(error: ApiError, answer: MockRequestHandler) {
-        assertEquals(ApiResult.Failure(error), client(answer).requestJson<Thing>("thing"))
+        assertEquals(error, (client(answer).requestJson<Thing>("thing") as ApiResult.Failure).error)
     }
 
     private fun TestScope.client(answer: MockRequestHandler): HttpClient {

@@ -4,6 +4,7 @@ enum class ApiError {
     NETWORK,
     INVALID_RESPONSE,
     UNKNOWN,
+    INVALID_CREDENTIALS,
     UNAUTHORIZED,
     FORBIDDEN,
     NOT_FOUND,

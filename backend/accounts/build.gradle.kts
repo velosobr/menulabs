@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":backend:common"))
+    implementation(libs.spring.boot.starter.mail)
     implementation(libs.spring.boot.starter.security.oauth2.resource.server)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.webmvc)

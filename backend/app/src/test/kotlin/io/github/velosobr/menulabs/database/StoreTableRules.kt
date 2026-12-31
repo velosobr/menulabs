@@ -6,6 +6,7 @@ private val sharedTables = mapOf(
     "accounts.users" to "A person exists before the store and may have many",
     "accounts.sessions" to "Belongs to the account, and is read before the store is known",
     "accounts.refresh_tokens" to "Belongs to the account, and is read before the store is known",
+    "accounts.password_reset_tokens" to "Belongs to the account, and is used by someone who cannot sign in",
     "accounts.store_members" to "Tells which stores an account may use, so it is read before the store is defined",
     "flyway.flyway_schema_history" to "History of the migrations, out of reach of the application",
     "media.stores_with_images" to "Lists the stores, so that a job can open a transaction for each one",

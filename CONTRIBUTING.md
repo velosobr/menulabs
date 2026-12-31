@@ -283,6 +283,17 @@ node bff/local/signed-in.mjs
 
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 
+### Recovering an account
+
+`POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment, ask for one at the [Swagger of the backend](http://127.0.0.1:8080/swagger-ui/index.html) with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
+
+- The answer goes out before the backend looks for the account. Do not put anything in the request that depends on it, not even a log.
+- An account has at most 3 valid links. After that, nothing is sent, and the previous ones still work.
+- Another e-mail uses `EmailSender`. It has a version in plain text, and never shows a text that someone else could have written, such as the name of the account.
+- Tests use `TestInbox`, which keeps the e-mails in memory and can fail or wait.
+
+Outside the local profile, the backend does not start without `MENULABS_SMTP_HOST`, `MENULABS_EMAIL_FROM` and `MENULABS_DASHBOARD_URL`. `MENULABS_SMTP_PORT` is 587 by default, and `MENULABS_SMTP_USERNAME` and `MENULABS_SMTP_PASSWORD` are the ones of the provider. The server must accept STARTTLS.
+
 ## Links of the stores
 
 A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-link-of-a-store.md)). When it changes, the old one leads to the same store.

@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.logging
 
 import io.github.velosobr.menulabs.BackendTest
 import io.github.velosobr.menulabs.accounts.StoreMemberRepository
+import io.github.velosobr.menulabs.accounts.TestInbox
 import io.github.velosobr.menulabs.accounts.UserId
 import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
@@ -83,6 +84,9 @@ class PersonalDataLeakTest : BackendTest() {
 
     @Autowired
     private lateinit var storeMemberRepository: StoreMemberRepository
+
+    @Autowired
+    private lateinit var inbox: TestInbox
 
     private lateinit var accessToken: String
 
@@ -240,6 +244,22 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `password reset, with an e-mail that is sent and one that fails`(output: CapturedOutput) {
+        val email = "reset-$EMAIL"
+        register(NAME, email)
+
+        post("/auth/password-reset-requests", """{"email":"$email"}""", expectedStatus = 202)
+        inbox.awaitEmails(email)
+        inbox.failFor(email, times = 3)
+        post("/auth/password-reset-requests", """{"email":"$email"}""", expectedStatus = 202)
+        await().until { output.all.contains("The e-mail of a password reset was not sent") }
+        post("/auth/password-reset-requests", """{"email":"$EMAIL $NAME"}""", expectedStatus = 400)
+
+        assertNothingLeaked(output, expectedLog = "550 <[email]> refused")
+        assertTrue(output.all.contains("/reset-password#token=[token]")) { output.all }
+    }
+
+    @Test
     fun `logs carry the received trace`(output: CapturedOutput) {
         send("fail", body = customer(NAME), expectedStatus = 500)
 
@@ -310,7 +330,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_").filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

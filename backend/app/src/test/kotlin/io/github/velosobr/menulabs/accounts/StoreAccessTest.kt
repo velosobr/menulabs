@@ -29,6 +29,7 @@ private val publicRoutes = setOf(
     "POST /auth/sessions",
     "POST /auth/refresh",
     "POST /auth/sign-out",
+    "POST /auth/password-reset-requests",
     "POST /stores/{storeId}/orders",
     "GET /storefront/stores/{slug}",
     "GET /images/{imageId:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}/{width:[0-9]{1,4}}.webp",
@@ -150,7 +151,7 @@ class StoreAccessTest : OrdersTest() {
 
     private fun userId() = UserId(UUID.fromString(claimsOf(accessToken)["sub"].asString()))
 
-    private fun String.inStore(storeId: UUID) = replace("{storeId}", "$storeId")
+    private fun String.inStore(storeId: UUID) = replace("{storeId}", "$storeId").replace(Regex("""\{\w+}"""), "unknown")
 
     private fun assertCode(code: String, status: Int, response: RestTestClient.ResponseSpec) {
         assertEquals(code, response.json(status)["code"].asString())

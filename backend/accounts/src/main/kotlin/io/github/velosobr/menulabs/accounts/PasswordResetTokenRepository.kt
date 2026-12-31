@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.time.ZoneOffset
+import java.util.UUID
 
 @Repository
 class PasswordResetTokenRepository(private val jdbcClient: JdbcClient) {
@@ -20,8 +21,19 @@ class PasswordResetTokenRepository(private val jdbcClient: JdbcClient) {
             .query(Int::class.java)
             .single()
 
+    fun findTokenOwner(hash: ByteArray, now: Instant): UserId? =
+        jdbcClient.sql("SELECT user_id FROM accounts.password_reset_tokens WHERE token_hash = ? AND expires_at > ?")
+            .params(hash, now.atOffset(ZoneOffset.UTC))
+            .query { row, _ -> UserId(row.getObject("user_id", UUID::class.java)) }
+            .optional()
+            .orElse(null)
+
     fun deleteToken(hash: ByteArray) {
         jdbcClient.sql("DELETE FROM accounts.password_reset_tokens WHERE token_hash = ?").param(hash).update()
+    }
+
+    fun deleteTokens(userId: UserId) {
+        jdbcClient.sql("DELETE FROM accounts.password_reset_tokens WHERE user_id = ?").param(userId.value).update()
     }
 
     fun deleteExpiredTokens(userId: UserId, now: Instant) {

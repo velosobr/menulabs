@@ -19,6 +19,7 @@ class AuthController(
     private val accounts: Accounts,
     private val sessions: Sessions,
     private val passwordResetRequests: PasswordResetRequests,
+    private val passwordResets: PasswordResets,
 ) {
 
     @PostMapping("/registrations")
@@ -45,6 +46,10 @@ class AuthController(
     @PostMapping("/password-reset-requests")
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun requestPasswordReset(@Valid @RequestBody request: PasswordResetEmailRequest) = passwordResetRequests.requestLink(request.email)
+
+    @PostMapping("/password-resets")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun resetPassword(@Valid @RequestBody request: ResetPasswordRequest) = passwordResets.resetPassword(request.token, request.newPassword)
 
     private fun IssuedSession.toResponse() = SessionResponse(accessToken, ACCESS_TOKEN_LIFETIME.toSeconds(), refreshToken)
 }

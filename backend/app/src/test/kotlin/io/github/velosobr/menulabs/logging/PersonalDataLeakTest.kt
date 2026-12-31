@@ -4,6 +4,7 @@ import io.github.velosobr.menulabs.BackendTest
 import io.github.velosobr.menulabs.accounts.StoreMemberRepository
 import io.github.velosobr.menulabs.accounts.TestInbox
 import io.github.velosobr.menulabs.accounts.UserId
+import io.github.velosobr.menulabs.accounts.resetToken
 import io.github.velosobr.menulabs.common.menu.StoreMenu
 import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.store.StoreId
@@ -244,16 +245,20 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
-    fun `password reset, with an e-mail that is sent and one that fails`(output: CapturedOutput) {
+    fun `password reset, with an e-mail that is sent, one that fails and a link used twice`(output: CapturedOutput) {
         val email = "reset-$EMAIL"
         register(NAME, email)
 
         post("/auth/password-reset-requests", """{"email":"$email"}""", expectedStatus = 202)
-        inbox.awaitEmails(email)
+        val token = inbox.awaitEmails(email).single().resetToken
         inbox.failFor(email, times = 3)
         post("/auth/password-reset-requests", """{"email":"$email"}""", expectedStatus = 202)
         await().until { output.all.contains("The e-mail of a password reset was not sent") }
         post("/auth/password-reset-requests", """{"email":"$EMAIL $NAME"}""", expectedStatus = 400)
+
+        post("/auth/password-resets", """{"token":"$token","newPassword":"$email"}""", expectedStatus = 400)
+        post("/auth/password-resets", """{"token":"$token","newPassword":"$PASSWORD-nova"}""", expectedStatus = 204)
+        post("/auth/password-resets", """{"token":"$token","newPassword":"$PASSWORD-nova"}""", expectedStatus = 422)
 
         assertNothingLeaked(output, expectedLog = "550 <[email]> refused")
         assertTrue(output.all.contains("/reset-password#token=[token]")) { output.all }

@@ -57,6 +57,10 @@ class SessionRepository(private val jdbcClient: JdbcClient) {
         jdbcClient.sql("DELETE FROM accounts.sessions WHERE id = ?").param(sessionId).update()
     }
 
+    fun deleteSessions(userId: UserId) {
+        jdbcClient.sql("DELETE FROM accounts.sessions WHERE user_id = ?").param(userId.value).update()
+    }
+
     fun deleteExpiredSessions(userId: UserId, now: Instant) {
         jdbcClient.sql("DELETE FROM accounts.sessions WHERE user_id = ? AND expires_at <= ?").params(userId.value, now.atUtc()).update()
     }

@@ -18,7 +18,7 @@ Uma loja já existe, com marca e link, mas não tem o que vender: o ambiente loc
 - O pedido passa a ler nome, preço e disponibilidade do cardápio da própria loja. `TemporaryMenuConfig` sai do backend.
 - Brasa 27 e Massa da Praça nascem, no ambiente local, com o mesmo cardápio que o site mostra.
 - Contrato: código `MENU_LIMIT_REACHED`, e os limites e o sentido da versão do produto por escrito. Só acréscimos.
-- ADR 0022.
+- ADR 0023.
 
 São cinco PRs empilhados: plano e ADR; categorias e criação de produto; edição, esgotado, destaque e ordem; pedido e site lendo o cardápio; arquivamento.
 

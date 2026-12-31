@@ -30,6 +30,13 @@ class AccountRepository(private val jdbcClient: JdbcClient) {
             .optional()
             .orElse(null)
 
+    fun lockAccount(email: String): UserId? =
+        jdbcClient.sql("SELECT id FROM accounts.users WHERE email = ? FOR NO KEY UPDATE")
+            .param(email)
+            .query { row, _ -> UserId(row.getObject("id", UUID::class.java)) }
+            .optional()
+            .orElse(null)
+
     fun findCredentials(email: String): Credentials? =
         jdbcClient.sql("SELECT id, password_hash FROM accounts.users WHERE email = ?")
             .param(email)

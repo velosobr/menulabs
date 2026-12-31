@@ -1,5 +1,7 @@
 package io.github.velosobr.menulabs
 
+import io.github.velosobr.menulabs.accounts.DASHBOARD_URL
+import io.github.velosobr.menulabs.accounts.EmailTestConfiguration
 import io.github.velosobr.menulabs.accounts.PASSWORD
 import io.github.velosobr.menulabs.accounts.StoreMemberRepository
 import io.github.velosobr.menulabs.accounts.UserId
@@ -28,7 +30,7 @@ val SIGNING_KEY: String = "${UUID.randomUUID()}"
 val IMAGE_FOLDER: Path = Files.createTempDirectory("menulabs-images").also { it.toFile().deleteOnExit() }
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfiguration::class)
+@Import(PostgresTestConfiguration::class, EmailTestConfiguration::class)
 abstract class BackendTest {
 
     @LocalServerPort
@@ -82,6 +84,10 @@ class PostgresTestConfiguration {
         properties.add("menulabs.auth.signing-key", SIGNING_KEY::toString)
         properties.add("menulabs.media.directory", IMAGE_FOLDER::toString)
         properties.add("menulabs.storefront.public-url") { "https://menulabs.example/" }
+        properties.add("menulabs.dashboard.public-url") { "$DASHBOARD_URL/" }
+        properties.add("menulabs.email.from") { "MenuLabs <nao-responda@menulabs.example>" }
+        properties.add("menulabs.email.retry-delay") { "10ms" }
+        properties.add("spring.mail.host") { "smtp.menulabs.example" }
     }
 }
 

@@ -22,6 +22,7 @@ dependencies {
     testImplementation(testFixtures(project(":backend:media")))
     testImplementation(libs.archunit)
     testImplementation(libs.opentelemetry.sdk.testing)
+    testImplementation(libs.spring.boot.starter.mail)
     testImplementation(libs.spring.boot.starter.opentelemetry.test)
     testImplementation(libs.spring.boot.starter.security.oauth2.resource.server)
     testImplementation(libs.spring.boot.starter.validation)
@@ -37,10 +38,11 @@ tasks.bootJar {
 
 tasks.test {
     val composeFile = rootProject.layout.projectDirectory.file("compose.yaml")
-    val postgresImage = providers.fileContents(composeFile).asText.map { compose ->
-        requireNotNull(Regex("""image: (postgres:\S+)""").find(compose)) { "compose.yaml has no postgres image" }.groupValues[1]
+    fun imageOf(name: String) = providers.fileContents(composeFile).asText.map { compose ->
+        requireNotNull(Regex("""image: ($name:\S+)""").find(compose)) { "compose.yaml has no $name image" }.groupValues[1]
     }
-    systemProperty("menulabs.postgres.image", postgresImage.get())
+    systemProperty("menulabs.postgres.image", imageOf("postgres").get())
+    systemProperty("menulabs.mailbox.image", imageOf("axllent/mailpit").get())
     val databaseRoles = rootProject.layout.projectDirectory.file("backend/database/roles.sql")
     inputs.file(databaseRoles).withPathSensitivity(PathSensitivity.NONE)
     systemProperty("menulabs.database.roles", databaseRoles.asFile.path)

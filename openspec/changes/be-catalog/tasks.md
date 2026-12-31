@@ -2,7 +2,7 @@
 
 ## 0. Plano (PR 1)
 
-- [x] 0.1 Escrever o ADR 0022 e atualizar o índice; verificar os links e que nenhuma outra branch usa o número
+- [x] 0.1 Escrever o ADR 0023 e atualizar o índice; verificar os links e que nenhuma outra branch usa o número
 
 ## 1. Categorias e criação de produto (PR 2)
 

@@ -43,8 +43,8 @@ class Accounts(
         if (!passwordHasher.matchesPassword(password, accountRepository.findPasswordHash(userId))) throw invalidCredentials()
         return sessions.renewAuthentication(sessionId) ?: throw ProblemException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED")
     }
-
-    private fun normalizeEmail(email: String): String = email.lowercase(Locale.ROOT)
 }
+
+internal fun normalizeEmail(email: String): String = email.lowercase(Locale.ROOT)
 
 internal fun invalidCredentials() = ProblemException(HttpStatus.UNPROCESSABLE_CONTENT, "INVALID_CREDENTIALS")

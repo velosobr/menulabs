@@ -31,6 +31,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0022 | [Keep the app session in the protected storage of each system](0022-keep-the-app-session-in-the-protected-storage-of-each-system.md) | accepted | 2026-12-31 |
 | 0023 | [Keep the options inside each product](0023-keep-the-options-inside-each-product.md) | accepted | 2026-12-31 |
 | 0024 | [Ring in the app until each order is opened on that device](0024-ring-in-the-app-until-each-order-is-opened.md) | accepted | 2026-12-31 |
+| 0026 | [Give each setting of a store its own version](0026-give-each-setting-of-a-store-its-own-version.md) | accepted | 2026-12-31 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the
 [review](m0-review.md).

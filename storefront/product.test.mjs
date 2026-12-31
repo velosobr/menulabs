@@ -21,7 +21,10 @@ const priceOf = async (page) => plain(await page.locator('.button .price').textC
 
 const collectItems = () => {
   window.items = []
-  document.addEventListener('item-ready', ({ detail }) => window.items.push(detail))
+  document.addEventListener('item-ready', (event) => {
+    event.preventDefault()
+    window.items.push(event.detail)
+  })
 }
 const itemsOf = (page) => page.evaluate(() => window.items)
 

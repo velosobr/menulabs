@@ -17,10 +17,12 @@ enum class Icon(val fileName: String) {
     INFO("info"),
     MAP_PIN("map-pin"),
     MINUS("minus"),
+    PENCIL("pencil"),
     PLUS("plus"),
     RECEIPT_TEXT("receipt-text"),
     SHOPPING_BAG("shopping-bag"),
     STORE("store"),
+    TRASH("trash-2"),
     UTENSILS("utensils"),
     WALLET("wallet"),
 }

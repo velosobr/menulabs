@@ -58,7 +58,9 @@ internal fun BODY.productPage(
         form(classes = "assembly") {
             id = "product"
             novalidate = true
+            attributes["data-store"] = store.profile.slug
             attributes["data-currency"] = store.profile.currency
+            attributes["data-cart"] = "$menuUrl/cart"
             div {
                 id = "product-data"
                 hide()

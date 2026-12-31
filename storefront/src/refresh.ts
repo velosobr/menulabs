@@ -11,7 +11,7 @@ const tagOf = (element: Element) => (element.cloneNode(false) as Element).outerH
 function hasDistinctParts(element: Element): boolean {
   const keys = Array.from(element.children, keyOf)
   const isOnlyElements = Array.from(element.childNodes).every((node) => node.nodeType === Node.ELEMENT_NODE)
-  return element.tagName !== 'ARTICLE' && isOnlyElements && new Set(keys).size === keys.length
+  return !['ARTICLE', 'TEMPLATE'].includes(element.tagName) && isOnlyElements && new Set(keys).size === keys.length
 }
 
 function replace(live: Element, next: Element, onAdded: OnAdded): Element {
@@ -19,15 +19,15 @@ function replace(live: Element, next: Element, onAdded: OnAdded): Element {
   const added = document.importNode(next, true)
   live.replaceWith(added)
   if (hadFocus) {
-    added.setAttribute('tabindex', '-1')
+    if (!added.matches('a, button, input')) added.setAttribute('tabindex', '-1')
     ;(added as HTMLElement).focus({ preventScroll: true })
   }
   onAdded(added)
   return added
 }
 
-/** Changes in `live` only what is different between `known` and `next`, two versions that the server sent. */
-function update(live: Element, known: Element, next: Element, onAdded: OnAdded): Element {
+/** Changes in `live` only what is different between `known` and `next`, the last two versions of it. */
+export function update(live: Element, known: Element, next: Element, onAdded: OnAdded): Element {
   if (known.outerHTML === next.outerHTML) return live
   if (tagOf(known) !== tagOf(next) || !hasDistinctParts(known) || !hasDistinctParts(next)) return replace(live, next, onAdded)
 

@@ -20,6 +20,7 @@ interface StorefrontTexts {
     val store: StoreTexts
     val checkout: CheckoutTexts
     val product: ProductTexts
+    val cart: CartTexts
 
     fun choose(product: String): String
 
@@ -82,6 +83,19 @@ data class ProductTexts(
     val quantity: String,
     val add: String,
     val scriptsNeeded: ErrorTexts,
+)
+
+/** The scripts replace each `{name}`. */
+data class CartTexts(
+    val open: String,
+    val title: String,
+    val empty: ErrorTexts,
+    val note: String,
+    val addMore: String,
+    val delivery: String,
+    val belowMinimum: ErrorTexts,
+    val goOn: String,
+    val goOnWhenOpen: String,
 )
 
 data class CheckoutTexts(
@@ -168,6 +182,19 @@ class PortugueseTexts : StorefrontTexts {
         quantity = "quantidade",
         add = "Adicionar",
         scriptsNeeded = ErrorTexts("Ative o JavaScript para montar", "Sem ele, esta página só mostra as opções."),
+    )
+
+    override val cart = CartTexts(
+        open = "Ver carrinho",
+        title = "Seu pedido",
+        empty = ErrorTexts("Seu pedido começa no cardápio", "Escolha um produto e ele aparece aqui."),
+        note = "Observação: {note}",
+        addMore = "Adicionar mais itens",
+        delivery = "Entrega",
+        belowMinimum =
+            ErrorTexts("Faltam {missing} para a entrega", "O mínimo é {minimum} em produtos. Para retirar na loja, não há mínimo."),
+        goOn = "Continuar",
+        goOnWhenOpen = "Envio quando abrir",
     )
 
     override fun choose(product: String) = "Escolher $product"

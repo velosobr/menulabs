@@ -50,7 +50,7 @@ internal fun FlowContent.orderSummary(product: MenuProduct, currency: String, co
     }
 }
 
-private fun DL.amount(name: String, value: String, classes: String? = null) {
+internal fun DL.amount(name: String, value: String, classes: String? = null) {
     div(classes) {
         this@amount.dt { +name }
         this@amount.dd { +value }

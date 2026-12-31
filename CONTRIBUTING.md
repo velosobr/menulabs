@@ -153,13 +153,17 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 - Rules that the browser previews, such as the price, go in `rules-ts/`, tested with `domain-examples/`. The server always decides.
 - The files of `storefront/dist/` are generated and not versioned.
 - The scripts of a page have at most 30 KB compressed, and the styles 15 KB.
-- What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. A button that sends it starts disabled, and the script enables it.
+- What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. The only exception is the note of an item, which stays in the `sessionStorage` of the tab until the order is sent. A button that sends it starts disabled, and the script enables it.
 - Pages never call third parties. Fonts, icons and scripts come from the BFF.
 - A photo goes through `photo`, with `sizes` equal to its width on the screen. Only the cover has priority; the others use `loading="lazy"`.
 
-On the page of a product, the server writes the rule, the counter and the errors of each group once for every size that changes them, and the script shows the ones of the chosen size. "Adicionar" fires `item-ready` on the form, with an `OrderRequestItem` of the contract and the unit price that the customer saw. It never fires with an invalid choice. The menu of the contract is at http://localhost:8082/exemplos, and `product.test.mjs` makes there every choice of `domain-examples/product-price.json`.
+On the page of a product, the server writes the rule, the counter and the errors of each group once for every size that changes them, and the script shows the ones of the chosen size. "Adicionar" fires `item-ready` on the form, with an `OrderRequestItem` of the contract and the unit price that the customer saw. It never fires with an invalid choice. `storefront.ts` puts it in the cart and opens the cart. The menu of the contract is at http://localhost:8082/exemplos, and `product.test.mjs` makes there every choice of `domain-examples/product-price.json`.
 
-An open store or product page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
+The cart is in the `localStorage`, one for each store, for 7 days since the last change. Use it only through `cart.ts`: every change reads the storage again, so that one tab does not erase what another added, and what cannot be read is an empty cart. It keeps identifiers, units, the price that the customer saw and the names, never the note. The page of the cart receives the whole menu, in `CartData`, and takes the name, the photo and the price from it.
+
+The server sends the pieces of the cart in `<template>` elements, with places such as `{name}`. `fromTemplate` fills them with text, never with markup. "Continuar" fires `order-ready` on the form, with the items as `OrderRequestItem`s of the contract and the subtotal. It never fires with an order that the server would refuse for both delivery and pickup.
+
+An open store, product or cart page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
 
 ## From the storefront to the app
 

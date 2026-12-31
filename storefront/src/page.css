@@ -40,6 +40,15 @@
   background: var(--store-pressed);
 }
 
+.tag {
+  padding: var(--ml-space-1) 10px;
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-color-surface-sunken);
+  font-size: var(--ml-text-caption-size);
+  font-weight: var(--ml-font-weight-medium);
+  line-height: var(--ml-text-caption-line);
+}
+
 .error-screen {
   display: grid;
   gap: var(--ml-space-3);

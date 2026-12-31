@@ -78,7 +78,7 @@ class StoreSituationTest : BffTest() {
             "sabor-da-serra   |",
             "brasa-27-fechada | Abre hoje às 18h Você já pode montar o pedido e enviar quando a loja abrir.",
             "marmita-da-lu    | Abre amanhã às 11h Você já pode montar o pedido e enviar quando a loja abrir.",
-            "sushi-do-porto   | A loja está fechada Você já pode montar o pedido e enviar quando a loja abrir.",
+            "hostil           | A loja está fechada Você já pode montar o pedido e enviar quando a loja abrir.",
             "roxo-gelado      | A loja pausou os pedidos Você pode montar o pedido. O envio volta quando a loja retomar.",
         ],
     )
@@ -87,7 +87,7 @@ class StoreSituationTest : BffTest() {
     }
 
     @ParameterizedTest
-    @CsvSource("marmita-da-lu, 3", "roxo-gelado, 1", "brasa-27-fechada, 2")
+    @CsvSource("marmita-da-lu, 3", "roxo-gelado, 2", "brasa-27-fechada, 2")
     fun `products can be chosen while the store takes no orders`(slug: String, products: Int) {
         assertEquals(products, open(slug).select("a.add").size)
     }

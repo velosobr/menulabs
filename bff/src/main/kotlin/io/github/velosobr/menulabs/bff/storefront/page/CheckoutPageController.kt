@@ -23,7 +23,7 @@ class CheckoutPageController(
     @GetMapping("/{slug}/checkout")
     fun showCheckout(@PathVariable slug: String): ResponseEntity<String> {
         val store = stores.findBySlug(slug) ?: throw storeNotFound()
-        val product = storeMenus.menuOf(store).sections.firstNotNullOfOrNull { it.products.firstOrNull() }
+        val product = storeMenus.menuOf(store).sections.firstNotNullOfOrNull { section -> section.products.firstOrNull { !it.isSoldOut } }
             ?: throw ProblemException(problemOf(HttpStatus.NOT_FOUND))
         return pageRenderer.render(
             status = HttpStatus.OK,

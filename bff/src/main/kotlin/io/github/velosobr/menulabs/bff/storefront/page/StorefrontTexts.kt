@@ -40,6 +40,8 @@ interface StoreTexts {
     val pausedNotice: ErrorTexts
     val freeDelivery: String
     val onlyPickup: String
+    val soldOut: String
+    val emptyMenu: ErrorTexts
 
     fun openUntil(time: LocalTime): String
 
@@ -50,6 +52,8 @@ interface StoreTexts {
     fun deliveryFrom(fee: String): String
 
     fun minimumOrder(value: String): String
+
+    fun priceFrom(value: String): String
 }
 
 data class ProductTexts(val size: String, val chooseOne: String, val scriptsNeeded: ErrorTexts)
@@ -156,6 +160,9 @@ object PortugueseStoreTexts : StoreTexts {
         ErrorTexts("A loja pausou os pedidos", "Você pode montar o pedido. O envio volta quando a loja retomar.")
     override val freeDelivery = "Entrega grátis"
     override val onlyPickup = "Só retirada"
+    override val soldOut = "Esgotado"
+    override val emptyMenu =
+        ErrorTexts("O cardápio está chegando", "A loja ainda está cadastrando os produtos. Volte em breve.")
 
     override fun openUntil(time: LocalTime) = "Aberto até ${time.text}"
 
@@ -175,6 +182,8 @@ object PortugueseStoreTexts : StoreTexts {
     override fun deliveryFrom(fee: String) = "Entrega a partir de $fee"
 
     override fun minimumOrder(value: String) = "Mínimo $value"
+
+    override fun priceFrom(value: String) = "A partir de $value"
 
     private val LocalTime.text: String get() = if (minute == 0) "${hour}h" else "${hour}h${minute.toString().padStart(2, '0')}"
 }

@@ -90,6 +90,8 @@ A página do produto usa a mesma releitura do cardápio: a cada 60 s, enquanto v
 | Trocar o tamanho sozinho pelo próximo | Muda o preço sem o cliente pedir |
 | Conferir só ao tocar em "Adicionar" | Ele monta tudo antes de saber que acabou, e o toque espera a rede |
 
+Os avisos de produto esgotado e de escolha perdida ficam presos abaixo do topo, porque o cliente costuma estar no meio da página. O de escolha perdida sai com "Entendi" ou ao tocar em "Adicionar".
+
 Os avisos de escolha perdida e de loja fechada usam o componente aprovado, mas o design não os tem nesta página. Ficam no último PR, que espera a aprovação. O título "O Duplo bacon acabou agora" virou "Este produto acabou", porque o artigo depende do nome e quem abre um link antigo não viu acabar.
 
 ### D7. A montagem termina em um evento

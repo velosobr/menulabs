@@ -22,8 +22,8 @@
 
 ## 3. Mudanças durante a montagem (PR 4)
 
-- [ ] 3.1 Reler a página do produto e devolver as escolhas, com testes no Chrome antes; verificar opção, tamanho e produto que esgotam
-- [ ] 3.2 Mostrar os avisos de escolha perdida e de loja fechada, com testes antes; verificar leitor de tela, foco e posição
+- [x] 3.1 Reler a página do produto e devolver as escolhas, com testes no Chrome antes; verificar opção, tamanho e produto que esgotam
+- [x] 3.2 Mostrar os avisos de escolha perdida e de loja fechada, com testes antes; verificar leitor de tela, foco e posição
 - [ ] 3.3 Provar os testes com erros propositais, inclusive escolha perdida sem aviso; verificar que cada um faz a verificação falhar
 - [ ] 3.4 Produzir o entregável: prints de cada aviso, com a aprovação do mantenedor antes do merge
 

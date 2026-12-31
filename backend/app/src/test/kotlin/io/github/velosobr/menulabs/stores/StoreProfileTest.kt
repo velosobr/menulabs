@@ -1,25 +1,18 @@
 package io.github.velosobr.menulabs.stores
 
 import io.github.velosobr.menulabs.media.UnusedImageRemoval
-import io.github.velosobr.menulabs.media.encoded
-import io.github.velosobr.menulabs.media.picture
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.core.io.ByteArrayResource
 import org.springframework.http.HttpMethod
-import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.client.RestTestClient
-import org.springframework.util.LinkedMultiValueMap
 import tools.jackson.databind.JsonNode
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
-
-private val photo = picture(400, 300).encoded("jpeg")
 
 class StoreProfileTest : StoresTest() {
 
@@ -37,7 +30,7 @@ class StoreProfileTest : StoresTest() {
 
     @Test
     fun `the owner changes the brand`() {
-        val (logo, cover) = List(2) { uploadImage() }
+        val (logo, cover) = List(2) { uploadImage(store.id, owner) }
 
         val changed = save(name = " Sopa da Lua ", brandColor = "#c62e1f", logoId = logo.id, coverId = cover.id, whatsappPhone = "+5511900000000")
             .json(expectedStatus = 200)
@@ -58,7 +51,7 @@ class StoreProfileTest : StoresTest() {
 
     @Test
     fun `the owner removes the brand`() {
-        val (logo, cover) = List(2) { uploadImage().id }
+        val (logo, cover) = List(2) { uploadImage(store.id, owner).id }
         save(brandColor = "#C62E1F", logoId = logo, coverId = cover, whatsappPhone = "+5511900000000").expectStatus().isOk
 
         save(version = 2).expectStatus().isOk
@@ -93,8 +86,8 @@ class StoreProfileTest : StoresTest() {
     fun `the image of another store is refused like one that does not exist`() {
         val otherOwner = openAccount()
         val otherStore = createStore(otherOwner, "$slug-other").json(expectedStatus = 201)
-        val foreign = uploadImage(otherStore, otherOwner).id
-        val own = uploadImage().id
+        val foreign = uploadImage(otherStore.id, otherOwner).id
+        val own = uploadImage(store.id, owner).id
 
         val answers = listOf(foreign, "${UUID.randomUUID()}").map { save(slug = "$slug-new", logoId = own, coverId = it).json(expectedStatus = 400) }
 
@@ -106,7 +99,7 @@ class StoreProfileTest : StoresTest() {
 
     @Test
     fun `a replaced logo is removed after a day, and the images in use stay`() {
-        val (oldLogo, newLogo, cover) = List(3) { uploadImage() }
+        val (oldLogo, newLogo, cover) = List(3) { uploadImage(store.id, owner) }
         save(logoId = oldLogo.id, coverId = cover.id).expectStatus().isOk
         save(version = 2, logoId = newLogo.id, coverId = cover.id).expectStatus().isOk
 
@@ -177,8 +170,6 @@ class StoreProfileTest : StoresTest() {
         createStore(openAccount(), "$slug-new").expectStatus().isCreated
     }
 
-    private val JsonNode.id: String get() = this["id"].asString()
-
     private fun current(): JsonNode = getStore(store.id, owner).json(expectedStatus = 200)
 
     private fun save(
@@ -195,18 +186,5 @@ class StoreProfileTest : StoresTest() {
         val fields = listOf("name" to name, "slug" to slug, "brandColor" to brandColor, "logoId" to logoId, "coverId" to coverId, "whatsappPhone" to whatsappPhone)
             .joinToString { (field, value) -> """"$field":${value?.let { "\"$it\"" }}""" }
         return send(HttpMethod.PUT, "/stores/${store.id}/profile", accessToken, """{"version":$version,$fields}""")
-    }
-
-    private fun uploadImage(store: JsonNode = this.store, accessToken: String = owner): JsonNode {
-        val form = LinkedMultiValueMap<String, Any>()
-        form.add("file", object : ByteArrayResource(photo) {
-            override fun getFilename() = "photo.jpg"
-        })
-        return client.post().uri("/stores/${store.id}/images")
-            .headers { it.setBearerAuth(accessToken) }
-            .contentType(MediaType.MULTIPART_FORM_DATA)
-            .body(form)
-            .exchange()
-            .json(expectedStatus = 201)
     }
 }

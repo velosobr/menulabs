@@ -6,11 +6,11 @@
 
 ## 1. Pedido e e-mail (PR 2)
 
-- [ ] 1.1 Criar a tabela dos links, com a exceção e o motivo; verificar que as regras das tabelas passam
-- [ ] 1.2 Criar `EmailSender` por SMTP e a configuração obrigatória, com testes antes; verificar acentos, versão em texto, falta de cifra e variável ausente
-- [ ] 1.3 Criar o pedido do link depois da resposta, com testes antes; verificar resposta e tempo iguais, limite, pedidos simultâneos, falha no envio e nome fora do e-mail
-- [ ] 1.4 Incluir o pedido no teste de vazamento e mascarar o token; verificar a falha de envio que repete o endereço e o link
-- [ ] 1.5 Criar a caixa local no `compose.yaml` e documentar; verificar que os comandos funcionam como escritos
+- [x] 1.1 Criar a tabela dos links, com a exceção e o motivo; verificar que as regras das tabelas passam
+- [x] 1.2 Criar `EmailSender` por SMTP e a configuração obrigatória, com testes antes; verificar acentos, versão em texto, falta de cifra e variável ausente
+- [x] 1.3 Criar o pedido do link depois da resposta, com testes antes; verificar resposta e tempo iguais, limite, pedidos simultâneos, falha no envio e nome fora do e-mail
+- [x] 1.4 Incluir o pedido no teste de vazamento e mascarar o token; verificar a falha de envio que repete o endereço e o link
+- [x] 1.5 Criar a caixa local no `compose.yaml` e documentar; verificar que os comandos funcionam como escritos
 - [ ] 1.6 Provar os testes com erros propositais, inclusive resposta que revela a conta, token sem resumo e e-mail no log; verificar que cada um faz o build falhar
 - [ ] 1.7 Produzir o entregável: print do e-mail na caixa local; verificar que o CI passou
 

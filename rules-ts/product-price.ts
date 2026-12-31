@@ -122,4 +122,4 @@ function chargeOf({ id, options, includedQuantity }: OptionGroup, selected: Sele
   return sum(prices.sort((a, b) => b - a).slice(includedQuantity))
 }
 
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
+export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)

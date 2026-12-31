@@ -34,6 +34,7 @@
   position: relative;
   min-width: 0;
   margin: 0;
+  scroll-margin-top: 56px;
   padding: var(--ml-space-3) 0 0;
   border: 0;
 }
@@ -55,17 +56,40 @@
   line-height: var(--ml-text-small-line);
 }
 
-.group .rule {
+.group legend + * {
   clear: both;
 }
 
-.group > .tag {
+.size-name {
+  display: none;
+}
+
+.group-error {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: var(--ml-space-2);
+  color: var(--ml-color-error-text);
+  font-size: var(--ml-text-label-size);
+  font-weight: var(--ml-font-weight-semibold);
+  line-height: var(--ml-text-label-line);
+}
+
+.group-error .icon {
+  flex: none;
+}
+
+.group.invalid .option:not(.sold-out, :has(:disabled)) {
+  box-shadow: inset 0 0 0 2px var(--ml-color-error-text);
+}
+
+.limits .tag {
   position: absolute;
   top: 14px;
   right: 0;
 }
 
-.group > .required {
+.limits .required {
   background: var(--ml-color-attention-background);
   color: var(--ml-color-attention-text);
 }
@@ -112,7 +136,8 @@
   cursor: inherit;
 }
 
-.option:has(:checked) {
+.option:has(:checked),
+.option.chosen {
   background: var(--store-soft);
   box-shadow: inset 0 0 0 2px var(--store-border);
 }
@@ -121,6 +146,57 @@
   background: var(--ml-color-surface-sunken);
   box-shadow: none;
   color: var(--ml-color-text-secondary);
+  cursor: default;
+}
+
+.option.repeatable {
+  cursor: default;
+}
+
+.option > button,
+.option > .stepper {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.option > button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  cursor: pointer;
+}
+
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--ml-radius-pill);
+  background: var(--ml-color-surface-sunken);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ml-radius-pill);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stepper b {
+  min-width: 22px;
+  font-size: var(--ml-text-label-size);
+  font-weight: var(--ml-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+[data-step][aria-disabled='true'] {
+  color: color-mix(in srgb, var(--ml-color-text-primary) 38%, transparent);
   cursor: default;
 }
 
@@ -145,29 +221,91 @@
   outline: none;
 }
 
-.assembly .total {
+.note textarea {
+  width: 100%;
+  padding: var(--ml-space-3) 14px;
+  border: 1px solid var(--ml-color-border-control);
+  border-radius: var(--ml-radius-control);
+  background: var(--ml-color-surface-raised);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.note textarea::placeholder {
+  color: var(--ml-color-text-secondary);
+  opacity: 1;
+}
+
+.note .message {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.add-bar {
   position: sticky;
   z-index: 1;
   bottom: 0;
   display: flex;
-  justify-content: space-between;
-  padding: var(--ml-space-4) var(--page-margin);
+  gap: var(--ml-space-3);
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--ml-space-3) var(--page-margin) var(--ml-space-4);
   background: var(--ml-color-surface-raised);
   box-shadow: 0 -1px 0 var(--ml-color-border-divider);
-  font-family: var(--ml-font-family-heading);
-  font-size: var(--ml-text-title-size);
-  font-weight: var(--ml-font-weight-semibold);
-  line-height: var(--ml-text-title-line);
 }
 
-.assembly output {
+.add-bar .stepper button {
+  height: 52px;
+}
+
+.add-bar .button {
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.add-bar .price {
+  font-weight: inherit;
   font-variant-numeric: tabular-nums;
 }
 
-/* Without scripts, the total would not follow the choices. */
+.add-bar .unavailable {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ml-color-text-primary) 12%, transparent);
+  color: color-mix(in srgb, var(--ml-color-text-primary) 38%, transparent);
+  cursor: not-allowed;
+}
+
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+
+/* Without scripts, nothing can be chosen, and the limits of every size are read. */
 @media (scripting: none) {
-  .assembly .total {
+  .add-bar,
+  .note,
+  .option.repeatable > button {
     display: none;
+  }
+
+  .limits[hidden] {
+    display: block !important;
+  }
+
+  .limits[hidden] .tag {
+    display: none;
+  }
+
+  .size-name {
+    display: inline;
   }
 }
 
@@ -203,5 +341,9 @@
   .visual .photo {
     height: 520px;
     border-radius: var(--ml-radius-card);
+  }
+
+  .add-bar .button {
+    flex: 0 0 420px;
   }
 }

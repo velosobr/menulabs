@@ -58,7 +58,7 @@ export function priceProduct(product: Product | undefined, selection: ProductSel
   if (!selection.variantId && product.variants?.length) return { errors: [{ code: 'VARIANT_REQUIRED', path: 'variantId' }] }
   if (selection.variantId && !variant?.available) return { errors: [{ code: 'VARIANT_UNAVAILABLE', path: 'variantId' }] }
 
-  const groups = product.groups.map((group) => ({ ...group, ...variant?.groupOverrides?.[group.id] }))
+  const groups = groupsOf(product, variant?.id)
   if (!groups.every(canBeFilled)) return unavailable
 
   const errors = [...optionErrors(groups, selection.options), ...groupErrors(groups, selection.options)]
@@ -68,6 +68,22 @@ export function priceProduct(product: Product | undefined, selection: ProductSel
   const basePrice = variant?.price ?? product.price ?? 0
   return { unitPrice: basePrice + sum(Object.values(groupCharges)), groupCharges }
 }
+
+/** The price of what is already chosen, also when a group still has too few or too many units. */
+export function priceSoFar(product: Product, selection: ProductSelection): number | undefined {
+  const variant = product.variants?.find(({ id }) => id === selection.variantId)
+  const basePrice = product.variants?.length ? variant?.price : product.price
+  if (basePrice == null) return undefined
+  return basePrice + sum(groupsOf(product, variant?.id).map((group) => chargeOf(group, selection.options)))
+}
+
+/** The groups with the limits of a size. */
+export function groupsOf(product: Product, variantId: string | undefined): OptionGroup[] {
+  const variant = product.variants?.find(({ id }) => id === variantId)
+  return product.groups.map((group) => ({ ...group, ...variant?.groupOverrides?.[group.id] }))
+}
+
+export const unitsOf = (entries: SelectedOption[]) => sum(entries.map(({ quantity }) => quantity))
 
 function canBeFilled({ min, allowRepeat, options }: OptionGroup): boolean {
   const available = options.filter((option) => option.available).length
@@ -105,7 +121,5 @@ function chargeOf({ id, options, includedQuantity }: OptionGroup, selected: Sele
     .flatMap(({ optionId, quantity }) => Array<number>(quantity).fill(options.find((option) => option.id === optionId)?.price ?? 0))
   return sum(prices.sort((a, b) => b - a).slice(includedQuantity))
 }
-
-const unitsOf = (entries: SelectedOption[]) => sum(entries.map(({ quantity }) => quantity))
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)

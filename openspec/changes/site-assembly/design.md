@@ -47,7 +47,7 @@ Descartado: o script montar a frase. Ele teria textos, e cada idioma precisaria 
 
 ### D3. Escolhas que passam do novo limite ficam, e o cliente decide o que tirar
 
-Ao trocar para um tamanho menor, nada é desmarcado. O grupo mostra "Este tamanho aceita até 4. Retire 2.", as opções não escolhidas ficam desligadas, e "Adicionar" leva até ele.
+Ao trocar para um tamanho menor, nada é desmarcado. O grupo mostra "Agora o limite é 4. Retire 2.", as opções não escolhidas ficam desligadas, e "Adicionar" leva até ele.
 
 | Alternativa | Por que não |
 |---|---|

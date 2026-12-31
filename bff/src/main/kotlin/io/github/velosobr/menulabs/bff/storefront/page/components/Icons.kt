@@ -16,6 +16,7 @@ enum class Icon(val fileName: String) {
     IMAGE_OFF("image-off"),
     INFO("info"),
     MAP_PIN("map-pin"),
+    MINUS("minus"),
     PLUS("plus"),
     RECEIPT_TEXT("receipt-text"),
     SHOPPING_BAG("shopping-bag"),

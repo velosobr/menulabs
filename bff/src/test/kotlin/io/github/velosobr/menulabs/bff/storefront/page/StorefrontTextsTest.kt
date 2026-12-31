@@ -48,7 +48,7 @@ class StorefrontTextsTest {
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
-        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it == "0" })
+        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it.none(Char::isLetter) })
     }
 
     @ParameterizedTest
@@ -103,13 +103,25 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
-    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~scripts", "~needed"))
+    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", "~note", "~example", "~quantity", "~add", ErrorTexts("~scripts", "~needed"))
 
     override fun choose(product: String) = "~choose $product"
 
     override fun ruleOf(minimum: Int, maximum: Int, included: Int) = "~from $minimum to $maximum, $included free"
 
+    override fun forSize(size: String) = "~for $size"
+
     override fun ofMaximum(maximum: Int) = "~of $maximum"
+
+    override fun chooseMore(minimum: Int, maximum: Int) = "~choose $minimum"
+
+    override fun tooMany(maximum: Int) = "~more than $maximum, remove"
+
+    override fun add(option: String) = "~add $option"
+
+    override fun increase(what: String) = "~increase $what"
+
+    override fun decrease(what: String) = "~decrease $what"
 }
 
 private object OtherStoreTexts : StoreTexts {

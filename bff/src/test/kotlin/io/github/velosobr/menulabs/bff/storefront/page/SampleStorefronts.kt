@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.bff.storefront.page
 
+import io.github.velosobr.menulabs.bff.contract.ClientContract
 import io.github.velosobr.menulabs.bff.store.Image
 import io.github.velosobr.menulabs.bff.store.ImageSource
 import io.github.velosobr.menulabs.bff.store.PublicStore
@@ -109,8 +110,15 @@ val storeForPickup = storefront(
     menu = StoreMenu(StoreAvailability.Open, hours(everyDay, "00:00", "00:00"), Fulfillment(delivery = null, Money(2000)), emptyList()),
 )
 
+/** The menu of the contract, which is the one of `domain-examples/`. */
+val storeOfTheContract = storefront(
+    PublicStore("Exemplos do contrato", "exemplos", "https://menulabs.example/exemplos", "BRL", "America/Sao_Paulo"),
+    *ClientContract.exampleOf("storefront-open").toStoreMenu().sections.toTypedArray(),
+)
+
 val sampleStorefronts = listOf(
     storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeWithManyPhotos, storeThatOpensToday,
+    storeOfTheContract,
 )
 
 fun hours(days: List<DayOfWeek>, opens: String, closes: String) = days.map { OpeningHours(it, LocalTime.parse(opens), LocalTime.parse(closes)) }

@@ -1,3 +1,5 @@
+import org.springframework.boot.gradle.tasks.run.BootRun
+
 plugins {
     id("menulabs.spring.application")
 }
@@ -49,6 +51,10 @@ tasks.processResources {
         from(storefront.dir("dist"))
         from(rootProject.layout.projectDirectory.file("design/menulabs.tokens.json"))
     }
+}
+
+tasks.withType<BootRun>().matching { it.name == "bootTestRun" }.configureEach {
+    systemProperty("menulabs.api-contract", rootProject.file("api-contract/openapi.yaml").path)
 }
 
 val localEnvironmentTag = "local-environment"

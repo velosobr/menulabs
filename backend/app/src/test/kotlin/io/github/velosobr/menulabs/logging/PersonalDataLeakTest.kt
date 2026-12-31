@@ -205,6 +205,20 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `product with the name and the phone of a person`(output: CapturedOutput) {
+        val store = JsonMapper.shared().readTree(post("/stores", """{"name":"Store","slug":"${"store-${UUID.randomUUID()}".take(40)}"}""", expectedStatus = 201))
+        val path = "/stores/${store["id"].asString()}"
+        val category = JsonMapper.shared().readTree(post("$path/categories", """{"name":"$NAME"}""", expectedStatus = 201))
+
+        listOf("1000" to 201, "-1" to 400, "null" to 400, NAME to 400).forEach { (price, status) ->
+            val product = """{"name":"$NAME","description":"$ORDER_PHONE","price":$price,"variants":[],"groups":[]}"""
+            post("$path/products", """{"categoryId":${category["id"]},"product":$product}""", status)
+        }
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `order refused by a rule`(output: CapturedOutput) {
         post("/stores/${UUID.randomUUID()}/orders", body = order(NAME, expectedTotal = 1), expectedStatus = 422)
 

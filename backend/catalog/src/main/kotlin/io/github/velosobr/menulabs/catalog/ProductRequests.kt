@@ -21,6 +21,8 @@ private const val MAX_OPTIONS_PER_PRODUCT = 200
 
 data class CreateProductRequest(val categoryId: String, @field:Valid val product: ProductDetails)
 
+data class UpdateProductRequest(@field:Min(1) val version: Int, @field:Valid val product: ProductDetails)
+
 data class ProductDetails(
     @field:NotBlank @field:Size(max = 80) val name: String,
     @field:Size(max = 500) val description: String?,

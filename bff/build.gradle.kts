@@ -56,7 +56,7 @@ val localEnvironmentTag = "local-environment"
 tasks.withType<Test>().configureEach {
     val contract = rootProject.layout.projectDirectory.dir("api-contract")
     val streamExample = "examples/order-changes-stream.json"
-    inputs.files(contract.file("openapi.yaml"), contract.file(streamExample)).withPathSensitivity(PathSensitivity.NAME_ONLY)
+    inputs.files(contract.file("openapi.yaml"), contract.file(streamExample), contract.dir("examples").asFileTree).withPathSensitivity(PathSensitivity.NAME_ONLY)
     systemProperty("menulabs.api-contract", contract.file("openapi.yaml").asFile.path)
     systemProperty("menulabs.api-contract.stream-example", contract.file(streamExample).asFile.path)
 }

@@ -72,6 +72,41 @@
   text-wrap: balance;
 }
 
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ml-space-1) 14px;
+  margin: var(--ml-space-2) 0;
+  color: var(--ml-color-text-secondary);
+  font-size: var(--ml-text-caption-size);
+  font-weight: var(--ml-font-weight-medium);
+  line-height: var(--ml-text-caption-line);
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.facts .icon {
+  flex: none;
+}
+
+.facts .open {
+  color: var(--ml-color-success-text);
+}
+
+.facts .shut {
+  color: var(--ml-color-text-primary);
+  font-weight: var(--ml-font-weight-bold);
+}
+
+.store-notice {
+  max-width: 620px;
+}
+
 .logo {
   position: absolute;
   top: -36px;

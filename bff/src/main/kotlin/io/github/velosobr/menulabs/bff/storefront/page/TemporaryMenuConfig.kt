@@ -9,14 +9,14 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 
-// TODO(site-menu): replace with the menu of the contract. These products are the ones that the backend sells locally.
+// TODO(bff-storefront): replace with the menu of the backend. These products are the ones that the backend sells locally.
 @Configuration(proxyBeanMethods = false)
 class TemporaryMenuConfig {
 
     @Bean
     @Profile("local")
     fun sampleMenus() = StoreMenus {
-        listOf(
+        openStoreWith(
             MenuSection(
                 "lanches",
                 "Lanches",
@@ -37,7 +37,9 @@ class TemporaryMenuConfig {
 
     @Bean
     @Profile("!local")
-    fun emptyMenus() = StoreMenus { emptyList() }
+    fun emptyMenus() = StoreMenus {
+        StoreMenu(StoreAvailability.Closed(nextOpening = null), emptyList(), Fulfillment(delivery = null, Money.ZERO), emptyList())
+    }
 
     // TODO(site-assembly): replace with the products of the menu. No link leads to this one, and the backend does not sell it.
     @Bean
@@ -47,6 +49,9 @@ class TemporaryMenuConfig {
     @Bean
     @Profile("!local")
     fun noProducts() = StoreProducts { _, _ -> null }
+
+    private fun openStoreWith(vararg sections: MenuSection) =
+        StoreMenu(StoreAvailability.Open, emptyList(), Fulfillment(delivery = null, Money.ZERO), sections.toList())
 }
 
 internal val sampleProduct = ProductDetails(

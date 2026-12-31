@@ -1,6 +1,11 @@
 package io.github.velosobr.menulabs.bff.storefront.page
 
 import org.springframework.stereotype.Component
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 interface StorefrontTexts {
@@ -12,6 +17,7 @@ interface StorefrontTexts {
     val storeNotFound: ErrorTexts
     val pageFailed: ErrorTexts
     val tryAgain: String
+    val store: StoreTexts
     val checkout: CheckoutTexts
     val product: ProductTexts
 
@@ -23,6 +29,28 @@ interface StorefrontTexts {
 }
 
 data class ErrorTexts(val title: String, val explanation: String)
+
+interface StoreTexts {
+
+    val open: String
+    val closed: String
+    val paused: String
+    val closedWithoutOpening: String
+    val orderWhenOpen: String
+    val pausedNotice: ErrorTexts
+    val freeDelivery: String
+    val onlyPickup: String
+
+    fun openUntil(time: LocalTime): String
+
+    fun opensAt(opening: LocalDateTime, today: LocalDate): String
+
+    fun delivery(fee: String): String
+
+    fun deliveryFrom(fee: String): String
+
+    fun minimumOrder(value: String): String
+}
 
 data class ProductTexts(val size: String, val chooseOne: String, val scriptsNeeded: ErrorTexts)
 
@@ -56,10 +84,12 @@ data class CheckoutTexts(
 // TODO(be-orders): promise that trying again does not duplicate the order.
 private const val MAY_BE_DUPLICATED = "Não sabemos se o pedido chegou. Se você tentar de novo, a loja pode receber dois."
 
+private val portuguese: Locale = Locale.of("pt", "BR")
+
 @Component
 class PortugueseTexts : StorefrontTexts {
 
-    override val locale: Locale = Locale.of("pt", "BR")
+    override val locale: Locale = portuguese
     override val skipToMenu = "Pular para o cardápio"
     override val categories = "Categorias"
     override val madeWithMenuLabs = "Feito com MenuLabs, de código aberto"
@@ -67,6 +97,7 @@ class PortugueseTexts : StorefrontTexts {
     override val pageFailed =
         ErrorTexts("Não conseguimos abrir o cardápio", "A falha é nossa, não do seu celular. Tente de novo em instantes.")
     override val tryAgain = "Tentar de novo"
+    override val store = PortugueseStoreTexts
     override val checkout = CheckoutTexts(
         title = "Finalizar pedido",
         back = "Voltar",
@@ -109,4 +140,41 @@ class PortugueseTexts : StorefrontTexts {
     }
 
     override fun ofMaximum(maximum: Int) = "de $maximum"
+}
+
+object PortugueseStoreTexts : StoreTexts {
+
+    private val weekday = DateTimeFormatter.ofPattern("EEEE", portuguese)
+    private val date = DateTimeFormatter.ofPattern("d 'de' MMMM", portuguese)
+
+    override val open = "Aberto"
+    override val closed = "Fechado"
+    override val paused = "Pausado"
+    override val closedWithoutOpening = "A loja está fechada"
+    override val orderWhenOpen = "Você já pode montar o pedido e enviar quando a loja abrir."
+    override val pausedNotice =
+        ErrorTexts("A loja pausou os pedidos", "Você pode montar o pedido. O envio volta quando a loja retomar.")
+    override val freeDelivery = "Entrega grátis"
+    override val onlyPickup = "Só retirada"
+
+    override fun openUntil(time: LocalTime) = "Aberto até ${time.text}"
+
+    override fun opensAt(opening: LocalDateTime, today: LocalDate): String {
+        val day = when (ChronoUnit.DAYS.between(today, opening.toLocalDate())) {
+            0L -> "hoje"
+            1L -> "amanhã"
+            in 2L..6L -> weekday.format(opening)
+            else -> "em ${date.format(opening)}"
+        }
+        val preposition = if (opening.hour <= 1) "à" else "às"
+        return "Abre $day $preposition ${opening.toLocalTime().text}"
+    }
+
+    override fun delivery(fee: String) = "Entrega $fee"
+
+    override fun deliveryFrom(fee: String) = "Entrega a partir de $fee"
+
+    override fun minimumOrder(value: String) = "Mínimo $value"
+
+    private val LocalTime.text: String get() = if (minute == 0) "${hour}h" else "${hour}h${minute.toString().padStart(2, '0')}"
 }

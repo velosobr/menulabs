@@ -8,7 +8,7 @@ import kotlinx.html.h1
 import kotlinx.html.header
 import kotlinx.html.span
 
-internal fun FlowContent.storeHeader(store: PublicStore) {
+internal fun FlowContent.storeHeader(store: PublicStore, status: FlowContent.() -> Unit) {
     header {
         div(if (store.cover == null) "cover plain" else "cover") {
             store.cover?.let { photo(it, sizes = "100vw") { attributes["fetchpriority"] = "high" } }
@@ -16,6 +16,7 @@ internal fun FlowContent.storeHeader(store: PublicStore) {
         div("store-head") {
             storeLogo(store, sizes = "88px")
             h1 { +store.name }
+            status()
         }
     }
 }

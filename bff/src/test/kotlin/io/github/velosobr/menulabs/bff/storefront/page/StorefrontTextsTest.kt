@@ -16,6 +16,10 @@ import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.core.io.ClassPathResource
 import org.springframework.http.HttpStatus
 import tools.jackson.databind.json.JsonMapper
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
 import java.util.Locale
 
 private const val ADDRESS = "Rua das Palmeiras, 100, Centro"
@@ -27,15 +31,18 @@ class StorefrontTextsTest {
     @Test
     fun `another language changes every text of the interface and none of the store`() {
         val store = storeWithPhotos.store.profile
-        val storePage = render { storePage(store, storeWithPhotos.menu, it) }
-        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.first().products.first(), it) }
-        val productPage = render { productPage(storeWithAnimation.store, sampleProduct, "{}", it) }
+        val now = sampleNow.atZone(ZoneId.of(store.timeZone))
+        val storePage = render { storePage(store, storeWithPhotos.menu, now, it) }
+        val closedPage = render { storePage(store, storeThatOpensToday.menu.copy(sections = emptyList()), now, it) }
+        val pausedPage = render { storePage(store, pausedStore.menu.copy(sections = emptyList()), now, it) }
+        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
+        val productPage = render { productPage(pausedStore.store, sampleProduct, "{}", it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
-        val products = storeWithPhotos.menu.flatMap { it.products }
-        val storeTexts = storeWithPhotos.menu.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) } +
-            listOf("1 Marguerita", ADDRESS) + storeWithAnimation.store.profile.name + textsOf(sampleProduct)
-        val texts = textsOf(storePage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
+        val products = storeWithPhotos.menu.sections.flatMap { it.products }
+        val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description) } +
+            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(sampleProduct)
+        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
@@ -86,6 +93,7 @@ private object OtherLanguage : StorefrontTexts {
     override val storeNotFound = ErrorTexts("~not found", "~check")
     override val pageFailed = ErrorTexts("~failed", "~later")
     override val tryAgain = "~again"
+    override val store = OtherStoreTexts
     override val checkout = CheckoutTexts(
         "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~payment",
         "~card", "~summary", "~subtotal", "~pickup", "~free", "~total", "~send", ErrorTexts("~scripts", "~needed"),
@@ -100,4 +108,25 @@ private object OtherLanguage : StorefrontTexts {
     override fun ruleOf(maximum: Int, included: Int) = "~up to $maximum, $included free"
 
     override fun ofMaximum(maximum: Int) = "~of $maximum"
+}
+
+private object OtherStoreTexts : StoreTexts {
+    override val open = "~open"
+    override val closed = "~closed"
+    override val paused = "~paused"
+    override val closedWithoutOpening = "~closed now"
+    override val orderWhenOpen = "~order later"
+    override val pausedNotice = ErrorTexts("~paused now", "~wait")
+    override val freeDelivery = "~free"
+    override val onlyPickup = "~pickup"
+
+    override fun openUntil(time: LocalTime) = "~until $time"
+
+    override fun opensAt(opening: LocalDateTime, today: LocalDate) = "~opens $opening"
+
+    override fun delivery(fee: String) = "~delivery $fee"
+
+    override fun deliveryFrom(fee: String) = "~delivery from $fee"
+
+    override fun minimumOrder(value: String) = "~minimum $value"
 }

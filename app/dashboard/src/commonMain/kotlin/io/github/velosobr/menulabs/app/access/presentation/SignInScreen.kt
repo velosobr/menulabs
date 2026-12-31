@@ -91,7 +91,7 @@ fun SignInScreen(state: SignInState, onAction: (SignInAction) -> Unit) {
                 state.notice?.let { NoticeOf(it) }
                 SignInForm(state, onAction)
                 val address = state.site.address
-                Column(Modifier.padding(top = DesignTokens.space2)) {
+                Column(Modifier.padding(top = DesignTokens.space2), Arrangement.spacedBy(DesignTokens.space2)) {
                     WebAddressText(stringResource(Res.string.sign_in_no_account, address), address, state.site.signUpUrl)
                     WebAddressText(stringResource(Res.string.sign_in_forgot_password, address), address, state.site.recoverPasswordUrl)
                 }

@@ -16,24 +16,32 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
-import io.github.velosobr.menulabs.app.DashboardApp
+import io.github.velosobr.menulabs.app.access.presentation.SignInRoot
+import io.github.velosobr.menulabs.app.access.presentation.SignInViewModel
 import io.github.velosobr.menulabs.app.contractExample
+import io.github.velosobr.menulabs.app.core.data.createApiClient
+import io.github.velosobr.menulabs.app.core.data.session.KtorSessionApi
+import io.github.velosobr.menulabs.app.core.data.session.SecretSessionVault
+import io.github.velosobr.menulabs.app.core.domain.DashboardSite
+import io.github.velosobr.menulabs.app.core.domain.session.Session
+import io.github.velosobr.menulabs.app.core.domain.session.SessionState
 import io.github.velosobr.menulabs.app.respondJson
+import io.github.velosobr.menulabs.app.session.FakeSecretStore
 import io.github.velosobr.menulabs.app.session.FakeSessionServer
 import io.github.velosobr.menulabs.app.signInAs
 import io.github.velosobr.menulabs.app.signInButton
-import io.github.velosobr.menulabs.app.startTestApp
 import io.github.velosobr.menulabs.app.waitForText
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.CompletableDeferred
-import org.junit.jupiter.api.AfterEach
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import org.koin.core.context.stopKoin
 
 private const val EMAIL = "dono@example.com"
 
@@ -42,9 +50,18 @@ class SignInTest {
 
     private val server = FakeSessionServer()
     private val opened = mutableListOf<String>()
+    private lateinit var session: Session
 
-    @AfterEach
-    fun tearDown() = stopKoin()
+    @Test
+    fun `explains that the session ended, until the next attempt`() = onPhone(isExpired = true) {
+        waitForText("Entre de novo")
+        onNodeWithText("Sua sessão terminou. Os pedidos da loja estão guardados.").assertExists()
+
+        signInAs(EMAIL, "wrong-password")
+
+        waitForText("E-mail ou senha não conferem")
+        onNodeWithText("Entre de novo").assertDoesNotExist()
+    }
 
     @Test
     fun `says that the data is wrong, without saying which, and keeps the e-mail`() = onPhone {
@@ -95,7 +112,7 @@ class SignInTest {
         server.isUnreachable = false
         onNode(signInButton).performClick()
 
-        waitForText("Pedidos")
+        awaitSignedIn()
     }
 
     @Test
@@ -133,7 +150,7 @@ class SignInTest {
         onNodeWithText("Senha").performTextReplacement("example-password")
         onNodeWithText("Senha").performImeAction()
 
-        waitForText("Pedidos")
+        awaitSignedIn()
     }
 
     @Test
@@ -161,13 +178,17 @@ class SignInTest {
         }
     }
 
-    private fun onPhone(onOpen: (String) -> Unit = { opened += it }, body: suspend ComposeUiTest.() -> Unit) =
+    private fun ComposeUiTest.awaitSignedIn() = waitUntil("The person is in", timeoutMillis = 10_000) { session.state.value is SessionState.SignedIn }
+
+    private fun onPhone(isExpired: Boolean = false, onOpen: (String) -> Unit = { opened += it }, body: suspend ComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(width = 400, height = 900) {
-            startTestApp(server.engine())
+            val client = createApiClient("https://api.example.com/api", "desktop/0.1.0", server.engine())
+            session = Session(KtorSessionApi(client), SecretSessionVault(FakeSecretStore(), Dispatchers.IO), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+            val viewModel = SignInViewModel(isExpired, session, DashboardSite("https://menulabs.example"))
             val browser = object : UriHandler {
                 override fun openUri(uri: String) = onOpen(uri)
             }
-            setContent { CompositionLocalProvider(LocalUriHandler provides browser) { DashboardApp() } }
+            setContent { CompositionLocalProvider(LocalUriHandler provides browser) { SignInRoot(isExpired, viewModel) } }
             body()
         }
 }

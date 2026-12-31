@@ -130,7 +130,7 @@ Remover grava na hora. O aviso com "Desfazer" fica 10 segundos, e mais enquanto 
 
 ### D12. Situações fora do design
 
-Ficam juntas no último PR, com os componentes aprovados, à espera do mantenedor: escolha que acabou, observação perdida, taxa por bairro, loja que só entrega abaixo do mínimo, loja pausada, mais de 50 linhas, navegador que não guarda e página sem JavaScript.
+Ficam juntas no último PR, com os componentes aprovados. O mantenedor as aprovou em 2026-12-31: escolha que acabou, observação perdida, taxa por bairro, loja que só entrega abaixo do mínimo, loja pausada, mais de 50 linhas, navegador que não guarda e página sem JavaScript.
 
 ### D13. Sem ADR
 

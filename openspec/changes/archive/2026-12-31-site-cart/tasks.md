@@ -38,7 +38,7 @@
 - [x] 5.2 Mostrar taxa por bairro, loja que só entrega abaixo do mínimo, loja pausada e linhas demais, com testes antes; verificar quando o pedido pode continuar
 - [x] 5.3 Avisar quando o navegador não guarda ou não tem JavaScript, com testes antes; verificar que as escolhas ficam
 - [x] 5.4 Provar os testes com erros propositais, inclusive pedido abaixo do mínimo que continua; verificar que cada um faz a verificação falhar
-- [ ] 5.5 Produzir o entregável: prints de cada situação, com a aprovação do mantenedor antes do merge
+- [x] 5.5 Produzir o entregável: prints de cada situação, com a aprovação do mantenedor antes do merge
 
 ## Workflow follow-up
 

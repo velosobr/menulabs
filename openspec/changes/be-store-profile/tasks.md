@@ -6,16 +6,16 @@
 
 ## 1. Criação da loja e lojas de exemplo (PR 2)
 
-- [ ] 1.1 Criar o módulo `:backend:stores`, as tabelas e as linhas de exemplo; verificar que os ataques entre lojas cobrem `stores.profiles`
-- [ ] 1.2 Criar a lista de links reservados em `shared/`, com testes antes; verificar que toda rota do BFF está nela
-- [ ] 1.3 Reunir o endereço público em `StorefrontAddress`; verificar a subida sem ele
-- [ ] 1.4 Criar a loja com o dono e consultá-la, com testes antes; verificar 201, 400, 401, 404 e 409
-- [ ] 1.5 Verificar cadastros simultâneos do mesmo link e o limite de lojas com criações simultâneas
-- [ ] 1.6 Trazer o nome das lojas em `GET /account`, com testes antes; verificar que nenhuma loja de outra conta aparece
-- [ ] 1.7 Criar a conta e as lojas de exemplo no perfil `local` e apagar `TemporaryStoreOwners`, com testes antes; verificar segunda subida, banco já usado e perfil diferente
-- [ ] 1.8 Acrescentar os códigos ao contrato e ao BFF; verificar com `npm run check` e `:bff:test`
-- [ ] 1.9 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 1.10 Produzir o entregável: Swagger criando uma loja fictícia e recusando um link repetido; verificar que o CI passou
+- [x] 1.1 Criar o módulo `:backend:stores`, as tabelas e as linhas de exemplo; verificar que os ataques entre lojas cobrem `stores.profiles`
+- [x] 1.2 Criar a lista de links reservados em `shared/`, com testes antes; verificar que toda rota do BFF está nela
+- [x] 1.3 Reunir o endereço público em `StorefrontAddress`; verificar a subida sem ele
+- [x] 1.4 Criar a loja com o dono e consultá-la, com testes antes; verificar 201, 400, 401, 404 e 409
+- [x] 1.5 Verificar cadastros simultâneos do mesmo link e o limite de lojas com criações simultâneas
+- [x] 1.6 Trazer o nome das lojas em `GET /account`, com testes antes; verificar que nenhuma loja de outra conta aparece
+- [x] 1.7 Criar a conta e as lojas de exemplo no perfil `local` e apagar `TemporaryStoreOwners`, com testes antes; verificar segunda subida, banco já usado e perfil diferente
+- [x] 1.8 Acrescentar os códigos ao contrato e ao BFF; verificar com `npm run check` e `:bff:test`
+- [x] 1.9 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 1.10 Produzir o entregável: Swagger criando uma loja fictícia e recusando um link repetido; verificar que o CI passou
 
 ## 2. Perfil (PR 3)
 

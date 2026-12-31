@@ -123,6 +123,7 @@ class OrderStreamShutdownTest {
         val test = ContextToShutDown()
         val manager = TestContextManager(ContextToShutDown::class.java).apply { prepareTestInstance(test) }
         test.setUpClient()
+        test.openStores()
 
         test.followOrders().use { consumer ->
             assertTimeout(Duration.ofSeconds(15)) { (manager.testContext.applicationContext as ConfigurableApplicationContext).close() }

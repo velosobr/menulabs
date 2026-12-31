@@ -54,10 +54,12 @@ abstract class BackendTest {
             client.post().uri("/auth/registrations").contentType(MediaType.APPLICATION_JSON)
                 .body("""{"name":"Marina Teste","email":"${UUID.randomUUID()}@example.com","password":"$PASSWORD"}"""),
         )["accessToken"].asString()
-        val account = answerOf(client.get().uri("/account").headers { it.setBearerAuth(accessToken) })
-        stores.forEach { storeMemberRepository.insertOwner(UserId(UUID.fromString(account["id"].asString())), StoreId(it)) }
+        stores.forEach { storeMemberRepository.insertOwner(UserId(accountIdOf(accessToken)), StoreId(it)) }
         return accessToken
     }
+
+    protected fun accountIdOf(accessToken: String): UUID =
+        UUID.fromString(answerOf(client.get().uri("/account").headers { it.setBearerAuth(accessToken) })["id"].asString())
 
     private fun answerOf(request: RestTestClient.RequestHeadersSpec<*>): JsonNode =
         JsonMapper.shared().readTree(request.exchange().expectStatus().is2xxSuccessful.expectBody(String::class.java).returnResult().responseBody)

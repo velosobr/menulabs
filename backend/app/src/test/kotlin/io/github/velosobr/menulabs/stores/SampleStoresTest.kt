@@ -11,6 +11,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.testcontainers.postgresql.PostgreSQLContainer
+import tools.jackson.databind.JsonNode
 
 private const val SAMPLE_OWNER = "dono@example.com"
 private const val SAMPLE_PASSWORD = "example-password"
@@ -87,6 +88,33 @@ class SampleStoresTest {
                 change("UPDATE catalog.products SET price = 2200 WHERE store_id = '$second' AND id = 'x-salada'", "catalog.products")
             }
         }
+
+        @Test
+        fun `both stores are open all the time for pickup, at the address of the BFF`() {
+            assertEquals(
+                List(2) { listOf(parse(allWeek), parse(fulfillment(pickupEnabled = true))) },
+                listOf("brasa-27", "massa-da-praca").map(::settingsOf),
+            )
+        }
+
+        @Test
+        fun `a database from before the settings receives them, and one that changed stays`() {
+            val before = settingsOf("brasa-27")
+            change("UPDATE stores.settings SET hours = '[]', hours_version = 1, fulfillment = '{}', fulfillment_version = 1 WHERE store_id = '${sampleStoreIds[0]}'", "stores.settings")
+            change("UPDATE stores.settings SET hours = '[]', hours_version = 3 WHERE store_id = '${sampleStoreIds[1]}'", "stores.settings")
+            try {
+                sampleStores.run(DefaultApplicationArguments())
+
+                assertEquals(before, settingsOf("brasa-27"))
+                assertEquals(parse("[]"), settingsOf("massa-da-praca").first())
+            } finally {
+                change("UPDATE stores.settings SET hours_version = 1 WHERE store_id = '${sampleStoreIds[1]}'", "stores.settings")
+                sampleStores.run(DefaultApplicationArguments())
+            }
+        }
+
+        private fun settingsOf(slug: String): List<JsonNode> =
+            send(HttpMethod.GET, "/storefront/stores/$slug", accessToken = null).json(expectedStatus = 200).let { listOf(it["hours"], it["fulfillment"]) }
 
         private val sampleStoreIds = listOf("b0a5a270-0000-4000-8000-000000000027", "b0a5a270-0000-4000-8000-000000000028")
 

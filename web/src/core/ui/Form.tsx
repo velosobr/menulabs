@@ -1,12 +1,18 @@
 import { type ComponentProps, useEffect, useRef, useState } from 'react'
 
-export function Form({ onSubmit, ...props }: Omit<ComponentProps<'form'>, 'onSubmit' | 'noValidate'> & { onSubmit: () => void }) {
+type FormProps = Omit<ComponentProps<'form'>, 'onSubmit' | 'noValidate'> & { onSubmit: () => void; failure?: unknown }
+
+export function Form({ onSubmit, failure, ...props }: FormProps) {
   const form = useRef<HTMLFormElement>(null)
   const [attempts, setAttempts] = useState(0)
 
   useEffect(() => {
-    if (attempts > 0) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    if (attempts > 0) focusFirstError(form.current)
   }, [attempts])
+
+  useEffect(() => {
+    if (failure) focusFirstError(form.current)
+  }, [failure])
 
   return (
     <form
@@ -20,4 +26,8 @@ export function Form({ onSubmit, ...props }: Omit<ComponentProps<'form'>, 'onSub
       {...props}
     />
   )
+}
+
+function focusFirstError(form: HTMLFormElement | null) {
+  form?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
 }

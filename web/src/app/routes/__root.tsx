@@ -1,22 +1,18 @@
 import type { QueryClient } from '@tanstack/react-query'
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
-import { Logo } from '@/core/ui/Logo'
+import { createRootRouteWithContext } from '@tanstack/react-router'
 import { NotFoundPage } from '../NotFoundPage'
+import { PageError } from '../PageError'
+import { ProvisionalShell } from '../ProvisionalShell'
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  component: Shell,
-  notFoundComponent: NotFoundPage,
+  notFoundComponent: () => (
+    <ProvisionalShell>
+      <NotFoundPage />
+    </ProvisionalShell>
+  ),
+  errorComponent: (props) => (
+    <ProvisionalShell>
+      <PageError {...props} />
+    </ProvisionalShell>
+  ),
 })
-
-function Shell() {
-  return (
-    <>
-      <header className="border-b border-border-divider bg-surface-raised px-4 py-3">
-        <Logo />
-      </header>
-      <main className="px-4 py-5">
-        <Outlet />
-      </main>
-    </>
-  )
-}

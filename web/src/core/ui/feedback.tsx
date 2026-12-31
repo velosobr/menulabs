@@ -18,7 +18,7 @@ export function Notice({ tone, title, children, action }: { tone: keyof typeof t
         <strong className="block text-label font-semibold">{title}</strong>
         {children}
         {action && (
-          <button type="button" onClick={action.onClick} className="flex min-h-[44px] cursor-pointer items-center text-left text-label font-semibold underline">
+          <button type="button" onClick={action.onClick} className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center text-left text-label font-semibold underline">
             {action.label}
           </button>
         )}

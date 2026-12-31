@@ -12,10 +12,11 @@ interface Node {
 const isNode = (value: unknown): value is Node => typeof value === 'object' && value !== null && 'type' in value
 
 const textAttributes = /^(alt|title|placeholder|summary)$|label$|description$|roledescription$|valuetext$|^(help|error|message|hint)$/i
+const httpWords = ['Authorization', 'Bearer']
 const identifier = /^[A-Z][a-z]+([A-Z][a-z]+)+$|^[A-Z][a-z]+(-[A-Z][a-z]+)+$/
 
 function looksWritten(value: string) {
-  if (identifier.test(value)) return false
+  if (identifier.test(value) || httpWords.includes(value.trim())) return false
   const words = value.trim().split(/\s+/)
   return /^\P{L}*\p{Lu}\p{Ll}/u.test(value) || /[^\p{ASCII}]/u.test(value) || (words.length >= 3 && words.every((word) => /^\p{Ll}+$/u.test(word)))
 }
@@ -64,6 +65,7 @@ test.each([
   '<input type="email" autoComplete="current-password" />',
   'if (event.key === "Escape") close()',
   'headers.get("Retry-After")',
+  'headers.set("Authorization", `Bearer ${token}`)',
   'const code = "SERVICE_UNAVAILABLE"',
 ])('accepts %s', (source) => {
   expect(writtenTexts(source)).toEqual([])

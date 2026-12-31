@@ -1,8 +1,10 @@
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
-import { msw } from 'msw/vite'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { createFakeBff } from './src/mocks/fakeBff.ts'
+import { fakeBffListener } from './src/mocks/fakeBffServer.ts'
 
 const proxy = {
   '/api': { target: `http://127.0.0.1:${process.env.MENULABS_BFF_PORT ?? 8081}`, changeOrigin: false },
@@ -17,6 +19,12 @@ export const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ')
 
+const stub: Plugin = {
+  name: 'menulabs-stub',
+  apply: (_, { mode }) => mode === 'stub',
+  configureServer: ({ middlewares }) => void middlewares.use('/api', fakeBffListener(createFakeBff())),
+}
+
 export default defineConfig({
   plugins: [
     tanstackRouter({
@@ -27,7 +35,7 @@ export default defineConfig({
     }),
     react(),
     tailwindcss(),
-    msw(),
+    stub,
   ],
   resolve: { tsconfigPaths: true },
   server: { port: 5173, strictPort: true, proxy, fs: { allow: ['.', '../design', '../api-contract'] } },

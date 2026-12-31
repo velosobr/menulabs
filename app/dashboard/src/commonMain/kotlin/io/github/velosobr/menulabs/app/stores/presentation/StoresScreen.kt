@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.app.stores.presentation
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -42,6 +43,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.component.WebAddressText
 import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
+import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
 import io.github.velosobr.menulabs.app.core.presentation.message
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.loading
@@ -87,22 +89,23 @@ fun StoresRoot(
 fun StoresScreen(state: StoresState, site: DashboardSite, onAction: (StoresAction) -> Unit, onBackClick: (() -> Unit)? = null) {
     Column {
         TopBar(stringResource(Res.string.stores_title), onBackClick = onBackClick)
-        Column(
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.space5),
-            modifier = Modifier
+        val side = if (isWindowWide()) DesignTokens.space5 else DesignTokens.space4
+        Box(
+            Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                .padding(start = DesignTokens.space4, top = DesignTokens.space1, end = DesignTokens.space4, bottom = DesignTokens.space5)
-                .widthIn(max = listWidth),
+                .padding(start = side, top = DesignTokens.space1, end = side, bottom = DesignTokens.space5),
         ) {
-            when (state) {
-                StoresState.Loading -> Loading()
-                is StoresState.Loaded -> if (state.stores.isEmpty()) NoStore(site) else Stores(state.stores, onAction)
-                is StoresState.Failed -> Failure(state.error, onRetryClick = { onAction(StoresAction.OnRetryClick) })
-            }
-            if (state != StoresState.Loading) {
-                ActionButton(stringResource(Res.string.sign_out), { onAction(StoresAction.OnSignOutClick) }, style = ActionStyle.OUTLINE)
+            Column(Modifier.widthIn(max = listWidth).fillMaxWidth(), Arrangement.spacedBy(DesignTokens.space5)) {
+                when (state) {
+                    StoresState.Loading -> Loading()
+                    is StoresState.Loaded -> if (state.stores.isEmpty()) NoStore(site) else Stores(state.stores, onAction)
+                    is StoresState.Failed -> Failure(state.error, onRetryClick = { onAction(StoresAction.OnRetryClick) })
+                }
+                if (state != StoresState.Loading) {
+                    ActionButton(stringResource(Res.string.sign_out), { onAction(StoresAction.OnSignOutClick) }, style = ActionStyle.OUTLINE)
+                }
             }
         }
     }

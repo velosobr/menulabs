@@ -44,7 +44,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `app` | `app/`, `shared/`, `design/`, `api-contract/` or `domain-examples/` changes | The app does not build for Android, desktop or iOS, or a test or the Android lint fails |
 | `web` | `web/`, `design/`, `api-contract/` or `domain-examples/` changes | The dashboard does not build, a test fails, a folder crosses a boundary, a text is outside its folder, or a component or the published page breaks the security policy or the accessibility rules |
 | `storefront` | `storefront/`, `rules-ts/` or the BFF is affected | A script or style is too heavy, the types or the lint fail, or a page breaks the security policy or the accessibility rules, needs scripts to be read, calls a third party, or takes more than 3 seconds on simulated 4G |
-| `local-environment` | The backend, the BFF, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, an order takes more than 5 seconds to arrive, an order made in the browser is not saved, or the logs show a customer |
+| `local-environment` | The backend, the BFF, the storefront, the app, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, an order made in the browser is not saved, is lost, repeated, late or in the wrong store on the screen of the app, or the logs show a customer |
 
 CodeQL runs separately on every pull request. Medium and low severity findings are shown, but do not block.
 
@@ -134,6 +134,17 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 - The scripts of a page have at most 30 KB compressed, and the styles 15 KB.
 - What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. A button that sends it starts disabled, and the script enables it.
 - Pages never call third parties. Fonts, icons and scripts come from the BFF.
+
+## From the storefront to the app
+
+One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment running, and Node 24, Google Chrome and the Android SDK installed:
+
+```sh
+(cd storefront && npm ci)
+./gradlew :app:dashboard:localEnvironmentTest
+```
+
+It also cuts the connection of the app while customers order. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds. For another address, set `MENULABS_BFF_URL`.
 
 ## Dashboard app
 

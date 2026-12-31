@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, test } from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
+import { MAX_USABLE_MS, observeVisit, readVisit, slow4g } from './first-visit.mjs'
 import { browser, image, open, path, PHONE, site, violationsOf } from './site.mjs'
 
-const MAX_USABLE_MS = 3000
 const COMPUTER = 1280
 
 const pages = {
@@ -353,8 +353,6 @@ test('the second visit downloads only the page', async (context) => {
   assert.equal(await downloads(), 0)
 })
 
-// The values that Lighthouse applies to simulate a mid-range phone on slow 4G.
-const slow4g = { offline: false, latency: 562.5, downloadThroughput: (1474.56 * 1024) / 8, uploadThroughput: (675 * 1024) / 8 }
 const CPU_SLOWDOWN = 4
 
 async function measureFirstVisit(address) {
@@ -364,27 +362,18 @@ async function measureFirstVisit(address) {
   await session.send('Network.enable')
   await session.send('Network.emulateNetworkConditions', slow4g)
   await session.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN })
-  await page.addInitScript(() => {
-    window.measured = { largestPaint: 0, shift: 0 }
-    new PerformanceObserver((list) => (window.measured.largestPaint = list.getEntries().at(-1).startTime)).observe({ type: 'largest-contentful-paint', buffered: true })
-    new PerformanceObserver((list) => list.getEntries().forEach(({ value }) => (window.measured.shift += value))).observe({ type: 'layout-shift', buffered: true })
-  })
+  await page.addInitScript(observeVisit)
   await page.goto(`${site}/${address}`, { waitUntil: 'networkidle' })
-  const result = await page.evaluate(() => {
-    const files = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')]
-    return {
-      ...window.measured,
-      firstPaint: performance.getEntriesByName('first-contentful-paint')[0].startTime,
-      ready: performance.getEntriesByName('storefront-ready')[0].startTime,
-      kilobytes: files.reduce((total, { transferSize }) => total + transferSize, 0) / 1024,
-      requests: files.length,
-    }
-  })
+  const result = await page.evaluate(readVisit)
   await context.close()
-  return { ...result, usable: Math.max(result.largestPaint, result.ready) }
+  return result
 }
 
-const reports = { performance: 'marmita-da-lu', 'performance-checkout': 'marmita-da-lu/checkout' }
+const reports = {
+  performance: 'marmita-da-lu',
+  'performance-product': 'sabor-da-serra/products/acai-no-copo',
+  'performance-checkout': 'marmita-da-lu/checkout',
+}
 for (const [report, address] of Object.entries(reports)) {
   test(`the first visit to ${address} is usable in ${MAX_USABLE_MS} ms on simulated 4G`, async (context) => {
     const visits = []

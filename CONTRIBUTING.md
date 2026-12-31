@@ -124,6 +124,14 @@ The last command starts the BFF with sample stores and opens the pages in Google
 
 With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `npm run test:local-order` does the same in Chrome and looks for it in the backend. For another address, set `MENULABS_BFF_URL`.
 
+To measure the pages on a real Android phone, turn on USB debugging, connect the phone by cable, leave Chrome open on it, and run this with the local environment running:
+
+```sh
+npm run measure:phone
+```
+
+It limits the network as CI does, uses the processor of the phone as it is, and fails when a page takes more than 3 seconds. The table goes to `storefront/dist-pages/phone.md`. It opens its own tabs and never reads the others. An emulator is refused, because its numbers say nothing about a phone; `-- --rehearsal` tries the command on one.
+
 The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md). When you create a page:
 
 - Write it in `bff/.../storefront/page`, with `PageRenderer`. It brings the colors, the security policy and the texts.

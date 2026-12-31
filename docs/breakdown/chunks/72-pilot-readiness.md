@@ -17,7 +17,8 @@
 Nova medição de NF-01 e NF-02 no ambiente real, distribuição do app e guia das lojas.
 
 ## Dentro do escopo
-- Nova medição de NF-01 e NF-02
+- Nova medição de NF-01 e NF-02, com fotos e no 4G de uma operadora
+- Contrato da API na versão `1.0.0`, antes do primeiro app instalado em uma loja (ADR 0006)
 - Distribuição do app Android e do instalador
 - Guia curto para o lojista
 - Roteiro de acompanhamento do piloto

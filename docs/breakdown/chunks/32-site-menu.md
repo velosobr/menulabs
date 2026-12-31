@@ -22,6 +22,7 @@ Cardápio, loja aberta ou fechada, esgotados e prévia do link no WhatsApp.
 - Loja aberta, fechada e pausada
 - Esgotados e alergênicos
 - Metadados da prévia do link
+- Fotos com carga leve, e NF-01 medida no CI com elas. No M0, a página foi medida sem fotos
 
 ## Fora do escopo
 - Montagem (`site-assembly`)

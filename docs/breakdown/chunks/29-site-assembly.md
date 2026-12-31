@@ -19,6 +19,7 @@ Montagem simples, completa para qualquer produto.
 ## Dentro do escopo
 - Montagem simples completa para qualquer produto, no formato convencional e com visual moderno
 - Foto, alergênicos, observação e quantidade
+- NF-01 medida no CI com a foto. No M0, a página foi medida sem ela
 - Opção obrigatória, repetida e esgotada, e limites que mudam com o tamanho
 - Regras de mínimo, máximo e adicionais em TypeScript, testadas com os exemplos de `domain-rules`
 

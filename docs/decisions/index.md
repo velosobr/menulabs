@@ -10,16 +10,19 @@ decision is captured as a new ADR that supersedes the old one.
 | 0001 | [Use a modular monolith for the backend](0001-use-a-modular-monolith-for-the-backend.md) | accepted | 2026-12-24 |
 | 0002 | [Put a single BFF in front of the backend](0002-put-a-single-bff-in-front-of-the-backend.md) | accepted | 2026-12-24 |
 | 0003 | [Build the dashboard with React for web and Compose Multiplatform for apps](0003-build-the-dashboard-with-react-and-compose.md) | accepted | 2026-12-24 |
-| 0004 | [Render the storefront in the BFF with TypeScript in the browser](0004-render-the-storefront-in-the-bff-with-typescript-in-the-browser.md) | accepted | 2026-12-25 |
+| 0004 | [Render the storefront in the BFF with TypeScript in the browser](0004-render-the-storefront-in-the-bff-with-typescript-in-the-browser.md) | accepted, changed in part by [0013](0013-postpone-the-animated-assembly-to-m3.md) | 2026-12-25 |
 | 0005 | [Use a single Gradle build for the monorepo](0005-use-a-single-gradle-build-for-the-monorepo.md) | accepted | 2026-12-25 |
 | 0006 | [Write the client API contract first and only add to it](0006-write-the-client-api-contract-first-and-only-add-to-it.md) | accepted | 2026-12-26 |
 | 0007 | [Build the app only when the Android SDK is present](0007-build-the-app-only-when-the-android-sdk-is-present.md) | accepted | 2026-12-26 |
 | 0008 | [Isolate stores with row level security](0008-isolate-stores-with-row-level-security.md) | accepted | 2026-12-30 |
 | 0009 | [Send order changes with server-sent events and recover them with a cursor](0009-send-order-changes-with-server-sent-events.md) | accepted | 2026-12-30 |
 | 0010 | [Keep one backend stream for each dashboard](0010-keep-one-backend-stream-for-each-dashboard.md) | accepted | 2026-12-30 |
-| 0011 | [Write the storefront with kotlinx.html and plain TypeScript](0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md) | accepted | 2026-12-30 |
+| 0011 | [Write the storefront with kotlinx.html and plain TypeScript](0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md) | accepted, changed in part by [0013](0013-postpone-the-animated-assembly-to-m3.md) | 2026-12-30 |
 | 0012 | [Sign in with short access tokens and rotating refresh tokens](0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md) | accepted | 2026-12-30 |
 | 0013 | [Postpone the animated assembly to M3](0013-postpone-the-animated-assembly-to-m3.md) | accepted | 2026-12-30 |
 | 0014 | [Follow orders in the app only while it is visible](0014-follow-orders-in-the-app-only-while-it-is-visible.md) | accepted | 2026-12-30 |
 | 0016 | [Write the web dashboard components on native elements](0016-write-the-dashboard-components-on-native-elements.md) | accepted | 2026-12-30 |
 | 0017 | [Keep the web session in memory and in an HttpOnly cookie](0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md) | accepted | 2026-12-31 |
+
+The first 14 decisions were compared with the code and with measurements at the end of M0. See the
+[review](m0-review.md).

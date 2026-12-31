@@ -14,6 +14,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val systemBars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = systemBars, navigationBarStyle = systemBars)
-        setContent { DashboardApp(storeId = BuildConfig.STORE_ID.ifEmpty { null }) }
+        setContent { DashboardApp() }
     }
 }

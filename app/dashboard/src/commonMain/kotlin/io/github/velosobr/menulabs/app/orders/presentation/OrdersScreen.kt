@@ -29,14 +29,17 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
-import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconButton
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
+import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.forFontScale
 import io.github.velosobr.menulabs.app.core.presentation.wideWidth
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
+import io.github.velosobr.menulabs.app.resources.store
+import io.github.velosobr.menulabs.app.resources.stores_title
 import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
@@ -49,17 +52,19 @@ private val listWidth = 440.dp
 data class OrdersRoute(val storeId: String)
 
 @Composable
-fun OrdersRoot(storeId: String, viewModel: OrdersViewModel = koinViewModel { parametersOf(storeId) }) {
+fun OrdersRoot(storeId: String, onStoresClick: () -> Unit, viewModel: OrdersViewModel = koinViewModel { parametersOf(storeId) }) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    OrdersScreen(state, viewModel::onAction)
+    OrdersScreen(state, viewModel::onAction, onStoresClick)
 }
 
 @Composable
-fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit) {
+fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresClick: () -> Unit = {}) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val isWide = maxWidth.forFontScale() >= wideWidth
         Column {
-            TopBar(stringResource(Res.string.orders_title))
+            TopBar(stringResource(Res.string.orders_title)) {
+                ActionIconButton(Res.drawable.store, stringResource(Res.string.stores_title), onStoresClick)
+            }
             when (val feed = state.feed) {
                 OrderFeedState.Loading -> LoadingCards(Modifier.listSize(isWide).padding(top = DesignTokens.space1))
                 is OrderFeedState.Failed -> OrdersFailure(feed.error, onRetryClick = { onAction(OrdersAction.OnRetryClick) })

@@ -16,7 +16,7 @@ private const val APP = "io.github.velosobr.menulabs.app"
 
 private val androidLog = Regex("""android\.util\.Log|Timber""")
 private val deviceStorage = Regex("""SharedPreferences|DataStore\b|java\.util\.prefs|openFileOutput|java\.io\.File\b|java\.nio\.file""")
-private val protectedStorage = setOf("KeystoreSecretStore.kt", "DpapiSecretStore.kt", "DesktopSecretStore.kt")
+private val protectedStorage = setOf("KeystoreSecretStore.kt", "DpapiSecretStore.kt", "DesktopSecretStore.kt", "AppFolder.kt")
 
 class ArchitectureTest {
 

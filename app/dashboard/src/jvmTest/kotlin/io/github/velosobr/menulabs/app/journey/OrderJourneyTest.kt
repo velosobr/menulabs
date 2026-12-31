@@ -12,13 +12,25 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.unit.dp
+import io.github.velosobr.menulabs.app.AppConfig
 import io.github.velosobr.menulabs.app.DashboardApp
+import io.github.velosobr.menulabs.app.press
+import io.github.velosobr.menulabs.app.session.FakeSecretStore
+import io.github.velosobr.menulabs.app.signInButton
 import io.github.velosobr.menulabs.app.startDashboard
 import java.io.File
 import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.util.UUID
 import java.util.concurrent.Future
 import kotlin.time.Clock
@@ -32,6 +44,8 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.koin.core.context.stopKoin
 
+private const val HTTP_OK = 200
+private const val HTTP_UNAUTHORIZED = 401
 private val maxArrival = 5.seconds
 private val maxTypicalArrival = 1.seconds
 private val lost = 10.seconds
@@ -39,9 +53,9 @@ private val longestReconnection = 30.seconds + lost
 private val longestOpening = 30.seconds
 private val longestConfirmation = 30.seconds + lost + 5.seconds
 
-private enum class SampleStore(val slug: String, val id: String) {
-    BRASA("brasa-27", "b0a5a270-0000-4000-8000-000000000027"),
-    MASSA("massa-da-praca", "b0a5a270-0000-4000-8000-000000000028"),
+private enum class SampleStore(val slug: String, val storeName: String) {
+    BRASA("brasa-27", "Brasa 27"),
+    MASSA("massa-da-praca", "Massa da Praça"),
 }
 
 @Tag("local-environment")
@@ -85,16 +99,62 @@ class OrderJourneyTest {
         assertEveryOrderAppearsOnce()
     }
 
+    @Test
+    fun `the app renews a refused session without losing an order, and the server forgets it after signing out`() = journey {
+        order(SampleStore.BRASA)
+
+        network.expireTokens()
+        network.goDown()
+        val missed = order(SampleStore.BRASA, isFollowed = false)
+        network.comeBack()
+        awaitOnScreen(missed)
+        order(SampleStore.BRASA)
+
+        assertEveryOrderAppearsOnce()
+        assertEquals(2, network.accessTokens.size) { "Both apps share one session, renewed once" }
+        assertEquals(HTTP_OK, statusWith(network.accessTokens.last()))
+
+        signOut()
+
+        assertEquals(emptyList<String>(), customersIn(SampleStore.BRASA))
+        ui.waitUntil("The server ended the session", lost.inWholeMilliseconds) { statusWith(network.accessTokens.last()) == HTTP_UNAUTHORIZED }
+    }
+
     private data class ShownOrder(val number: String, val customer: String, val details: Set<String>)
 
     private class Journey(
-        private val ui: ComposeUiTest,
+        val ui: ComposeUiTest,
+        private val site: String,
         private val customer: Customer,
         val network: NetworkLink,
     ) {
         val arrivals = mutableListOf<Duration>()
         private val run = "Quaresma ${UUID.randomUUID().toString().take(8)}"
         private val sent = SampleStore.entries.associateWith { mutableListOf<ShownOrder>() }
+
+        fun signIn() {
+            ui.waitUntil("The app is open", longestOpening.inWholeMilliseconds) { ui.onAllNodes(signInButton).fetchSemanticsNodes().size == 2 }
+            ui.onAllNodesWithText("E-mail").onFirst().performTextReplacement("dono@example.com")
+            ui.onAllNodesWithText("Senha").onFirst().performTextReplacement("example-password")
+            ui.onAllNodes(signInButton).onFirst().press()
+            for (store in SampleStore.entries) {
+                val option = hasText(store.storeName) and hasAnyAncestor(hasTestTag(store.slug))
+                ui.waitUntilAtLeastOneExists(option, longestOpening.inWholeMilliseconds)
+                ui.onNode(option).press()
+            }
+        }
+
+        fun signOut() {
+            ui.onAllNodesWithContentDescription("Suas lojas").onFirst().press()
+            ui.waitUntilAtLeastOneExists(hasText("Sair"), longestOpening.inWholeMilliseconds)
+            ui.onNodeWithText("Sair").press()
+            ui.waitUntil("Both apps are out") { ui.onAllNodes(signInButton).fetchSemanticsNodes().size == 2 }
+        }
+
+        fun statusWith(accessToken: String): Int {
+            val request = HttpRequest.newBuilder(URI("$site/api/account")).header("Authorization", "Bearer $accessToken").build()
+            return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding()).statusCode()
+        }
 
         fun awaitOpenQueues() {
             val queue = hasText("Tudo em dia") or hasText("Recebido")
@@ -157,15 +217,18 @@ class OrderJourneyTest {
         val site = System.getenv("MENULABS_BFF_URL") ?: "http://127.0.0.1:8081"
         NetworkLink(URI(site)).use { network ->
             Customer(site).use { customer ->
-                startDashboard("${network.url}/api", "desktop/0.1.0")
+                startDashboard(AppConfig("${network.url}/api", "http://localhost:5173", "desktop/0.1.0"), FakeSecretStore())
                 try {
                     runDesktopComposeUiTest(width = 800, height = 8000, testTimeout = 5.minutes) {
                         setContent {
                             Row {
-                                SampleStore.entries.forEach { Box(Modifier.width(400.dp).testTag(it.slug)) { DashboardApp(it.id) } }
+                                SampleStore.entries.forEach { Box(Modifier.width(400.dp).testTag(it.slug)) { DashboardApp() } }
                             }
                         }
-                        Journey(this, customer, network).apply { awaitOpenQueues() }.steps()
+                        Journey(this, site, customer, network).apply {
+                            signIn()
+                            awaitOpenQueues()
+                        }.steps()
                     }
                 } finally {
                     stopKoin()

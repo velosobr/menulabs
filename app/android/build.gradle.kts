@@ -23,13 +23,12 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "API_URL", "\"http://localhost:8081/api\"")
-            // TODO(app-auth): use the store of the session.
-            buildConfigField("String", "STORE_ID", "\"${providers.gradleProperty("menulabs.store-id").get()}\"")
+            buildConfigField("String", "DASHBOARD_URL", "\"${providers.gradleProperty("menulabs.dashboard-url").get()}\"")
         }
         release {
-            // TODO(deploy): use the public address of the BFF.
+            // TODO(deploy): use the public addresses of the BFF and of the web dashboard.
             buildConfigField("String", "API_URL", "\"https://menulabs.invalid/api\"")
-            buildConfigField("String", "STORE_ID", "\"\"")
+            buildConfigField("String", "DASHBOARD_URL", "\"https://menulabs.invalid\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

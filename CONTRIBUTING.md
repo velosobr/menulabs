@@ -135,7 +135,7 @@ npm run test:pages
 
 The last command starts the BFF with sample stores and opens the pages in Google Chrome. The screenshots and the performance reports are in `storefront/dist-pages/`. To see the same pages while you work, run `./gradlew :bff:bootTestRun` and open http://localhost:8082/forno-da-vila.
 
-With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `MENULABS_BFF_URL=http://127.0.0.1:8083 npm run test:local-order` does the same in Chrome and looks for it in the backend, through the [signed-in address](#accounts-and-access).
+With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `npm run test:local-order` does the same in Chrome and looks for it in the backend, with the [sample account](#accounts-and-access).
 
 To measure the pages on a real Android phone, turn on USB debugging, connect the phone by cable, leave Chrome open on it, and run this with the local environment running:
 
@@ -169,14 +169,14 @@ An open store, product or cart page reads itself again every 60 seconds while it
 
 ## From the storefront to the app
 
-One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment and the [signed-in address](#accounts-and-access) running, and Node 24, Google Chrome and the Android SDK installed:
+One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment running, and Node 24, Google Chrome and the Android SDK installed:
 
 ```sh
 (cd storefront && npm ci)
-MENULABS_BFF_URL=http://127.0.0.1:8083 ./gradlew :app:dashboard:localEnvironmentTest
+./gradlew :app:dashboard:localEnvironmentTest
 ```
 
-It also cuts the connection of the app while customers order. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds.
+The app signs in with the [sample account](#accounts-and-access), like an owner. The test also cuts its connection while customers order, and makes the server refuse its access token. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds.
 
 ## Dashboard app
 
@@ -187,15 +187,13 @@ Start the local environment, and open the app on the desktop, or on an Android d
 ```sh
 docker compose --profile full up --build --wait
 
-node bff/local/signed-in.mjs
+./gradlew :app:dashboard:run
 
-./gradlew :app:dashboard:run -Pmenulabs.api-url=http://127.0.0.1:8083/api
-
-adb reverse tcp:8081 tcp:8083
+adb reverse tcp:8081 tcp:8081
 ./gradlew :app:android:installDebug
 ```
 
-There is no sign-in in the app yet, so it goes through the [signed-in address](#accounts-and-access), and the development app opens the queue of Brasa 27. Add `-Pmenulabs.store-id=b0a5a270-0000-4000-8000-000000000028` to open Massa da Praça, and, on the desktop, `-Pmenulabs.api-url` to use another address. A published app has no store. The app closes the connection when it leaves the screen ([ADR 14](docs/decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md)).
+Sign in with the [sample account](#accounts-and-access) and choose a store. The app remembers both, so this happens once. To use another address on the desktop, add `-Pmenulabs.api-url`; each address has its own session. The app opens the web dashboard at `menulabs.dashboard-url`, to create an account or recover the password. It closes the connection when it leaves the screen ([ADR 14](docs/decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md)).
 
 To work without a backend, use the examples of the contract instead. The live channel sends one order and then stays silent, so the app reconnects every few seconds:
 
@@ -206,6 +204,16 @@ npm run stub
 ```
 
 `./gradlew --project-dir app build` runs what CI runs.
+
+### Session
+
+When you create a screen:
+
+- Ask for data with the client of `signedInWith`. It sends the access token, renews it once and repeats the request, also in the live channel. The screen knows nothing about it.
+- A route without a session uses the common client. Only the sign-in does.
+- When the session ends, `DashboardApp` discards every screen and ViewModel. Keep nothing of a store outside of them.
+- A password stays in the state of the ViewModel, never in `rememberSaveable` or `SavedStateHandle`. Classes that carry a password or a token are not data classes.
+- Never write to the device outside of `SecretStore`, or to the log. The build fails.
 
 ### Protected storage
 
@@ -282,12 +290,6 @@ A change of the password ends the sessions in the same transaction. Code that op
 The BFF limits wrong passwords, registrations, orders and order status, counted in its memory ([ADR 20](docs/decisions/0020-count-requests-in-the-memory-of-the-bff.md)). A new route that checks a password uses `PasswordLimits`, and a new public one goes in `PublicRouteLimits`. Behind a proxy, `MENULABS_TRUSTED_PROXIES` lists its address or range. Without it, everyone counts as the proxy.
 
 The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
-
-The app cannot sign in yet, so this opens the local BFF at http://127.0.0.1:8083, already signed in with the sample account:
-
-```sh
-node bff/local/signed-in.mjs
-```
 
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 

@@ -15,12 +15,13 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 import io.github.velosobr.menulabs.app.DashboardApp
 import io.github.velosobr.menulabs.app.contractExample
-import io.github.velosobr.menulabs.app.dashboardModule
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersScreen
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersState
 import io.github.velosobr.menulabs.app.respondJson
+import io.github.velosobr.menulabs.app.session.FakeSecretStore
+import io.github.velosobr.menulabs.app.startTestApp
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -35,7 +36,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
-import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 
 @OptIn(ExperimentalTestApi::class)
@@ -157,9 +157,12 @@ class OrdersTest {
     private fun ComposeUiTest.openApp(
         answer: suspend MockRequestHandleScope.(String) -> HttpResponseData,
     ) {
-        val engine = MockEngine { request -> answer(request.url.encodedPath) }
-        startKoin { modules(dashboardModule("https://api.example.com/api", "desktop/0.1.0", engine)) }
-        setContent { DashboardApp(STORE) }
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath
+            if (path == "/api/auth/refresh") respondJson(contractExample("session-body")) else answer(path)
+        }
+        startTestApp(engine, FakeSecretStore("""{"refreshToken":"example","storeId":"$STORE"}"""))
+        setContent { DashboardApp() }
     }
 
     private fun ComposeUiTest.waitForText(text: String) =

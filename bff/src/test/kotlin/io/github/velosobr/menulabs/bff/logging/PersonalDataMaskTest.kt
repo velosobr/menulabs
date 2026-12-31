@@ -15,6 +15,7 @@ class PersonalDataMaskTest {
             <maria@example.com>                          | <[email]>
             Bearer eyJhbGciOi.eyJzdWIi-_.c2ln_-x refused       | Bearer [token] refused
             refresh mlr_A1b2-C3d4_e5                     | refresh [token]
+            reset mlp_A1b2-C3d4_e5                       | reset [token]
             cpf 123.456.789-09                           | cpf [cpf]
             cpf=12345678909,                             | cpf=[number],
             call (11) 98765-4321                         | call [phone]

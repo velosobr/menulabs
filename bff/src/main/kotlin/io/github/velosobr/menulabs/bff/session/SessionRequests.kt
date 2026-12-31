@@ -11,4 +11,8 @@ class RefreshTokenRequest(val refreshToken: String?)
 
 class ReauthenticateRequest(val password: String)
 
+class PasswordResetEmailRequest(val email: String)
+
+class ResetPasswordRequest(val token: String, val newPassword: String)
+
 class SessionResponse(val accessToken: String, val expiresInSeconds: Long, val refreshToken: String?)

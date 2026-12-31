@@ -59,6 +59,7 @@ private const val PHONE = "(11) 98765-4321"
 private const val CPF = "123.456.789-09"
 private const val TRACKING_CODE = "zulmira-tracking-code"
 private const val CLIENT_TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
+private const val RESET_TOKEN = "mlp_example-reset-token"
 private const val PASSWORD = "senha-da-zulmira"
 private const val CUSTOMER = """{"name":"$NAME","email":"$EMAIL","phone":"$PHONE","cpf":"$CPF"}"""
 
@@ -182,7 +183,7 @@ class PersonalDataLeakTest : BffTest() {
             when (outcome) {
                 "accepted" -> exchange.respondWithSession()
                 "refused" -> exchange.respondWithProblem(401, "UNAUTHORIZED")
-                "failed" -> exchange.respond(500, """{"email":"$EMAIL","password":"$PASSWORD","refreshToken":"$REFRESH_TOKEN"}""")
+                "failed" -> exchange.respond(500, """{"email":"$EMAIL","password":"$PASSWORD","refreshToken":"$REFRESH_TOKEN","token":"$RESET_TOKEN"}""")
                 "lost" -> exchange.close()
                 else -> exchange.respond(200, """{"accessToken":{"$ACCESS_TOKEN":"$PASSWORD"},"refreshToken":"$REFRESH_TOKEN"}""")
             }
@@ -203,8 +204,11 @@ class PersonalDataLeakTest : BffTest() {
         }
         client.get().uri("/api/account").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
         sendToSession("password-reset-requests", """{"email":"$EMAIL"}""", DASHBOARD_URL)
+        for (password in listOf(""""$PASSWORD"""", """{"$PASSWORD":1}""")) {
+            sendToSession("password-resets", """{"token":"$RESET_TOKEN","newPassword":$password}""", DASHBOARD_URL)
+        }
 
-        awaitSpan("http post /api/auth/password-reset-requests")
+        awaitSpan("http post /api/auth/password-resets")
         assertNothingLeaked(output)
     }
 
@@ -332,7 +336,7 @@ class PersonalDataLeakTest : BffTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, "example-signature", "example-refresh-token").filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, "example-signature", "example-refresh-token", "example-reset-token").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

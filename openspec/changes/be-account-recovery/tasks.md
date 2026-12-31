@@ -22,10 +22,12 @@
 - [x] 2.4 Provar os testes com erros propositais, inclusive link usado duas vezes, link vencido aceito, sessão antiga que continua e token no log; verificar que cada um faz o build falhar
 - [x] 2.5 Produzir o entregável: redefinição no Swagger; verificar que o CI passou
 
-## 3. Ligação no BFF (só com autorização)
+## 3. Ligação no BFF (PR 4)
 
 - [ ] 3.1 Ligar as duas rotas, com limite por rede e a máscara do token, com testes antes; verificar o caminho completo no ambiente local
+- [ ] 3.2 Provar os testes com erros propositais, inclusive limite que não conta e token no log do BFF; verificar que cada um faz o build falhar
+- [ ] 3.3 Produzir o entregável: a recuperação pelo painel, contra o ambiente local; verificar que o CI passou
 
 ## Workflow follow-up
 
-- Atualizar com a `main`, arquivar a mudança e marcar só este chunk como `done` em `docs/breakdown/graph.json` (PR 4).
+- Atualizar com a `main`, arquivar a mudança e marcar só este chunk como `done` em `docs/breakdown/graph.json` (PR 5).

@@ -84,6 +84,14 @@ O design aprovado não tem este e-mail. O visual fica para o usuário conferir.
 
 Um serviço pequeno, gratuito, que recebe SMTP e mostra a mensagem no navegador. O teste do envio usa a mesma imagem, então cobre acentos e cabeçalhos de verdade. Os outros testes usam uma caixa na memória.
 
+### D10. Limites por rede no BFF
+
+O limite do backend protege a caixa de entrada de cada conta. O do BFF impede que uma rede encha a fila com muitos e-mails.
+
+- 20 pedidos de link por rede e depois um a cada 3 minutos, como no cadastro. E-mail inválido e falha do backend não contam.
+- 20 links inválidos por rede e depois um a cada 3 minutos. Senha recusada não conta.
+- O bloqueio não depende do e-mail, então não revela a conta.
+
 ## Recomendação para `deploy`
 
 Nada foi contratado. Os valores vêm de comparações de terceiros, lidas em 2026-12-31, e precisam ser conferidos nas páginas oficiais.
@@ -108,4 +116,4 @@ Só acrescenta uma tabela e a permissão de mudar a senha. Voltar à versão ant
 
 ## Open Questions
 
-- Ligação das rotas no BFF, com o limite por rede: espera autorização para mexer em `bff/`.
+Nenhuma.

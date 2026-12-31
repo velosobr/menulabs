@@ -274,13 +274,13 @@ Regras completas, nomes em inglês e exemplos em `docs/domain/rules.md`.
 
 ## 8. Requisitos não funcionais
 
-As metas numéricas são **[PROPOSTA]** e devem ser validadas no M0.
+As metas numéricas foram medidas no M0, em 31/12/2026, e mantidas **[DECIDIDO]**. Os números estão na [revisão do M0](docs/decisions/m0-review.md).
 
 | ID | Requisito |
 |---|---|
-| NF-01 | Site da loja utilizável em até 3 s em um Android intermediário com 4G |
-| NF-02 | Pedido aparece no painel aberto em até 5 s |
-| NF-03 | Nenhum pedido confirmado ao cliente pode ser perdido |
+| NF-01 | Site da loja utilizável em até 3 s em um Android intermediário com 4G, na primeira visita: o maior conteúdo apareceu e a página responde ao toque |
+| NF-02 | Pedido aparece no painel aberto e conectado em até 5 s, contados do toque do cliente em "Enviar pedido" |
+| NF-03 | Nenhum pedido confirmado ao cliente pode ser perdido, nem quando o painel fica sem rede |
 | NF-04 | Site e painel acessíveis: leitor de tela, contraste e fonte ampliada |
 | NF-05 | Interface em pt-BR no M1, com textos preparados para inglês e espanhol |
 | NF-06 | Moeda, fuso, telefone e meio de pagamento não ficam fixos no domínio |

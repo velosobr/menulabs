@@ -8,7 +8,7 @@
 | Onda | 15 |
 | Depende de | `site-integration` (site funcionando de ponta a ponta), `app-integration` (app funcionando de ponta a ponta), `web-operations-integration` (operação da web de ponta a ponta), `web-config-integration` (configuração da web de ponta a ponta), `be-admin` (operações administrativas) |
 | Libera | `purchase-security-review` |
-| Requisitos do PRD | SEG-01, SEG-02, NF-03, NF-04 |
+| Requisitos do PRD | SEG-01, SEG-02, NF-01, NF-02, NF-03, NF-04 |
 
 ## Unidades do inventário
 - Nenhuma.
@@ -20,7 +20,7 @@ Fluxo completo automatizado, invasão entre lojas, acessibilidade e desempenho, 
 - Jornadas J1 a J4 automatizadas
 - Tentativas de invasão entre lojas
 - Acessibilidade de site, web e app
-- Desempenho em ambiente local
+- Desempenho em ambiente local, com fotos: NF-01 no celular (`npm run measure:phone`) e NF-02 com o app no Android
 
 ## Fora do escopo
 - Ambiente publicado (`deploy`)

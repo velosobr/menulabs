@@ -34,7 +34,7 @@ export default defineConfig({
   preview: { port: 4173, strictPort: true, proxy, headers: { 'Content-Security-Policy': contentSecurityPolicy } },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}', 'boundaries.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', '*.test.ts'],
     setupFiles: 'src/testSetup.ts',
   },
 })

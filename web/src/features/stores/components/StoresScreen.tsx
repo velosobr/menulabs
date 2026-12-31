@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { texts } from '@/core/texts'
 import { accountQueryOptions, type StoreMembership } from '../api/accountQueries'
 
 const roleNames: Record<StoreMembership['role'], string | null> = {
-  OWNER: 'Responsável',
+  OWNER: texts.stores.owner,
   UNKNOWN: null,
 }
 
@@ -14,10 +15,10 @@ export function StoresRoot() {
 function StoresScreen({ stores }: { stores: StoreMembership[] }) {
   return (
     <>
-      <title>Suas lojas · MenuLabs</title>
-      <h1 className="text-display font-bold">Suas lojas</h1>
+      <title>{texts.common.pageTitle(texts.stores.title)}</title>
+      <h1 className="text-display font-bold">{texts.stores.title}</h1>
       {stores.length === 0 ? (
-        <p className="mt-2">Você ainda não tem uma loja.</p>
+        <p className="mt-2">{texts.stores.empty}</p>
       ) : (
         <ul className="mt-4 max-w-[40rem] divide-y divide-border-divider rounded-control border border-border-divider bg-surface-raised">
           {stores.map((store) => (

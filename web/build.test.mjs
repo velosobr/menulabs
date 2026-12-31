@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { after, before, test } from 'node:test'
+import { after, before, describe, test } from 'node:test'
 import { gzipSync } from 'node:zlib'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
@@ -47,32 +47,39 @@ const pages = [
   ['not-found', '/a/b', 'Página não encontrada', { json: account }],
 ]
 
-for (const width of [1280, 390]) {
-  for (const [name, path, title, answer] of pages) {
-    test(`${name} works at ${width} px under the security policy`, async (context) => {
-      const page = await browser.newPage({ viewport: { width, height: 800 } })
-      context.after(() => page.close())
-      const problems = []
-      page.on('pageerror', (error) => problems.push(String(error)))
-      await page.exposeFunction('reportViolation', (violation) => problems.push(violation))
-      await page.addInitScript(() => {
-        document.addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) =>
-          window.reportViolation(`${violatedDirective} ${blockedURI}`),
-        )
-      })
-      page.on('request', (request) => {
-        if (!request.url().startsWith('http://localhost:4173/')) problems.push(request.url())
-      })
-      await page.route('**/api/account', (route) => route.fulfill(answer))
+const backgrounds = { light: 'rgb(246, 248, 245)', dark: 'rgb(15, 22, 17)' }
 
-      await page.goto(`http://localhost:4173${path}`)
-      await page.getByRole('heading', { name: title }).waitFor()
-      await page.screenshot({ path: `dist-screenshots/${name}-${width}.png` })
+describe('published pages', { concurrency: 4 }, () => {
+  for (const width of [1280, 390]) {
+    for (const colorScheme of ['light', 'dark']) {
+      for (const [name, path, title, answer] of pages) {
+        test(`${name} works at ${width} px, ${colorScheme}, under the security policy`, async (context) => {
+          const page = await browser.newPage({ viewport: { width, height: 800 }, colorScheme, locale: 'pt-BR' })
+          context.after(() => page.close())
+          const problems = []
+          page.on('pageerror', (error) => problems.push(String(error)))
+          await page.exposeFunction('reportViolation', (violation) => problems.push(violation))
+          await page.addInitScript(() => {
+            document.addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) =>
+              window.reportViolation(`${violatedDirective} ${blockedURI}`),
+            )
+          })
+          page.on('request', (request) => {
+            if (!request.url().startsWith('http://localhost:4173/')) problems.push(request.url())
+          })
+          await page.route('**/api/account', (route) => route.fulfill(answer))
 
-      assert.deepEqual(problems, [])
-      assert.equal(await page.evaluate('document.documentElement.scrollWidth'), width)
-      const violations = await page.evaluate(`${axe}; axe.run().then(({ violations }) => violations.map(({ id, nodes }) => id + ' ' + nodes[0].html))`)
-      assert.deepEqual(violations, [])
-    })
+          await page.goto(`http://localhost:4173${path}`)
+          await page.getByRole('heading', { name: title }).waitFor()
+          await page.screenshot({ path: `dist-screenshots/${name}-${width}-${colorScheme}.png` })
+
+          assert.deepEqual(problems, [])
+          assert.equal(await page.evaluate('document.documentElement.scrollWidth'), width)
+          assert.equal(await page.evaluate('getComputedStyle(document.body).backgroundColor'), backgrounds[colorScheme])
+          const violations = await page.evaluate(`${axe}; axe.run().then(({ violations }) => violations.map(({ id, nodes }) => id + ' ' + nodes[0].html))`)
+          assert.deepEqual(violations, [])
+        })
+      }
+    }
   }
-}
+})

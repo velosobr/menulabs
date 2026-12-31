@@ -134,7 +134,6 @@ class LocalEnvironmentTest {
 
     @Test
     fun `the browser signs in, renews and signs out with the cookie`() {
-        accessToken
         val signedIn = postToSession(
             "sessions",
             """{"email":"dono@example.com","password":"example-password","refreshTokenDelivery":"COOKIE"}""",
@@ -166,6 +165,20 @@ class LocalEnvironmentTest {
             assertTrue(dashboard.awaitEnd(timeoutSeconds = 5))
             assertTrue(dashboard.hasNoChange())
         }
+    }
+
+    @Test
+    fun `another account does not see the store, which looks like one that does not exist`() {
+        val person = """{"name":"Rafael Torres","email":"${UUID.randomUUID()}@example.com","password":"nhoque de domingo","refreshTokenDelivery":"BODY"}"""
+        val stranger = postToSession("registrations", person).checked("Session", expectedStatus = 201)["accessToken"].asString()
+
+        for (path in listOf("queue", "order-changes?after=0", "order-changes/stream?after=0")) {
+            val answers = listOf(store.id, UUID.randomUUID().toString()).map { storeId ->
+                client.get().uri("/api/stores/$storeId/$path").headers { it.setBearerAuth(stranger) }.exchange().checked("Problem", expectedStatus = 404)
+            }
+            assertEquals(answers.first(), answers.last())
+        }
+        assertTrue(getAccount(stranger).checked("Account", expectedStatus = 200)["stores"].isEmpty)
     }
 
     @Test
@@ -230,13 +243,8 @@ class LocalEnvironmentTest {
         client.get().uri("/api/stores/${store.id}/$path").headers { it.setBearerAuth(accessToken) }.exchange().checked(schemaName, expectedStatus)
 
     private fun signInAsOwner(): JsonNode {
-        val credentials = """"email":"dono@example.com","password":"example-password","refreshTokenDelivery":"BODY""""
-        val answer = postToSession("sessions", "{$credentials}")
-        // TODO(be-store-profile): the environment will start with this account.
-        if (answer.returnResult(String::class.java).status.value() == 422) {
-            return postToSession("registrations", """{"name":"Dono de Exemplo",$credentials}""").checked("Session", expectedStatus = 201)
-        }
-        return answer.checked("Session", expectedStatus = 200)
+        val credentials = """{"email":"dono@example.com","password":"example-password","refreshTokenDelivery":"BODY"}"""
+        return postToSession("sessions", credentials).checked("Session", expectedStatus = 200)
     }
 
     private fun postToSession(path: String, body: String, origin: String? = null, cookie: String? = null): RestTestClient.ResponseSpec =

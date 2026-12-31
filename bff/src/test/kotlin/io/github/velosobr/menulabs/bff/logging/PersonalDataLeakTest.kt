@@ -10,7 +10,6 @@ import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
 import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
-import io.github.velosobr.menulabs.bff.session.NEXT_REFRESH_TOKEN
 import io.github.velosobr.menulabs.bff.session.REFRESH_TOKEN
 import io.github.velosobr.menulabs.bff.session.SESSION_COOKIE
 import io.github.velosobr.menulabs.bff.session.respondWithProblem
@@ -333,7 +332,7 @@ class PersonalDataLeakTest : BffTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, ACCESS_TOKEN, REFRESH_TOKEN, NEXT_REFRESH_TOKEN).filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, "example-signature", "example-refresh-token").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

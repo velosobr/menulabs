@@ -2,7 +2,6 @@ package io.github.velosobr.menulabs.accounts
 
 import io.github.velosobr.menulabs.common.api.ApiError
 import io.github.velosobr.menulabs.common.api.ProblemException
-import org.springframework.context.ApplicationEventPublisher
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionOperations
@@ -17,7 +16,6 @@ class Accounts(
     private val passwordHasher: PasswordHasher,
     private val sessions: Sessions,
     private val transactions: TransactionOperations,
-    private val eventPublisher: ApplicationEventPublisher,
 ) {
 
     fun registerAccount(name: String, email: String, password: String): IssuedSession {
@@ -30,7 +28,6 @@ class Accounts(
             if (!accountRepository.insertAccount(account, passwordHash, Instant.now())) {
                 throw ProblemException(HttpStatus.CONFLICT, "EMAIL_UNAVAILABLE")
             }
-            eventPublisher.publishEvent(AccountRegistered(account.id))
             sessions.openSession(account.id)
         }
     }

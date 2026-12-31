@@ -155,16 +155,3 @@ class StoreAccessTest : OrdersTest() {
         assertEquals(code, response.json(status)["code"].asString())
     }
 }
-
-class SampleStoresTest : OrdersTest() {
-
-    @Test
-    fun `a new account of the local environment owns the sample stores`() {
-        val account = client.get().uri("/account").headers { it.setBearerAuth(signInAsOwnerOf()) }.exchange().json(expectedStatus = 200)
-
-        assertEquals(
-            listOf("b0a5a270-0000-4000-8000-000000000027", "b0a5a270-0000-4000-8000-000000000028"),
-            account["stores"].texts("id"),
-        )
-    }
-}

@@ -58,4 +58,4 @@ Componentes base, formulários e layout responsivo que funcione no celular.
 - `web-history`: o total do dia.
 - `web-menu-list`: mudar a ordem.
 - `web-store-identity`: escolha de cor, prévia da loja, link e QR code. `web-onboarding` também usa cor, prévia e link, então eles vão para os componentes comuns.
-- O script publicado tem no máximo 160 KB. Cada tela deve ser carregada separadamente quando ele chegar perto.
+- O CI limita a 160 KB a soma de todos os scripts, e já são 133. O roteador já separa cada tela em um arquivo. Quando a soma chegar perto, medir só o que a primeira tela baixa.

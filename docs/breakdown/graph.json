@@ -181,7 +181,8 @@
       "dependsOn": [
         "web-scaffolding",
         "design-direction"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-tenant-isolation",

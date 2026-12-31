@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.bff.storefront.page
 
 import io.github.velosobr.menulabs.bff.storefront.page.components.Icon
 import io.github.velosobr.menulabs.bff.storefront.page.components.errorScreen
+import io.github.velosobr.menulabs.bff.storefront.page.components.storeNotice
 import io.github.velosobr.menulabs.shared.Money
 import kotlinx.html.BODY
 import org.jsoup.Jsoup
@@ -37,7 +38,7 @@ class StorefrontTextsTest {
         val pausedPage = render { storePage(store, pausedStore.menu, now, it) }
         val emptyPage = render { storePage(store, emptyMenu, now, it) }
         val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
-        val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) }
+        val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) { storeNotice(storeThatOpensToday.menu, now, it) } }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
@@ -48,7 +49,7 @@ class StorefrontTextsTest {
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
-        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it.none(Char::isLetter) })
+        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it.none(Char::isLetter) || it.startsWith(". ~") })
     }
 
     @ParameterizedTest
@@ -103,7 +104,7 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
-    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", "~note", "~example", "~quantity", "~add", ErrorTexts("~scripts", "~needed"))
+    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", ErrorTexts("~scripts", "~needed"))
 
     override fun choose(product: String) = "~choose $product"
 

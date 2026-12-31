@@ -33,6 +33,11 @@ internal fun FlowContent.storeStatus(store: PublicStore, menu: StoreMenu, now: Z
         }
         fulfillmentFacts(menu.fulfillment, store.currency, context)
     }
+    storeNotice(menu, now, context)
+}
+
+internal fun FlowContent.storeNotice(menu: StoreMenu, now: ZonedDateTime, context: PageContext) {
+    val texts = context.texts.store
     div("store-notice") {
         id = "store-notice"
         role = "status"

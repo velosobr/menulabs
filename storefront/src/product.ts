@@ -7,14 +7,19 @@ export interface ReadyItem {
   unitPrice: number
 }
 
-export function assembleProduct(form: HTMLFormElement): void {
-  const product = JSON.parse(form.dataset.product ?? '') as Product
+export interface Assembly {
+  /** Keeps the choices while the page changes. What it returns puts them back, and tells the customer which ones sold out. */
+  keep: () => () => void
+}
+
+export function assembleProduct(form: HTMLFormElement): Assembly {
+  let product = readProduct(form)
   const currency = new Intl.NumberFormat(document.documentElement.lang, { style: 'currency', currency: form.dataset.currency })
   const minorUnits = 10 ** (currency.resolvedOptions().maximumFractionDigits ?? 2)
   const quantity = form.elements.namedItem('quantity') as HTMLInputElement
   const note = form.elements.namedItem('note') as HTMLTextAreaElement
-  const button = form.querySelector<HTMLButtonElement>('.add-bar .button')
   let triedToAdd = false
+  let lastSize: string | undefined
 
   const readSelection = () => ({
     variantId: form.querySelector<HTMLInputElement>('[name=variant]:checked')?.value,
@@ -23,10 +28,12 @@ export function assembleProduct(form: HTMLFormElement): void {
 
   const update = () => {
     const selection = readSelection()
-    const groups = groupsOf(product, selection.variantId)
+    lastSize = selection.variantId ?? lastSize
+    const groups = groupsOf(product, lastSize)
+    showMissingSize(form, selection.variantId === undefined)
     for (const element of groupElements(form)) {
       const group = groups.find(({ id }) => id === element.dataset.group)
-      if (group) showGroup(element, group, selection.variantId, triedToAdd)
+      if (group) showGroup(element, group, lastSize, triedToAdd)
     }
 
     const unitPrice = priceSoFar(product, selection) ?? 0
@@ -36,12 +43,37 @@ export function assembleProduct(form: HTMLFormElement): void {
     showUnits(quantity, readUnits(quantity) < Number(quantity.max))
     const length = form.querySelector('#note-length span')
     if (length) write(length, String(note.value.length))
+    const button = form.querySelector<HTMLButtonElement>('.add-bar .button')
+    if (button) button.disabled = button.classList.contains('unavailable')
+  }
+
+  const keep = () => {
+    const chosen = Array.from(form.querySelectorAll('input')).filter((input) => input !== quantity && readUnitsOf(input) > 0)
+    const kept = new Map(chosen.map((input) => [keyOf(input), { units: readUnitsOf(input), name: nameOf(input) }]))
+    const focused = document.activeElement as HTMLElement
+    const focusedKey = form.contains(focused) ? keyOf(focused) : undefined
+
+    return () => {
+      product = readProduct(form)
+      for (const input of form.querySelectorAll('input')) {
+        if (input === quantity) continue
+        putUnits(input, kept.get(keyOf(input))?.units ?? 0)
+        kept.delete(keyOf(input))
+      }
+      showLostChoices(form, Array.from(kept.values(), ({ name }) => name))
+      update()
+      if (focused.isConnected || !focusedKey) return
+      const control = Array.from(form.querySelectorAll<HTMLElement>('input, button')).find((element) => keyOf(element) === focusedKey)
+      control?.removeAttribute('tabindex')
+      control?.focus({ preventScroll: true })
+    }
   }
 
   const add = () => {
     const { variantId, options } = readSelection()
     const result = priceProduct(product, { variantId, options })
     triedToAdd = !('unitPrice' in result)
+    hideLostChoices(form)
     update()
     if (!('unitPrice' in result)) return goToFirstError(form)
 
@@ -60,6 +92,10 @@ export function assembleProduct(form: HTMLFormElement): void {
     addUnits(step, Number(step.dataset.step))
     update()
   })
+  form.querySelector('#lost-choices button')?.addEventListener('click', () => {
+    hideLostChoices(form)
+    form.querySelector<HTMLElement>('.add-bar .button')?.focus()
+  })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     add()
@@ -67,7 +103,40 @@ export function assembleProduct(form: HTMLFormElement): void {
   // The browser can bring back the choices of an earlier visit after this script runs.
   window.addEventListener('pageshow', update)
   update()
-  if (button) button.disabled = !product.available || button.classList.contains('unavailable')
+  return { keep }
+}
+
+const readProduct = (form: HTMLElement) => JSON.parse(form.querySelector<HTMLElement>('#product-data')?.dataset.product ?? '') as Product
+
+const keyOf = (control: HTMLElement) =>
+  [control.getAttribute('name'), control.dataset.option ?? control.getAttribute('value'), control.getAttribute('aria-label'), control.getAttribute('type')]
+    .slice(0, control instanceof HTMLInputElement ? 2 : 4)
+    .join(' ')
+
+const nameOf = (input: HTMLElement) => input.closest('.option')?.querySelector('span')?.textContent ?? ''
+
+const readUnitsOf = (input: HTMLInputElement) => (input.type === 'number' ? readUnits(input) : Number(input.checked))
+
+function putUnits(input: HTMLInputElement, units: number): void {
+  if (input.type === 'number') input.value = String(units)
+  else input.checked = units > 0
+}
+
+function showLostChoices(form: HTMLElement, names: string[]): void {
+  const notice = form.querySelector<HTMLElement>('#lost-choices .notice')
+  const list = notice?.querySelector('.names')
+  if (!notice || !list || names.length === 0) return
+  const known = notice.hidden ? [] : [list.textContent]
+  write(list, [...known, ...names].join(', '))
+  notice.hidden = false
+}
+
+const hideLostChoices = (form: HTMLElement) => form.querySelector('#lost-choices .notice')?.toggleAttribute('hidden', true)
+
+function showMissingSize(form: HTMLElement, isMissing: boolean): void {
+  const sizes = form.querySelector('#sizes')
+  sizes?.classList.toggle('invalid', isMissing)
+  sizes?.querySelector('[data-error]')?.toggleAttribute('hidden', !isMissing)
 }
 
 const groupElements = (form: HTMLElement) => Array.from(form.querySelectorAll<HTMLElement>('[data-group]'))
@@ -80,7 +149,7 @@ function optionsOf(group: HTMLElement): SelectedOption[] {
     .map((input) =>
       input.type === 'number'
         ? { groupId, optionId: input.dataset.option ?? '', quantity: readUnits(input) }
-        : { groupId, optionId: input.value, quantity: input.checked ? 1 : 0 },
+        : { groupId, optionId: input.value, quantity: readUnitsOf(input) },
     )
     .filter(({ quantity }) => quantity > 0)
 }

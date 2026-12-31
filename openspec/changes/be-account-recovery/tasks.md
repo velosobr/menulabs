@@ -19,8 +19,8 @@
 - [x] 2.1 Criar a troca da senha, com testes antes; verificar uso repetido, vencido, simultâneo, senha comum e valor lido do banco
 - [x] 2.2 Encerrar as sessões, com testes antes; verificar os dois tokens, o canal aberto, a outra conta e o login em andamento
 - [x] 2.3 Incluir a troca no teste de vazamento; verificar que registrar o corpo o faz falhar
-- [ ] 2.4 Provar os testes com erros propositais, inclusive link usado duas vezes, link vencido aceito, sessão antiga que continua e token no log; verificar que cada um faz o build falhar
-- [ ] 2.5 Produzir o entregável: redefinição no Swagger; verificar que o CI passou
+- [x] 2.4 Provar os testes com erros propositais, inclusive link usado duas vezes, link vencido aceito, sessão antiga que continua e token no log; verificar que cada um faz o build falhar
+- [x] 2.5 Produzir o entregável: redefinição no Swagger; verificar que o CI passou
 
 ## 3. Ligação no BFF (só com autorização)
 

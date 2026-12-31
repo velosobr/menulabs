@@ -54,10 +54,7 @@ class PasswordResetTest : AccountsTest() {
         openSession()
         val token = newLink()
 
-        val statuses = Executors.newVirtualThreadPerTaskExecutor().use { executor ->
-            List(4) { executor.submit(Callable { reset(token, "$NEW_PASSWORD $it").returnResult(String::class.java).status.value() }) }
-                .map { it.get() }
-        }
+        val statuses = holdAccountUntilAllWait(List(4) { index -> { reset(token, "$NEW_PASSWORD $index") } })
 
         assertEquals(listOf(204, 422, 422, 422), statuses.sorted())
         signIn(password = "$NEW_PASSWORD ${statuses.indexOf(204)}").expectStatus().isOk
@@ -146,20 +143,30 @@ class PasswordResetTest : AccountsTest() {
     fun `a sign-in with the old password does not survive a change in the middle of it`() {
         openSession()
 
-        postgres.ownerDataSource().use { dataSource ->
-            val connection = dataSource.connection
-            connection.autoCommit = false
-            val database = JdbcTemplate(dataSource)
+        val statuses = holdAccountUntilAllWait(listOf { signIn() }) { database ->
             database.update("UPDATE accounts.users SET password_hash = 'changed' WHERE email = ?", email)
-            Executors.newVirtualThreadPerTaskExecutor().use { executor ->
-                val signIn = executor.submit(Callable { signIn().returnResult(String::class.java).status.value() })
-                await().until {
-                    signIn.isDone || database.queryForObject("SELECT count(*) FROM pg_locks WHERE NOT granted", Int::class.java)!! > 0
-                }
-                connection.commit()
+        }
 
-                assertEquals(422, signIn.get())
+        assertEquals(listOf(422), statuses)
+    }
+
+    /** Sends the requests together, and lets them go on only when all of them wait for the account. */
+    private fun holdAccountUntilAllWait(
+        requests: List<() -> RestTestClient.ResponseSpec>,
+        change: (JdbcTemplate) -> Unit = {},
+    ): List<Int> = postgres.ownerDataSource().use { dataSource ->
+        val database = JdbcTemplate(dataSource)
+        dataSource.connection.autoCommit = false
+        database.queryForList("SELECT id FROM accounts.users WHERE email = ? FOR UPDATE", email)
+        change(database)
+        Executors.newVirtualThreadPerTaskExecutor().use { executor ->
+            val answers = requests.map { request -> executor.submit(Callable { request().returnResult(String::class.java).status.value() }) }
+            try {
+                await().until { database.queryForObject("SELECT count(*) FROM pg_locks WHERE NOT granted", Int::class.java)!! >= requests.size }
+            } finally {
+                dataSource.connection.commit()
             }
+            answers.map { it.get() }
         }
     }
 

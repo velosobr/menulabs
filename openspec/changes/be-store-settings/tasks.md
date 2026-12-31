@@ -2,7 +2,7 @@
 
 ## 0. Plano (PR 1)
 
-- [x] 0.1 Escrever o ADR 0024 e atualizar os índices; verificar os links e que nenhuma outra branch usa o número
+- [x] 0.1 Escrever o ADR 0026 e atualizar os índices; verificar os links e que nenhuma outra branch usa o número
 
 ## 1. Horários e pausa (PR 2)
 

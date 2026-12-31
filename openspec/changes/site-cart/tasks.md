@@ -2,10 +2,10 @@
 
 ## 1. Regra do total (PR 2)
 
-- [ ] 1.1 Calcular em `rules-ts/` o total do pedido, com os testes antes; verificar todos os casos de `order-total.json`
-- [ ] 1.2 Expor os valores de um pedido que quebra uma regra, com testes antes; verificar o total abaixo do mínimo
-- [ ] 1.3 Provar os testes com erros propositais, inclusive total diferente do Kotlin; verificar que cada um faz a verificação falhar
-- [ ] 1.4 Produzir o entregável: log com os casos da tabela; verificar que o CI passou
+- [x] 1.1 Calcular em `rules-ts/` o total do pedido, com os testes antes; verificar todos os casos de `order-total.json`
+- [x] 1.2 Expor os valores de um pedido que quebra uma regra, com testes antes; verificar o total abaixo do mínimo
+- [x] 1.3 Provar os testes com erros propositais, inclusive total diferente do Kotlin; verificar que cada um faz a verificação falhar
+- [x] 1.4 Produzir o entregável: log com os casos da tabela; verificar que o CI passou
 
 ## 2. Carrinho com itens (PR 3)
 

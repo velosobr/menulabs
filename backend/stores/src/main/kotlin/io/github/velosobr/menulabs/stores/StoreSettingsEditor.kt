@@ -18,4 +18,8 @@ class StoreSettingsEditor(private val storeTransactions: StoreTransactions, priv
             if (!storeSettingsRepository.updateHours(storeId, version, hours)) throw editConflict()
         }
     }
+
+    fun changeFulfillment(storeId: StoreId, version: Int, fulfillment: FulfillmentSettings) = storeTransactions.inStore(storeId) {
+        if (!storeSettingsRepository.updateFulfillment(storeId, version, fulfillment)) throw editConflict()
+    }
 }

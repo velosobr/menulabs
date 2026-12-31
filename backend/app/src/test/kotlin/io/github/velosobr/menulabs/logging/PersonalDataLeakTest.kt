@@ -63,6 +63,8 @@ private const val NAME = "Zulmira Quaresma"
 private const val EMAIL = "zulmira@example.com"
 private const val PHONE = "(11) 98765-4321"
 private const val ORDER_PHONE = "+5511987654321"
+private const val STREET = "Travessa das Magnólias"
+private const val HOUSE_NUMBER = "4321-fundos"
 private const val CPF = "123.456.789-09"
 private const val TRACKING_CODE = "zulmira-tracking-code"
 private const val PASSWORD = "senha-da-zulmira"
@@ -202,6 +204,29 @@ class PersonalDataLeakTest : BackendTest() {
                 .body("""{"version":1,"name":"$NAME","slug":"$slug","whatsappPhone":"$ORDER_PHONE$phoneSuffix"}""")
                 .exchange().expectStatus().isEqualTo(status)
         }
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `address of the store, which may be the home of the owner`(output: CapturedOutput) {
+        val slug = "store-${UUID.randomUUID()}".take(40)
+        val store = JsonMapper.shared().readTree(post("/stores", """{"name":"Store","slug":"$slug"}""", expectedStatus = 201))
+
+        listOf(1 to 200, 1 to 409, 0 to 400, null to 400).forEach { (version, status) ->
+            val address = """{"street":"$STREET","number":"$HOUSE_NUMBER","neighborhood":"$NAME","city":"$NAME","state":"SP"}"""
+            val area = """{"id":"area","name":"$NAME","fee":400}"""
+            client.put().uri("/stores/${store["id"].asString()}/fulfillment").headers { it.setBearerAuth(accessToken) }
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(
+                    """
+                    {"version":$version,"fulfillment":{"delivery":{"mode":"BY_NEIGHBORHOOD","areas":[$area]},"pickupEnabled":true,"minimumOrder":0,
+                     "address":$address}}
+                    """,
+                )
+                .exchange().expectStatus().isEqualTo(status)
+        }
+        client.get().uri("/storefront/stores/$slug").exchange().expectStatus().isOk
 
         assertNothingLeaked(output)
     }
@@ -350,7 +375,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, STREET, "Magnólias", HOUSE_NUMBER, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

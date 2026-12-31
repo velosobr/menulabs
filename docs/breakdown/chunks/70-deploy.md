@@ -23,6 +23,7 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
 - Monitoramento e alertas
 - Entrega contínua com reversão
 - Pasta, disco ou serviço para as imagens, atrás de `ImageFiles` (ADR 0015), e `MENULABS_MEDIA_DIRECTORY` e `MENULABS_STOREFRONT_URL`. Com uma CDN, `img-src` do site também muda
+- Provedor de e-mail por SMTP, com as variáveis listadas em `be-account-recovery`. Comparação em `openspec/changes/archive/`, na mudança `be-account-recovery`
 - Memória do backend: duas imagens do tamanho máximo ao mesmo tempo ocupam cerca de 700 MB
 - Endereço do painel separado do das lojas, e a lista de proxies confiáveis do BFF
 

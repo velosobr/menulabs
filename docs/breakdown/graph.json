@@ -218,7 +218,8 @@
       "doneWhen": "O fluxo de redefinição passa localmente com uma caixa de e-mail de teste.",
       "dependsOn": [
         "be-auth"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-media",

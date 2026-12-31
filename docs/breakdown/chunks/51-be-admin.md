@@ -48,5 +48,8 @@ Endpoints protegidos para o dono da plataforma bloquear loja e ajudar na recuper
 - Como o administrador se autentica?
 - Quais outras operações o piloto exige para não mexer no banco?
 
+## Para esta sessão, de `be-account-recovery`
+- `PasswordResetRequests.requestLink` manda o link de recuperação, com no máximo 3 válidos por conta. O link só vai por e-mail, e quem administra não o vê.
+
 ## Para esta sessão, de `be-store-profile`
 - Bloquear a loja precisa valer também em `/storefront/stores/{slug}`. Os links dela continuam presos.

@@ -42,6 +42,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `design` | `design/` changes | A token is invalid, a color has low contrast, or a generated file is out of date |
 | `api-contract` | `api-contract/` or `domain-examples/` changes | The contract or an example is invalid, or a change breaks the clients |
 | `app` | `app/`, `shared/`, `design/`, `api-contract/` or `domain-examples/` changes | The app does not build for Android, desktop or iOS, or a test or the Android lint fails |
+| `app-protected-storage` | The app is affected | macOS, Windows or Linux does not store, protect or delete a secret of the app |
 | `web` | `web/`, `design/`, `api-contract/` or `domain-examples/` changes | The dashboard does not build, a test fails, a folder crosses a boundary, a text is outside its folder, or a component or the published page breaks the security policy or the accessibility rules |
 | `storefront` | `storefront/`, `rules-ts/` or the BFF is affected | A script or style is too heavy, the types or the lint fail, or a page breaks the security policy or the accessibility rules, needs scripts to be read, calls a third party, does not notice that the store closed, or takes more than 3 seconds on simulated 4G |
 | `local-environment` | The backend, the BFF, the storefront, the app, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, an order made in the browser is not saved, is lost, repeated, late or in the wrong store on the screen of the app, or the logs show a customer |
@@ -199,6 +200,16 @@ npm run stub
 ```
 
 `./gradlew --project-dir app build` runs what CI runs.
+
+### Protected storage
+
+The app keeps its session in the protected storage of each system ([ADR 22](docs/decisions/0022-keep-the-app-session-in-the-protected-storage-of-each-system.md)). The first command tests the one of your computer, as CI does on macOS, Windows and Linux. The second one needs an Android device or emulator, and does not run in CI, so run it when you change `KeystoreSecretStore`:
+
+```sh
+./gradlew :app:dashboard:protectedStorageTest
+
+./gradlew :app:dashboard:connectedAndroidDeviceTest
+```
 
 ### Components and texts
 

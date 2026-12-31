@@ -47,17 +47,13 @@ O canal de tempo real SHALL terminar em até 5 segundos depois que a sessão ter
 - **WHEN** o token de acesso vence e a sessão continua
 - **THEN** o canal continua entregando pedidos
 
-### Requirement: Conferência desligada só no ambiente local
-A conferência das rotas de loja SHALL estar ligada por padrão e só MUST poder ser desligada no ambiente local. Uma variável documentada SHALL ligá-la ali.
+### Requirement: Conferência sempre ligada
+A conferência das rotas de loja SHALL valer em todos os ambientes, sem opção para desligá-la.
 
-#### Scenario: Desligada fora do ambiente local
-- **WHEN** o backend sobe com a conferência desligada fora do ambiente local
-- **THEN** a subida falha com uma mensagem que explica o motivo
+#### Scenario: Ambiente local
+- **WHEN** o ambiente local sobe sem configuração e alguém pede a fila de uma loja sem sessão
+- **THEN** a resposta é 401, tanto no backend quanto no BFF
 
-#### Scenario: BFF sem token
-- **WHEN** o ambiente local sobe sem configuração
-- **THEN** as rotas de pedido funcionam sem token
-
-#### Scenario: Ligada no ambiente local
-- **WHEN** o ambiente local sobe com a variável
-- **THEN** as rotas de pedido exigem vínculo, a conta de exemplo é dona das lojas de exemplo, e uma conta nova não tem loja
+#### Scenario: Conta de exemplo
+- **WHEN** a conta de exemplo entra no ambiente local
+- **THEN** ela acessa as lojas de exemplo

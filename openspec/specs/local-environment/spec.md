@@ -92,3 +92,10 @@ No ambiente local, cada loja de exemplo SHALL ter um cardápio que pode ser pedi
 #### Scenario: Cardápio alterado
 - **WHEN** a pessoa muda o cardápio de uma loja de exemplo e sobe o ambiente de novo
 - **THEN** a mudança continua
+
+### Requirement: Caixa de e-mail local
+O ambiente local SHALL ter uma caixa que recebe todo e-mail do backend, aberta no navegador. Nenhum e-mail SHALL sair da máquina.
+
+#### Scenario: Recuperação no ambiente local
+- **WHEN** alguém pede o link com a conta de exemplo
+- **THEN** o e-mail aparece na caixa local, com um link para o painel local

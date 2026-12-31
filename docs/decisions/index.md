@@ -30,6 +30,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0021 | [Recover access with links sent in the background](0021-recover-access-with-links-sent-in-the-background.md) | accepted | 2026-12-31 |
 | 0022 | [Keep the app session in the protected storage of each system](0022-keep-the-app-session-in-the-protected-storage-of-each-system.md) | accepted | 2026-12-31 |
 | 0023 | [Keep the options inside each product](0023-keep-the-options-inside-each-product.md) | accepted | 2026-12-31 |
+| 0025 | [Operate the platform with recorded operations](0025-operate-the-platform-with-recorded-operations.md) | accepted | 2026-12-31 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the
 [review](m0-review.md).

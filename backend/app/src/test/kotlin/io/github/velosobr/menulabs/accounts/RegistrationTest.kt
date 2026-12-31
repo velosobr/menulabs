@@ -1,6 +1,5 @@
 package io.github.velosobr.menulabs.accounts
 
-import io.github.velosobr.menulabs.common.store.StoreId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -21,9 +20,6 @@ class RegistrationTest : AccountsTest() {
     @Autowired
     private lateinit var jdbcClient: JdbcClient
 
-    @Autowired
-    private lateinit var storeMemberRepository: StoreMemberRepository
-
     @Test
     fun `a new account is already signed in and has no store`() {
         val session = register().json(expectedStatus = 201)
@@ -36,17 +32,19 @@ class RegistrationTest : AccountsTest() {
     }
 
     @Test
-    fun `an account sees its own stores and no other`() {
-        val (stores, otherStore) = List(2) { UUID.randomUUID() }.sorted() to UUID.randomUUID()
-        val session = openSession()
-        val userId = accountId(session.accessToken)
-        val otherUser = accountId(register(email = "other-$email").json(expectedStatus = 201).accessToken)
-        stores.forEach { storeMemberRepository.insertOwner(UserId(userId), StoreId(it)) }
-        storeMemberRepository.insertOwner(UserId(otherUser), StoreId(otherStore))
+    fun `an account sees the names of its own stores and no other`() {
+        val owner = openSession().accessToken
+        val other = register(email = "other-$email").json(expectedStatus = 201).accessToken
+        val names = listOf("Pastel da Feira", "Sopa da Lua")
+        val stores = names.map { createStore(it, owner) }
+        createStore("Tapioca do Porto", other)
 
-        val account = getAccount(session.accessToken).json(expectedStatus = 200)
+        val account = getAccount(owner).json(expectedStatus = 200)
 
-        assertEquals(stores.map { "$it OWNER" }.toSet(), account["stores"].values().map { "${it["id"].asString()} ${it["role"].asString()}" }.toSet())
+        assertEquals(
+            stores.zip(names) { id, name -> "$id $name OWNER" }.toSet(),
+            account["stores"].values().map { "${it["id"].asString()} ${it["name"].asString()} ${it["role"].asString()}" }.toSet(),
+        )
     }
 
     @Test
@@ -108,8 +106,8 @@ class RegistrationTest : AccountsTest() {
         assertTrue(first.startsWith("\$argon2id\$v=19\$m=19456,t=2,p=1\$")) { first }
     }
 
-    private fun accountId(accessToken: String): UUID =
-        UUID.fromString(getAccount(accessToken).json(expectedStatus = 200)["id"].asString())
+    private fun createStore(name: String, accessToken: String): String =
+        post("/stores", """{"name":"$name","slug":"${UUID.randomUUID()}"}""", accessToken).json(expectedStatus = 201)["id"].asString()
 
     private fun assertTooCommon(problem: JsonNode) {
         assertEquals("VALIDATION_FAILED", problem["code"].asString())

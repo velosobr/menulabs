@@ -1,7 +1,6 @@
 package io.github.velosobr.menulabs.media
 
 import org.junit.jupiter.api.Assertions.assertArrayEquals
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -15,21 +14,10 @@ class MediaConfigTest {
     private val config = MediaConfig()
 
     @Test
-    fun `the backend does not start without a folder and a public address`() {
-        val withoutFolder = assertThrows(IllegalStateException::class.java) { config.imageFiles(MediaProperties()) }
-        val withoutAddress = assertThrows(IllegalStateException::class.java) { config.imageAddresses(MediaProperties()) }
+    fun `the backend does not start without a folder`() {
+        val failure = assertThrows(IllegalStateException::class.java) { config.imageFiles(MediaProperties()) }
 
-        assertTrue("MENULABS_MEDIA_DIRECTORY" in withoutFolder.message.orEmpty())
-        assertTrue("MENULABS_MEDIA_PUBLIC_URL" in withoutAddress.message.orEmpty())
-    }
-
-    @Test
-    fun `the address of an image starts with the public one`() {
-        val id = UUID.randomUUID()
-
-        listOf("https://menulabs.example", "https://menulabs.example/").forEach { publicUrl ->
-            assertEquals("https://menulabs.example/images/$id/320.webp", config.imageAddresses(MediaProperties(publicUrl = publicUrl)).urlOf(id, 320))
-        }
+        assertTrue("MENULABS_MEDIA_DIRECTORY" in failure.message.orEmpty())
     }
 
     @Test

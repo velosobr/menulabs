@@ -323,6 +323,12 @@ paths:
               schema: { $ref: '#/components/schemas/Store' }
               examples: { new: { $ref: 'examples/store-new.json' } }
         '409': { $ref: '#/components/responses/SlugUnavailable' }
+        '422':
+          description: The account already owns 5 stores
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              examples: { storeLimitReached: { $ref: 'examples/problem-store-limit-reached.json' } }
         default: { $ref: '#/components/responses/Failure' }
 
   /stores/{storeId}:
@@ -1156,7 +1162,7 @@ components:
         | 409 | `ORDER_CONFLICT` (with `errors`), `REQUEST_IN_PROGRESS`, `EDIT_CONFLICT`, `SLUG_UNAVAILABLE`, `EMAIL_UNAVAILABLE`, `CATEGORY_NOT_EMPTY`, `OPEN_ORDERS` |
         | 410 | `CURSOR_EXPIRED`, `APP_UPDATE_REQUIRED` |
         | 413, 415 | `CONTENT_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE` |
-        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED` |
+        | 422 | `RULE_VIOLATION` (with `errors`), `IDEMPOTENCY_KEY_REUSED`, `INVALID_CREDENTIALS`, `RESET_TOKEN_INVALID`, `IMAGE_INVALID`, `IMAGE_LIMIT_REACHED`, `STORE_LIMIT_REACHED` |
         | 429 | `TOO_MANY_REQUESTS` |
         | 500, 503 | `INTERNAL_ERROR`, `SERVICE_UNAVAILABLE` |
       enum:
@@ -1185,6 +1191,7 @@ components:
         - RESET_TOKEN_INVALID
         - IMAGE_INVALID
         - IMAGE_LIMIT_REACHED
+        - STORE_LIMIT_REACHED
         - TOO_MANY_REQUESTS
         - INTERNAL_ERROR
         - SERVICE_UNAVAILABLE

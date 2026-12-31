@@ -47,3 +47,6 @@ Endpoints protegidos para o dono da plataforma bloquear loja e ajudar na recuper
 ## Perguntas em aberto para a sessão do chunk
 - Como o administrador se autentica?
 - Quais outras operações o piloto exige para não mexer no banco?
+
+## Para esta sessão, de `be-store-profile`
+- Bloquear a loja precisa valer também em `/storefront/stores/{slug}`. Os links dela continuam presos.

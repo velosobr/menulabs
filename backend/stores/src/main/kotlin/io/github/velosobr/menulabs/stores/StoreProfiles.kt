@@ -11,9 +11,12 @@ import org.springframework.stereotype.Service
 class StoreProfiles(
     private val storeTransactions: StoreTransactions,
     private val storeProfileRepository: StoreProfileRepository,
+    private val storeLinkRepository: StoreLinkRepository,
 ) : StoreNames {
 
     fun findProfile(storeId: StoreId): StoreProfile? = storeTransactions.inStore(storeId) { storeProfileRepository.findProfile(storeId) }
+
+    fun findProfileByLink(slug: String): StoreProfile? = storeLinkRepository.findStoreId(slug)?.let(::findProfile)
 
     override fun findStoreName(storeId: StoreId): String? = findProfile(storeId)?.name
 }

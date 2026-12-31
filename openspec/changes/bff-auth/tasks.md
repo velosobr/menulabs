@@ -6,14 +6,14 @@
 
 ## 2. Sessão nos dois formatos (PR 2)
 
-- [ ] 2.1 Exigir o endereço do painel e separar os endereços, com testes antes; verificar a subida sem ele e uma página de loja no endereço do painel
-- [ ] 2.2 Entrar e criar conta nos dois formatos, com testes antes; verificar cada atributo do cookie, o corpo sem token e o formato trocado
-- [ ] 2.3 Renovar e sair, com testes antes; verificar rotação, 401, 5xx, cookie ilegível e saída repetida
-- [ ] 2.4 Recusar outra origem e outro tipo de conteúdo, com testes antes; verificar em todas as rotas de sessão
-- [ ] 2.5 Responder 503 na recuperação; verificar que o backend não é chamado
-- [ ] 2.6 Incluir as sessões no teste de vazamento; verificar logs, métricas e rastreamento
-- [ ] 2.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.8 Produzir o entregável: log do login e da renovação nos dois formatos; verificar que o CI passou
+- [x] 2.1 Exigir o endereço do painel e separar os endereços, com testes antes; verificar a subida sem ele e uma página de loja no endereço do painel
+- [x] 2.2 Entrar e criar conta nos dois formatos, com testes antes; verificar cada atributo do cookie, o corpo sem token e o formato trocado
+- [x] 2.3 Renovar e sair, com testes antes; verificar rotação, 401, 5xx, cookie ilegível e saída repetida
+- [x] 2.4 Recusar outra origem e outro tipo de conteúdo, com testes antes; verificar em todas as rotas de sessão
+- [x] 2.5 Responder 503 na recuperação; verificar que o backend não é chamado
+- [x] 2.6 Incluir as sessões no teste de vazamento; verificar logs, métricas e rastreamento
+- [x] 2.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.8 Produzir o entregável: log do login e da renovação nos dois formatos; verificar que o CI passou
 
 ## 3. Identidade e conferência das lojas (PR 3)
 

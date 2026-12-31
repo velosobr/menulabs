@@ -18,7 +18,7 @@ Uma loja já tem marca e cardápio, mas não diz quando abre, onde entrega nem q
 - Meios de pagamento ganham uma interface própria, até `be-payments`: só o ambiente local aceita dinheiro e cartão. Ninguém aceita Pix.
 - Brasa 27 e Massa da Praça nascem abertas 24 horas, com retirada no endereço que o site mostra.
 - Contrato `0.3.0`: **BREAKING** `version` obrigatório ao salvar horários e entrega; `hoursVersion` e `fulfillmentVersion` na loja. Nenhum cliente salva esses ajustes ainda.
-- ADR 0024.
+- ADR 0026.
 
 São cinco PRs empilhados: plano e ADR; horários e pausa; entrega, retirada e consulta pública; pedido e lojas de exemplo; arquivamento.
 

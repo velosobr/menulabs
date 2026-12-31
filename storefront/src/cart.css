@@ -92,6 +92,50 @@
   line-height: var(--ml-text-subtitle-line);
 }
 
+.flag {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--ml-text-label-size);
+  font-weight: var(--ml-font-weight-semibold);
+  line-height: var(--ml-text-label-line);
+}
+
+.flag .icon {
+  flex: none;
+}
+
+.sold-out-flag {
+  color: var(--ml-color-error-text);
+}
+
+.line.sold-out .price {
+  color: var(--ml-color-text-secondary);
+  text-decoration: line-through;
+}
+
+.line > .actions {
+  gap: 0;
+}
+
+.line .icon-button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.cart .store-notice {
+  max-width: none;
+}
+
+.cart .store-notice:empty {
+  position: absolute;
+}
+
 .more {
   gap: var(--ml-space-2);
   justify-self: start;
@@ -151,6 +195,10 @@ body:has(> .cart-bar) {
   .line .photo {
     width: 104px;
     height: 104px;
+  }
+
+  .line > .actions {
+    display: flex;
   }
 
   .cart-bar {

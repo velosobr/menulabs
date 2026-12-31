@@ -60,6 +60,13 @@ class CartPageTest : BffTest() {
     }
 
     @Test
+    fun `a closed store says when it opens, and that the order stays on the device`() {
+        assertEquals("A loja fechou Abre hoje às 18h. Seu pedido fica guardado neste aparelho.", open("/brasa-27-fechada/cart").select("#store-notice").text())
+        assertEquals("A loja fechou Seu pedido fica guardado neste aparelho.", open("/hostil/cart").select("#store-notice").text())
+        assertEquals("", open("/brasa-27/cart").select("#store-notice").text())
+    }
+
+    @Test
     fun `text of the store never becomes markup`() {
         val page = open("/hostil/cart")
 

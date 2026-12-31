@@ -8,6 +8,8 @@ import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import tools.jackson.databind.json.JsonMapper
+import java.time.Clock
+import java.time.ZoneId
 
 @Controller
 class CartPageController(
@@ -17,18 +19,20 @@ class CartPageController(
     private val pageRenderer: PageRenderer,
     private val texts: StorefrontTexts,
     private val jsonMapper: JsonMapper,
+    private val clock: Clock,
 ) {
 
     @GetMapping("/{slug}/cart")
     fun showCart(@PathVariable slug: String): ResponseEntity<String> {
         val store = stores.findBySlug(slug) ?: throw storeNotFound()
         val menu = storeMenus.menuOf(store)
+        val now = clock.instant().atZone(ZoneId.of(store.profile.timeZone))
         val data = jsonMapper.writeValueAsString(menu.toCartData())
         return pageRenderer.render(
             status = HttpStatus.OK,
             title = texts.cart.title,
             brandCss = brandStyles.cssOf(store.profile.brandColor),
             iconUrl = store.profile.logo?.sources?.first()?.url,
-        ) { context -> cartPage(store.profile, menu, data, context) }
+        ) { context -> cartPage(store.profile, menu, data, now, context) }
     }
 }

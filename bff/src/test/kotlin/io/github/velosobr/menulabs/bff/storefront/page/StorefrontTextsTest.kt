@@ -39,7 +39,7 @@ class StorefrontTextsTest {
         val emptyPage = render { storePage(store, emptyMenu, now, it) }
         val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
         val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) { storeNotice(storeThatOpensToday.menu, now, it) } }
-        val cartPage = render { cartPage(store, storeWithPhotos.menu, "{}", it) }
+        val cartPage = render { cartPage(store, storeThatOpensToday.menu, "{}", now, it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
@@ -105,11 +105,12 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
-    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", ErrorTexts("~scripts", "~needed"))
+    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", "~save", ErrorTexts("~scripts", "~needed"))
 
     override val cart = CartTexts(
-        "~open", "~your order", ErrorTexts("~nothing yet", "~choose one"), "~note {note}", "~add more", "~delivery",
-        ErrorTexts("~missing {missing}", "~the minimum is {minimum}"), "~go on", "~when open",
+        "~open", "~your order", ErrorTexts("~nothing yet", "~choose one"), "~note {note}", "~edit {name}", "~remove {name}", "~removed {name}", "~undo", "~add more", "~delivery",
+        ErrorTexts("~missing {missing}", "~the minimum is {minimum}"), "~ended", ErrorTexts("~one ended", "~{names}"), ErrorTexts("~many ended", "~{names}"),
+        "~before {before}", ErrorTexts("~up", "~{names}"), ErrorTexts("~down", "~{names}"), ErrorTexts("~prices", "~updated"), "~closed", "~kept", "~go on", "~when open",
     )
 
     override fun choose(product: String) = "~choose $product"

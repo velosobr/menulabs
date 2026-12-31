@@ -162,6 +162,8 @@ The cart is in the `localStorage`, one for each store, for 7 days since the last
 
 The server sends the pieces of the cart in `<template>` elements, with places such as `{name}`. `fromTemplate` fills them with text, never with markup. "Continuar" fires `order-ready` on the form, with the items as `OrderRequestItem`s of the contract and the subtotal. It never fires with an order that the server would refuse for both delivery and pickup.
 
+A line of the cart is edited in the page of its product, at `?item=` and the random id of the line. `cart-page.ts` leaves out of the order, and in sight, what can no longer be ordered, and keeps the price that the customer saw until they press "Continuar" or edit the item.
+
 An open store, product or cart page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
 
 ## From the storefront to the app

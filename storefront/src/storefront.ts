@@ -1,4 +1,4 @@
-import { cartOf, removeOldCarts, type NewLine } from './cart'
+import { cartOf, removeOldCarts, type Cart, type CartLine, type NewLine } from './cart'
 import { showCartBar } from './cart-bar'
 import { showCart } from './cart-page'
 import { followCategories } from './categories'
@@ -13,16 +13,27 @@ function improve(part: ParentNode): void {
   removeFailedImages(part.querySelectorAll('img[src]'))
 }
 
+function findEdited(from: Cart): CartLine | undefined {
+  const id = new URLSearchParams(location.search).get('item')
+  return from.read().find((line) => line.id === id && location.pathname.endsWith(`/${encodeURIComponent(line.item.productId)}`))
+}
+
 const product = document.querySelector<HTMLFormElement>('#product')
 const cart = document.querySelector<HTMLFormElement>('#cart')
 let assembly: Assembly | undefined
 let showChangedCart: (() => void) | undefined
 if (document.querySelector('#store-notice, #cart')) followChanges(improve, () => assembly?.keep() ?? (() => showChangedCart?.()))
 if (product) {
-  assembly = assembleProduct(product)
+  const kept = cartOf(product.dataset.store ?? '')
+  const cartUrl = product.dataset.cart ?? ''
+  const edited = findEdited(kept)
+  assembly = assembleProduct(product, edited)
+  if (edited) document.querySelector('.topbar a')?.setAttribute('href', cartUrl)
   window.addEventListener('item-ready', (event) => {
-    const isKept = !event.defaultPrevented && cartOf(product.dataset.store ?? '').add((event as CustomEvent<NewLine>).detail)
-    if (isKept) location.assign(product.dataset.cart ?? '')
+    if (event.defaultPrevented) return
+    const { detail } = event as CustomEvent<NewLine>
+    if (edited && kept.replace(edited.id, detail)) location.replace(cartUrl)
+    if (!edited && kept.add(detail)) location.assign(cartUrl)
   })
 }
 if (cart) showChangedCart = showCart(cart)

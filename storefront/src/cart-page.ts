@@ -6,6 +6,7 @@ import { loadInTurn } from './images'
 import { moneyFormat } from './money'
 import { update } from './refresh'
 import { fromTemplate, write } from './text'
+import { offerUndo } from './undo'
 
 /** What `order-ready` carries. `items` are `OrderRequestItem`s of the contract. */
 export interface ReadyOrder {
@@ -34,12 +35,15 @@ interface Row {
   unitPrice: number | undefined
 }
 
+type AvailableRow = Row & { unitPrice: number }
+
 export function showCart(form: HTMLFormElement): () => void {
   const store = form.dataset.store ?? ''
   const cart = cartOf(store)
   const format = moneyFormat(form.dataset.currency)
   const parts = Object.fromEntries(['notices', 'lines', 'sum'].map((id) => [id, partOf(id)]))
   let order: ReadyOrder | undefined
+  let prices = new Map<string, number>()
 
   const show = () => {
     const { products, settings, open } = readMenu()
@@ -48,14 +52,19 @@ export function showCart(form: HTMLFormElement): () => void {
       const price = priceProduct(product?.product, line.item)
       return { line, product, unitPrice: 'unitPrice' in price ? price.unitPrice : undefined }
     })
-    const items = rows.filter(({ unitPrice }) => unitPrice !== undefined).map(({ line }) => line.item)
+    const items = rows.filter(isAvailable).map(({ line }) => line.item)
+    prices = new Map(rows.filter(isAvailable).map(({ line, unitPrice }) => [line.id, unitPrice]))
     const selection = selectionOf(items, settings)
     const amounts = amountsOf(selection, settings, (id) => products.find(({ product }) => product.id === id)?.product)
     order = open && amounts && canBeOrdered(amounts.subtotal, settings) ? { items, subtotal: amounts.subtotal } : undefined
 
     parts.lines?.show(rows.map((row) => lineOf(row, format)))
     parts.sum?.show(amounts ? [sumOf(amounts, format)] : [])
-    parts.notices?.show(amounts ? minimumNotice(amounts.subtotal, selection, settings, format) : [])
+    parts.notices?.show([
+      ...soldOutNotice(rows),
+      ...priceNotice(rows.filter(isAvailable), format),
+      ...(amounts ? minimumNotice(amounts.subtotal, selection, settings, format) : []),
+    ])
     for (const price of form.querySelectorAll('#send .price, .spoken .price')) write(price, amounts ? format(amounts.total) : '')
     const button = form.querySelector<HTMLButtonElement>('#send button')
     if (button) button.disabled = !order
@@ -63,18 +72,34 @@ export function showCart(form: HTMLFormElement): () => void {
     document.getElementById('empty-cart')?.toggleAttribute('hidden', rows.length > 0)
   }
 
+  const undo = offerUndo((line, index) => {
+    cart.restore(line, index)
+    show()
+    document.querySelector<HTMLElement>(`#actions-${CSS.escape(line.id)} .remove`)?.focus()
+  })
+
   form.addEventListener('click', ({ target }) => {
-    const step = (target as Element).closest<HTMLElement>('[data-step]')
-    const id = step?.closest<HTMLElement>('.line')?.id.replace('line-', '')
-    const line = cart.read().find((other) => other.id === id)
-    if (!step || !line || step.getAttribute('aria-disabled') === 'true') return
-    cart.setQuantity(line.id, line.item.quantity + Number(step.dataset.step))
+    const pressed = (target as Element).closest<HTMLElement>('[data-step], .remove')
+    const id = pressed?.closest<HTMLElement>('.line')?.id.replace('line-', '')
+    const lines = cart.read()
+    const line = lines.find((other) => other.id === id)
+    if (!pressed || !line || pressed.getAttribute('aria-disabled') === 'true') return
+    if (!pressed.dataset.step) {
+      const { name = '' } = readMenu().products.find(({ product }) => product.id === line.item.productId) ?? { name: line.names.product }
+      cart.remove(line.id)
+      show()
+      return undo(line, lines.indexOf(line), name)
+    }
+    cart.setQuantity(line.id, line.item.quantity + Number(pressed.dataset.step))
     show()
   })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     // TODO(site-checkout): open the checkout, which reads the same cart.
-    if (order) form.dispatchEvent(new CustomEvent('order-ready', { detail: order, bubbles: true }))
+    if (!order) return
+    cart.acceptPrices(prices)
+    show()
+    form.dispatchEvent(new CustomEvent('order-ready', { detail: order, bubbles: true }))
   })
   followCart(store, show)
   return show
@@ -108,15 +133,21 @@ const canBeOrdered = (subtotal: number, settings: DeliverySettings) =>
   (settings.delivery !== null && subtotalErrors(subtotal, 'DELIVERY', settings).length === 0)
 
 function lineOf({ line, product, unitPrice }: Row, format: (value: number) => string): HTMLElement {
-  const { id, item, names } = line
+  const { id, item } = line
+  const isSoldOut = unitPrice === undefined
   const element = fromTemplate('line-template', {
     id,
-    name: product?.name ?? names.product ?? '',
+    product: encodeURIComponent(item.productId),
+    name: nameOf({ product, line }),
     choices: choicesOf(line, product).join(', '),
     note: item.note ?? '',
     price: format((unitPrice ?? line.unitPrice) * item.quantity),
     quantity: String(item.quantity),
+    before: format(line.unitPrice * item.quantity),
   })
+  element.classList.toggle('sold-out', isSoldOut)
+  const unused = isSoldOut ? '.price-flag, .stepper, .edit' : unitPrice === line.unitPrice ? '.flag' : '.sold-out-flag'
+  for (const part of element.querySelectorAll(unused)) part.remove()
   const hasChoices = Boolean(item.variantId) || item.options.length > 0
   if (!hasChoices || !item.note) element.querySelector('.separator')?.remove()
   if (!hasChoices) element.querySelector('.chosen')?.remove()
@@ -129,6 +160,24 @@ function lineOf({ line, product, unitPrice }: Row, format: (value: number) => st
     step.setAttribute('aria-disabled', String(isMore ? item.quantity >= MAX_QUANTITY : item.quantity <= 1))
   }
   return element
+}
+
+const isAvailable = (row: Row): row is AvailableRow => row.unitPrice !== undefined
+
+const nameOf = ({ product, line }: Pick<Row, 'product' | 'line'>) => product?.name ?? line.names.product ?? ''
+
+function soldOutNotice(rows: Row[]): HTMLElement[] {
+  const names = [...new Set(rows.filter((row) => !isAvailable(row)).map(nameOf))]
+  if (names.length === 0) return []
+  return [fromTemplate(names.length === 1 ? 'one-sold-out-template' : 'many-sold-out-template', { names: names.join(', ') })]
+}
+
+function priceNotice(rows: AvailableRow[], format: (value: number) => string): HTMLElement[] {
+  const [changed, ...others] = rows.filter(({ line, unitPrice }) => unitPrice !== line.unitPrice)
+  if (!changed) return []
+  const difference = (changed.unitPrice - changed.line.unitPrice) * changed.line.item.quantity
+  const id = others.length > 0 ? 'many-prices-template' : difference > 0 ? 'price-up-template' : 'price-down-template'
+  return [fromTemplate(id, { names: nameOf(changed), difference: format(Math.abs(difference)) })]
 }
 
 function choicesOf({ item, names }: CartLine, product: MenuProduct | undefined): string[] {

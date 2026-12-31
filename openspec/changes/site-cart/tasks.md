@@ -26,11 +26,11 @@
 
 ## 4. Edição e avisos do design (PR 5)
 
-- [ ] 4.1 Remover com desfazer, com testes antes; verificar posição, foco e último item
-- [ ] 4.2 Editar um item, com testes antes; verificar troca no lugar, itens que ficam iguais e edição abandonada
-- [ ] 4.3 Mostrar item esgotado, preço que mudou e loja que fechou, com testes antes; verificar a releitura e o pedido entregue
-- [ ] 4.4 Provar os testes com erros propositais: edição que duplica, esgotado que segue para o checkout e preço antigo sem aviso; verificar que cada um faz a verificação falhar
-- [ ] 4.5 Produzir o entregável: vídeo no celular, da montagem ao carrinho, com edição e remoção, e prints ao lado do design; verificar que o CI passou
+- [x] 4.1 Remover com desfazer, com testes antes; verificar posição, foco e último item
+- [x] 4.2 Editar um item, com testes antes; verificar troca no lugar, itens que ficam iguais e edição abandonada
+- [x] 4.3 Mostrar item esgotado, preço que mudou e loja que fechou, com testes antes; verificar a releitura e o pedido entregue
+- [x] 4.4 Provar os testes com erros propositais: edição que duplica, esgotado que segue para o checkout e preço antigo sem aviso; verificar que cada um faz a verificação falhar
+- [x] 4.5 Produzir o entregável: vídeo no celular, da montagem ao carrinho, com edição e remoção, e prints ao lado do design; verificar que o CI passou
 
 ## 5. Situações fora do design (PR 6)
 

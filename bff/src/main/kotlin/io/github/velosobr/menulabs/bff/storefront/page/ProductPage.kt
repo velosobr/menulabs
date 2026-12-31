@@ -137,7 +137,11 @@ private fun FlowContent.addBar(product: MenuProduct, currency: String, context: 
         stepper("quantity", value = 1, what = texts.quantity, context) { max = MAX_QUANTITY.toString() }
         button(type = ButtonType.submit, classes = if (product.isSoldOut) "button unavailable" else "button") {
             disabled = true
-            span { +texts.add }
+            span("to-add") { +texts.add }
+            span("to-save") {
+                hide()
+                +texts.save
+            }
             +" "
             b("price") { +price }
         }

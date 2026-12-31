@@ -30,7 +30,6 @@ class PasswordLimits(private val backendProblems: BackendProblems) {
     fun <T> limitConfirmation(accountId: String, confirm: () -> T): T =
         wrongConfirmations.countOnly(ProblemCode.INVALID_CREDENTIALS, accountId, action = confirm)
 
-    /** The use is spent before the action, so that simultaneous ones do not pass together. */
     private fun <T> RequestLimit.countOnly(
         mistake: ProblemCode,
         vararg key: String,

@@ -24,6 +24,7 @@ expect 'secret scanning rules' '' .gitleaks.toml .githooks/pre-commit
 expect 'single area' 'backend' backend/app/build.gradle.kts
 expect 'documentation inside an area' 'backend' backend/README.md
 expect 'documentation and one area' 'web' docs/x.md web/package.json
+expect 'session of the dashboard' 'web local-environment' web/src/core/session/session.ts
 expect 'shared code' 'backend bff app shared' shared/src/commonMain/kotlin/Money.kt
 expect 'API contract' 'bff app api-contract storefront web' api-contract/openapi.yaml
 expect 'domain examples' 'backend bff app shared api-contract storefront web' domain-examples/order-total.json

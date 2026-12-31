@@ -20,6 +20,7 @@ Envio de e-mail atrás de uma interface e token de uso único para redefinir a s
 - Interface de envio de e-mail
 - Token de uso único para redefinir a senha
 - Encerramento das sessões antigas
+- Ligação das duas rotas no BFF, que hoje respondem 503, com limite de requisições
 
 ## Fora do escopo
 - Provedor real de e-mail, configurado em `deploy`

@@ -367,6 +367,12 @@ jobs:
         env:
           ANDROID_HOME: ''
         run: ./gradlew :bff:localEnvironmentTest
+      - name: Sign in on the dashboard
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm run test:local-access
       # TODO(app-auth): remove when the app and its test sign in.
       - name: Sign in for the clients that cannot do it yet
         run: |

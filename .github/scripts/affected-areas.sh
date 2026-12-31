@@ -23,6 +23,7 @@ affected_by() {
     domain-examples/*) add shared backend bff app api-contract storefront web ;;
     design/*) add design bff app storefront web ;;
     storefront/* | rules-ts/*) add storefront bff ;;
+    web/src/core/session/* | web/src/core/api/* | web/local-environment.test.mjs) add web local-environment ;;
     web/*) add web ;;
     compose.yaml) add local-environment backend ;;
     .dockerignore) add local-environment ;;

@@ -36,9 +36,9 @@
 
 ## 5. Painel real (PR 5)
 
-- [ ] 5.1 Testar o painel publicado contra o BFF e o backend locais, no Chrome; verificar entrar, recarregar e sair, e incluir no CI
-- [ ] 5.2 Atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar os comandos
-- [ ] 5.3 Produzir o entregável: vídeo do painel real entrando, recarregando e saindo; verificar que o CI passou
+- [x] 5.1 Testar o painel publicado contra o BFF e o backend locais, no Chrome; verificar entrar, recarregar e sair, e incluir no CI
+- [x] 5.2 Atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar os comandos
+- [x] 5.3 Produzir o entregável: vídeo do painel real entrando, recarregando e saindo; verificar que o CI passou
 
 ## Workflow follow-up
 

@@ -14,7 +14,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 private val bearerToken = Regex("""Bearer [\w.~+/-]+=*""", RegexOption.IGNORE_CASE)
 
-/** The access token of the request, still unchecked. Only the backend knows whether it is valid. */
 class AccessToken(val authorization: String)
 
 @Configuration(proxyBeanMethods = false)

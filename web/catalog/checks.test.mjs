@@ -74,4 +74,23 @@ describe('checks', { concurrency: 6 }, () => {
       assert.deepEqual(await check(await open(context, good)), [])
     })
   }
+
+  for (const [place, content] of [
+    ['page', good],
+    ['dialog', `<dialog id="d">${good}</dialog><script>d.showModal()</script>`],
+  ]) {
+    test(`keyboard starts at the first control of the ${place} and never leaves it`, async (context) => {
+      const page = await open(context, content)
+      await page.evaluate(() => {
+        window.path = []
+        addEventListener('blur', ({ target }) => target === window && window.path.push('left the page'))
+        addEventListener('focusin', ({ target }) => target.matches('input, button') && window.path.push(target.id || target.ariaLabel || target.textContent))
+      })
+      for (const walk of [1, 2, 3, 4]) {
+        assert.deepEqual(await keyboard(page), [], `walk ${walk}`)
+        assert.deepEqual(await page.evaluate('window.path.splice(0)'), ['a', 'Salvar', 'Abre', 'Voltar'], `walk ${walk}`)
+      }
+      assert.equal(await page.evaluate("document.querySelectorAll('span').length"), 0)
+    })
+  }
 })

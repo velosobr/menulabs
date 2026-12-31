@@ -29,7 +29,7 @@ spring:
     properties:
       "[mail.smtp.starttls.enable]": true
       "[mail.smtp.starttls.required]": true
-      # Without these, a server that does not answer holds the thread forever.
+      # JavaMail waits forever by default.
       "[mail.smtp.connectiontimeout]": 10000
       "[mail.smtp.timeout]": 10000
       "[mail.smtp.writetimeout]": 10000

@@ -30,6 +30,7 @@ private val publicRoutes = setOf(
     "POST /auth/refresh",
     "POST /auth/sign-out",
     "POST /auth/password-reset-requests",
+    "POST /auth/password-resets",
     "POST /stores/{storeId}/orders",
     "GET /storefront/stores/{slug}",
     "GET /images/{imageId:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}/{width:[0-9]{1,4}}.webp",
@@ -39,6 +40,9 @@ class StoreAccessTest : OrdersTest() {
 
     @Autowired
     private lateinit var storeMemberRepository: StoreMemberRepository
+
+    @Autowired
+    private lateinit var inbox: TestInbox
 
     @Autowired
     private lateinit var postgres: PostgreSQLContainer
@@ -105,6 +109,19 @@ class StoreAccessTest : OrdersTest() {
     fun `signing out ends the open stream before the next order`() {
         consume().use { consumer ->
             postTo("/auth/sign-out", """{"refreshToken":"${session["refreshToken"].asString()}"}""").expectStatus().isNoContent
+            placeOrder()
+
+            assertStreamEnded(consumer)
+        }
+    }
+
+    @Test
+    fun `a new password ends the open stream before the next order`() {
+        val email = send(HttpMethod.GET, "/account", accessToken).json(200)["email"].asString()
+        postTo("/auth/password-reset-requests", """{"email":"$email"}""").expectStatus().isAccepted
+        val token = inbox.awaitEmails(email).single().resetToken
+        consume().use { consumer ->
+            postTo("/auth/password-resets", """{"token":"$token","newPassword":"costela na brasa"}""").expectStatus().isNoContent
             placeOrder()
 
             assertStreamEnded(consumer)

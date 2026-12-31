@@ -304,7 +304,8 @@
       "doneWhen": "A página mostra o preço certo a cada escolha, e o adiamento da animação está registrado em ADR.",
       "dependsOn": [
         "site-foundation"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "m0-gate",

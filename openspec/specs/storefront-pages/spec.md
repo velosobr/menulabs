@@ -56,7 +56,7 @@ Toda página do site SHALL proibir script embutido, conteúdo de outro endereço
 - **THEN** ela funciona sem violar a própria política, e nenhum terceiro é chamado
 
 ### Requirement: Peso e tempo da página
-Os scripts de uma página SHALL somar no máximo 30 KB comprimidos, sem contar a animação, e o estilo no máximo 15 KB. A página MUST ficar utilizável em até 3 segundos em um celular intermediário com 4G.
+Os scripts de uma página SHALL somar no máximo 30 KB comprimidos, e o estilo no máximo 15 KB. A página MUST ficar utilizável em até 3 segundos em um celular intermediário com 4G.
 
 #### Scenario: Script pesado demais
 - **WHEN** os scripts passam de 30 KB comprimidos

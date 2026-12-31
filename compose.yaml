@@ -52,6 +52,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       MENULABS_BACKEND_URL: http://backend:8080
+      MENULABS_DASHBOARD_URL: ${MENULABS_DASHBOARD_URL:-http://localhost:5173}
     ports:
       - "127.0.0.1:${MENULABS_BFF_PORT:-8081}:8081"
     depends_on:

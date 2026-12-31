@@ -20,7 +20,8 @@ class ProblemExceptionHandler : ResponseEntityExceptionHandler() {
     ): ResponseEntity<Any> = problemOf(statusCode).toResponse(headers)
 
     @ExceptionHandler(ProblemException::class)
-    fun handleProblem(ex: ProblemException): ResponseEntity<Any> = ex.problem.toResponse()
+    fun handleProblem(ex: ProblemException): ResponseEntity<Any> =
+        ex.problem.toResponse(HttpHeaders().apply { ex.retryAfterSeconds?.let { set(HttpHeaders.RETRY_AFTER, "$it") } })
 
     @ExceptionHandler(Exception::class)
     fun handleUnexpected(ex: Exception): ResponseEntity<Any> {

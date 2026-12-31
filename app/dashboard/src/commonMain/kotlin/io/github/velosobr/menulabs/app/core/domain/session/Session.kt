@@ -27,7 +27,7 @@ class Access internal constructor(internal val sessionId: Int, val token: String
 /**
  * The only owner of the tokens.
  *
- * @param scope Lives as long as the app, so that a renewal ends even when who asked for it is gone.
+ * @param scope Lives as long as the app.
  */
 class Session(private val api: SessionApi, private val vault: SessionVault, private val scope: CoroutineScope) {
 

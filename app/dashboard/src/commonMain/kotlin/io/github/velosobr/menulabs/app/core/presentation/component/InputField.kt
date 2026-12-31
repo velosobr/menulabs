@@ -26,8 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -63,6 +65,7 @@ fun InputField(
     maxLength: Int? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    contentType: ContentType? = null,
 ) {
     Column(modifier, Arrangement.spacedBy(DesignTokens.space1)) {
         InputControl(
@@ -74,6 +77,7 @@ fun InputField(
             minLines = minLines,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
+            contentType = contentType,
         )
         FieldNote(help, error, count = maxLength?.let { "${value.length}/$it" })
     }
@@ -99,6 +103,7 @@ fun PasswordField(
             error = error,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = imeAction),
             keyboardActions = keyboardActions,
+            contentType = ContentType.Password,
             visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailing = {
                 ActionIconButton(
@@ -136,6 +141,7 @@ private fun InputControl(
     minLines: Int = 1,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    contentType: ContentType? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -161,7 +167,10 @@ private fun InputControl(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
-        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) { error?.let { error(it) } },
+        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            error?.let { error(it) }
+            contentType?.let { this.contentType = it }
+        },
         decorationBox = { input ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 label?.let { Text(it, color = contentColor, style = MaterialTheme.typography.labelLarge) }

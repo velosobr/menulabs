@@ -30,10 +30,10 @@
 
 ## 3. Consulta pública (PR 4)
 
-- [ ] 3.1 Consultar a loja pelo link, com testes antes; verificar link atual, antigo e inexistente, sem sessão
-- [ ] 3.2 Comparar as lojas do BFF com as do backend no teste do ambiente local; verificar com o ambiente no ar
-- [ ] 3.3 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
-- [ ] 3.4 Produzir o entregável: Swagger com o link antigo levando à loja e a conta de exemplo com as duas lojas; verificar que o CI passou
+- [x] 3.1 Consultar a loja pelo link, com testes antes; verificar link atual, antigo e inexistente, sem sessão
+- [x] 3.2 Comparar as lojas do BFF com as do backend no teste do ambiente local; verificar com o ambiente no ar
+- [x] 3.3 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
+- [x] 3.4 Produzir o entregável: Swagger com o link antigo levando à loja e a conta de exemplo com as duas lojas; verificar que o CI passou
 
 ## Workflow follow-up
 

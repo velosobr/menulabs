@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 
-// TODO(bff-auth): check that the user may see the store, also while a stream stays open.
 @RestController
 @RequestMapping("/api/stores/{storeId}")
 class OrderFeedController(
@@ -25,26 +24,27 @@ class OrderFeedController(
 ) {
 
     @GetMapping("/queue")
-    fun getQueue(@PathVariable storeId: String): OrderQueueResponse {
+    fun getQueue(accessToken: AccessToken, @PathVariable storeId: String): OrderQueueResponse {
         val store = findStore(storeId)
-        return backendOrderApi.getQueue(store.id).toResponse(store)
+        return backendOrderApi.getQueue(accessToken.authorization, store.id).toResponse(store)
     }
 
     @GetMapping("/order-changes")
-    fun getChanges(@PathVariable storeId: String, @RequestParam after: String): OrderChangesResponse {
+    fun getChanges(accessToken: AccessToken, @PathVariable storeId: String, @RequestParam after: String): OrderChangesResponse {
         val store = findStore(storeId)
-        return backendOrderApi.getChanges(store.id, after).toResponse(store)
+        return backendOrderApi.getChanges(accessToken.authorization, store.id, after).toResponse(store)
     }
 
     @GetMapping("/order-changes/stream", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     fun streamChanges(
+        accessToken: AccessToken,
         @PathVariable storeId: String,
         @RequestParam(required = false) after: String?,
         @RequestHeader("Last-Event-ID", required = false) lastEventId: String?,
     ): SseEmitter {
         val store = findStore(storeId)
         val cursor = lastEventId ?: after ?: throw ProblemException(invalidFields(listOf("after")))
-        return orderStreams.openStream(store, cursor)
+        return orderStreams.openStream(accessToken, store, cursor)
     }
 
     private fun findStore(storeId: String): Store = stores.findById(storeId) ?: throw storeNotFound()

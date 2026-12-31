@@ -367,11 +367,27 @@ jobs:
         env:
           ANDROID_HOME: ''
         run: ./gradlew :bff:localEnvironmentTest
+      - name: Sign in on the dashboard
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm run test:local-access
+      # TODO(app-auth): remove when the app and its test sign in.
+      - name: Sign in for the clients that cannot do it yet
+        run: |
+          node bff/local/signed-in.mjs >"$RUNNER_TEMP/signed-in.log" 2>&1 &
+          timeout 30 sh -c 'until grep --quiet "Signed in" "$0"; do sleep 1; done' "$RUNNER_TEMP/signed-in.log" \
+            || { cat "$RUNNER_TEMP/signed-in.log"; exit 1; }
       # The Gradle build has already installed the tools of the storefront.
       - name: Order in the browser
         working-directory: storefront
+        env:
+          MENULABS_BFF_URL: http://127.0.0.1:8083
         run: npm run test:local-order
       - name: Follow orders from the storefront to the app
+        env:
+          MENULABS_BFF_URL: http://127.0.0.1:8083
         run: ./gradlew :app:dashboard:localEnvironmentTest
       - name: Show the time of the orders
         if: ${{ !cancelled() && hashFiles('app/dashboard/build/order-journey.md') != '' }}

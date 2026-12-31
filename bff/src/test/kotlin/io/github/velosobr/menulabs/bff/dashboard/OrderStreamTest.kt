@@ -6,6 +6,8 @@ import io.github.velosobr.menulabs.bff.contract.ClientContract
 import io.github.velosobr.menulabs.bff.otherSampleStore
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
+import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
+import io.github.velosobr.menulabs.bff.session.respondWithProblem
 import java.time.Duration
 import java.util.concurrent.ConcurrentLinkedQueue
 import org.awaitility.Awaitility.await
@@ -108,6 +110,15 @@ class OrderStreamTest : BffTest() {
     }
 
     @Test
+    fun `a dashboard without access is refused before the stream opens`() {
+        backend.answer = { it.respondWithProblem(401, "UNAUTHORIZED") }
+        openRefused(status = 401).expectBody().jsonPath("$.code").isEqualTo("UNAUTHORIZED")
+
+        backend.answer = { it.respondWithProblem(404, "NOT_FOUND") }
+        openRefused(status = 404).expectBody().jsonPath("$.code").isEqualTo("NOT_FOUND")
+    }
+
+    @Test
     fun `an expired cursor is refused before the stream opens`() {
         backend.answer = { it.respond(410, """{"status":410,"title":"Gone","code":"CURSOR_EXPIRED"}""", "application/problem+json") }
 
@@ -179,7 +190,7 @@ class OrderStreamTest : BffTest() {
     private fun follow(storeId: String = sampleStore.id, cursor: String = "0") = OrderStreamConsumer(baseUrl, storeId, cursor)
 
     private fun openRefused(status: Int, storeId: String = sampleStore.id, query: String = "?after=0"): RestTestClient.ResponseSpec =
-        client.get().uri("/api/stores/$storeId$PATH$query").accept(MediaType.TEXT_EVENT_STREAM).exchange()
+        client.get().uri("/api/stores/$storeId$PATH$query").headers { it.setBearerAuth(ACCESS_TOKEN) }.accept(MediaType.TEXT_EVENT_STREAM).exchange()
             .expectStatus().isEqualTo(status)
             .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
 }

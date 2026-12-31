@@ -66,3 +66,10 @@ Abrir um canal com o backend SHALL terminar em até 5 segundos, com sucesso ou e
 #### Scenario: Canal longo
 - **WHEN** o canal passa do tempo limite das chamadas comuns, com sinais de vida
 - **THEN** ele continua aberto
+
+### Requirement: Endereço do painel obrigatório
+O BFF SHALL falhar na subida quando o endereço do painel não estiver configurado fora do ambiente local, ou quando não for um endereço completo sem caminho.
+
+#### Scenario: Sem endereço do painel
+- **WHEN** o BFF sobe sem o endereço do painel e fora do ambiente local
+- **THEN** a subida falha com uma mensagem que aponta a configuração

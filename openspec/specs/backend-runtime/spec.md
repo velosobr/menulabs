@@ -94,7 +94,7 @@ O backend SHALL falhar na subida quando a chave que assina os tokens de acesso e
 - **THEN** os tokens de acesso antigos recebem 401, e a renovação continua funcionando
 
 ### Requirement: Armazenamento de imagens obrigatório
-O backend SHALL exigir na subida o local onde as imagens ficam e o endereço público delas. O ambiente local SHALL trazer os dois prontos e preservar as imagens entre execuções.
+O backend SHALL exigir na subida o local onde as imagens ficam e o endereço público do site, usado nas imagens e nos links das lojas. O ambiente local SHALL trazer os dois prontos e preservar as imagens entre execuções.
 
 #### Scenario: Subida sem a configuração
 - **WHEN** o backend sobe fora do ambiente local sem um dos dois

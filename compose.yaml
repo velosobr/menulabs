@@ -28,7 +28,6 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/menulabs
-      MENULABS_STORE_ACCESS_CHECK: ${MENULABS_STORE_ACCESS_CHECK:-false}
       MENULABS_MEDIA_DIRECTORY: /var/lib/menulabs/images
       MENULABS_STOREFRONT_URL: http://localhost:${MENULABS_BFF_PORT:-8081}
     ports:

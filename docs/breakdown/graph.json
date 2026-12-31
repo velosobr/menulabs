@@ -239,6 +239,7 @@
       "size": "M",
       "summary": "Sessão para web e app, repasse de identidade ao backend e limite de requisições.",
       "doneWhen": "Login e renovação funcionam para web e app, e o excesso de requisições é bloqueado.",
+      "status": "done",
       "dependsOn": [
         "bff-scaffolding",
         "be-auth"
@@ -330,6 +331,7 @@
       "size": "S",
       "summary": "Criação da loja, nome, logo, cor e link próprio.",
       "doneWhen": "Uma conta cria a loja com link único e altera a marca.",
+      "status": "done",
       "dependsOn": [
         "m0-gate",
         "be-auth",

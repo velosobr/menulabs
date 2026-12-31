@@ -3,7 +3,6 @@ package io.github.velosobr.menulabs.stores
 import io.github.velosobr.menulabs.accounts.AccountsTest
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
-import org.springframework.test.context.TestPropertySource
 import org.springframework.test.web.servlet.client.RestTestClient
 import tools.jackson.databind.JsonNode
 import java.util.UUID
@@ -11,7 +10,6 @@ import java.util.concurrent.Callable
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 
-@TestPropertySource(properties = ["menulabs.auth.store-access-check=true"])
 abstract class StoresTest : AccountsTest() {
 
     protected val slug = "pastel-${UUID.randomUUID().toString().take(13)}"

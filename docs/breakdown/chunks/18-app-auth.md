@@ -21,6 +21,7 @@ Tela de login, sessão guardada com segurança e renovação.
 - Sessão guardada com segurança
 - Renovação automática
 - Entrada no teste do pedido do site ao app (`OrderJourneyTest`), que hoje abre a fila pela loja da configuração
+- Retirada de `bff/local/signed-in.mjs`, que entra no lugar do app no ambiente local e no CI
 
 ## Fora do escopo
 - Criar conta e recuperar acesso (`web-auth`)

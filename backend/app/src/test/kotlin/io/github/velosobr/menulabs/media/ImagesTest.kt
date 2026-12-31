@@ -15,16 +15,17 @@ abstract class ImagesTest : BackendTest() {
 
     protected val store: UUID = UUID.randomUUID()
     protected val otherStore: UUID = UUID.randomUUID()
+    protected val ownerToken: String by lazy { signInAsOwnerOf(store, otherStore) }
 
     protected val photo: ByteArray by lazy { picture(1600, 1200).encoded("jpeg") }
 
-    protected fun upload(content: ByteArray, storeId: UUID = store, accessToken: String? = null, fileName: String = "photo.jpg"): RestTestClient.ResponseSpec {
+    protected fun upload(content: ByteArray, storeId: UUID = store, fileName: String = "photo.jpg"): RestTestClient.ResponseSpec {
         val form = LinkedMultiValueMap<String, Any>()
         form.add("file", object : ByteArrayResource(content) {
             override fun getFilename() = fileName
         })
         return client.post().uri("/stores/$storeId/images")
-            .headers { headers -> accessToken?.let(headers::setBearerAuth) }
+            .headers { headers -> headers.setBearerAuth(ownerToken) }
             .contentType(MediaType.MULTIPART_FORM_DATA)
             .body(form)
             .exchange()

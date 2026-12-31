@@ -22,8 +22,8 @@ class OrderStreams(private val backendOrderStreams: BackendOrderStreams) {
     private val logger = LoggerFactory.getLogger(javaClass)
     private val streams: MutableSet<BackendOrderStream> = ConcurrentHashMap.newKeySet()
 
-    fun openStream(store: Store, after: String): SseEmitter {
-        val stream = backendOrderStreams.openStream(store.id, after)
+    fun openStream(accessToken: AccessToken, store: Store, after: String): SseEmitter {
+        val stream = backendOrderStreams.openStream(accessToken.authorization, store.id, after)
         val emitter = SseEmitter(NO_TIMEOUT)
         emitter.onCompletion { stream.close() }
         emitter.onError { stream.close() }

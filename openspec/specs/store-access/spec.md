@@ -7,7 +7,7 @@ Garante que só quem tem vínculo com uma loja leia e opere os dados dela, antes
 ## Requirements
 
 ### Requirement: Rotas fechadas por padrão
-Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir também vínculo com ela. As exceções SHALL estar em uma lista única: cadastro, login, renovação, saída, saúde, documentação local, pedido do cliente e leitura de imagem.
+Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir também vínculo com ela. As exceções SHALL estar em uma lista única: cadastro, login, renovação, saída, saúde, documentação local, pedido do cliente, leitura de imagem e consulta pública de uma loja pelo link.
 
 #### Scenario: Rota nova
 - **WHEN** um módulo acrescenta uma rota sem declarar nada sobre acesso
@@ -20,6 +20,10 @@ Toda rota do backend SHALL exigir sessão, e toda rota de uma loja SHALL exigir 
 #### Scenario: Envio de imagem para outra loja
 - **WHEN** o dono de uma loja envia uma imagem para outra
 - **THEN** a resposta é 404, e nada é guardado
+
+#### Scenario: Perfil de outra loja
+- **WHEN** o dono de uma loja consulta ou edita o perfil de outra
+- **THEN** a resposta é 404, e nada muda
 
 ### Requirement: Loja de outra conta não revelada
 Quem não tem vínculo com a loja SHALL receber 404, igual ao de uma loja que não existe.
@@ -43,17 +47,13 @@ O canal de tempo real SHALL terminar em até 5 segundos depois que a sessão ter
 - **WHEN** o token de acesso vence e a sessão continua
 - **THEN** o canal continua entregando pedidos
 
-### Requirement: Conferência desligada só no ambiente local
-A conferência das rotas de loja SHALL estar ligada por padrão e só MUST poder ser desligada no ambiente local. Uma variável documentada SHALL ligá-la ali.
+### Requirement: Conferência sempre ligada
+A conferência das rotas de loja SHALL valer em todos os ambientes, sem opção para desligá-la.
 
-#### Scenario: Desligada fora do ambiente local
-- **WHEN** o backend sobe com a conferência desligada fora do ambiente local
-- **THEN** a subida falha com uma mensagem que explica o motivo
+#### Scenario: Ambiente local
+- **WHEN** o ambiente local sobe sem configuração e alguém pede a fila de uma loja sem sessão
+- **THEN** a resposta é 401, tanto no backend quanto no BFF
 
-#### Scenario: BFF sem token
-- **WHEN** o ambiente local sobe sem configuração
-- **THEN** as rotas de pedido funcionam sem token
-
-#### Scenario: Ligada no ambiente local
-- **WHEN** o ambiente local sobe com a variável
-- **THEN** as rotas de pedido exigem vínculo, e uma conta nova é dona das lojas de exemplo
+#### Scenario: Conta de exemplo
+- **WHEN** a conta de exemplo entra no ambiente local
+- **THEN** ela acessa as lojas de exemplo

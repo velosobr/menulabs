@@ -27,8 +27,14 @@ abstract class SessionTest : BffTest() {
         backend.answer = { it.respondWithProblem(status, code) }
     }
 
-    protected fun post(path: String, body: String, origin: String? = null, cookie: String? = null): RestTestClient.ResponseSpec =
-        client.post().uri("/api/auth/$path")
+    protected fun post(
+        path: String,
+        body: String,
+        origin: String? = null,
+        cookie: String? = null,
+        from: RestTestClient = client,
+    ): RestTestClient.ResponseSpec =
+        from.post().uri("/api/auth/$path")
             .headers { headers ->
                 origin?.let { headers.set(HttpHeaders.ORIGIN, it) }
                 cookie?.let { headers.set(HttpHeaders.COOKIE, "$SESSION_COOKIE=$it") }
@@ -60,3 +66,6 @@ fun HttpExchange.respondWithSession(status: Int = 200, refreshToken: String = NE
 
 fun HttpExchange.respondWithProblem(status: Int, code: String) =
     respond(status, """{"status":$status,"title":"Refused","code":"$code"}""", "application/problem+json")
+
+fun HttpExchange.respondWithAccount(id: String = "user-1") =
+    respond(200, """{"id":"$id","name":"Beatriz Dias","email":"beatriz@example.com","stores":[]}""")

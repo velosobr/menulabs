@@ -10,10 +10,10 @@
 
 ## 2. Produtos (PR 3)
 
-- [ ] 2.1 Calcular preço "a partir de" e esgotado pela regra de `:shared`, com testes antes; verificar grupo obrigatório impossível
-- [ ] 2.2 Mostrar destaque, esgotado e cardápio vazio, com testes antes; verificar os cenários de `menu-highlight`
-- [ ] 2.3 Provar os testes com erros propositais, inclusive esgotado que pode ser pedido; verificar que cada um faz a verificação falhar
-- [ ] 2.4 Produzir o entregável: prints de destaque, esgotado e vazio, comparados com o design; verificar que o CI passou
+- [x] 2.1 Calcular preço "a partir de" e esgotado pela regra de `:shared`, com testes antes; verificar grupo obrigatório impossível
+- [x] 2.2 Mostrar destaque, esgotado e cardápio vazio, com testes antes; verificar os cenários de `menu-highlight`
+- [x] 2.3 Provar os testes com erros propositais, inclusive esgotado que pode ser pedido; verificar que cada um faz a verificação falhar
+- [x] 2.4 Produzir o entregável: prints de destaque, esgotado e vazio, comparados com o design; verificar que o CI passou
 
 ## 3. Fotos (PR 4)
 

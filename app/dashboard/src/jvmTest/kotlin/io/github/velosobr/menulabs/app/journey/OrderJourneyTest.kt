@@ -22,6 +22,7 @@ import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.AppConfig
 import io.github.velosobr.menulabs.app.DashboardApp
+import io.github.velosobr.menulabs.app.orders.FakeAlertSound
 import io.github.velosobr.menulabs.app.press
 import io.github.velosobr.menulabs.app.session.FakeSecretStore
 import io.github.velosobr.menulabs.app.signInButton
@@ -213,11 +214,13 @@ class OrderJourneyTest {
                 }
     }
 
+    private val sound = FakeAlertSound()
+
     private fun journey(steps: Journey.() -> Unit) {
         val site = System.getenv("MENULABS_BFF_URL") ?: "http://127.0.0.1:8081"
         NetworkLink(URI(site)).use { network ->
             Customer(site).use { customer ->
-                startDashboard(AppConfig("${network.url}/api", "http://localhost:5173", "desktop/0.1.0"), FakeSecretStore())
+                startDashboard(AppConfig("${network.url}/api", "http://localhost:5173", "desktop/0.1.0"), FakeSecretStore(), sound)
                 try {
                     runDesktopComposeUiTest(width = 800, height = 8000, testTimeout = 5.minutes) {
                         setContent {

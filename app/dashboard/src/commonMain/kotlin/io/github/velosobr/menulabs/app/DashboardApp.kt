@@ -24,9 +24,11 @@ import io.github.velosobr.menulabs.app.core.domain.session.SessionState
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersRoot
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersRoute
+import io.github.velosobr.menulabs.app.orders.presentation.SeenOrdersViewModel
 import io.github.velosobr.menulabs.app.stores.presentation.StoresRoot
 import io.github.velosobr.menulabs.app.stores.presentation.StoresRoute
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun DashboardApp(session: Session = koinInject()) {
@@ -51,6 +53,7 @@ private fun OwnViewModels(content: @Composable () -> Unit) {
 @Composable
 private fun SignedInApp(lastStoreId: String?) {
     val navController = rememberNavController()
+    val seenOrders = koinViewModel<SeenOrdersViewModel>().seenOrders
     val start = remember { lastStoreId?.let(::OrdersRoute) ?: StoresRoute() }
     NavHost(navController, startDestination = start, enterTransition = { EnterTransition.None }, exitTransition = { ExitTransition.None }) {
         composable<StoresRoute> { entry ->
@@ -63,7 +66,7 @@ private fun SignedInApp(lastStoreId: String?) {
         composable<OrdersRoute> { entry ->
             val storeId = entry.toRoute<OrdersRoute>().storeId
             StoreMenu(storeId) {
-                OrdersRoot(storeId, onStoresClick = { navController.navigate(StoresRoute(isChoosing = true)) { launchSingleTop = true } })
+                OrdersRoot(storeId, seenOrders, onStoresClick = { navController.navigate(StoresRoute(isChoosing = true)) { launchSingleTop = true } })
             }
         }
     }

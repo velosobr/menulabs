@@ -29,6 +29,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.TagStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.component.TwoColumns
 import io.github.velosobr.menulabs.app.core.presentation.formatMoney
+import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import io.github.velosobr.menulabs.app.resources.Res
@@ -46,9 +47,13 @@ internal fun OrderAlone(order: Order, now: Instant, onBackClick: () -> Unit, not
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBackClick)
     Column {
         TopBar(stringResource(Res.string.order_title, order.number.toString()), onBackClick = onBackClick)
-        notices()
-        val sides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
-        OrderDetails(order, now, hasNumber = false, Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides)))
+        val areNoticesFixed = !isFontLarge()
+        if (areNoticesFixed) notices()
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            if (!areNoticesFixed) notices()
+            val sides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
+            OrderDetails(order, now, hasNumber = false, Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides)))
+        }
     }
 }
 
@@ -56,7 +61,7 @@ internal fun OrderAlone(order: Order, now: Instant, onBackClick: () -> Unit, not
 @Composable
 internal fun OrderDetails(order: Order, now: Instant, hasNumber: Boolean, modifier: Modifier = Modifier) {
     TwoColumns(
-        modifier = Modifier.verticalScroll(rememberScrollState()).then(modifier).padding(DesignTokens.space4),
+        modifier = modifier.padding(DesignTokens.space4),
         first = {
             Heading(order, now, hasNumber)
             Section(order.customerName ?: stringResource(Res.string.order_customer)) { FulfillmentLine(order) }

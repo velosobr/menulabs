@@ -9,9 +9,12 @@ import io.github.velosobr.menulabs.app.core.data.session.signedInWith
 import io.github.velosobr.menulabs.app.core.domain.DashboardSite
 import io.github.velosobr.menulabs.app.core.domain.session.Session
 import io.github.velosobr.menulabs.app.orders.data.KtorOrderDataSource
+import io.github.velosobr.menulabs.app.orders.domain.AlertSound
 import io.github.velosobr.menulabs.app.orders.domain.OrderDataSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
+import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersViewModel
+import io.github.velosobr.menulabs.app.orders.presentation.SeenOrdersViewModel
 import io.github.velosobr.menulabs.app.stores.data.KtorAccountDataSource
 import io.github.velosobr.menulabs.app.stores.domain.AccountDataSource
 import io.github.velosobr.menulabs.app.stores.presentation.StoreNameViewModel
@@ -35,6 +38,7 @@ internal fun dashboardModule(
     clientVersion: String,
     engine: HttpClientEngine,
     secretStore: SecretStore,
+    alertSound: AlertSound,
 ): Module = module {
     single { DashboardSite(dashboardUrl) }
     single { createApiClient(apiUrl, clientVersion, engine) }
@@ -45,5 +49,7 @@ internal fun dashboardModule(
     viewModel { (isExpired: Boolean) -> SignInViewModel(isExpired, get(), get()) }
     viewModel { (isChoosing: Boolean) -> StoresViewModel(isChoosing, get(), get()) }
     viewModel { (storeId: String) -> StoreNameViewModel(storeId, get()) }
-    viewModel { (storeId: String) -> OrdersViewModel(OrderFeed(get(), storeId)) }
+    single { alertSound }
+    viewModel { SeenOrdersViewModel() }
+    viewModel { (storeId: String, seenOrders: SeenOrders) -> OrdersViewModel(OrderFeed(get(), storeId), seenOrders, get()) }
 }

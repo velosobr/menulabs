@@ -7,6 +7,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.velosobr.menulabs.app.core.data.secret.createSecretStore
 import io.github.velosobr.menulabs.app.core.data.secret.fileNameOf
+import io.github.velosobr.menulabs.app.orders.data.DesktopAlertSound
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.app_name
 import io.github.velosobr.menulabs.app.resources.symbol
@@ -21,7 +22,7 @@ fun main() {
     )
     val folder = appFolder()
     SingleInstance.acquire(folder, fileNameOf(config.apiUrl))?.use {
-        startDashboard(config, createSecretStore(config.apiUrl, folder))
+        startDashboard(config, createSecretStore(config.apiUrl, folder), DesktopAlertSound())
         openWindow()
     }
 }

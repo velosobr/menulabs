@@ -19,10 +19,10 @@
 
 ## 4. Alerta (PR 4)
 
-- [ ] 4.1 Tocar e repetir até o pedido ser visto; verificar vários pedidos, reconexão, cursor vencido, outro aparelho e fila com erro
-- [ ] 4.2 Calar ao sair da tela, trocar de loja e sair da conta; verificar com o app inteiro
+- [x] 4.1 Tocar e repetir até o pedido ser visto; verificar vários pedidos, reconexão, cursor vencido, outro aparelho e fila com erro
+- [x] 4.2 Calar ao sair da tela, trocar de loja e sair da conta; verificar com o app inteiro
 - [ ] 4.3 Tocar no Android e no computador; verificar silencioso, botões de volume, tela acesa e computador sem som
-- [ ] 4.4 Mostrar o aviso de pedido novo; verificar com filtro, com vários pedidos, sobre um pedido aberto e com leitor de tela
+- [x] 4.4 Mostrar o aviso de pedido novo; verificar com filtro, com vários pedidos, sobre um pedido aberto e com leitor de tela
 - [ ] 4.5 Produzir o entregável: telas ao lado do design e a lista de erros propositais; verificar que o CI passou
 
 ## 5. Vídeos (PR 5)

@@ -79,9 +79,13 @@
     <string name="orders_disconnected">Sem conexão desde %1$s</string>
     <string name="orders_disconnected_text">Pedidos novos não vão aparecer. Estamos tentando reconectar.</string>
     <string name="orders_empty">Tudo em dia</string>
-    <string name="orders_empty_text">Os pedidos novos aparecem aqui.</string>
+    <string name="orders_empty_text">Os pedidos novos aparecem aqui, com aviso sonoro.</string>
     <string name="orders_failed">Não conseguimos abrir a fila</string>
     <string name="orders_failed_text">Os pedidos estão guardados. Tente de novo em instantes.</string>
+    <string name="orders_new">Pedido novo: %1$s</string>
+    <string name="orders_new_many">%1$d pedidos novos</string>
+    <string name="orders_new_many_text">Toque para ver o %1$s</string>
+    <string name="orders_new_text">Toque para ver e parar o som</string>
     <string name="orders_filter_all">Todos %1$d</string>
     <string name="orders_filter_in_progress">Em andamento %1$d</string>
     <string name="orders_filter_new">Novos %1$d</string>

@@ -2,10 +2,12 @@ package io.github.velosobr.menulabs.app.orders.presentation
 
 import androidx.lifecycle.viewModelScope
 import io.github.velosobr.menulabs.app.core.domain.ApiError
+import io.github.velosobr.menulabs.app.orders.FakeAlertSound
 import io.github.velosobr.menulabs.app.orders.FakeOrderServer
 import io.github.velosobr.menulabs.app.orders.STORE
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
+import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
 import io.github.velosobr.menulabs.app.orders.openingTime
 import io.github.velosobr.menulabs.app.orders.orderOf
 import io.github.velosobr.menulabs.app.orders.virtualClock
@@ -99,7 +101,7 @@ class OrdersViewModelTest {
     private fun viewModelTest(body: suspend TestScope.() -> Unit) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         server = FakeOrderServer(virtualClock)
-        viewModel = OrdersViewModel(OrderFeed(server, STORE, virtualClock), virtualClock)
+        viewModel = OrdersViewModel(OrderFeed(server, STORE, virtualClock), SeenOrders(), FakeAlertSound(), virtualClock)
         try {
             body()
         } finally {

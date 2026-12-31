@@ -1,6 +1,7 @@
 package io.github.velosobr.menulabs.app.orders.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -24,8 +27,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconButton
@@ -33,8 +38,10 @@ import io.github.velosobr.menulabs.app.core.presentation.component.FilterRow
 import io.github.velosobr.menulabs.app.core.presentation.component.ListDetail
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
+import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
+import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
 import io.github.velosobr.menulabs.app.resources.store
@@ -50,8 +57,17 @@ private val loadingWidth = 440.dp
 data class OrdersRoute(val storeId: String)
 
 @Composable
-fun OrdersRoot(storeId: String, onStoresClick: () -> Unit, viewModel: OrdersViewModel = koinViewModel { parametersOf(storeId) }) {
+fun OrdersRoot(
+    storeId: String,
+    seenOrders: SeenOrders,
+    onStoresClick: () -> Unit,
+    viewModel: OrdersViewModel = koinViewModel { parametersOf(storeId, seenOrders) },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleStartEffect(viewModel) {
+        viewModel.onAction(OrdersAction.OnShown)
+        onStopOrDispose { viewModel.onAction(OrdersAction.OnHidden) }
+    }
     OrdersScreen(state, viewModel::onAction, onStoresClick)
 }
 
@@ -62,6 +78,7 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
             ActionIconButton(Res.drawable.store, stringResource(Res.string.stores_title), onStoresClick)
         }
     }
+    if (state.waitingOrders.isNotEmpty()) Box(Modifier.keepScreenOn())
     if (state.orders.isEmpty()) {
         Column {
             topBar()
@@ -77,10 +94,10 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
         detail = { isAlone ->
             if (isAlone) {
                 state.openOrder?.let { order ->
-                    OrderAlone(order, state.now, onBackClick = { onAction(OrdersAction.OnCloseOrderClick) }) { Notices(state, Modifier.sideMargin()) }
+                    OrderAlone(order, state.now, onBackClick = { onAction(OrdersAction.OnCloseOrderClick) }) { Notices(state, onAction, Modifier.sideMargin()) }
                 }
             } else {
-                state.orderBeside?.let { key(it.id) { OrderDetails(it, state.now, hasNumber = true) } }
+                state.orderBeside?.let { key(it.id) { OrderDetails(it, state.now, hasNumber = true, Modifier.verticalScroll(rememberScrollState())) } }
             }
         },
     )
@@ -92,14 +109,15 @@ private fun NoOrders(state: OrdersState, onRetryClick: () -> Unit) {
         OrderFeedState.Loading -> LoadingCards(Modifier.sideMargin().widthIn(max = loadingWidth).padding(top = DesignTokens.space1))
         is OrderFeedState.Failed -> OrdersFailure(feed.error, onRetryClick)
         is OrderFeedState.Following -> {
-            Notices(state, Modifier.sideMargin())
+            feed.disconnectedSince?.let { DisconnectedNotice(it, Modifier.sideMargin()) }
             OrdersEmpty()
         }
     }
 }
 
 @Composable
-private fun Notices(state: OrdersState, modifier: Modifier = Modifier) {
+private fun Notices(state: OrdersState, onAction: (OrdersAction) -> Unit, modifier: Modifier = Modifier) {
+    state.waitingOrders.firstOrNull()?.let { NewOrderNotice(state.waitingOrders, onClick = { onAction(OrdersAction.OnOrderClick(it.id)) }, modifier) }
     (state.feed as? OrderFeedState.Following)?.disconnectedSince?.let { DisconnectedNotice(it, modifier) }
 }
 
@@ -107,14 +125,18 @@ private fun Notices(state: OrdersState, modifier: Modifier = Modifier) {
 private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (OrdersAction) -> Unit) {
     val margin = if (hasDetailBeside) Modifier else Modifier.sideMargin()
     Column {
-        Notices(state, margin)
+        val areNoticesFixed = !isFontLarge()
+        if (areNoticesFixed) Notices(state, onAction, margin)
         LazyColumn(
             state = rememberListState(state),
             contentPadding = PaddingValues(top = DesignTokens.space1, bottom = DesignTokens.space5 + if (hasDetailBeside) 0.dp else bottomInset()),
             verticalArrangement = Arrangement.spacedBy(if (hasDetailBeside) DesignTokens.space2 else DesignTokens.space3),
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            item { OrderFilters(state, onAction, margin) }
+            item {
+                if (!areNoticesFixed) Column { Notices(state, onAction, margin) }
+                OrderFilters(state, onAction, margin)
+            }
             items(state.shownOrders, key = { it.id }) { order ->
                 val onClick = { onAction(OrdersAction.OnOrderClick(order.id)) }
                 if (hasDetailBeside) {

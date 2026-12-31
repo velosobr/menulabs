@@ -39,13 +39,18 @@ class PageRenderer(private val assets: StorefrontAssets, private val texts: Stor
         iconUrl: String? = null,
         preview: LinkPreview? = null,
         content: BODY.(PageContext) -> Unit,
-    ): ResponseEntity<String> = ResponseEntity.status(status)
-        .contentType(htmlType)
-        .cacheControl(CacheControl.noCache())
-        .header("Content-Security-Policy", contentSecurityPolicy(brandCss))
-        .header("Referrer-Policy", "same-origin")
-        .header("X-Content-Type-Options", "nosniff")
-        .body(htmlOf(title, brandCss, iconUrl, preview, content))
+    ): ResponseEntity<String> {
+        val html = htmlOf(title, brandCss, iconUrl, preview, content)
+        return ResponseEntity.status(status)
+            .contentType(htmlType)
+            .cacheControl(CacheControl.noCache())
+            // Tomcat does not compress an answer with a strong tag.
+            .eTag("W/\"${Base64.UrlSafe.encode(sha256(html))}\"")
+            .header("Content-Security-Policy", contentSecurityPolicy(brandCss))
+            .header("Referrer-Policy", "same-origin")
+            .header("X-Content-Type-Options", "nosniff")
+            .body(html)
+    }
 
     private fun htmlOf(
         pageTitle: String,

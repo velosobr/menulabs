@@ -113,6 +113,17 @@ class StorePageTest : BffTest() {
         assertEquals(0, page.select("[style]").size)
     }
 
+    @Test
+    fun `a page that did not change is not sent again`() {
+        val first = client.get().uri("/forno-da-vila").exchange().expectBody().returnResult().responseHeaders
+        val tag = checkNotNull(first.eTag)
+
+        client.get().uri("/forno-da-vila").header(HttpHeaders.IF_NONE_MATCH, tag).exchange()
+            .expectStatus().isNotModified()
+            .expectBody().isEmpty()
+        client.get().uri("/brasa-27").header(HttpHeaders.IF_NONE_MATCH, tag).exchange().expectStatus().isOk()
+    }
+
     private fun open(slug: String): Document {
         val html = client.get().uri("/$slug").exchange()
             .expectStatus().isOk()

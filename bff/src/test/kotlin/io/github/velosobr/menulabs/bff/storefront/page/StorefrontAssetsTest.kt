@@ -53,6 +53,11 @@ class StorefrontAssetsTest : BffTest() {
     }
 
     @Test
+    fun `the pages are compressed`() {
+        assertEquals("gzip", encodingOf("/brasa-27"))
+    }
+
+    @Test
     fun `the API is not compressed`() {
         backend.answer = { it.respond(200, """{"orders":[${List(5) { backendOrder() }.joinToString()}],"cursor":"5"}""") }
 

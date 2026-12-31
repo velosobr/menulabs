@@ -2,9 +2,15 @@ import { followCategories } from './categories'
 import { removeFailedImages } from './images'
 import { sendOrders } from './order'
 import { followChoices } from './product'
+import { followChanges } from './refresh'
 
-const categories = document.querySelector<HTMLElement>('.categories')
-if (categories) followCategories(categories)
+function improve(part: ParentNode): void {
+  const categories = part.querySelector<HTMLElement>('.categories')
+  if (categories) followCategories(categories)
+  removeFailedImages(part.querySelectorAll('img'))
+}
+
+if (document.querySelector('#store-notice')) followChanges(improve)
 
 const order = document.querySelector<HTMLFormElement>('#order')
 if (order) sendOrders(order)
@@ -12,6 +18,6 @@ if (order) sendOrders(order)
 const product = document.querySelector<HTMLFormElement>('#product')
 if (product) followChoices(product)
 
-removeFailedImages(document.images)
+improve(document)
 
 performance.mark('storefront-ready')

@@ -18,7 +18,7 @@ O painel SHALL permitir entrar com e-mail e senha e explicar cada recusa.
 - **THEN** o aviso diz quantos minutos faltam, ou só para esperar um pouco quando o servidor não informa o tempo
 
 ### Requirement: Telas que não revelam contas
-As telas de entrar e de recuperar a senha MUST NOT mostrar diferença entre um e-mail com conta e um sem conta, mesmo se o servidor responder diferente.
+As telas de entrar e de recuperar a senha MUST NOT dizer se um e-mail tem conta, nem repetir o motivo que o servidor informar.
 
 #### Scenario: Recuperação de e-mail sem conta
 - **WHEN** a pessoa pede o link para um e-mail sem conta

@@ -18,7 +18,9 @@ export async function requestJson<T>(path: string, schema: z.ZodType<T>, init: R
   }
 
   if (!response.ok) {
-    throw new ApiError(problemCode(response.status, body), {
+    const problem = zProblem.safeParse(body)
+    throw new ApiError(problem.success ? problem.data.code : codeOfStatus(response.status), {
+      fields: problem.data?.errors,
       retryAfterSeconds: Number(response.headers.get('Retry-After')) || undefined,
     })
   }
@@ -31,11 +33,7 @@ export function postJson<T>(path: string, body: object, schema: z.ZodType<T>): P
   return requestJson(path, schema, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 }
 
-function problemCode(status: number, body: unknown): ApiErrorCode {
-  const problem = zProblem.safeParse(body)
-  if (problem.success) return problem.data.code
-  return [502, 503, 504].includes(status) ? 'SERVICE_UNAVAILABLE' : 'UNKNOWN'
-}
+const codeOfStatus = (status: number): ApiErrorCode => ([502, 503, 504].includes(status) ? 'SERVICE_UNAVAILABLE' : 'UNKNOWN')
 
 // The message of a SyntaxError quotes the body, which may carry personal data.
 function parseJson(text: string): unknown {

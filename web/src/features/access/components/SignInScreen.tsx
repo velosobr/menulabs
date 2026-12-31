@@ -6,11 +6,15 @@ import { Notice } from '@/core/ui/feedback'
 import { PasswordField, TextField } from '@/core/ui/fields'
 import { Form } from '@/core/ui/Form'
 import { GatePage } from '@/core/ui/layout'
-import { failureThatRevealsNothing, isFailure } from '../failures'
+import { isFailure } from '../failures'
 import { useSubmission } from '../useSubmission'
 import { emailError } from '../validation'
+import { FailureNotice } from './FailureNotice'
+import { ButtonRoute, TextRoute } from './links'
 
-export function SignInScreen({ notice }: { notice?: 'session-ended' }) {
+type SignInNotice = keyof typeof texts.access.signIn.notices
+
+export function SignInScreen({ notice }: { notice?: SignInNotice }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [checked, setChecked] = useState(false)
@@ -33,7 +37,12 @@ export function SignInScreen({ notice }: { notice?: 'session-ended' }) {
     <GatePage
       title={texts.access.signIn.title}
       text={texts.access.signIn.text}
-      notice={error ? <Refusal error={error} /> : firstNotice && <FirstNotice />}
+      notice={error ? <Refusal error={error} /> : firstNotice && <FirstNotice notice={firstNotice} />}
+      footer={
+        <>
+          {texts.access.signIn.noAccount} <TextRoute to="/sign-up">{texts.access.signUp.title}</TextRoute>
+        </>
+      }
     >
       <Form onSubmit={send} className="grid grid-cols-1 gap-4">
         <TextField
@@ -56,39 +65,29 @@ export function SignInScreen({ notice }: { notice?: 'session-ended' }) {
         <Button type="submit" busy={busy}>
           {texts.access.signIn.submit}
         </Button>
+        <ButtonRoute to="/recover-password" variant="text">
+          {texts.access.signIn.forgot}
+        </ButtonRoute>
       </Form>
     </GatePage>
   )
 }
 
-function FirstNotice() {
+function FirstNotice({ notice }: { notice: SignInNotice }) {
+  const { title, text } = texts.access.signIn.notices[notice]
   return (
-    <Notice tone="info" title={texts.access.signIn.sessionEnded.title}>
-      {texts.access.signIn.sessionEnded.text}
+    <Notice tone={notice === 'password-changed' ? 'success' : 'info'} title={title}>
+      {text}
     </Notice>
   )
 }
 
 function Refusal({ error }: { error: unknown }) {
-  const { refused, paused, failed } = texts.access.signIn
-  if (isFailure(error, 'INVALID_CREDENTIALS')) {
-    return (
-      <Notice tone="error" title={refused.title}>
-        {refused.text}
-      </Notice>
-    )
-  }
-  if (isFailure(error, 'TOO_MANY_REQUESTS')) {
-    const minutes = error.retryAfterSeconds && Math.ceil(error.retryAfterSeconds / 60)
-    return (
-      <Notice tone="warning" title={paused.title(minutes)}>
-        {paused.text}
-      </Notice>
-    )
-  }
+  const { refused, failed } = texts.access.signIn
+  if (!isFailure(error, 'INVALID_CREDENTIALS')) return <FailureNotice error={error} title={failed} />
   return (
-    <Notice tone="error" title={failed}>
-      {failureThatRevealsNothing(error)}
+    <Notice tone="error" title={refused.title}>
+      {refused.text}
     </Notice>
   )
 }

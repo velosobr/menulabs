@@ -4,7 +4,7 @@ import { session } from '@/core/session/session'
 declare module '@tanstack/react-router' {
   interface HistoryState {
     returnTo?: string
-    notice?: 'session-ended'
+    notice?: 'session-ended' | 'password-changed'
   }
 }
 

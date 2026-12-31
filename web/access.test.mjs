@@ -27,6 +27,15 @@ function traceOf(page) {
   })
 }
 
+function leftNothing(seen, secrets) {
+  assert.ok(secrets.length >= 5)
+  for (const secret of secrets) {
+    for (const form of [secret, encodeURIComponent(secret), secret.replaceAll(' ', '+')]) {
+      assert.ok(!seen.join('\n').includes(form), `${form} was left in the browser`)
+    }
+  }
+}
+
 test('reloading keeps the session, in a cookie that the page cannot read', async (context) => {
   const { person, page } = await personAtHome(context)
 
@@ -62,13 +71,34 @@ test('no token or password is in the storage, in the address, in the history or 
   await entrance(page).waitFor()
   seen.push(await traceOf(page))
 
-  const secrets = [...dashboard.traffic.tokens, owner.password, 'uma senha errada']
-  assert.ok(secrets.length >= 6)
-  for (const secret of secrets) {
-    for (const form of [secret, encodeURIComponent(secret), secret.replaceAll(' ', '+')]) {
-      assert.ok(!seen.join('\n').includes(form), `${form} was left in the browser`)
-    }
-  }
+  leftNothing(seen, [...dashboard.traffic.tokens, owner.password, 'uma senha errada'])
+})
+
+test('creating an account and changing the password leave nothing in the browser', async (context) => {
+  const person = await dashboard.newPerson()
+  context.after(() => person.close())
+  const page = await person.newPage()
+  const seen = []
+  page.on('console', (message) => seen.push(message.text()))
+  page.on('request', (request) => seen.push(request.url()))
+
+  await page.goto('/sign-up')
+  await page.getByLabel('Seu nome').fill('Rafael Torres')
+  await page.getByLabel('E-mail').fill('rafael@massadapraca.example')
+  await page.getByLabel('Senha', { exact: true }).fill('nhoque de domingo')
+  await page.getByRole('button', { name: 'Criar conta' }).click()
+  await page.getByRole('heading', { name: 'Sua conta está pronta' }).waitFor()
+  seen.push(await traceOf(page))
+
+  await page.goto('/reset-password#token=example-reset-token')
+  await page.waitForURL((url) => url.hash === '')
+  seen.push(await traceOf(page))
+  await page.getByLabel('Nova senha').fill('pão na chapa cedo')
+  await page.getByRole('button', { name: 'Salvar senha' }).click()
+  await page.getByText('Senha trocada').waitFor()
+  seen.push(await traceOf(page))
+
+  leftNothing(seen, [...dashboard.traffic.tokens, 'nhoque de domingo', 'pão na chapa cedo', 'example-reset-token'])
 })
 
 test('several tabs renew one after the other, even when one answer is late', async (context) => {
@@ -79,8 +109,8 @@ test('several tabs renew one after the other, even when one answer is late', asy
   dashboard.delay('/auth/refresh', [0, 500, 500])
 
   await Promise.all(tabs.map((tab) => tab.reload()))
-  await Promise.race(tabs.map((tab) => home(tab).waitFor()))
-  await tabs[0].reload()
+  const first = await Promise.race(tabs.map((tab) => home(tab).waitFor().then(() => tab)))
+  await first.reload()
   await Promise.all(tabs.map((tab) => home(tab).waitFor()))
   await tabs[0].reload()
 

@@ -98,5 +98,6 @@ Só os dois últimos provam `HttpOnly`, abas e recarga. O MSW sai do navegador: 
 - [Código malicioso na página pode usar a sessão enquanto ela está aberta] → a política de segurança só aceita script da própria origem, e nada pode ser levado para usar depois.
 - [Se o site da loja usar a mesma origem do painel, uma falha nele alcança a sessão] → o ADR 17 pede uma origem só para o painel.
 - [O simulador pode divergir do backend] → segue as regras do ADR 12, e a ligação real é provada em `web-config-integration`.
+- [Fechar ou recarregar a aba durante a renovação libera o cadeado com a requisição ainda na rede] → a tolerância do backend cobre a resposta perdida. A sessão só terminaria se essa requisição chegasse depois de duas renovações de outras abas.
 - [Navegador sem `navigator.locks`] → continua com uma renovação por aba. Todos os navegadores atuais têm.
 - [Painel contra o BFF local não abre até `bff-auth`] → `dev:stub`, com aviso no `CONTRIBUTING.md`.

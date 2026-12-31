@@ -22,9 +22,9 @@
 
 ## 4. Criar conta e recuperar acesso (PR 4)
 
-- [ ] 4.1 Criar a conta e o que aparece depois; verificar campos com erro, e-mail indisponível e senha comum
-- [ ] 4.2 Pedir o link e criar a senha nova; verificar resposta igual, link vencido e código fora do endereço
-- [ ] 4.3 Produzir o entregável: vídeo dos dois fluxos no celular; verificar que o CI passou
+- [x] 4.1 Criar a conta e o que aparece depois; verificar campos com erro, e-mail indisponível e senha comum
+- [x] 4.2 Pedir o link e criar a senha nova; verificar resposta igual, link vencido e código fora do endereço
+- [x] 4.3 Produzir o entregável: vídeo dos dois fluxos no celular; verificar que o CI passou
 
 ## 5. Situações e guia (PR 5)
 

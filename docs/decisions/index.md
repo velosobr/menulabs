@@ -21,6 +21,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0012 | [Sign in with short access tokens and rotating refresh tokens](0012-sign-in-with-short-access-tokens-and-rotating-refresh-tokens.md) | accepted | 2026-12-30 |
 | 0013 | [Postpone the animated assembly to M3](0013-postpone-the-animated-assembly-to-m3.md) | accepted | 2026-12-30 |
 | 0014 | [Follow orders in the app only while it is visible](0014-follow-orders-in-the-app-only-while-it-is-visible.md) | accepted | 2026-12-30 |
+| 0015 | [Redraw every uploaded image and serve it by its own ID](0015-redraw-every-image-and-serve-it-by-its-own-id.md) | accepted | 2026-12-31 |
 | 0016 | [Write the web dashboard components on native elements](0016-write-the-dashboard-components-on-native-elements.md) | accepted | 2026-12-30 |
 | 0017 | [Keep the web session in memory and in an HttpOnly cookie](0017-keep-the-web-session-in-memory-and-an-http-only-cookie.md) | accepted | 2026-12-31 |
 

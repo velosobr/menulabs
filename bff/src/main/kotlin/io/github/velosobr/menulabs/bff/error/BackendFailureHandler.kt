@@ -13,24 +13,20 @@ import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.RestClientException
 import org.springframework.web.client.RestClientResponseException
 import org.springframework.web.method.HandlerMethod
-import tools.jackson.core.JacksonException
-import tools.jackson.databind.json.JsonMapper
 import java.io.IOException
 
 private const val RETRY_AFTER_SECONDS = "5"
 
-private val mistakesOfTheBff = setOf(ProblemCode.METHOD_NOT_ALLOWED, ProblemCode.NOT_ACCEPTABLE, ProblemCode.UNSUPPORTED_MEDIA_TYPE)
-
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE + 1)
-class BackendFailureHandler(private val jsonMapper: JsonMapper) {
+class BackendFailureHandler(private val backendProblems: BackendProblems) {
 
     private val logger = LoggerFactory.getLogger(javaClass)
 
     @ExceptionHandler(RestClientException::class)
     fun handleBackendFailure(ex: RestClientException, handler: HandlerMethod): ResponseEntity<Any> {
         if (ex is HttpClientErrorException) {
-            contractProblemOf(ex)?.let { return it.toResponse() }
+            backendProblems.problemOf(ex)?.let { return it.toResponse() }
         }
         // The messages of these exceptions carry the URL or the body.
         logger.error("Backend call failed in {}: {}", handler.shortLogMessage, describe(ex))
@@ -40,14 +36,6 @@ class BackendFailureHandler(private val jsonMapper: JsonMapper) {
             problemOf(HttpStatus.INTERNAL_SERVER_ERROR).toResponse()
         }
     }
-
-    private fun contractProblemOf(ex: HttpClientErrorException): Problem? =
-        try {
-            jsonMapper.readValue(ex.responseBodyAsByteArray, Problem::class.java)
-                ?.takeIf { it.status == ex.statusCode.value() && it.code !in mistakesOfTheBff }
-        } catch (_: JacksonException) {
-            null
-        }
 
     private fun isUnavailable(ex: RestClientException): Boolean =
         causesOf(ex).any { it is IOException } ||

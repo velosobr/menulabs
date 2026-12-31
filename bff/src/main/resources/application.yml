@@ -2,6 +2,9 @@ logging:
   level:
     # This logger writes the path of every unknown route.
     org.springframework.web.servlet.PageNotFound: error
+    # These write the cookies, the headers and the address of a malformed request.
+    org.apache.coyote.http11: warn
+    org.apache.tomcat.util.http.parser: warn
   structured:
     format:
       console: ecs

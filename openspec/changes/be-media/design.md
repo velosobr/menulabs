@@ -95,7 +95,7 @@ Uma queda no meio deixa a marca, e a próxima execução continua. No envio, a l
 
 As 24 h cobrem quem envia a foto e demora a salvar o produto, e páginas já abertas com a foto antiga. Um navegador que guardou a foto pode mostrá-la depois.
 
-A remoção precisa abrir uma transação por loja (ADR 0008), e não há lista de lojas. `media.stores`, sem dado além do identificador, fica fora do isolamento com o motivo no teste. A linha dela também serve de trava para o limite.
+A remoção precisa abrir uma transação por loja (ADR 0008), e não há lista de lojas. `media.stores_with_images`, sem dado além do identificador, fica fora do isolamento com o motivo no teste. A linha dela também serve de trava para o limite.
 
 ### D10. 300 imagens por loja
 
@@ -108,5 +108,5 @@ Cobre 200 produtos com foto, logo, capa e trocas do dia. São cerca de 100 MB po
 - [PNG com perfil de cor diferente de sRGB fica um pouco menos vivo] → É o preço de não abrir metadados compactados.
 - [Imagem animada vira parada] → Só o primeiro quadro é usado.
 - [A prévia do WhatsApp pode não aceitar WebP] → `site-menu` testa em um aparelho. Se for preciso, o BFF ou o backend entrega uma versão em JPEG.
-- [Banco e pasta podem divergir após restaurar um backup] → `backup` copia primeiro o banco, depois os arquivos.
-- [Duas imagens de 50 MP ao mesmo tempo ocupam centenas de MB] → Medido no PR 2 e anotado em `deploy`.
+- [Banco e pasta podem divergir após restaurar um backup] → `backup` copia primeiro o banco, depois os arquivos. Pode sobrar arquivo sem linha, mas não imagem em uso sem arquivo.
+- [Duas imagens de 50 MP ao mesmo tempo ocupam centenas de MB] → Medido: até 335 MB por imagem, no pior caso. Anotado em `deploy`.

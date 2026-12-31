@@ -20,6 +20,7 @@ Nome, logo, cor e link da loja e QR code para compartilhar.
 ## Dentro do escopo
 - Nome, logo, cor, foto de capa e link
 - QR code e compartilhamento do link
+- Campos de logo e capa que pedem só JPEG, PNG e WebP: assim o iPhone converte HEIC sozinho
 
 ## Fora do escopo
 - Domínio próprio (Pro)

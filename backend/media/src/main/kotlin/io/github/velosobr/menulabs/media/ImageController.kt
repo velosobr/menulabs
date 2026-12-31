@@ -1,6 +1,8 @@
 package io.github.velosobr.menulabs.media
 
 import io.github.velosobr.menulabs.common.api.ProblemException
+import io.github.velosobr.menulabs.common.media.StoreImage
+import io.github.velosobr.menulabs.common.media.StoreImageSource
 import io.github.velosobr.menulabs.common.store.StoreId
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
@@ -29,11 +31,11 @@ class ImageController(
 
     @PostMapping("/stores/{storeId}/images", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
-    fun uploadImage(@PathVariable storeId: UUID, @RequestPart file: MultipartFile): ImageResponse {
+    fun uploadImage(@PathVariable storeId: UUID, @RequestPart file: MultipartFile): StoreImage {
         val image = imageUploads.uploadImage(StoreId(storeId), file.bytes)
-        return ImageResponse(
+        return StoreImage(
             id = image.id,
-            sources = image.versions.map { ImageSourceResponse(imageAddresses.urlOf(image.id, it.width), it.width, it.height) },
+            sources = image.versions.map { StoreImageSource(imageAddresses.urlOf(image.id, it.width), it.width, it.height) },
         )
     }
 
@@ -46,7 +48,3 @@ class ImageController(
             .body(content)
     }
 }
-
-data class ImageResponse(val id: UUID, val sources: List<ImageSourceResponse>)
-
-data class ImageSourceResponse(val url: String, val width: Int, val height: Int)

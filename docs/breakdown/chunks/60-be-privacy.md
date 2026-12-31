@@ -21,6 +21,7 @@ Exportação da loja, exclusão de conta, exclusão de dados de um cliente e ano
 - Exclusão da conta
 - Exclusão de dados de um cliente
 - Anonimização periódica de pedidos antigos
+- Remoção das imagens da loja excluída, sem esperar as 24 horas
 
 ## Fora do escopo
 - Telas (`web-account-data`)

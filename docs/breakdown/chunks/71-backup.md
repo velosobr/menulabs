@@ -20,6 +20,7 @@ Backup diário automático do banco e das imagens.
 - Backup diário do banco e das imagens
 - Restauração em ambiente limpo
 - Alerta quando o backup falhar
+- Banco copiado antes das imagens, para não restaurar uma foto que não tem arquivo
 
 ## Fora do escopo
 - Alta disponibilidade

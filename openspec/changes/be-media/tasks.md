@@ -35,10 +35,10 @@
 
 ## 4. Uso e remoção (PR 5)
 
-- [ ] 4.1 Criar `StoreImages` em `:common`, com testes antes; verificar imagem de outra loja, troca e dois usos
-- [ ] 4.2 Criar a remoção a cada hora, com testes antes; verificar 24 horas, imagem em uso e falha ao apagar
-- [ ] 4.3 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
-- [ ] 4.4 Produzir o entregável: registro de uma imagem trocada, removida, e de outra em uso, mantida; verificar que o CI passou
+- [x] 4.1 Criar `StoreImages` em `:common`, com testes antes; verificar imagem de outra loja, troca e dois usos
+- [x] 4.2 Criar a remoção a cada hora, com testes antes; verificar 24 horas, imagem em uso e falha ao apagar
+- [x] 4.3 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
+- [x] 4.4 Produzir o entregável: registro de uma imagem trocada, removida, e de outra em uso, mantida; verificar que o CI passou
 
 ## Workflow follow-up
 

@@ -20,6 +20,7 @@ Loja, cardápio, horários, entrega, pagamento, imagens, conta e dados.
 - Loja, cardápio, horários e entrega
 - Pagamento e imagens
 - Conta e dados
+- Envio de até 15 MB, com tempo limite maior que os 5 s atuais: uma foto grande leva até 2 s para processar, e a espera pode somar 3 s
 
 ## Fora do escopo
 - Operação (`bff-panel-operations`)

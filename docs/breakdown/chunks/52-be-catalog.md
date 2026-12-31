@@ -22,6 +22,7 @@ Categorias, produtos, grupos de opções, esgotado, alergênicos e interface de 
 - Alergênicos
 - Produto em destaque, no máximo um por categoria
 - Interface de consulta em `:common`
+- Uso da foto declarado com `StoreImages`, na mesma transação que grava ou apaga o produto
 
 ## Fora do escopo
 - Imagens (`be-media`)

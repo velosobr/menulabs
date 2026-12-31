@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define como o cliente escolhe tamanho e opções de um produto e como essa escolha vira preço, com o mesmo resultado com ou sem montagem animada.
+Define como o cliente escolhe tamanho e opções de um produto e como essa escolha vira preço.
 
 ## Requirements
 
@@ -63,10 +63,3 @@ O sistema SHALL recusar produto, tamanho ou opção esgotados ou inexistentes. U
 - **GIVEN** um grupo com mínimo 2, sem repetição, com uma só opção disponível
 - **WHEN** o cliente escolhe o produto
 - **THEN** o produto é recusado com `PRODUCT_UNAVAILABLE`
-
-### Requirement: Mesmo preço nos dois modos de montagem
-Opções, limites e preço SHALL ser os mesmos na montagem animada e na simples.
-
-#### Scenario: Animação desligada
-- **WHEN** a mesma escolha é feita com a montagem animada e com a simples
-- **THEN** o preço e os erros são iguais

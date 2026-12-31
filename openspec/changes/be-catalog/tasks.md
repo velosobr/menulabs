@@ -22,8 +22,8 @@
 - [x] 2.3 Trocar o destaque, com testes antes; verificar destaques simultâneos e o editor aberto no anterior
 - [x] 2.4 Reordenar e mover, com testes antes; verificar produto criado e apagado em outra tela e a perda do destaque
 - [x] 2.5 Incluir o cardápio no teste de vazamento; verificar que o texto do produto não aparece em logs
-- [ ] 2.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.7 Produzir o entregável: Swagger com o cardápio alterado e a versão antiga recusada; verificar que o CI passou
+- [x] 2.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.7 Produzir o entregável: Swagger com o cardápio alterado e a versão antiga recusada; verificar que o CI passou
 
 ## 3. Pedido e site (PR 4)
 

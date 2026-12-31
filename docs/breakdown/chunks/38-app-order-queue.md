@@ -45,6 +45,6 @@ Fila por status em tempo real, alerta sonoro repetido e aviso de falta de conex�
 - O app tem só a operação do dia. A configuração fica na web.
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 
-## Perguntas em aberto para a sessão do chunk
-- O que conta como pedido visto?
-- O alerta toca com o aparelho no silencioso?
+## Perguntas respondidas
+- **Pedido visto:** aberto por alguém, neste aparelho. Mudar o estado cala todos ([ADR 0024](../../decisions/0024-ring-in-the-app-until-each-order-is-opened.md)).
+- **Silencioso:** toca, no volume do despertador do Android. No computador, no volume do sistema.

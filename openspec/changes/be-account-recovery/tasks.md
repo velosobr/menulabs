@@ -11,14 +11,14 @@
 - [x] 1.3 Criar o pedido do link depois da resposta, com testes antes; verificar resposta e tempo iguais, limite, pedidos simultâneos, falha no envio e nome fora do e-mail
 - [x] 1.4 Incluir o pedido no teste de vazamento e mascarar o token; verificar a falha de envio que repete o endereço e o link
 - [x] 1.5 Criar a caixa local no `compose.yaml` e documentar; verificar que os comandos funcionam como escritos
-- [ ] 1.6 Provar os testes com erros propositais, inclusive resposta que revela a conta, token sem resumo e e-mail no log; verificar que cada um faz o build falhar
-- [ ] 1.7 Produzir o entregável: print do e-mail na caixa local; verificar que o CI passou
+- [x] 1.6 Provar os testes com erros propositais, inclusive resposta que revela a conta, token sem resumo e e-mail no log; verificar que cada um faz o build falhar
+- [x] 1.7 Produzir o entregável: print do e-mail na caixa local; verificar que o CI passou
 
 ## 2. Troca da senha (PR 3)
 
-- [ ] 2.1 Criar a troca da senha, com testes antes; verificar uso repetido, vencido, simultâneo, senha comum e valor lido do banco
-- [ ] 2.2 Encerrar as sessões, com testes antes; verificar os dois tokens, o canal aberto, a outra conta e o login em andamento
-- [ ] 2.3 Incluir a troca no teste de vazamento; verificar que registrar o corpo o faz falhar
+- [x] 2.1 Criar a troca da senha, com testes antes; verificar uso repetido, vencido, simultâneo, senha comum e valor lido do banco
+- [x] 2.2 Encerrar as sessões, com testes antes; verificar os dois tokens, o canal aberto, a outra conta e o login em andamento
+- [x] 2.3 Incluir a troca no teste de vazamento; verificar que registrar o corpo o faz falhar
 - [ ] 2.4 Provar os testes com erros propositais, inclusive link usado duas vezes, link vencido aceito, sessão antiga que continua e token no log; verificar que cada um faz o build falhar
 - [ ] 2.5 Produzir o entregável: redefinição no Swagger; verificar que o CI passou
 

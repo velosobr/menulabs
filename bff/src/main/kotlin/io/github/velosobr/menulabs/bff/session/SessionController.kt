@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.bff.session
 
+import io.github.velosobr.menulabs.bff.backend.BackendAccountApi
 import io.github.velosobr.menulabs.bff.backend.BackendAuthApi
 import io.github.velosobr.menulabs.bff.backend.BackendCredentials
 import io.github.velosobr.menulabs.bff.backend.BackendPassword
@@ -12,6 +13,9 @@ import io.github.velosobr.menulabs.bff.error.ProblemCode
 import io.github.velosobr.menulabs.bff.error.ProblemException
 import io.github.velosobr.menulabs.bff.error.invalidFields
 import io.github.velosobr.menulabs.bff.error.problemOf
+import io.github.velosobr.menulabs.bff.limit.ClientNetworks
+import io.github.velosobr.menulabs.bff.limit.PasswordLimits
+import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -29,15 +33,24 @@ private const val RECOVERY_RETRY_SECONDS = 3600L
 
 @RestController
 @RequestMapping("/api/auth", consumes = [MediaType.APPLICATION_JSON_VALUE])
-class SessionController(private val backendAuthApi: BackendAuthApi, private val backendProblems: BackendProblems) {
+class SessionController(
+    private val backendAuthApi: BackendAuthApi,
+    private val backendAccountApi: BackendAccountApi,
+    private val backendProblems: BackendProblems,
+    private val clientNetworks: ClientNetworks,
+    private val passwordLimits: PasswordLimits,
+) {
 
     @PostMapping("/registrations")
     fun registerUser(
         @RequestHeader(HttpHeaders.ORIGIN, required = false) origin: String?,
         @RequestBody request: RegisterRequest,
+        client: HttpServletRequest,
     ): ResponseEntity<SessionResponse> {
         val delivery = checkDelivery(origin, request.refreshTokenDelivery)
-        val session = backendAuthApi.registerUser(BackendRegistration(request.name, request.email, request.password))
+        val session = passwordLimits.limitRegistration(clientNetworks.networkOf(client)) {
+            backendAuthApi.registerUser(BackendRegistration(request.name, request.email, request.password))
+        }
         return deliver(session, delivery, HttpStatus.CREATED)
     }
 
@@ -45,9 +58,13 @@ class SessionController(private val backendAuthApi: BackendAuthApi, private val 
     fun signIn(
         @RequestHeader(HttpHeaders.ORIGIN, required = false) origin: String?,
         @RequestBody request: SignInRequest,
+        client: HttpServletRequest,
     ): ResponseEntity<SessionResponse> {
         val delivery = checkDelivery(origin, request.refreshTokenDelivery)
-        return deliver(backendAuthApi.signIn(BackendCredentials(request.email, request.password)), delivery)
+        val session = passwordLimits.limitSignIn(clientNetworks.networkOf(client), request.email) {
+            backendAuthApi.signIn(BackendCredentials(request.email, request.password))
+        }
+        return deliver(session, delivery)
     }
 
     @PostMapping("/refresh")
@@ -86,7 +103,10 @@ class SessionController(private val backendAuthApi: BackendAuthApi, private val 
 
     @PostMapping("/reauthentication")
     fun reauthenticate(accessToken: AccessToken, @RequestBody request: ReauthenticateRequest): SessionResponse {
-        val session = backendAuthApi.reauthenticate(accessToken.authorization, BackendPassword(request.password))
+        val account = backendAccountApi.getAccount(accessToken.authorization)
+        val session = passwordLimits.limitConfirmation(account.id) {
+            backendAuthApi.reauthenticate(accessToken.authorization, BackendPassword(request.password))
+        }
         return SessionResponse(session.accessToken, session.expiresInSeconds, refreshToken = null)
     }
 

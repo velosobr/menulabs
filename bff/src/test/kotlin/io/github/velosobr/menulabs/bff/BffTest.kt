@@ -23,10 +23,11 @@ import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.test.web.servlet.client.RestTestClient
 import java.time.Clock
 import java.time.ZoneOffset
+import kotlin.random.Random
 
 const val DASHBOARD_URL = "https://painel.menulabs.example"
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["menulabs.dashboard.url=$DASHBOARD_URL"])
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["menulabs.dashboard.url=$DASHBOARD_URL", "menulabs.trusted-proxies=127.0.0.1,::1"])
 @Import(StubBackendConfiguration::class, SampleStoresConfiguration::class)
 abstract class BffTest {
 
@@ -43,8 +44,14 @@ abstract class BffTest {
     @BeforeEach
     fun prepare() {
         backend.reset()
-        client = RestTestClient.bindToServer().baseUrl(baseUrl).build()
+        client = clientFrom(newNetwork())
     }
+
+    /** The network is the last one of the header, as the proxy in front of the BFF writes it. */
+    protected fun clientFrom(network: String): RestTestClient =
+        RestTestClient.bindToServer().baseUrl(baseUrl).defaultHeader("X-Forwarded-For", network).build()
+
+    protected fun newNetwork(): String = "2001:db8:%x:%x::1".format(Random.nextInt(0xffff), Random.nextInt(0xffff))
 }
 
 @TestConfiguration(proxyBeanMethods = false)

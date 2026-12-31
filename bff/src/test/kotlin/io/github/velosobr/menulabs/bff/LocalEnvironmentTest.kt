@@ -174,6 +174,19 @@ class LocalEnvironmentTest {
         RestTestClient.bindToServer().baseUrl(backendUrl).build().get().uri("/stores/${store.id}/queue").exchange().expectStatus().isEqualTo(401)
     }
 
+    @Test
+    fun `too many wrong passwords wait, and another person in the same network signs in`() {
+        val credentials = """"email":"${UUID.randomUUID()}@example.com","password":"wrong password","refreshTokenDelivery":"BODY""""
+
+        repeat(5) { postToSession("sessions", "{$credentials}").checked("Problem", expectedStatus = 422) }
+        val refused = postToSession("sessions", "{$credentials}")
+
+        assertEquals("TOO_MANY_REQUESTS", refused.checked("Problem", expectedStatus = 429)["code"].asString())
+        val wait = refused.returnResult(String::class.java).responseHeaders.getFirst(HttpHeaders.RETRY_AFTER)
+        assertTrue(checkNotNull(wait).toInt() in 1..60) { wait }
+        signInAsOwner()
+    }
+
     private fun getAccount(accessToken: String) = client.get().uri("/api/account").headers { it.setBearerAuth(accessToken) }.exchange()
 
     // TODO(bff-panel-config): send it through the BFF.

@@ -13,6 +13,8 @@ logging:
 
 server:
   port: 8081
+  # Spring would trust the forwarded address sent from any private network.
+  forward-headers-strategy: none
   compression:
     enabled: true
     # The API and the live channel are never compressed.
@@ -40,6 +42,10 @@ spring:
           # The name of each file changes with its content.
           max-age: 365d
           cache-public: true
+
+menulabs:
+  # Addresses or ranges, separated by commas, of the proxies in front of the BFF.
+  trusted-proxies: ${MENULABS_TRUSTED_PROXIES:}
 
 management:
   endpoint:

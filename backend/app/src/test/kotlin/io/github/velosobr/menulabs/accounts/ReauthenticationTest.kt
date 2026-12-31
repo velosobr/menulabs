@@ -55,7 +55,7 @@ class ReauthenticationTest : AccountsTest() {
     }
 
     @Test
-    fun `nothing works without a session, even on a route left open`() {
+    fun `nothing works without a session`() {
         assertCode("UNAUTHORIZED", 401, confirm(accessToken = null, PASSWORD))
         assertCode("UNAUTHORIZED", 401, changeKey(accessToken = null))
     }
@@ -72,7 +72,7 @@ class ReauthenticationTest : AccountsTest() {
     private fun confirm(accessToken: String?, password: String) =
         post("/auth/reauthentication", """{"password":"$password"}""", accessToken)
 
-    private fun changeKey(accessToken: String?) = post("/stores/sensitive-test", "{}", accessToken)
+    private fun changeKey(accessToken: String?) = post("/sensitive-test", "{}", accessToken)
 
     private fun assertCode(code: String, status: Int, response: RestTestClient.ResponseSpec) {
         assertEquals(code, response.json(status)["code"].asString())
@@ -84,6 +84,6 @@ class ReauthenticationTest : AccountsTest() {
 class SensitiveTestController {
 
     @SensitiveAction
-    @PostMapping("/stores/sensitive-test")
+    @PostMapping("/sensitive-test")
     fun changeKey() = Unit
 }

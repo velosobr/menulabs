@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.bff.dashboard
 
+import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
 import java.io.IOException
 import java.io.InputStream
 import java.net.URI
@@ -13,7 +14,7 @@ import java.util.concurrent.TimeUnit
 
 data class ReceivedChange(val cursor: String, val data: String, val at: Instant)
 
-class OrderStreamConsumer(baseUrl: String, storeId: String, cursor: String, query: String = "") : AutoCloseable {
+class OrderStreamConsumer(baseUrl: String, storeId: String, cursor: String, query: String = "", accessToken: String = ACCESS_TOKEN) : AutoCloseable {
 
     private val http: HttpClient = HttpClient.newHttpClient()
     private val received = LinkedBlockingQueue<ReceivedChange>()
@@ -23,6 +24,7 @@ class OrderStreamConsumer(baseUrl: String, storeId: String, cursor: String, quer
     init {
         val request = HttpRequest.newBuilder(URI("$baseUrl/api/stores/$storeId/order-changes/stream$query"))
             .header("Accept", "text/event-stream")
+            .header("Authorization", "Bearer $accessToken")
             .header("Last-Event-ID", cursor)
             .build()
         val response = http.send(request, BodyHandlers.ofInputStream())

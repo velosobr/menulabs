@@ -74,7 +74,8 @@ class ImageUploadTest : ImagesTest() {
 
     @Test
     fun `a request without the file is refused`() {
-        client.post().uri("/stores/$store/images").contentType(MediaType.APPLICATION_JSON).body("{}").exchange().expectStatus().isEqualTo(415)
+        client.post().uri("/stores/$store/images").headers { it.setBearerAuth(ownerToken) }
+            .contentType(MediaType.APPLICATION_JSON).body("{}").exchange().expectStatus().isEqualTo(415)
         assertEquals(0, countImages(store))
     }
 

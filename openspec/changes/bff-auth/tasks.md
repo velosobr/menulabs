@@ -17,13 +17,13 @@
 
 ## 3. Identidade e conferência das lojas (PR 3)
 
-- [ ] 3.1 Exigir e repassar o token nas rotas do painel, com testes antes; verificar todas as rotas sem token e que rota pública não o repassa
-- [ ] 3.2 Consultar a conta e confirmar a senha, com testes antes; verificar contra o contrato
-- [ ] 3.3 Retirar do backend a opção que desliga a conferência; verificar os testes do backend
-- [ ] 3.4 Criar o programa local que entra pelo app e usá-lo no CI; verificar `OrderJourneyTest` e `test:local-order` com a fila protegida
-- [ ] 3.5 Testar no ambiente real: dois formatos, loja de outra conta e saída com o canal aberto; verificar com `:bff:localEnvironmentTest`
-- [ ] 3.6 Provar os testes com erros propositais e atualizar CONTRIBUTING; verificar que cada um faz o build falhar
-- [ ] 3.7 Produzir o entregável: log da fila protegida e do canal que termina na saída; verificar que o CI passou
+- [x] 3.1 Exigir e repassar o token nas rotas do painel, com testes antes; verificar todas as rotas sem token e que rota pública não o repassa
+- [x] 3.2 Consultar a conta e confirmar a senha, com testes antes; verificar contra o contrato
+- [x] 3.3 Retirar do backend a opção que desliga a conferência; verificar os testes do backend
+- [x] 3.4 Criar o programa local que entra pelo app e usá-lo no CI; verificar `OrderJourneyTest` e `test:local-order` com a fila protegida
+- [x] 3.5 Testar no ambiente real: dois formatos, loja de outra conta e saída com o canal aberto; verificar com `:bff:localEnvironmentTest`
+- [x] 3.6 Provar os testes com erros propositais e atualizar CONTRIBUTING; verificar que cada um faz o build falhar
+- [x] 3.7 Produzir o entregável: log da fila protegida e do canal que termina na saída; verificar que o CI passou
 
 ## 4. Limites (PR 4)
 

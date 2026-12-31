@@ -10,7 +10,6 @@ import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.sampleStore
 import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
-import io.github.velosobr.menulabs.bff.session.NEXT_REFRESH_TOKEN
 import io.github.velosobr.menulabs.bff.session.REFRESH_TOKEN
 import io.github.velosobr.menulabs.bff.session.SESSION_COOKIE
 import io.github.velosobr.menulabs.bff.session.respondWithProblem
@@ -150,7 +149,7 @@ class PersonalDataLeakTest : BffTest() {
     fun `queue of the dashboard`(output: CapturedOutput) {
         backend.answer = { it.respond(200, """{"orders":[${backendOrder(customerName = NAME, customerPhone = PHONE)}],"cursor":"1"}""") }
 
-        val queue = client.get().uri("/api/stores/${sampleStore.id}/queue").exchange()
+        val queue = client.get().uri("/api/stores/${sampleStore.id}/queue").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
             .expectStatus().isOk()
             .expectBody(String::class.java).returnResult().responseBody
         awaitSpan("http get /")
@@ -199,6 +198,10 @@ class PersonalDataLeakTest : BffTest() {
             }
         }
         sendToSession("refresh", "{}", DASHBOARD_URL, cookies = "$SESSION_COOKIE=$REFRESH_TOKEN; broken cookie=\"$PASSWORD")
+        for (password in listOf(PASSWORD, "")) {
+            sendToSession("reauthentication", """{"password":"$password"}""", DASHBOARD_URL)
+        }
+        client.get().uri("/api/account").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
         sendToSession("password-reset-requests", """{"email":"$EMAIL"}""", DASHBOARD_URL)
 
         awaitSpan("http post /api/auth/password-reset-requests")
@@ -311,6 +314,7 @@ class PersonalDataLeakTest : BffTest() {
         client.post().uri("/api/auth/$path")
             .headers { headers -> origin?.let { headers.set(HttpHeaders.ORIGIN, it) } }
             .header(HttpHeaders.COOKIE, cookies)
+            .headers { it.setBearerAuth(ACCESS_TOKEN) }
             .contentType(MediaType.APPLICATION_JSON)
             .body(body)
             .exchange()
@@ -328,7 +332,7 @@ class PersonalDataLeakTest : BffTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, ACCESS_TOKEN, REFRESH_TOKEN, NEXT_REFRESH_TOKEN).filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "Quaresma", EMAIL, PHONE, CPF, TRACKING_CODE, PASSWORD, "example-signature", "example-refresh-token").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

@@ -17,8 +17,6 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.JdbcTemplate
-import org.springframework.mock.env.MockEnvironment
-import org.springframework.test.context.TestPropertySource
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
 import org.testcontainers.postgresql.PostgreSQLContainer
@@ -36,14 +34,10 @@ private val publicRoutes = setOf(
     "GET /images/{imageId:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}}/{width:[0-9]{1,4}}.webp",
 )
 
-@TestPropertySource(properties = ["menulabs.auth.store-access-check=true"])
 class StoreAccessTest : OrdersTest() {
 
     @Autowired
     private lateinit var storeMemberRepository: StoreMemberRepository
-
-    @Autowired
-    private lateinit var sessionRepository: SessionRepository
 
     @Autowired
     private lateinit var postgres: PostgreSQLContainer
@@ -137,18 +131,6 @@ class StoreAccessTest : OrdersTest() {
         }
     }
 
-    @Test
-    fun `only the local profile turns the check off`() {
-        val properties = AuthProperties(storeAccessCheck = false)
-
-        val failure = assertThrows(IllegalStateException::class.java) {
-            MemberStoreAccess(properties, MockEnvironment(), sessionRepository, storeMemberRepository)
-        }
-
-        assertTrue(failure.message.orEmpty().contains("menulabs.auth.store-access-check"))
-        MemberStoreAccess(properties, MockEnvironment().apply { setActiveProfiles("local") }, sessionRepository, storeMemberRepository)
-    }
-
     private fun assertStreamEnded(consumer: OrderStreamConsumer) {
         assertTrue(consumer.awaitEnd(timeoutSeconds = 5))
         assertThrows(IllegalStateException::class.java) { consumer.nextChange(timeoutSeconds = 0) }
@@ -172,15 +154,5 @@ class StoreAccessTest : OrdersTest() {
 
     private fun assertCode(code: String, status: Int, response: RestTestClient.ResponseSpec) {
         assertEquals(code, response.json(status)["code"].asString())
-    }
-}
-
-class StoreAccessTurnedOffTest : OrdersTest() {
-
-    @Test
-    fun `the local environment works without a token`() {
-        placeOrder()
-
-        assertEquals(1, get("queue").json(expectedStatus = 200)["orders"].size())
     }
 }

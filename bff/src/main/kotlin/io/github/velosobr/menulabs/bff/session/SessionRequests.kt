@@ -9,4 +9,6 @@ class SignInRequest(val email: String, val password: String, val refreshTokenDel
 
 class RefreshTokenRequest(val refreshToken: String?)
 
+class ReauthenticateRequest(val password: String)
+
 class SessionResponse(val accessToken: String, val expiresInSeconds: Long, val refreshToken: String?)

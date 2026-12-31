@@ -497,6 +497,7 @@
       "size": "M",
       "summary": "Cardápio, loja aberta ou fechada, esgotados e prévia do link no WhatsApp.",
       "doneWhen": "A página abre com dados simulados e os metadados trazem nome e logo da loja.",
+      "status": "done",
       "dependsOn": [
         "m0-gate"
       ]

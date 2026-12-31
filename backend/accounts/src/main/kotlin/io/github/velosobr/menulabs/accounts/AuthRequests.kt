@@ -17,6 +17,11 @@ class ReauthenticateRequest(@field:Size(max = 128) val password: String)
 
 class RefreshTokenRequest(@field:NotBlank @field:Size(max = 200) val refreshToken: String)
 
+class ResetPasswordRequest(
+    @field:NotBlank @field:Size(max = 200) val token: String,
+    @field:Size(min = 8, max = 128) val newPassword: String,
+)
+
 class SignInRequest(
     @field:Size(max = 254) val email: String,
     @field:Size(max = 128) val password: String,

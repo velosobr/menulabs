@@ -42,6 +42,7 @@ Every change enters `main` through a pull request. The `ci-ok` check summarizes 
 | `design` | `design/` changes | A token is invalid, a color has low contrast, or a generated file is out of date |
 | `api-contract` | `api-contract/` or `domain-examples/` changes | The contract or an example is invalid, or a change breaks the clients |
 | `app` | `app/`, `shared/`, `design/`, `api-contract/` or `domain-examples/` changes | The app does not build for Android, desktop or iOS, or a test or the Android lint fails |
+| `app-protected-storage` | The app is affected | macOS, Windows or Linux does not store, protect or delete a secret of the app |
 | `web` | `web/`, `design/`, `api-contract/` or `domain-examples/` changes | The dashboard does not build, a test fails, a folder crosses a boundary, a text is outside its folder, or a component or the published page breaks the security policy or the accessibility rules |
 | `storefront` | `storefront/`, `rules-ts/` or the BFF is affected | A script or style is too heavy, the types or the lint fail, or a page breaks the security policy or the accessibility rules, needs scripts to be read, calls a third party, does not notice that the store closed, or takes more than 3 seconds on simulated 4G |
 | `local-environment` | The backend, the BFF, the storefront, the app, `compose.yaml` or `.dockerignore` is affected | An image does not build, a service does not become healthy, an answer of the BFF does not follow the client contract, an order made in the browser is not saved, is lost, repeated, late or in the wrong store on the screen of the app, or the logs show a customer |
@@ -200,6 +201,16 @@ npm run stub
 
 `./gradlew --project-dir app build` runs what CI runs.
 
+### Protected storage
+
+The app keeps its session in the protected storage of each system ([ADR 22](docs/decisions/0022-keep-the-app-session-in-the-protected-storage-of-each-system.md)). The first command tests the one of your computer, as CI does on macOS, Windows and Linux. The second one needs an Android device or emulator, and does not run in CI, so run it when you change `KeystoreSecretStore`:
+
+```sh
+./gradlew :app:dashboard:protectedStorageTest
+
+./gradlew :app:dashboard:connectedAndroidDeviceTest
+```
+
 ### Components and texts
 
 The catalog shows every shared component, in both themes and with a large font:
@@ -260,6 +271,8 @@ The BFF forwards the access token and never reads it ([ADR 19](docs/decisions/00
 - A client opens the live channel with the token in the `Authorization` header, never in the address. The channel outlives the token and ends when the person signs out.
 - `MENULABS_DASHBOARD_URL` is the address of the dashboard. Only `/api` answers there. Locally it is http://localhost:5173, and outside the local profile the BFF does not start without it.
 
+A change of the password ends the sessions in the same transaction. Code that opens a session after checking a password locks the account and compares the stored password again, as `Accounts.signIn` does.
+
 The BFF limits wrong passwords, registrations, orders and order status, counted in its memory ([ADR 20](docs/decisions/0020-count-requests-in-the-memory-of-the-bff.md)). A new route that checks a password uses `PasswordLimits`, and a new public one goes in `PublicRouteLimits`. Behind a proxy, `MENULABS_TRUSTED_PROXIES` lists its address or range. Without it, everyone counts as the proxy.
 
 The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
@@ -277,6 +290,7 @@ Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, w
 `POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment, ask for one at the [Swagger of the backend](http://127.0.0.1:8080/swagger-ui/index.html) with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
 
 - The answer goes out before the backend looks for the account. Do not put anything in the request that depends on it, not even a log.
+- `POST /auth/password-resets` sets the new password with the token of the link. It works once, and ends every session and every other link of the account.
 - An account has at most 3 valid links. After that, nothing is sent, and the previous ones still work.
 - Another e-mail uses `EmailSender`. It has a version in plain text, and never shows a text that someone else could have written, such as the name of the account.
 - Tests use `TestInbox`, which keeps the e-mails in memory and can fail or wait.

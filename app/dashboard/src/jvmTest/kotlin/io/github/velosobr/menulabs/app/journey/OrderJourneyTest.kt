@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.DashboardApp
@@ -35,6 +36,7 @@ private val maxArrival = 5.seconds
 private val maxTypicalArrival = 1.seconds
 private val lost = 10.seconds
 private val longestReconnection = 30.seconds + lost
+private val longestOpening = 30.seconds
 private val longestConfirmation = 30.seconds + lost + 5.seconds
 
 private enum class SampleStore(val slug: String, val id: String) {
@@ -93,6 +95,13 @@ class OrderJourneyTest {
         val arrivals = mutableListOf<Duration>()
         private val run = "Quaresma ${UUID.randomUUID().toString().take(8)}"
         private val sent = SampleStore.entries.associateWith { mutableListOf<ShownOrder>() }
+
+        fun awaitOpenQueues() {
+            val queue = hasText("Tudo em dia") or hasText("Recebido")
+            for (store in SampleStore.entries) {
+                ui.waitUntilAtLeastOneExists(queue and hasAnyAncestor(hasTestTag(store.slug)), longestOpening.inWholeMilliseconds)
+            }
+        }
 
         fun order(store: SampleStore, isFollowed: Boolean = true): ShownOrder {
             val name = "Zulmira $run ${sent.values.sumOf { it.size } + 1}"
@@ -156,7 +165,7 @@ class OrderJourneyTest {
                                 SampleStore.entries.forEach { Box(Modifier.width(400.dp).testTag(it.slug)) { DashboardApp(it.id) } }
                             }
                         }
-                        Journey(this, customer, network).steps()
+                        Journey(this, customer, network).apply { awaitOpenQueues() }.steps()
                     }
                 } finally {
                     stopKoin()

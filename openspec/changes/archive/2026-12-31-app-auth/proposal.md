@@ -19,7 +19,7 @@ O app abre uma loja fixa da configuração e não envia token, então só funcio
 
 As partes fora do design (frase da senha, ícone da loja na fila, "Suas lojas" com Sair e conta sem loja) foram aprovadas pelo usuário em 2026-12-31.
 
-São cinco PRs: plano; área protegida; sessão; telas; caminho real, com o vídeo. O arquivamento vem em um sexto.
+São seis PRs: plano; área protegida; sessão; Entrar; lojas, saída e caminho real; vídeos e arquivamento.
 
 ### Fora do escopo
 

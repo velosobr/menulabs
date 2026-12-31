@@ -94,8 +94,12 @@ Sem conexão por mais de 3 segundos, o app SHALL manter a lista e avisar que ped
 - **THEN** o app explica que não conseguiu abrir a fila, continua tentando e oferece tentar na hora
 
 #### Scenario: Erro que não passa sozinho
-- **WHEN** a versão não é mais aceita, a sessão terminou ou a loja não existe
+- **WHEN** a versão não é mais aceita ou a loja não existe
 - **THEN** o app explica o motivo e só tenta de novo quando a pessoa pedir
+
+#### Scenario: Renovação que não funciona
+- **WHEN** a rede cai enquanto o app renova a sessão
+- **THEN** a lista continua na tela, com o mesmo aviso de falta de conexão
 
 ### Requirement: Volta do segundo plano
 Fora da tela por mais de 5 segundos, o app SHALL fechar a conexão. Ao voltar, SHALL mostrar a última lista e receber o que mudou, a partir do último cursor.
@@ -114,3 +118,14 @@ O app SHALL mostrar somente pedidos da loja aberta.
 #### Scenario: Pedido de outra loja
 - **WHEN** outra loja recebe um pedido
 - **THEN** ele não aparece
+
+### Requirement: Fila só durante a sessão
+A fila SHALL existir só enquanto a sessão existe. Quando ela termina, o app SHALL fechar o canal ao vivo e apagar os pedidos da memória.
+
+#### Scenario: Saída ou fim da sessão
+- **WHEN** a sessão termina com a fila aberta
+- **THEN** o canal fecha na hora, sem esperar o tempo do segundo plano
+
+#### Scenario: Outra conta no mesmo aparelho
+- **WHEN** outra conta entra
+- **THEN** nenhum pedido da conta anterior aparece, nem por um instante

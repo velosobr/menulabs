@@ -577,7 +577,8 @@
       "dependsOn": [
         "app-design-system",
         "api-contract"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "app-order-queue",

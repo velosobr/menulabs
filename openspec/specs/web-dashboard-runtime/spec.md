@@ -58,3 +58,10 @@ O painel MUST NOT gravar dados pessoais nem tokens no armazenamento do navegador
 #### Scenario: Uso de armazenamento
 - **WHEN** o código usa `localStorage`
 - **THEN** o CI falha
+
+### Requirement: Catálogo fora da produção
+O painel publicado MUST NOT ter o catálogo de componentes, os exemplos dele nem os estilos que só ele usa.
+
+#### Scenario: Catálogo incluído por engano
+- **WHEN** o build publicado contém uma parte do catálogo
+- **THEN** o CI falha

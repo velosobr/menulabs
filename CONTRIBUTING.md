@@ -260,6 +260,8 @@ Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, w
 
 A store sends logos, covers and photos to `/stores/{storeId}/images`. The backend redraws each one as WebP, in up to four widths, and throws the original away ([ADR 15](docs/decisions/0015-redraw-every-image-and-serve-it-by-its-own-id.md)).
 
+- Anyone reads an image at `/images/{imageId}/{width}.webp`, in the BFF. The pages accept images only from their own address, so use the `url` of the answer, and open the local pages at `localhost`, not at `127.0.0.1`.
+- Until `bff-panel-config`, only the backend receives an upload. The Swagger of the backend sends one.
 - Outside the local profile, the backend needs `MENULABS_MEDIA_DIRECTORY`, a folder kept between restarts, and `MENULABS_MEDIA_PUBLIC_URL`, the address of the storefront. It does not start without them.
 - Locally, Docker keeps the images in a volume of its own, and `./gradlew :backend:app:bootRun` in `~/.menulabs/images`.
 - Another kind of storage is another implementation of `ImageFiles`.

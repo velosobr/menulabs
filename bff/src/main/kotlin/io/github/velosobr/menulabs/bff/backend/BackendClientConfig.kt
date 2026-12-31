@@ -7,7 +7,7 @@ import org.springframework.web.client.support.RestClientHttpServiceGroupConfigur
 import org.springframework.web.service.registry.ImportHttpServices
 
 @Configuration(proxyBeanMethods = false)
-@ImportHttpServices(group = "backend", types = [BackendHealthApi::class, BackendOrderApi::class])
+@ImportHttpServices(group = "backend", types = [BackendHealthApi::class, BackendImageApi::class, BackendOrderApi::class])
 class BackendClientConfig {
 
     @Bean

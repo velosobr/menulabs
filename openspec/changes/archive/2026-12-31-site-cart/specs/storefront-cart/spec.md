@@ -132,7 +132,7 @@ Um item que esgotou, sumiu do cardápio ou perdeu parte da escolha SHALL continu
 
 #### Scenario: Opção esgotada
 - **WHEN** uma opção ou o tamanho escolhido acaba
-- **THEN** o item diz que parte da escolha acabou e pode ser editado
+- **THEN** o item diz que a escolha não vale mais e pode ser editado
 
 #### Scenario: Produto volta
 - **WHEN** o produto fica disponível de novo

@@ -1,11 +1,9 @@
 package io.github.velosobr.menulabs.stores
 
 import io.github.velosobr.menulabs.common.access.StoreOwners
-import io.github.velosobr.menulabs.common.api.ProblemException
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.github.velosobr.menulabs.shared.isReservedStoreSlug
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -14,6 +12,7 @@ class StoreRegistration(
     private val storeTransactions: StoreTransactions,
     private val storeLinkRepository: StoreLinkRepository,
     private val storeProfileRepository: StoreProfileRepository,
+    private val storeSettingsRepository: StoreSettingsRepository,
     private val storeOwners: StoreOwners,
 ) {
 
@@ -22,10 +21,9 @@ class StoreRegistration(
         return storeTransactions.inStore(storeId) {
             if (isReservedStoreSlug(slug) || !storeLinkRepository.insertLink(slug, storeId)) throw slugUnavailable()
             storeProfileRepository.insertProfile(profile)
+            storeSettingsRepository.insertDefaultSettings(storeId)
             storeOwners.addOwner(storeId, ownerId)
             profile
         }
     }
 }
-
-internal fun slugUnavailable() = ProblemException(HttpStatus.CONFLICT, "SLUG_UNAVAILABLE")

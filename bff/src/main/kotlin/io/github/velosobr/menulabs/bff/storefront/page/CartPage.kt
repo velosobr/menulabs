@@ -26,6 +26,7 @@ import kotlinx.html.id
 import kotlinx.html.img
 import kotlinx.html.li
 import kotlinx.html.main
+import kotlinx.html.noScript
 import kotlinx.html.output
 import kotlinx.html.p
 import kotlinx.html.role
@@ -56,6 +57,12 @@ internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, no
             emptyState(Icon.SHOPPING_BAG, context.texts.cart.empty, context)
             a(href = menuUrl, classes = "button") { +context.texts.product.seeMenu }
         }
+        noScript {
+            div("without-scripts") {
+                notice("warning", context.texts.cart.scriptsNeeded, context)
+                a(href = menuUrl, classes = "button") { +context.texts.product.seeMenu }
+            }
+        }
         cartForm(store, menu, now, context)
         div("undo") {
             id = "undo"
@@ -64,7 +71,7 @@ internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, no
     }
     template("line-template") { line(menuUrl, context) }
     template("sum-template") { sum(menu.fulfillment, context) }
-    noticeTemplates(context)
+    noticeTemplates(menu.fulfillment, context)
     template("undo-template") {
         div("snackbar") {
             span { +context.texts.cart.removed }
@@ -77,9 +84,11 @@ internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, no
     credit(context)
 }
 
-private fun FlowContent.noticeTemplates(context: PageContext) {
+private fun FlowContent.noticeTemplates(fulfillment: Fulfillment, context: PageContext) {
     val texts = context.texts.cart
-    template("minimum-template") { notice("info", texts.belowMinimum, context) }
+    template("minimum-template") { notice("info", if (fulfillment.pickupEnabled) texts.belowMinimum else texts.belowMinimumWithoutPickup, context) }
+    template("too-many-template") { notice("warning", texts.tooMany, context) }
+    template("invalid-choice-template") { notice("warning", texts.invalidChoices, context) }
     template("one-sold-out-template") { notice("warning", texts.oneSoldOut, context) }
     template("many-sold-out-template") { notice("warning", texts.manySoldOut, context) }
     template("price-up-template") { notice("warning", texts.priceWentUp, context) }
@@ -92,9 +101,15 @@ private fun FlowContent.closedNotice(menu: StoreMenu, now: ZonedDateTime, contex
     div("store-notice") {
         id = "store-notice"
         role = "status"
-        val closed = menu.availability as? StoreAvailability.Closed ?: return@div
-        val opening = closed.nextOpening?.atZone(now.zone)?.toLocalDateTime()?.let { context.texts.store.opensAt(it, now.toLocalDate()) }
-        notice("info", ErrorTexts(texts.closed, listOfNotNull(opening, texts.keptHere).joinToString(". ")), context)
+        when (val availability = menu.availability) {
+            StoreAvailability.Open -> Unit
+            is StoreAvailability.Closed -> {
+                val opening = availability.nextOpening?.atZone(now.zone)?.toLocalDateTime()?.let { context.texts.store.opensAt(it, now.toLocalDate()) }
+                notice("info", ErrorTexts(texts.closed, listOfNotNull(opening, texts.keptHere).joinToString(". ")), context)
+            }
+            StoreAvailability.Paused ->
+                notice("warning", ErrorTexts(texts.paused.title, "${texts.paused.explanation}. ${texts.keptHere}"), context)
+        }
     }
 }
 
@@ -125,7 +140,13 @@ private fun FlowContent.cartForm(store: PublicStore, menu: StoreMenu, now: Zoned
                 id = "send"
                 button(type = ButtonType.submit, classes = "button") {
                     disabled = true
-                    span { +if (menu.availability == StoreAvailability.Open) texts.goOn else texts.goOnWhenOpen }
+                    span {
+                        +when (menu.availability) {
+                            StoreAvailability.Open -> texts.goOn
+                            is StoreAvailability.Closed -> texts.goOnWhenOpen
+                            StoreAvailability.Paused -> texts.goOnWhenResumed
+                        }
+                    }
                     +" "
                     b("price") {}
                 }
@@ -160,6 +181,8 @@ private fun FlowContent.line(menuUrl: String, context: PageContext) {
                     span("note") { +texts.note }
                 }
                 flag("sold-out-flag", Icon.CIRCLE_ALERT, texts.soldOut, context)
+                flag("choice-flag", Icon.CIRCLE_ALERT, texts.invalidChoice, context)
+                flag("note-flag", Icon.INFO, texts.lostNote, context)
                 flag("price-flag", Icon.INFO, texts.oldPrice, context)
                 div("line-foot") {
                     id = "foot-{id}"
@@ -192,9 +215,12 @@ private fun FlowContent.flag(kind: String, icon: Icon, text: String, context: Pa
 
 private fun FlowContent.sum(fulfillment: Fulfillment, context: PageContext) {
     val texts = context.texts
+    val areas = (fulfillment.delivery as? Delivery.ByNeighborhood)?.areas.orEmpty()
+    val dependsOnNeighborhood = areas.distinctBy { it.fee }.size > 1
+    fun amountOf(value: String) = if (dependsOnNeighborhood) texts.store.priceFrom(value) else value
     dl("sum") {
         amount(texts.checkout.subtotal, "{subtotal}")
-        if (fulfillment.delivery == null) amount(texts.checkout.pickup, texts.checkout.free) else amount(texts.cart.delivery, "{fee}")
-        amount(texts.checkout.total, "{total}", "total")
+        if (fulfillment.delivery == null) amount(texts.checkout.pickup, texts.checkout.free) else amount(texts.cart.delivery, amountOf("{fee}"))
+        amount(texts.checkout.total, amountOf("{total}"), "total")
     }
 }

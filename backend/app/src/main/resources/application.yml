@@ -44,6 +44,8 @@ spring:
       enabled: true
 
 menulabs:
+  admin:
+    account-ids: ${MENULABS_ADMIN_ACCOUNT_IDS:}
   auth:
     signing-key: ${MENULABS_AUTH_SIGNING_KEY:}
   dashboard:

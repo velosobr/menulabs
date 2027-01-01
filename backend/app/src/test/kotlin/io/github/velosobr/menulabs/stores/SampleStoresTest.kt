@@ -51,6 +51,7 @@ class SampleStoresTest {
         @Test
         fun `a database from before the stores existed receives them`() {
             val before = sampleStoresOfTheOwner()
+            change("DELETE FROM stores.settings WHERE store_id IN (${sampleStoreIds.joinToString { "'$it'" }})", "stores.settings")
             change("DELETE FROM stores.profiles WHERE slug IN ('brasa-27', 'massa-da-praca')")
             change("DELETE FROM stores.links WHERE slug IN ('brasa-27', 'massa-da-praca')")
 

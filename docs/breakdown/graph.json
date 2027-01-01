@@ -525,6 +525,7 @@
       "size": "S",
       "summary": "Itens, quantidades, prévia do total e pedido mínimo.",
       "doneWhen": "O carrinho sobrevive a recarregar a página e mostra a prévia correta.",
+      "status": "done",
       "dependsOn": [
         "m0-gate"
       ]

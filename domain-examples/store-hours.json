@@ -201,6 +201,84 @@
         "at": "2026-07-17T17:00:00Z"
       },
       "expected": { "open": true }
+    },
+    {
+      "id": "before-the-missing-hour",
+      "description": "The clock goes from 01:00 to 02:00, and the store opens at 01:30",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "SUNDAY", "opens": "01:30", "closes": "05:00" }
+        ],
+        "at": "2027-03-28T00:59:59Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2027-03-28T01:00:00Z" }
+    },
+    {
+      "id": "opening-in-the-missing-hour",
+      "description": "A time that does not exist counts from the change of the clock",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "SUNDAY", "opens": "01:30", "closes": "05:00" }
+        ],
+        "at": "2027-03-28T01:00:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "interval-inside-the-missing-hour",
+      "description": "The whole interval does not exist on that day",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "SUNDAY", "opens": "01:10", "closes": "01:50" }
+        ],
+        "at": "2027-03-28T00:30:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2027-04-04T00:10:00Z" }
+    },
+    {
+      "id": "closing-in-the-repeated-hour",
+      "description": "The clock goes from 02:00 back to 01:00, and the store closes at 01:30",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "SATURDAY", "opens": "20:00", "closes": "01:30" }
+        ],
+        "at": "2026-10-25T00:15:00Z"
+      },
+      "expected": { "open": true }
+    },
+    {
+      "id": "closed-in-the-repeated-hour",
+      "description": "The store does not open again at the second 01:15",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "SATURDAY", "opens": "20:00", "closes": "01:30" }
+        ],
+        "at": "2026-10-25T01:15:00Z"
+      },
+      "expected": { "open": false, "reason": "STORE_CLOSED", "nextOpening": "2026-10-31T20:00:00Z" }
+    },
+    {
+      "id": "opening-in-the-repeated-hour",
+      "description": "The first 01:30 opens the store",
+      "input": {
+        "timeZone": "Europe/Lisbon",
+        "paused": false,
+        "hours": [
+          { "day": "SUNDAY", "opens": "01:30", "closes": "04:00" }
+        ],
+        "at": "2026-10-25T00:30:00Z"
+      },
+      "expected": { "open": true }
     }
   ]
 }

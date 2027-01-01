@@ -18,7 +18,9 @@
     "availability": { "open": false, "reason": "STORE_CLOSED", "nextOpening": null },
     "paused": false,
     "hours": [],
+    "hoursVersion": 1,
     "fulfillment": { "delivery": null, "pickupEnabled": false, "minimumOrder": 0, "address": null },
+    "fulfillmentVersion": 1,
     "payment": { "methods": [], "pix": null }
   }
 }

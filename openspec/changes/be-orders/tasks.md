@@ -29,11 +29,11 @@
 
 ## 4. BFF (PR 5)
 
-- [ ] 4.1 Repassar o pedido completo e apagar `unsupportedFields`, com testes antes; verificar o que chega ao backend e a resposta sem dado do cliente
-- [ ] 4.2 Entregar origem, endereço, itens completos e link de acompanhamento ao painel, com testes antes; verificar o contrato e um pedido manual sem telefone
-- [ ] 4.3 Cobrir o envio repetido no teste do ambiente local; verificar com o ambiente no ar, junto com o pedido simples do site
-- [ ] 4.4 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
-- [ ] 4.5 Produzir o entregável: a resposta do BFF para o envio repetido e a fila com o pedido completo; verificar que o CI passou
+- [x] 4.1 Repassar o pedido completo e apagar `unsupportedFields`, com testes antes; verificar o que chega ao backend e a resposta sem dado do cliente
+- [x] 4.2 Entregar origem, endereço, itens completos e link de acompanhamento ao painel, com testes antes; verificar o contrato e um pedido manual sem telefone
+- [x] 4.3 Cobrir o envio repetido no teste do ambiente local; verificar com o ambiente no ar, junto com o pedido simples do site
+- [x] 4.4 Provar os testes com erros propositais, atualizar CONTRIBUTING e os chunks que recebem trabalho; verificar que cada erro faz o build falhar
+- [x] 4.5 Produzir o entregável: a resposta do BFF para o envio repetido e a fila com o pedido completo; verificar que o CI passou
 
 ## Workflow follow-up
 

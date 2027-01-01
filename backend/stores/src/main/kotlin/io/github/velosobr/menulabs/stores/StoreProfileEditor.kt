@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.stores
 
 import io.github.velosobr.menulabs.common.api.ProblemException
 import io.github.velosobr.menulabs.common.api.ruleViolation
+import io.github.velosobr.menulabs.common.api.toApiErrors
 import io.github.velosobr.menulabs.common.media.StoreImages
 import io.github.velosobr.menulabs.common.media.UnknownImageException
 import io.github.velosobr.menulabs.common.store.StoreId
@@ -55,7 +56,7 @@ class StoreProfileEditor(
 
     private fun validColorOf(value: String): String = when (val color = parseBrandColor(value)) {
         is Validated.Valid -> color.value.hex
-        is Validated.Invalid -> throw ruleViolation(color.errors)
+        is Validated.Invalid -> throw ruleViolation(color.errors.toApiErrors())
     }
 
     private fun takeLink(storeId: StoreId, slug: String) {

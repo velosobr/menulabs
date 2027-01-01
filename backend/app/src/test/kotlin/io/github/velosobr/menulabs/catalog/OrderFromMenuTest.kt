@@ -2,11 +2,14 @@ package io.github.velosobr.menulabs.catalog
 
 import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.sample.SampleSettings
 import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.ProductSelection
 import io.github.velosobr.menulabs.shared.SelectedOption
 import io.github.velosobr.menulabs.shared.Validated
 import io.github.velosobr.menulabs.shared.priceProduct
+import io.github.velosobr.menulabs.stores.allWeek
+import io.github.velosobr.menulabs.stores.fulfillment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -25,6 +28,12 @@ class OrderFromMenuTest {
 
         @Autowired
         private lateinit var storeMenus: StoreMenus
+
+        @Autowired
+        private lateinit var sampleSettings: SampleSettings
+
+        @BeforeEach
+        fun openForPickup() = sampleSettings.saveIfNeverChanged(StoreId(UUID.fromString(store)))
 
         @Test
         fun `an order follows the current price`() {
@@ -97,9 +106,15 @@ class OrderFromMenuTest {
 
         @Test
         fun `a store with a menu and no settings refuses every order`() {
-            val errors = orderOne(soup, expectedTotal = 1800).json(expectedStatus = 422)["errors"].values().map { it["code"].asString() }
+            assertEquals(setOf("STORE_CLOSED", "FULFILLMENT_NOT_AVAILABLE", "PAYMENT_METHOD_NOT_AVAILABLE"), codesOf(orderOne(soup, expectedTotal = 1800)))
+        }
 
-            assertEquals(setOf("FULFILLMENT_NOT_AVAILABLE", "PAYMENT_METHOD_NOT_AVAILABLE"), errors.toSet())
+        @Test
+        fun `no store sells before it can say how it is paid`() {
+            manage(HttpMethod.PUT, "hours", """{"version":1,"hours":$allWeek}""").expectStatus().isOk
+            manage(HttpMethod.PUT, "fulfillment", """{"version":1,"fulfillment":${fulfillment(pickupEnabled = true)}}""").expectStatus().isOk
+
+            assertEquals(setOf("PAYMENT_METHOD_NOT_AVAILABLE"), codesOf(orderOne(soup, expectedTotal = 1800)))
         }
 
         @Test
@@ -108,6 +123,8 @@ class OrderFromMenuTest {
 
             assertEquals("NOT_FOUND", sendWithoutSession("/storefront/stores/${UUID.randomUUID()}/menu").code(expectedStatus = 404))
         }
+
+        private fun codesOf(answer: RestTestClient.ResponseSpec) = answer.json(expectedStatus = 422)["errors"].values().map { it["code"].asString() }.toSet()
 
         private fun sendWithoutSession(path: String) = send(HttpMethod.GET, path, accessToken = null)
     }

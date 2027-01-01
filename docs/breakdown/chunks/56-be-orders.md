@@ -54,3 +54,10 @@ Total calculado no servidor, cópia de nomes e preços, proteção contra duplic
 ## Para esta sessão, de `be-catalog`
 - `StoreMenus.findProducts` já traz tamanhos, grupos e esgotados. Falta o pedido receber tamanho, opções e observação, e guardar a cópia deles.
 - O identificador do produto no pedido é só uma referência: o produto pode ter sido apagado.
+
+## Para esta sessão, de `be-store-settings`
+- `StoreOrderRules.findOrderRules`, em `:common`, já traz moeda, entrega com taxa por bairro, retirada, mínimo, pagamento e abertura. O pedido só precisa receber `neighborhoodId` e o endereço do cliente.
+- Apagar `withoutDelivery`, em `OrderPlacement`: até o endereço ser guardado, a rota recusa toda entrega.
+- Copiar o nome do bairro e a taxa. O bairro pode ser apagado depois.
+- O pedido manual ignora `availability`, e o mínimo só avisa.
+- `STORE_CLOSED` traz `nextOpening` em segundos, porque `params` só aceita números.

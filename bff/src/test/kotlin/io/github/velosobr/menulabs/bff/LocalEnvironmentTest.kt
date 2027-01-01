@@ -120,6 +120,10 @@ class LocalEnvironmentTest {
                 with(expected.profile) { listOf(name, slug, brandColor, currency, timeZone) },
                 listOf("name", "slug", "brandColor", "currency", "timeZone").map { profile[it].stringValue(null) },
             )
+            ClientContract.assertFollows("StoreAvailability", found["availability"].toString())
+            ClientContract.assertFollows("FulfillmentSettings", found["fulfillment"].toString())
+            assertEquals(jsonMapper.valueToTree<JsonNode>(expected.address), found["fulfillment"]["address"])
+            assertTrue(found["availability"]["open"].asBoolean())
         }
     }
 

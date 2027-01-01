@@ -7,6 +7,7 @@ import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.github.velosobr.menulabs.orders.OrderStreamConsumer
 import io.github.velosobr.menulabs.sample.SampleMenu
+import io.github.velosobr.menulabs.sample.SampleSettings
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -37,6 +38,9 @@ class StoreBlockTest : AdminTest() {
 
     @Autowired
     private lateinit var sampleMenu: SampleMenu
+
+    @Autowired
+    private lateinit var sampleSettings: SampleSettings
 
     @Autowired
     private lateinit var inbox: TestInbox
@@ -238,8 +242,14 @@ class StoreBlockTest : AdminTest() {
         placeOrder().expectStatus().isNotFound
     }
 
-    private fun openStoreOf(accessToken: String, slug: String): String =
-        createStore(accessToken, slug).json(expectedStatus = 201)["id"].asString().also { sampleMenu.createIfMissing(StoreId(UUID.fromString(it))) }
+    private fun openStoreOf(accessToken: String, slug: String): String {
+        val id = createStore(accessToken, slug).json(expectedStatus = 201)["id"].asString()
+        StoreId(UUID.fromString(id)).let {
+            sampleSettings.saveIfNeverChanged(it)
+            sampleMenu.createIfMissing(it)
+        }
+        return id
+    }
 
     private fun sendBlock(link: String = slug, reason: String = "FRAUD"): RestTestClient.ResponseSpec =
         post("/admin/stores/$link/block", """{"reason":"$reason"}""", administrator)

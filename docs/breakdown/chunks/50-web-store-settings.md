@@ -47,3 +47,9 @@ Horários, pausa, taxas, bairros e pedido mínimo.
 
 ## Perguntas em aberto para a sessão do chunk
 - Os bairros são digitados ou escolhidos de uma lista?
+
+## Para esta sessão, de `be-store-settings`
+- Enviar `hoursVersion` ao salvar horários e `fulfillmentVersion` ao salvar entrega. Uma versão antiga recebe `EDIT_CONFLICT`: recarregar e repetir. A pausa não tem versão e nunca é recusada por isso.
+- O painel cria o identificador de cada bairro novo e o mantém quando o nome muda. Nomes iguais, sem contar maiúsculas e espaços nas pontas, são recusados.
+- Sobreposição de horários volta como `INVALID_FIELD` em `hours[n]`, o intervalo que veio depois.
+- Avisar que o endereço aparece no site quando a retirada está ligada, porque pode ser a casa do dono.

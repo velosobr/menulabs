@@ -352,6 +352,19 @@ A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-lin
 - A new address at the root of the BFF goes in `StoreSlug.kt`, in `shared/`. `ReservedLinksTest` fails without it.
 - The answer of a route that saves what a screen shows has a version, and the request sends it back. An old one gets 409 with `EDIT_CONFLICT`.
 
+## Settings of the stores
+
+A store has hours, a manual pause, delivery and pickup, in `:backend:stores` ([ADR 26](docs/decisions/0026-give-each-setting-of-a-store-its-own-version.md)).
+
+- Hours and delivery have one version each. The pause has none: it is never refused, and it changes no other version. A new setting with its own screen gets its own version, in `stores.settings`.
+- `WeeklyHours.kt` tells whether a store is open and when it opens. Its cases are in `domain-examples/store-hours.json`. Clients receive the answer and never calculate it.
+- To accept an order, use `StoreOrderRules`, in `:common`, with the instant when the order arrived. It is null when the store does not exist.
+- `POST /stores/{storeId}/orders` refuses every delivery until the order keeps the address of the customer (`be-orders`).
+- `StorePaymentMethods` is temporary until `be-payments`: cash and card in the local environment, and nothing outside it. Never add `PIX` without a key.
+- The address of a store may be the home of the owner. It is public only when pickup is on, and never goes to a log.
+- Hours and delivery are saved as JSON, by `SettingsDocuments`. A new field needs a default value, because old stores do not have it.
+- The sample stores are open all the time, for pickup, so that an order works at any hour. A setting that someone changed is kept.
+
 ## Menus
 
 Each store has its own menu, in `:backend:catalog`. A product carries its sizes and groups of options ([ADR 23](docs/decisions/0023-keep-the-options-inside-each-product.md)).

@@ -53,3 +53,6 @@ Fluxo passo a passo da conta nova até o link pronto para compartilhar.
 ## Para esta sessão, de `be-store-profile`
 - Depois de `SLUG_UNAVAILABLE` ou de uma falha de rede, consultar `GET /account`: a loja pode já ter sido criada.
 - Uma conta tem até 5 lojas (`STORE_LIMIT_REACHED`).
+
+## Para esta sessão, de `be-store-settings`
+- Uma loja nasce sem horários, sem entrega e sem retirada. Até ter horário e uma das duas, ela recusa todo pedido.

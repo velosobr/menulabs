@@ -58,7 +58,7 @@ class StoreResponses(private val storeImages: StoreImages, private val storefron
         fulfillmentVersion = store.settings.fulfillmentVersion,
     )
 
-    /** The address may be the home of the owner, so it is only public when customers go there. */
+    /** Without the address when the store has no pickup. */
     fun publicStoreOf(store: Store): PublicStoreResponse {
         val fulfillment = store.settings.fulfillment
         return PublicStoreResponse(

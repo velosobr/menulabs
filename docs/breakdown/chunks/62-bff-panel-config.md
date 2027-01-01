@@ -54,3 +54,7 @@ Loja, cardápio, horários, entrega, pagamento, imagens, conta e dados.
 
 ## Para esta sessão, de `be-catalog`
 - As rotas do cardápio no backend têm os mesmos caminhos e formatos do contrato, sem `assemblyTemplate`, `assemblyRole` e `drawing`. O BFF responde `null`.
+
+## Para esta sessão, de `be-store-settings`
+- As rotas `hours`, `pause` e `fulfillment` do backend têm os caminhos e formatos do contrato. A resposta traz a loja sem `payment` e `assemblyAnimationEnabled`.
+- Horários e entrega pedem `version`. A pausa não.

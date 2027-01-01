@@ -3,7 +3,8 @@ package io.github.velosobr.menulabs.bff.storefront
 import io.github.velosobr.menulabs.bff.BffTest
 import io.github.velosobr.menulabs.bff.CUSTOMER_NAME
 import io.github.velosobr.menulabs.bff.CUSTOMER_PHONE
-import io.github.velosobr.menulabs.bff.ORDER_ID
+import io.github.velosobr.menulabs.bff.TRACKING_CODE
+import io.github.velosobr.menulabs.bff.backendDelivery
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.contract.ClientContract
 import io.github.velosobr.menulabs.bff.respond
@@ -33,7 +34,7 @@ class OrderPlacementTest : BffTest() {
 
         ClientContract.assertFollows("TrackedOrder", answer)
         val tracked = jsonMapper.readTree(answer)
-        assertEquals("https://menulabs.example/forno-da-vila/orders/$ORDER_ID", tracked["trackingUrl"].asString())
+        assertEquals("https://menulabs.example/forno-da-vila/orders/$TRACKING_CODE", tracked["trackingUrl"].asString())
         assertEquals("Rua das Palmeiras", tracked["pickupAddress"]["street"].asString())
         assertEquals("Forno da Vila", tracked["store"]["name"].asString())
         assertEquals(listOf(1, 4400, 5000), listOf(tracked["number"], tracked["total"], tracked["payment"]["changeFor"]).map { it.asInt() })
@@ -44,7 +45,8 @@ class OrderPlacementTest : BffTest() {
         assertEquals(
             jsonMapper.readTree(
                 """
-                {"items":[{"productId":"x-salada","quantity":2}],"fulfillment":"PICKUP","payment":{"method":"CASH","changeFor":5000},
+                {"items":[{"productId":"x-salada","variantId":null,"options":[],"quantity":2,"note":null}],"fulfillment":"PICKUP",
+                "neighborhoodId":null,"address":null,"payment":{"method":"CASH","changeFor":5000},
                 "expectedTotal":4400,"customer":{"name":"$CUSTOMER_NAME","phone":"$CUSTOMER_PHONE"}}
                 """,
             ),
@@ -80,20 +82,44 @@ class OrderPlacementTest : BffTest() {
     }
 
     @Test
-    fun `what cannot be saved yet is refused, field by field`() {
-        val items = """$ITEM,{"productId":"x-salada","variantId":"large","quantity":1,"note":"no onion",
-            "options":[{"groupId":"extras","optionId":"bacon","quantity":1}]}"""
+    fun `everything that the customer chose and typed reaches the backend`() {
+        backend.answer = { it.respond(201, backendDelivery()) }
+        val request = """
+            {"items":[{"productId":"tapioca","variantId":"grande","quantity":2,"note":"Sem açúcar",
+                "options":[{"groupId":"recheios","optionId":"queijo","quantity":1},{"groupId":"recheios","optionId":"coco","quantity":1}]}],
+             "fulfillment":"DELIVERY","neighborhoodId":"centro",
+             "address":{"street":"Rua das Acácias","number":"s/n","complement":"Fundos","neighborhood":"Vila Nova","reference":"Portão azul"},
+             "payment":{"method":"CASH","changeFor":5000},"expectedTotal":4700,"customer":{"name":"$CUSTOMER_NAME","phone":"$CUSTOMER_PHONE"}}
+        """
 
-        val problem = place(order(items), expectedStatus = 400)
+        place(request, expectedStatus = 201)
 
-        assertProblem(
-            problem,
-            """{"status":400,"title":"Bad Request","code":"VALIDATION_FAILED","errors":[
-                {"code":"INVALID_FIELD","path":"items[1].variantId"},
-                {"code":"INVALID_FIELD","path":"items[1].options"},
-                {"code":"INVALID_FIELD","path":"items[1].note"}]}""",
-        )
-        assertTrue(backend.requests.isEmpty())
+        assertEquals(jsonMapper.readTree(request), jsonMapper.readTree(backend.requests.single().body))
+    }
+
+    @Test
+    fun `the answer to a delivery has the choices, and neither the address nor the note`() {
+        backend.answer = { it.respond(201, backendDelivery()) }
+
+        val answer = place(order(), expectedStatus = 201)
+
+        ClientContract.assertFollows("TrackedOrder", answer)
+        val item = jsonMapper.readTree(answer)["items"][0]
+        assertEquals("Grande", item["variantName"].asString())
+        assertEquals(listOf("Queijo coalho", "Coco"), item["groups"][0]["options"].values().map { it["name"].asString() })
+        assertTrue(item["note"].isNull)
+        assertEquals(emptyList<String>(), listOf("Acácias", "Centro", "Sem açúcar", CUSTOMER_NAME, CUSTOMER_PHONE).filter { it in answer })
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["422 IDEMPOTENCY_KEY_REUSED", "409 REQUEST_IN_PROGRESS"])
+    fun `a key that the backend refuses reaches the customer`(refusal: String) {
+        val (status, code) = refusal.split(' ')
+        val title = if (status == "409") "Conflict" else "Unprocessable Content"
+        val problem = """{"status":$status,"title":"$title","code":"$code"}"""
+        backend.answer = { it.respond(status.toInt(), problem, "application/problem+json") }
+
+        assertProblem(place(order(), expectedStatus = status.toInt()), problem)
     }
 
     @ParameterizedTest

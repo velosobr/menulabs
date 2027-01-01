@@ -33,26 +33,50 @@ interface BackendOrderApi {
 data class BackendPlaceOrderRequest(
     val items: List<BackendItemRequest>,
     val fulfillment: String,
+    val neighborhoodId: String?,
+    val address: DeliveryAddress?,
     val payment: PaymentChoice,
     val expectedTotal: Long,
     val customer: Customer,
 )
 
-data class BackendItemRequest(val productId: String, val quantity: Int)
+data class BackendItemRequest(
+    val productId: String,
+    val variantId: String?,
+    val options: List<SelectedOption>,
+    val quantity: Int,
+    val note: String?,
+)
+
+data class SelectedOption(val groupId: String, val optionId: String, val quantity: Int)
+
+data class DeliveryAddress(
+    val street: String,
+    val number: String,
+    val complement: String?,
+    val neighborhood: String?,
+    val reference: String?,
+)
 
 data class PaymentChoice(val method: String, val changeFor: Long?)
 
 data class Customer(val name: String, val phone: String)
 
+/** Without a phone when the store registered the order. */
+data class OrderCustomer(val name: String, val phone: String?)
+
 data class BackendOrder(
     val id: String,
+    val trackingCode: String,
     val version: Int,
     val number: Int,
+    val source: String,
     val status: String,
     val nextStatuses: List<String>,
     val fulfillment: String,
     val placedAt: Instant,
-    val customer: Customer,
+    val customer: OrderCustomer,
+    val address: DeliveryAddress?,
     val items: List<BackendOrderItem>,
     val currency: String,
     val subtotal: Long,
@@ -61,7 +85,19 @@ data class BackendOrder(
     val payment: BackendPayment,
 )
 
-data class BackendOrderItem(val productName: String, val quantity: Int, val unitPrice: Long, val total: Long)
+data class BackendOrderItem(
+    val productName: String,
+    val variantName: String?,
+    val quantity: Int,
+    val unitPrice: Long,
+    val total: Long,
+    val note: String?,
+    val groups: List<OrderItemGroup>,
+)
+
+data class OrderItemGroup(val name: String, val includedQuantity: Int, val charge: Long, val options: List<OrderItemOption>)
+
+data class OrderItemOption(val name: String, val quantity: Int, val price: Long)
 
 data class BackendPayment(
     val method: String,

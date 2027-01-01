@@ -59,3 +59,9 @@ Exportação da loja, exclusão de conta, exclusão de dados de um cliente e ano
 - Uma loja bloqueada recusa toda rota com `{storeId}`, inclusive as de exportar e excluir. A dona continua com direito aos próprios dados: decidir quais rotas ficam abertas durante o bloqueio.
 - O registro das operações guarda o identificador da conta e não pode ser apagado. Ele não tem dado pessoal, e sem a conta não aponta para ninguém.
 - Uma troca de e-mail pendente guarda o endereço novo em `accounts.email_changes`, apagado junto com a conta.
+
+## Para esta sessão, de `be-orders`
+- Dados do cliente em `orders.orders`: `customer_name`, `customer_phone`, `address` e `request_hash`, que é calculado a partir deles. Em `orders.order_items`: `note`.
+- `customer_name` ainda é obrigatório no banco. O telefone já pode faltar.
+- O nome do bairro está dentro de `address`. Decidir se ele fica, porque serve às métricas.
+- Apagar um pedido pede apagar também a linha dele em `orders.tracking_codes`, que a aplicação hoje só lê e cria.

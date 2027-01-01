@@ -84,6 +84,19 @@ class LocalEnvironmentTest {
     }
 
     @Test
+    fun `a request that is repeated returns the same order, and the dashboard receives one`() {
+        val cursor = queueCursor(store)
+        val key = UUID.randomUUID().toString()
+
+        val answers = List(3) { sendOrder(store, key).checked("TrackedOrder", expectedStatus = 201) }
+
+        assertEquals(1, answers.toSet().size)
+        assertEquals(1, get(store, "order-changes?after=$cursor", "OrderChanges")["changes"].values().count { it["order"]["trackingUrl"] == answers.first()["trackingUrl"] })
+        val reused = sendOrder(store, key, name = "Rafael Torres").checked("Problem", expectedStatus = 422)
+        assertEquals("IDEMPOTENCY_KEY_REUSED", reused["code"].asString())
+    }
+
+    @Test
     fun `a cursor that the backend does not know is refused`() {
         listOf("order-changes", "order-changes/stream").forEach { path ->
             val problem = get(store, "$path?after=999999999", "Problem", expectedStatus = 410)
@@ -295,17 +308,18 @@ class LocalEnvironmentTest {
         return jsonMapper.readTree(change.data)["order"]["number"].asInt()
     }
 
-    private fun placeOrder(store: Store): Int {
+    private fun placeOrder(store: Store): Int = sendOrder(store, UUID.randomUUID().toString()).checked("TrackedOrder", expectedStatus = 201)["number"].asInt()
+
+    private fun sendOrder(store: Store, key: String, name: String = CUSTOMER_NAME): RestTestClient.ResponseSpec {
         val order = """
             {"items":[{"productId":"x-salada","options":[],"quantity":1}],"fulfillment":"PICKUP","payment":{"method":"CARD"},
-            "expectedTotal":2200,"customer":{"name":"$CUSTOMER_NAME","phone":"$CUSTOMER_PHONE"}}
+            "expectedTotal":2200,"customer":{"name":"$name","phone":"$CUSTOMER_PHONE"}}
         """
-        val answer = client.post().uri("/api/storefront/stores/${store.profile.slug}/orders")
-            .header("Idempotency-Key", UUID.randomUUID().toString())
+        return client.post().uri("/api/storefront/stores/${store.profile.slug}/orders")
+            .header("Idempotency-Key", key)
             .contentType(MediaType.APPLICATION_JSON)
             .body(order)
             .exchange()
-        return answer.checked("TrackedOrder", expectedStatus = 201)["number"].asInt()
     }
 
     private fun get(store: Store, path: String, schemaName: String, expectedStatus: Int = 200): JsonNode =

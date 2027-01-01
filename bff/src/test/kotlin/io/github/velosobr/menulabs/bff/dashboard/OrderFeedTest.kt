@@ -1,8 +1,11 @@
 package io.github.velosobr.menulabs.bff.dashboard
 
 import io.github.velosobr.menulabs.bff.BffTest
-import io.github.velosobr.menulabs.bff.ORDER_ID
+import io.github.velosobr.menulabs.bff.CUSTOMER_NAME
+import io.github.velosobr.menulabs.bff.CUSTOMER_PHONE
+import io.github.velosobr.menulabs.bff.TRACKING_CODE
 import io.github.velosobr.menulabs.bff.backendChange
+import io.github.velosobr.menulabs.bff.backendDelivery
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.contract.ClientContract
 import io.github.velosobr.menulabs.bff.otherSampleStore
@@ -29,7 +32,7 @@ class OrderFeedTest : BffTest() {
 
         assertEquals("7", queue["cursor"].asString())
         val order = queue["orders"].values().single()
-        assertEquals("https://menulabs.example/forno-da-vila/orders/$ORDER_ID", order["trackingUrl"].asString())
+        assertEquals("https://menulabs.example/forno-da-vila/orders/$TRACKING_CODE", order["trackingUrl"].asString())
         assertEquals("STOREFRONT", order["source"].asString())
         assertEquals(jsonMapper.readTree("""["ACCEPTED","REJECTED"]"""), order["nextStatuses"])
         assertEquals(jsonMapper.readTree("""["CONFIRMED"]"""), order["payment"]["nextStatuses"])
@@ -38,6 +41,27 @@ class OrderFeedTest : BffTest() {
             order["events"],
         )
         assertEquals("/stores/${sampleStore.id}/queue", backend.requests.single().path)
+    }
+
+    @Test
+    fun `a delivery has the address and everything that was chosen`() {
+        backend.answer = { it.respond(200, """{"orders":[${backendDelivery()}],"cursor":"7"}""") }
+
+        val order = get("queue", "OrderQueue")["orders"][0]
+
+        val sent = jsonMapper.readTree(backendDelivery())
+        assertEquals(listOf(sent["address"], sent["items"]), listOf(order["address"], order["items"]))
+    }
+
+    @Test
+    fun `an order that the store registered has no phone`() {
+        val manual = backendOrder().replace("\"STOREFRONT\"", "\"MANUAL\"").replace("\"$CUSTOMER_PHONE\"", "null")
+        backend.answer = { it.respond(200, """{"orders":[$manual],"cursor":"7"}""") }
+
+        val order = get("queue", "OrderQueue")["orders"][0]
+
+        assertEquals("MANUAL", order["source"].asString())
+        assertEquals(jsonMapper.readTree("""{"name":"$CUSTOMER_NAME","phone":null}"""), order["customer"])
     }
 
     @Test

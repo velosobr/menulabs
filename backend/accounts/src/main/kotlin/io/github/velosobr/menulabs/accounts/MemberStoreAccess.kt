@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.accounts
 
 import io.github.velosobr.menulabs.common.access.CallerAccess
 import io.github.velosobr.menulabs.common.access.StoreAccess
+import io.github.velosobr.menulabs.common.store.StoreBlocks
 import io.github.velosobr.menulabs.common.store.StoreId
 import org.springframework.security.authorization.AuthorizationDecision
 import org.springframework.security.authorization.AuthorizationManager
@@ -18,6 +19,7 @@ import java.util.function.Supplier
 class MemberStoreAccess(
     private val sessionRepository: SessionRepository,
     private val storeMemberRepository: StoreMemberRepository,
+    private val storeBlocks: StoreBlocks,
 ) : StoreAccess, AuthorizationManager<RequestAuthorizationContext> {
 
     override fun authorize(caller: Supplier<out Authentication?>, context: RequestAuthorizationContext): AuthorizationDecision {
@@ -30,7 +32,8 @@ class MemberStoreAccess(
         val token = SecurityContextHolder.getContext().authentication?.principal as? Jwt ?: return CallerAccess { false }
         return CallerAccess {
             sessionRepository.existsActiveSession(token.sessionId, token.userId, Instant.now()) &&
-                storeMemberRepository.existsMember(token.userId, storeId)
+                storeMemberRepository.existsMember(token.userId, storeId) &&
+                !storeBlocks.isBlocked(storeId)
         }
     }
 

@@ -47,3 +47,6 @@ Mudanças de estado, recusa e cancelamento com motivo e registro de quem fez e q
 ## Perguntas em aberto para a sessão do chunk
 - Pedido sem resposta expira sozinho?
 - Dá para desfazer um toque errado?
+
+## Para esta sessão, de `be-admin`
+- Decidir se o cliente ainda acompanha um pedido de uma loja bloqueada. Uma rota com `{storeId}` já recusa sozinha; uma que usa só o código do pedido precisa perguntar a `StoreBlocks`.

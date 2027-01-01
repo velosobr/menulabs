@@ -9,9 +9,15 @@ usage() {
   cat >&2 <<'TEXT'
 Usage: admin.sh <command>
 
-  whoami             Shows the ID of an account, for MENULABS_ADMIN_ACCOUNT_IDS
-  recovery-link      Sends the link that recovers the access of a person
-  operations         Shows the latest operations
+  store <link>            Shows the name of a store, and if it is blocked
+  block <link> <reason>   Stops a store: FRAUD, ILLEGAL_CONTENT, STOLEN_ACCESS, OWNER_REQUEST or OTHER
+  unblock <link>          Lets the store work again
+  recovery-link           Sends the link that recovers the access of a person
+  change-email            Starts the change of the e-mail of a person who lost the mailbox
+  finish-email-change     Finishes it, 3 days later
+  cancel-email-change     Cancels it
+  operations              Shows the latest operations
+  whoami                  Shows the ID of an account, for MENULABS_ADMIN_ACCOUNT_IDS
 
 It asks for your e-mail and password. MENULABS_BACKEND_URL is the address of the backend.
 TEXT
@@ -97,8 +103,18 @@ done
 
 command=${1-}
 case $command in
-  whoami | recovery-link | operations) [ $# -eq 1 ] || usage ;;
+  whoami | recovery-link | change-email | finish-email-change | cancel-email-change | operations) [ $# -eq 1 ] || usage ;;
+  store | unblock) [ $# -eq 2 ] || usage ;;
+  block) [ $# -eq 3 ] || usage ;;
   *) usage ;;
+esac
+
+# Accepts the whole address of the store, as it comes in a complaint.
+link=${2-}
+link=${link%/}
+link=${link##*/}
+case $link in
+  *[!a-z0-9-]*) fail 'The link of a store has only a-z, 0-9 and hyphens.' ;;
 esac
 
 trap leave EXIT
@@ -110,10 +126,43 @@ case $command in
     send GET /account
     printf '%s' "$content" | jq '{id}'
     ;;
+  store)
+    send GET "/admin/stores/$link"
+    printf '%s' "$content" | jq .
+    ;;
+  block)
+    send POST "/admin/stores/$link/block" "$(printf '%s' "$3" | jq --raw-input --compact-output '{reason: .}')"
+    echo "Done. $link is blocked, and its owners receive an e-mail."
+    ;;
+  unblock)
+    send POST "/admin/stores/$link/unblock"
+    echo "Done. $link works again, and its owners receive an e-mail."
+    ;;
   recovery-link)
     ask 'E-mail of the person'
     send POST /admin/recovery-links "$(email_body)"
     echo 'Done. The link goes to the mailbox of the person.'
+    ;;
+  change-email)
+    ask 'Current e-mail of the person'
+    current=$answer
+    ask 'New e-mail'
+    new=$answer
+    ask 'New e-mail again'
+    [ "$new" = "$answer" ] || fail 'The new e-mails are different. Nothing changed.'
+    send POST /admin/email-changes "$(printf '%s\n%s\n' "$current" "$new" |
+      jq --null-input --raw-input --compact-output '[inputs] | {email: .[0], newEmail: .[1]}')"
+    echo 'Done. The current address was warned. Finish the change after 3 days.'
+    ;;
+  finish-email-change)
+    ask 'Current e-mail of the person'
+    send POST /admin/email-changes/finish "$(email_body)"
+    echo 'Done. A recovery link goes to the new address.'
+    ;;
+  cancel-email-change)
+    ask 'Current e-mail of the person'
+    send POST /admin/email-changes/cancel "$(email_body)"
+    echo 'Done. The e-mail stays the same.'
     ;;
   operations)
     send GET /admin/operations

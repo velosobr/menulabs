@@ -1,12 +1,13 @@
 package io.github.velosobr.menulabs.stores
 
 import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.common.store.StoreLinks
 import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 import java.util.UUID
 
 @Repository
-class StoreLinkRepository(private val jdbcClient: JdbcClient) {
+class StoreLinkRepository(private val jdbcClient: JdbcClient) : StoreLinks {
 
     /** Waits for a transaction that is taking the same link. */
     fun insertLink(slug: String, storeId: StoreId): Boolean =
@@ -14,7 +15,7 @@ class StoreLinkRepository(private val jdbcClient: JdbcClient) {
             .params(slug, storeId.value)
             .update() == 1
 
-    fun findStoreId(slug: String): StoreId? =
+    override fun findStoreId(slug: String): StoreId? =
         jdbcClient.sql("SELECT store_id FROM stores.links WHERE slug = ?")
             .param(slug)
             .query { row, _ -> StoreId(row.getObject("store_id", UUID::class.java)) }

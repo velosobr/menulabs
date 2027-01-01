@@ -442,7 +442,8 @@
       "dependsOn": [
         "be-store-profile",
         "be-account-recovery"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-metrics",

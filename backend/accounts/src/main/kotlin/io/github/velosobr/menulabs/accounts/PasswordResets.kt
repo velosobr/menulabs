@@ -10,6 +10,7 @@ import java.time.Instant
 class PasswordResets(
     private val accountRepository: AccountRepository,
     private val tokenRepository: PasswordResetTokenRepository,
+    private val emailChangeRepository: EmailChangeRepository,
     private val sessionRepository: SessionRepository,
     private val passwordRule: PasswordRule,
     private val passwordHasher: PasswordHasher,
@@ -27,6 +28,7 @@ class PasswordResets(
             tokenRepository.findTokenOwner(tokenHash, Instant.now()) ?: throw invalidToken()
             accountRepository.updatePasswordHash(account.id, passwordHash)
             tokenRepository.deleteTokens(account.id)
+            emailChangeRepository.deleteChange(account.id)
             sessionRepository.deleteSessions(account.id)
         }
     }

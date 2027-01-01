@@ -48,6 +48,10 @@ class AccountRepository(private val jdbcClient: JdbcClient) {
         jdbcClient.sql("UPDATE accounts.users SET password_hash = ? WHERE id = ?").params(passwordHash, userId.value).update()
     }
 
+    fun updateEmail(userId: UserId, email: String) {
+        jdbcClient.sql("UPDATE accounts.users SET email = ? WHERE id = ?").params(email, userId.value).update()
+    }
+
     fun findCredentials(email: String): Credentials? =
         jdbcClient.sql("SELECT id, password_hash FROM accounts.users WHERE email = ?")
             .param(email)

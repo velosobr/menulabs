@@ -16,8 +16,13 @@ import org.springframework.web.bind.annotation.RestController
 import java.security.Principal
 import java.util.UUID
 
-// Not a data class: its text would show the e-mail.
-class RecoveryLinkRequest(@field:NotBlank @field:Email @field:Size(max = 254) val email: String)
+// Not data classes: their text would show the e-mail.
+class PersonRequest(@field:NotBlank @field:Email @field:Size(max = 254) val email: String)
+
+class EmailChangeRequest(
+    @field:NotBlank @field:Email @field:Size(max = 254) val email: String,
+    @field:NotBlank @field:Email @field:Size(max = 254) val newEmail: String,
+)
 
 data class BlockRequest(val reason: BlockReason)
 
@@ -38,8 +43,26 @@ class AdminController(
     @SensitiveAction
     @PostMapping("/recovery-links")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    fun sendRecoveryLink(administrator: Principal, @Valid @RequestBody request: RecoveryLinkRequest) =
+    fun sendRecoveryLink(administrator: Principal, @Valid @RequestBody request: PersonRequest) =
         accountOperations.sendRecoveryLink(administrator.id, request.email)
+
+    @SensitiveAction
+    @PostMapping("/email-changes")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    fun startEmailChange(administrator: Principal, @Valid @RequestBody request: EmailChangeRequest) =
+        accountOperations.startEmailChange(administrator.id, request.email, request.newEmail)
+
+    @SensitiveAction
+    @PostMapping("/email-changes/finish")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun finishEmailChange(administrator: Principal, @Valid @RequestBody request: PersonRequest) =
+        accountOperations.finishEmailChange(administrator.id, request.email)
+
+    @SensitiveAction
+    @PostMapping("/email-changes/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun cancelEmailChange(administrator: Principal, @Valid @RequestBody request: PersonRequest) =
+        accountOperations.cancelEmailChange(administrator.id, request.email)
 
     @SensitiveAction
     @GetMapping("/stores/{slug}")

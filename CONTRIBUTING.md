@@ -326,6 +326,12 @@ MENULABS_ADMIN_ACCOUNT_IDS=the-id docker compose --profile full up --wait
 - The script calls the backend, not the BFF. `MENULABS_BACKEND_URL` is its address, http://127.0.0.1:8080 by default. For a server, open an SSH tunnel to it. Never publish the port of the backend.
 - `recovery-link` sends the link to the mailbox of the person. Nobody else sees it. When the account already has 3 valid links, nothing is sent, and the previous ones still work.
 
+A person who lost the mailbox needs another e-mail. This is where someone could pretend to be the owner of a store:
+
+1. Talk to the person through a contact that you already had, such as the WhatsApp of the store. Never use one that came with the request.
+2. Run `backend/scripts/admin.sh change-email`. The current address receives a warning. If its owner sets a new password with "Esqueci minha senha", the change is cancelled.
+3. After 3 days, run `backend/scripts/admin.sh finish-email-change`. Every session ends, and a recovery link goes to the new address. `cancel-email-change` gives up.
+
 A blocked store stops completely, and nothing is deleted. The public gets 404, and its members get 403. The live channel ends within 5 seconds. The owners receive an e-mail, without the reason. The block is not the pause of the owner, who cannot undo it.
 
 - You write nothing in a route with `{storeId}`: an interceptor refuses the blocked store, and `StoreBlockTest` attacks every one of them.

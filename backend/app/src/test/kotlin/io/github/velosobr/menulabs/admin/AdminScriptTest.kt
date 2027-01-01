@@ -59,6 +59,17 @@ class AdminScriptTest : AdminTest() {
     }
 
     @Test
+    fun `the new e-mail of a person is typed twice`() {
+        openSession()
+
+        assertRefused("different", run("change-email", ADMINISTRATOR_EMAIL, PASSWORD, email, "new-$email", "nwe-$email"))
+        assertRefused("404 NOT_FOUND", run("cancel-email-change", ADMINISTRATOR_EMAIL, PASSWORD, email))
+        assertSucceeded("after 3 days", run("change-email", ADMINISTRATOR_EMAIL, PASSWORD, email, "new-$email", "new-$email"))
+        assertRefused("409 EMAIL_CHANGE_TOO_EARLY", run("finish-email-change", ADMINISTRATOR_EMAIL, PASSWORD, email))
+        assertSucceeded("stays the same", run("cancel-email-change", ADMINISTRATOR_EMAIL, PASSWORD, email))
+    }
+
+    @Test
     fun `a common account is refused`() {
         openSession()
 

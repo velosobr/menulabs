@@ -12,7 +12,7 @@
 - [x] 1.4 Criar o script, com `whoami`, `recovery-link` e `operations`, testado contra o backend de teste; verificar sucesso, conta comum e senha fora da saída
 - [x] 1.5 Incluir as operações no teste de vazamento e documentar a criação do administrador; verificar que os comandos funcionam como escritos
 - [x] 1.6 Provar os testes com erros propositais, inclusive conta comum aceita, operação sem registro, registro que pode ser alterado e dado pessoal no log; verificar que cada um faz o build falhar
-- [ ] 1.7 Produzir o entregável: log do script com o link enviado, a operação registrada e a recusa a uma conta comum; verificar que o CI passou
+- [x] 1.7 Produzir o entregável: log do script com o link enviado, a operação registrada e a recusa a uma conta comum; verificar que o CI passou
 
 ## 2. Bloqueio (PR 3)
 
@@ -22,15 +22,15 @@
 - [x] 2.4 Avisar os donos por e-mail, com testes antes; verificar os dois textos e a falha no envio
 - [x] 2.5 Acrescentar `store`, `block` e `unblock` ao script e à documentação; verificar pelo teste do script
 - [x] 2.6 Provar os testes com erros propositais, inclusive loja bloqueada que ainda vende e bloqueio que não encerra o canal; verificar que cada um faz o build falhar
-- [ ] 2.7 Produzir o entregável: log do script bloqueando uma loja, da recusa a uma conta comum e do pedido recusado pelo BFF; verificar que o CI passou
+- [x] 2.7 Produzir o entregável: log do script bloqueando uma loja, da recusa a uma conta comum e do pedido recusado pelo BFF; verificar que o CI passou
 
 ## 3. Troca de e-mail (PR 4)
 
 - [x] 3.1 Criar as duas etapas e o cancelamento, com testes antes; verificar prazo, endereço em uso, sessões, links e aviso ao endereço atual
 - [x] 3.2 Cancelar a troca quando a senha muda pelo link, com testes antes; verificar que concluir depois responde 404
 - [x] 3.3 Acrescentar as operações ao script, à documentação e ao teste de vazamento; verificar que o endereço novo é pedido duas vezes
-- [ ] 3.4 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 3.5 Produzir o entregável: log do script com o pedido, a recusa antes do prazo e a conclusão; verificar que o CI passou
+- [x] 3.4 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 3.5 Produzir o entregável: log do script com o pedido, a recusa antes do prazo e a conclusão; verificar que o CI passou
 
 ## Workflow follow-up
 

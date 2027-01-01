@@ -128,7 +128,7 @@ class OrderAlertTest {
         server.dropConnections()
         assertStaysQuiet()
         server.refuse(ApiError.NETWORK)
-        advanceTimeBy(1.seconds)
+        advanceTimeBy(10.seconds)
         server.save(orderOf(2, status = OrderStatus.ACCEPTED))
         server.forgetChanges()
         server.accept()
@@ -172,6 +172,13 @@ class OrderAlertTest {
 
         viewModel.onAction(OrdersAction.OnShown)
         assertRings()
+
+        open(1)
+        viewModel.onAction(OrdersAction.OnHidden)
+        runCurrent()
+        viewModel.onAction(OrdersAction.OnShown)
+        runCurrent()
+        assertStaysQuiet()
     }
 
     @Test

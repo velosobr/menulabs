@@ -30,6 +30,7 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.core.presentation.wideWidth
 import io.github.velosobr.menulabs.app.core.presentation.withFontScale
 
+private const val LIST = "list"
 private val minimumPaneWidth = 360.dp
 private val maximumListWidth = 440.dp
 private val paneGap = 20.dp
@@ -59,7 +60,7 @@ fun ListDetail(
             } else {
                 Column {
                     topBar()
-                    listHolder.SaveableStateProvider(Unit) { list(false) }
+                    listHolder.SaveableStateProvider(LIST) { list(false) }
                 }
             }
             return@BoxWithConstraints
@@ -73,7 +74,7 @@ fun ListDetail(
                     .padding(start = DesignTokens.space5, end = DesignTokens.space5, bottom = DesignTokens.space5),
             ) {
                 val listWidth = (room - minimumWidth).coerceIn(minimumWidth, maximumListWidth.withFontScale())
-                Box(Modifier.width(listWidth).fillMaxHeight()) { listHolder.SaveableStateProvider(Unit) { list(true) } }
+                Box(Modifier.width(listWidth).fillMaxHeight()) { listHolder.SaveableStateProvider(LIST) { list(true) } }
                 Surface(shape = MaterialTheme.shapes.large, shadowElevation = 1.dp, modifier = Modifier.weight(1f).fillMaxHeight()) {
                     if (isDetailOpen || isBesideAlwaysFull) detail(false)
                 }

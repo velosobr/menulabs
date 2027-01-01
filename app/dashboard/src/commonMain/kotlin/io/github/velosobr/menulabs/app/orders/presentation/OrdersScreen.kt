@@ -133,7 +133,7 @@ private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (O
             verticalArrangement = Arrangement.spacedBy(if (hasDetailBeside) DesignTokens.space2 else DesignTokens.space3),
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            item {
+            item(key = "filters") {
                 if (!areNoticesFixed) Column { Notices(state, onAction, margin) }
                 OrderFilters(state, onAction, margin)
             }

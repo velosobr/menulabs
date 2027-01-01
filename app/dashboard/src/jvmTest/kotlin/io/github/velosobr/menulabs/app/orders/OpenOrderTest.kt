@@ -2,9 +2,13 @@ package io.github.velosobr.menulabs.app.orders
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,6 +41,7 @@ import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersRoot
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersViewModel
 import io.github.velosobr.menulabs.app.waitForText
+import java.io.Serializable
 import kotlin.time.Clock
 import org.junit.jupiter.api.Test
 
@@ -222,6 +227,9 @@ class OpenOrderTest {
     private fun ComposeUiTest.onNodeWithText(text: String, isRow: Boolean) =
         onAllNodesWithText(text)[if (isRow) 0 else 1]
 
+    /** Android only saves what fits in a Bundle, and stops the app otherwise. */
+    private fun canAndroidSave(value: Any): Boolean = value is Serializable && value !is Function<*>
+
     private fun onScreen(size: Dp, vararg waiting: Order, check: suspend ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 1000, height = 900) {
         width = size
         server.save(*waiting)
@@ -229,7 +237,9 @@ class OpenOrderTest {
         setContent {
             val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
             LaunchedEffect(dispatcher) { dispatcher.addInput(systemBack) }
-            Box(Modifier.requiredSize(width, 900.dp)) { OrdersRoot(STORE, SeenOrders(), onStoresClick = {}, viewModel) }
+            CompositionLocalProvider(LocalSaveableStateRegistry provides remember { SaveableStateRegistry(null, ::canAndroidSave) }) {
+                Box(Modifier.requiredSize(width, 900.dp)) { OrdersRoot(STORE, SeenOrders(), onStoresClick = {}, viewModel) }
+            }
         }
         check()
     }

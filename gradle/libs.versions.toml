@@ -20,6 +20,7 @@ kotlinx-serialization = "1.13.0"
 ktor = "3.6.3"
 lifecycle = "2.11.0"
 navigation = "2.10.0"
+navigationevent = "1.1.0"
 spring-boot = "4.2.1"
 springdoc = "3.3.1"
 twelvemonkeys = "3.15.3"
@@ -59,6 +60,7 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 micrometer-tracing-bridge-otel = { module = "io.micrometer:micrometer-tracing-bridge-otel" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation" }
+navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 opentelemetry-sdk-testing = { module = "io.opentelemetry:opentelemetry-sdk-testing" }
 postgresql = { module = "org.postgresql:postgresql" }
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }

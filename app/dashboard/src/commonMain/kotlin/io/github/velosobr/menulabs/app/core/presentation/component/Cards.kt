@@ -1,6 +1,7 @@
 package io.github.velosobr.menulabs.app.core.presentation.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,9 +34,17 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 private val rowShape = RoundedCornerShape(20.dp)
 
 @Composable
-fun ContentCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = MaterialTheme.shapes.large, shadowElevation = 1.dp, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(DesignTokens.space4), Arrangement.spacedBy(DesignTokens.space2), content = content)
+fun ContentCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
+    val shape = MaterialTheme.shapes.large
+    Surface(shape = shape, shadowElevation = 1.dp, modifier = modifier.fillMaxWidth().focusRing(interactions, shape)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(DesignTokens.space2),
+            modifier = Modifier
+                .then(if (onClick == null) Modifier else Modifier.clickable(interactions, ripple(), role = Role.Button, onClick = onClick))
+                .padding(DesignTokens.space4),
+            content = content,
+        )
     }
 }
 

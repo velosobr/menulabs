@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -33,10 +34,13 @@ private val minimumPaneWidth = 360.dp
 private val maximumListWidth = 440.dp
 private val paneGap = 20.dp
 
+private enum class Pane { LIST }
+
 /**
- * The caller keeps which item is open, so it stays open when the window changes.
+ * The caller keeps which item is open, so it stays open when the window changes. The list comes back from the detail where it was.
  *
  * @param topBar Above the list. A detail that is alone has its own.
+ * @param isBesideAlwaysFull The place beside the list has something to show also while no item is open.
  */
 @Composable
 fun ListDetail(
@@ -45,7 +49,9 @@ fun ListDetail(
     list: @Composable (hasDetailBeside: Boolean) -> Unit,
     detail: @Composable (isAlone: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    isBesideAlwaysFull: Boolean = false,
 ) {
+    val listHolder = rememberSaveableStateHolder()
     BoxWithConstraints(modifier.fillMaxSize()) {
         val room = maxWidth - DesignTokens.space5 * 2 - paneGap
         val minimumWidth = minimumPaneWidth.withFontScale()
@@ -55,7 +61,7 @@ fun ListDetail(
             } else {
                 Column {
                     topBar()
-                    list(false)
+                    listHolder.SaveableStateProvider(Pane.LIST) { list(false) }
                 }
             }
             return@BoxWithConstraints
@@ -69,9 +75,9 @@ fun ListDetail(
                     .padding(start = DesignTokens.space5, end = DesignTokens.space5, bottom = DesignTokens.space5),
             ) {
                 val listWidth = (room - minimumWidth).coerceIn(minimumWidth, maximumListWidth.withFontScale())
-                Box(Modifier.width(listWidth).fillMaxHeight()) { list(true) }
+                Box(Modifier.width(listWidth).fillMaxHeight()) { listHolder.SaveableStateProvider(Pane.LIST) { list(true) } }
                 Surface(shape = MaterialTheme.shapes.large, shadowElevation = 1.dp, modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    if (isDetailOpen) detail(false)
+                    if (isDetailOpen || isBesideAlwaysFull) detail(false)
                 }
             }
         }

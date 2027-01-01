@@ -44,5 +44,5 @@ São cinco PRs: plano; menu e filtros; pedido aberto; alerta; vídeos e arquivam
 ## Impact
 
 - `app/`, `docs/` e `CONTRIBUTING.md`. O contrato, `bff/`, `backend/`, `storefront/` e `web/` não mudam.
-- Nenhuma dependência nova. O som é gerado por um script do projeto, sem licença de terceiros.
+- O build passa a citar a `navigationevent-compose`, que já vinha com a navegação. O som é gerado por um script do projeto, sem licença de terceiros.
 - ADR 24.

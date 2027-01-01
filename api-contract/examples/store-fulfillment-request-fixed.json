@@ -1,0 +1,18 @@
+{
+  "summary": "One fee for every address",
+  "value": {
+    "version": 1,
+    "fulfillment": {
+      "delivery": { "mode": "FIXED", "fee": 500 },
+      "pickupEnabled": true,
+      "minimumOrder": 2000,
+      "address": {
+        "street": "Rua das Palmeiras",
+        "number": "100",
+        "neighborhood": "Centro",
+        "city": "Cidade Exemplo",
+        "state": "SP"
+      }
+    }
+  }
+}

@@ -146,6 +146,7 @@ Cancelar não muda o pagamento. Um pedido recusado ou cancelado com pagamento `C
 - Aberta quando não está pausada e a hora local da loja está em um dos intervalos semanais. O início conta, o fim não.
 - Fim menor ou igual ao início termina no dia seguinte. `00:00` a `00:00` são 24 horas.
 - Intervalos podem se encostar, mas não se sobrepor.
+- No dia em que o relógio muda, um horário que não existe vale no instante da mudança, e um que se repete vale na primeira vez.
 - Sem horários, fica fechada. A pausa prevalece sobre o horário e dura até a loja retomar.
 - Vale o instante em que o servidor recebe o pedido, sem tolerância. O carrinho é preservado.
 
@@ -160,6 +161,8 @@ Cancelar não muda o pagamento. Um pedido recusado ou cancelado com pagamento `C
 | Preço ou taxa | 0 a 9.999.999 na menor unidade |
 | Subtotal | maior que 0 |
 | Observação do item | até 200 caracteres |
+| Intervalos na semana da loja | até 50 |
+| Bairros da loja | 1 a 200, com nomes diferentes |
 
 ## Contato e endereço da loja
 

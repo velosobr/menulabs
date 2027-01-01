@@ -34,6 +34,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0025 | [Operate the platform with recorded operations](0025-operate-the-platform-with-recorded-operations.md) | accepted | 2026-12-31 |
 | 0026 | [Give each setting of a store its own version](0026-give-each-setting-of-a-store-its-own-version.md) | accepted | 2026-12-31 |
 | 0027 | [Keep the idempotency key and a random code in each order](0027-keep-the-idempotency-key-and-a-random-code-in-each-order.md) | accepted | 2027-01-01 |
+| 0029 | [Ask the server before saying that a change failed](0029-ask-the-server-before-saying-that-a-change-failed.md) | accepted | 2027-01-01 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the
 [review](m0-review.md).

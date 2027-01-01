@@ -114,7 +114,7 @@ private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (O
             verticalArrangement = Arrangement.spacedBy(if (hasDetailBeside) DesignTokens.space2 else DesignTokens.space3),
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            item { OrderFilters(state, onAction, margin) }
+            item(key = "filters") { OrderFilters(state, onAction, margin) }
             items(state.shownOrders, key = { it.id }) { order ->
                 val onClick = { onAction(OrdersAction.OnOrderClick(order.id)) }
                 if (hasDetailBeside) {

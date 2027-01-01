@@ -76,7 +76,7 @@ class ProductPageTest : BffTest() {
     fun `a product without a photo, allergens or options leaves no empty space`() {
         val page = open("/marmita-da-lu/products/suco")
 
-        assertEquals(0, page.select(".visual, .allergens, fieldset, .notice.error").size)
+        assertEquals(0, page.select(".visual, .allergens, fieldset, .notice.error:not([hidden])").size)
         assertEquals("R$ 8,00", page.select(".button .price").text().plain())
     }
 
@@ -103,7 +103,7 @@ class ProductPageTest : BffTest() {
     fun `a sold out product says so, offers the menu, and keeps its sizes readable`() {
         val page = open("/roxo-gelado/products/acai-no-copo")
 
-        assertEquals("Este produto acabou", page.select(".notice.error strong").text())
+        assertEquals("Este produto acabou", page.select(".notice.error:not([hidden]) strong").text())
         assertEquals("/roxo-gelado", page.select(".notice a").attr("href"))
         assertEquals(0, page.select(".sold-out").size)
     }

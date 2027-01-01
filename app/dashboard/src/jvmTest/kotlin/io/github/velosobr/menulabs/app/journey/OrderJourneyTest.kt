@@ -168,7 +168,7 @@ class OrderJourneyTest {
             val confirmation = customer.placeOrder(store.slug, name)
             val shownAt = if (isFollowed) awaitCustomer(store, name, confirmation) else null
             val confirmed = confirmation.get()
-            val order = ShownOrder(confirmed.number.toString(), name, setOf("Recebido", "R$ 22,00", "1 X-salada", "Retirada"))
+            val order = ShownOrder(confirmed.number.toString(), name, setOf("Recebido", "R$ 22,00", "1 X-salada", "Retirada", "Cartão na retirada"))
             sent.getValue(store) += order
             if (isFollowed) {
                 checkNotNull(shownAt) { "Lost: the app of ${store.slug} did not show order ${order.number}" }

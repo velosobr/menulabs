@@ -39,6 +39,17 @@
     <string name="order_item">%1$d %2$s</string>
     <string name="order_pickup">Retirada</string>
 
+    <string name="payment_card_confirmed">Cartão confirmado</string>
+    <string name="payment_card_delivery">Cartão na entrega</string>
+    <string name="payment_card_pickup">Cartão na retirada</string>
+    <string name="payment_cash_change">Dinheiro, troco para %1$s</string>
+    <string name="payment_cash_confirmed">Dinheiro confirmado</string>
+    <string name="payment_cash_delivery">Dinheiro na entrega</string>
+    <string name="payment_cash_pickup">Dinheiro na retirada</string>
+    <string name="payment_pix_confirmed">Pix confirmado</string>
+    <string name="payment_pix_pending">Pix a conferir</string>
+    <string name="payment_refund_due">Devolver %1$s</string>
+
     <string name="sign_in">Entrar</string>
     <string name="sign_in_text">Acesse a sua loja.</string>
     <string name="sign_in_email">E-mail</string>
@@ -66,6 +77,11 @@
     <string name="orders_empty_text">Os pedidos novos aparecem aqui.</string>
     <string name="orders_failed">Não conseguimos abrir a fila</string>
     <string name="orders_failed_text">Os pedidos estão guardados. Tente de novo em instantes.</string>
+    <string name="orders_filter_all">Todos %1$d</string>
+    <string name="orders_filter_in_progress">Em andamento %1$d</string>
+    <string name="orders_filter_new">Novos %1$d</string>
+    <string name="orders_filter_ready">Prontos %1$d</string>
+    <string name="orders_filter_refund_due">Devolver %1$d</string>
 
     <string name="store_closed">Loja fechada</string>
     <string name="store_open">Loja aberta</string>

@@ -35,6 +35,7 @@ dependencyResolutionManagement {
 rootProject.name = "menulabs"
 
 include(":backend:accounts")
+include(":backend:admin")
 include(":backend:app")
 include(":backend:catalog")
 include(":backend:common")

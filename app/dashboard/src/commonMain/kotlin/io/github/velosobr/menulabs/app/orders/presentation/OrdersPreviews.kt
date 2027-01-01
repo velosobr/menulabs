@@ -12,6 +12,9 @@ import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
+import io.github.velosobr.menulabs.app.orders.domain.Payment
+import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
+import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -30,6 +33,7 @@ private fun previewOrder(number: Int, status: OrderStatus, customer: String, nei
     items = listOf(OrderItem(1, item)),
     currency = "BRL",
     total = total,
+    payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
 )
 
 private val previewOrders = listOf(

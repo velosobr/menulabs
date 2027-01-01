@@ -43,6 +43,8 @@ class CartPageTest : BffTest() {
             """{"mode":"BY_NEIGHBORHOOD","areas":[{"id":"jardim","fee":700},{"id":"centro","fee":400}]}""",
             menuOf(open("/marmita-da-lu/cart"))["settings"]["delivery"].toString(),
         )
+        assertEquals("Subtotal {subtotal} Entrega A partir de {fee} Total A partir de {total}", open("/marmita-da-lu/cart").select("#sum-template").text())
+        assertEquals("Faltam {missing} para a entrega O mínimo é {minimum} em produtos.", open("/forno-da-vila-so-entrega/cart").select("#minimum-template").text())
         val pickup = open("/sabor-da-serra/cart")
         assertTrue(menuOf(pickup)["settings"]["delivery"].isNull)
         assertEquals("Subtotal {subtotal} Retirada Grátis Total {total}", pickup.select("#sum-template").text())
@@ -51,10 +53,10 @@ class CartPageTest : BffTest() {
 
     @Test
     fun `a closed or paused store does not take the order, and the button says so`() {
-        listOf("/brasa-27-fechada/cart", "/roxo-gelado/cart").forEach {
-            val page = open(it)
-            assertEquals(false, menuOf(page)["open"].asBoolean(), it)
-            assertEquals("Envio quando abrir", page.select("#send button").text(), it)
+        mapOf("/brasa-27-fechada/cart" to "Envio quando abrir", "/roxo-gelado/cart" to "Envio quando a loja voltar").forEach { (address, label) ->
+            val page = open(address)
+            assertEquals(false, menuOf(page)["open"].asBoolean(), address)
+            assertEquals(label, page.select("#send button").text(), address)
         }
         assertEquals("Continuar", open("/brasa-27/cart").select("#send button").text())
     }
@@ -63,6 +65,10 @@ class CartPageTest : BffTest() {
     fun `a closed store says when it opens, and that the order stays on the device`() {
         assertEquals("A loja fechou Abre hoje às 18h. Seu pedido fica guardado neste aparelho.", open("/brasa-27-fechada/cart").select("#store-notice").text())
         assertEquals("A loja fechou Seu pedido fica guardado neste aparelho.", open("/hostil/cart").select("#store-notice").text())
+        assertEquals(
+            "A loja pausou os pedidos O envio volta quando a loja retomar. Seu pedido fica guardado neste aparelho.",
+            open("/roxo-gelado/cart").select("#store-notice").text(),
+        )
         assertEquals("", open("/brasa-27/cart").select("#store-notice").text())
     }
 

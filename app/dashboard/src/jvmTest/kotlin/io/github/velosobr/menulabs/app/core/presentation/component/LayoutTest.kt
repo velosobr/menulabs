@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -68,6 +69,27 @@ class LayoutTest {
             width = size
             onAllNodesWithText("Loja aberta").assertCountEquals(1)
         }
+    }
+
+    @Test
+    fun `says nothing about a store that it does not know yet`() = runDesktopComposeUiTest(width = 1280, height = 800) {
+        val items = mutableStateListOf(MenuItem("Pedidos", Res.drawable.bike))
+        setContent {
+            DashboardTheme {
+                Box(Modifier.requiredSize(width, screenHeight)) {
+                    DashboardShell(items, 0, {}, storeName = null, storeStatus = null, onStoreStatusClick = {}) { TopBar("Hoje") }
+                }
+            }
+        }
+        for (size in listOf(400.dp, 1280.dp)) {
+            width = size
+            for (text in listOf("Loja aberta", "Loja pausada", "Loja fechada")) onAllNodesWithText(text).assertCountEquals(0)
+        }
+
+        width = 400.dp
+        onAllNodesWithText("Pedidos").assertCountEquals(0)
+        items += MenuItem("Esgotados", Res.drawable.store)
+        onNodeWithText("Pedidos").assertExists()
     }
 
     @Test

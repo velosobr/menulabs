@@ -16,6 +16,7 @@
     <string name="error_network">Sem resposta do servidor. Confira sua internet e tente de novo.</string>
     <string name="error_not_found">Não encontramos o que você procura.</string>
     <string name="error_service_unavailable">O sistema está fora do ar por um momento. Tente de novo daqui a pouco.</string>
+    <string name="error_store_blocked">A equipe do MenuLabs bloqueou esta loja. Nada foi apagado. Veja o e-mail que enviamos aos donos.</string>
     <string name="error_too_many_requests">Muitas tentativas seguidas. Espere um pouco e tente de novo.</string>
     <string name="error_unauthorized">Sua sessão terminou. Entre de novo.</string>
     <string name="error_unknown">Algo deu errado do nosso lado. Tente de novo.</string>

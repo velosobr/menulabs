@@ -30,6 +30,7 @@ class BackendFailureTest : BffTest() {
     @CsvSource(
         delimiter = '|',
         textBlock = """
+            403 | {"status":403,"title":"Forbidden","code":"STORE_BLOCKED"}
             404 | {"status":404,"title":"Not Found","code":"NOT_FOUND"}
             409 | {"status":409,"title":"Conflict","code":"EDIT_CONFLICT"}
             422 | {"status":422,"title":"Unprocessable Content","code":"RULE_VIOLATION","errors":[{"code":"GROUP_BELOW_MIN","path":"items[0].options.toppings","params":{"min":1,"actual":0}}]}""",

@@ -7,6 +7,7 @@ const messages: Partial<Record<ApiErrorCode, string>> = {
   TOO_MANY_REQUESTS: texts.errors.tooManyRequests,
   UNAUTHORIZED: texts.errors.unauthorized,
   FORBIDDEN: texts.errors.forbidden,
+  STORE_BLOCKED: texts.errors.storeBlocked,
   NOT_FOUND: texts.errors.notFound,
 }
 

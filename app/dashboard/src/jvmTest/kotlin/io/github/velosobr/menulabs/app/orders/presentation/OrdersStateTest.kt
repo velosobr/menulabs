@@ -13,6 +13,8 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.openingTime
 import io.github.velosobr.menulabs.app.orders.orderOf
 import io.github.velosobr.menulabs.app.orders.pendingCash
+import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.error_store_blocked
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -55,6 +57,11 @@ class OrdersStateTest {
         for (feed in listOf(OrderFeedState.Loading, OrderFeedState.Failed(ApiError.NETWORK))) {
             assertEquals(emptyList<Order>(), OrdersState(feed, openingTime).shownOrders)
         }
+    }
+
+    @Test
+    fun `says that the store is blocked`() {
+        assertEquals(Res.string.error_store_blocked, ApiError.STORE_BLOCKED.ordersMessage)
     }
 
     private fun stateOf(orders: List<Order>, filter: OrderFilter = ALL) =

@@ -56,6 +56,7 @@ class ApiClientTest {
     @ParameterizedTest
     @CsvSource(
         "problem-unauthorized, 401, UNAUTHORIZED",
+        "problem-store-blocked, 403, STORE_BLOCKED",
         "problem-not-found, 404, NOT_FOUND",
         "problem-app-update-required, 410, APP_UPDATE_REQUIRED",
         "problem-too-many-requests, 429, TOO_MANY_REQUESTS",

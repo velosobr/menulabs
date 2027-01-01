@@ -22,11 +22,15 @@ Uma loja bloqueada SHALL responder 404 em toda rota pública dela, igual a uma l
 - **THEN** ela também recusa a loja bloqueada
 
 ### Requirement: Painel fechado para a loja bloqueada
-Quem tem vínculo com a loja bloqueada SHALL receber 403, com `FORBIDDEN`, em toda rota dela. Quem não tem vínculo SHALL continuar recebendo 404. A loja SHALL continuar na lista da conta.
+Quem tem vínculo com a loja bloqueada SHALL receber 403, com `STORE_BLOCKED`, em toda rota dela, e o painel e o app SHALL dizer que a loja foi bloqueada, que nada foi apagado e que há um e-mail para os donos. Quem não tem vínculo SHALL continuar recebendo 404. A loja SHALL continuar na lista da conta.
 
 #### Scenario: Dona da loja
 - **WHEN** a dona pede a fila ou muda o cardápio
-- **THEN** a resposta é 403, e nada muda
+- **THEN** a resposta é 403, com `STORE_BLOCKED`, e nada muda
+
+#### Scenario: App aberto na fila
+- **WHEN** a loja é bloqueada com a fila aberta no app
+- **THEN** o app mostra a mensagem da loja bloqueada e para de reconectar até a pessoa tentar de novo
 
 #### Scenario: Conta sem vínculo
 - **WHEN** outra conta pede a fila da loja bloqueada

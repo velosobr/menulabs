@@ -313,7 +313,7 @@ class OrderFeedTest {
     }
 
     @ParameterizedTest
-    @EnumSource(ApiError::class, names = ["APP_UPDATE_REQUIRED", "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND"])
+    @EnumSource(ApiError::class, names = ["APP_UPDATE_REQUIRED", "UNAUTHORIZED", "FORBIDDEN", "STORE_BLOCKED", "NOT_FOUND"])
     fun `a definitive answer waits for the person`(error: ApiError) = feedTest {
         server.save(orderOf(1))
         follow()

@@ -3,6 +3,8 @@ import { expect, test, vi } from 'vitest'
 import * as z from 'zod'
 import { server } from '@/mocks/server'
 import serviceUnavailable from '../../../../api-contract/examples/problem-service-unavailable.json'
+import storeBlocked from '../../../../api-contract/examples/problem-store-blocked.json'
+import { texts } from '../texts'
 import { errorMessage } from './errorMessage'
 import { requestJson } from './requestJson'
 
@@ -13,6 +15,12 @@ test('reads the problem of the contract and the time to wait', async () => {
   answer(() => HttpResponse.json(serviceUnavailable.value, { status: 503, headers: { 'Retry-After': '5' } }))
 
   expect(await failureOf()).toMatchObject({ code: 'SERVICE_UNAVAILABLE', retryAfterSeconds: 5 })
+})
+
+test('says that the store is blocked', async () => {
+  answer(() => HttpResponse.json(storeBlocked.value, { status: 403 }))
+
+  expect(errorMessage(await failureOf())).toBe(texts.errors.storeBlocked)
 })
 
 test.each([

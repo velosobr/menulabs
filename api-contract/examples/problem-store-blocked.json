@@ -1,0 +1,4 @@
+{
+  "summary": "The platform blocked the store",
+  "value": { "status": 403, "title": "Forbidden", "code": "STORE_BLOCKED" }
+}

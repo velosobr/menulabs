@@ -44,6 +44,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
+import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
@@ -143,7 +144,7 @@ private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (O
             verticalArrangement = Arrangement.spacedBy(if (hasDetailBeside) DesignTokens.space2 else DesignTokens.space3),
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            item(key = "filters") {
+            item(key = OrderFilter.ALL) {
                 if (!areNoticesFixed) Column { Notices(state, onAction, margin) }
                 OrderFilters(state, onAction, margin)
             }

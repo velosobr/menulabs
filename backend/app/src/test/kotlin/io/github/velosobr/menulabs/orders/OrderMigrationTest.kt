@@ -5,6 +5,7 @@ import io.github.velosobr.menulabs.administratorDataSource
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.configuration.FluentConfiguration
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
@@ -29,9 +30,17 @@ class OrderMigrationTest : BackendTest() {
 
             migrations.target("latest").load().migrate()
 
-            val saved = owner.queryForList("SELECT source, address, groups::text, variant_name, note FROM orders.orders JOIN orders.order_items USING (store_id)")
-            val expected = mapOf("source" to "STOREFRONT", "address" to null, "groups" to "[]", "variant_name" to null, "note" to null)
+            val saved = owner.queryForList("SELECT source, address, groups::text, variant_name, note, idempotency_key FROM orders.orders JOIN orders.order_items USING (store_id)")
+            val expected = mapOf("source" to "STOREFRONT", "address" to null, "groups" to "[]", "variant_name" to null, "note" to null, "idempotency_key" to null)
             assertEquals(List(3) { expected }, saved.map { it.toMap() })
+            val codes = owner.queryForList("SELECT tracking_code FROM orders.orders", String::class.java)
+            assertEquals(3, codes.toSet().size)
+            codes.forEach { assertTrue(Regex("[A-Za-z0-9_-]{22}").matches(checkNotNull(it))) { it.toString() } }
+            val found = """
+                SELECT count(*) FROM orders.orders JOIN orders.tracking_codes codes
+                ON codes.store_id = orders.store_id AND code_hash = sha256(convert_to(tracking_code, 'UTF8'))
+            """
+            assertEquals(3, owner.queryForObject(found, Int::class.java))
         }
     }
 

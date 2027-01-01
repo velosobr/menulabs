@@ -29,19 +29,33 @@ class OrderPlacement(
     private val storeMenus: StoreMenus,
     private val storeOrderRules: StoreOrderRules,
     private val orderRepository: OrderRepository,
+    private val orderKeyRepository: OrderKeyRepository,
+    private val trackingCodeRepository: TrackingCodeRepository,
     private val orderChangeRepository: OrderChangeRepository,
     private val eventPublisher: ApplicationEventPublisher,
 ) {
 
-    fun placeOrder(storeId: StoreId, request: NewOrder): Order = storeTransactions.inStore(storeId) {
+    fun placeOrder(storeId: StoreId, request: NewOrder, key: RequestKey): Order = storeTransactions.inStore(storeId) {
+        orderKeyRepository.lockKey(storeId, key.value)
+        findSavedOrder(storeId, key) ?: saveOrder(storeId, request, key)
+    }
+
+    private fun findSavedOrder(storeId: StoreId, key: RequestKey): Order? {
+        val saved = orderKeyRepository.findSavedRequest(storeId, key.value) ?: return null
+        if (!key.hash.contentEquals(saved.hash)) throw ProblemException(HttpStatus.UNPROCESSABLE_CONTENT, "IDEMPOTENCY_KEY_REUSED")
+        return orderRepository.findOrders(storeId, setOf(saved.orderId)).single()
+    }
+
+    private fun saveOrder(storeId: StoreId, request: NewOrder, key: RequestKey): Order {
         val rules = storeOrderRules.findOrderRules(storeId, at = Instant.now()) ?: throw ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND")
         val products = storeMenus.findProducts(storeId, request.draft.items.map { it.productId }.toSet()).associateBy { it.id }
         val price = acceptedPrice(priceOrder(request.draft, rules.settings, products), rules.availability)
         val order = request.toOrder(orderRepository.nextOrderNumber(storeId), rules, price, products)
-        orderRepository.insertOrder(storeId, order)
+        orderRepository.insertOrder(storeId, order, key)
+        trackingCodeRepository.insertCode(order.trackingCode, storeId)
         orderChangeRepository.insertChange(storeId, order.id)
         eventPublisher.publishEvent(OrderChanged(storeId))
-        order
+        return order
     }
 
     private fun acceptedPrice(price: Validated<OrderPrice>, availability: StoreAvailability): OrderPrice {
@@ -56,6 +70,7 @@ class OrderPlacement(
 
     private fun NewOrder.toOrder(number: Int, rules: OrderRules, price: OrderPrice, products: Map<String, Product>) = Order(
         id = UUID.randomUUID(),
+        trackingCode = newTrackingCode(),
         number = number,
         version = 1,
         source = OrderSource.STOREFRONT,

@@ -26,15 +26,17 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
         """,
     ).param(storeId.value).query(Int::class.java).single()
 
-    fun insertOrder(storeId: StoreId, order: Order) {
+    fun insertOrder(storeId: StoreId, order: Order, key: RequestKey) {
         jdbcClient.sql(
             """
             INSERT INTO orders.orders (
                 store_id, id, number, version, source, status, fulfillment, placed_at, customer_name, customer_phone, address,
-                currency, subtotal, delivery_fee, total, payment_method, payment_status, change_for
+                currency, subtotal, delivery_fee, total, payment_method, payment_status, change_for,
+                tracking_code, idempotency_key, request_hash
             ) VALUES (
                 :storeId, :id, :number, :version, :source, :status, :fulfillment, :placedAt, :customerName, :customerPhone, CAST(:address AS jsonb),
-                :currency, :subtotal, :deliveryFee, :total, :paymentMethod, :paymentStatus, :changeFor
+                :currency, :subtotal, :deliveryFee, :total, :paymentMethod, :paymentStatus, :changeFor,
+                :trackingCode, :idempotencyKey, :requestHash
             )
             """,
         )
@@ -56,6 +58,9 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             .param("paymentMethod", order.payment.method.name)
             .param("paymentStatus", order.payment.status.name)
             .param("changeFor", order.payment.changeFor?.minorUnits)
+            .param("trackingCode", order.trackingCode)
+            .param("idempotencyKey", key.value)
+            .param("requestHash", key.hash)
             .update()
         order.items.forEachIndexed { position, item -> insertItem(storeId, order, position, item) }
     }
@@ -78,6 +83,15 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             .list()
         return withItems(storeId, orders)
     }
+
+    fun findOrderByCode(storeId: StoreId, trackingCode: String): Order? = withItems(
+        storeId,
+        jdbcClient.sql("SELECT * FROM orders.orders WHERE store_id = :storeId AND tracking_code = :trackingCode")
+            .param("storeId", storeId.value)
+            .param("trackingCode", trackingCode)
+            .query { row, _ -> row.toOrder() }
+            .list(),
+    ).singleOrNull()
 
     private fun withItems(storeId: StoreId, orders: List<Order>): List<Order> {
         if (orders.isEmpty()) return emptyList()
@@ -116,6 +130,7 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
 
     private fun ResultSet.toOrder() = Order(
         id = getObject("id", UUID::class.java),
+        trackingCode = getString("tracking_code"),
         number = getInt("number"),
         version = getInt("version"),
         source = OrderSource.valueOf(getString("source")),

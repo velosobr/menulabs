@@ -36,6 +36,8 @@ abstract class OrdersTest : BackendTest() {
     protected val otherStore: UUID = UUID.randomUUID()
     protected lateinit var ownerToken: String
 
+    protected val newKey get() = RequestKey(UUID.randomUUID(), hash = ByteArray(32))
+
     protected val draft = OrderDraft(
         items = listOf(OrderDraftItem("x-salada", ProductSelection(), quantity = 1)),
         fulfillment = Fulfillment.PICKUP,
@@ -54,8 +56,10 @@ abstract class OrdersTest : BackendTest() {
 
     protected fun placeOrder(storeId: UUID = store): JsonNode = post(orderRequest(), storeId).json(expectedStatus = 201)
 
-    protected fun post(request: String, storeId: UUID = store): RestTestClient.ResponseSpec =
-        client.post().uri("/stores/$storeId/orders").contentType(MediaType.APPLICATION_JSON).body(request).exchange()
+    protected fun post(request: String, storeId: UUID = store, key: String? = "${UUID.randomUUID()}"): RestTestClient.ResponseSpec =
+        client.post().uri("/stores/$storeId/orders").contentType(MediaType.APPLICATION_JSON)
+            .headers { headers -> key?.let { headers.set("Idempotency-Key", it) } }
+            .body(request).exchange()
 
     protected fun get(path: String, storeId: UUID = store): RestTestClient.ResponseSpec =
         client.get().uri("/stores/$storeId/$path").headers { it.setBearerAuth(ownerToken) }.exchange()

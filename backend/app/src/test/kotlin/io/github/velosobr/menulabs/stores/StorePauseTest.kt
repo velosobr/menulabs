@@ -51,11 +51,13 @@ class StorePauseTest : StoreSettingsTest() {
         pause().expectStatus().isOk
 
         saveHours(allWeek).expectStatus().isOk
+        saveFulfillment(fulfillment("""{"mode":"FIXED","fee":500}""")).expectStatus().isOk
         saveName("Sopa da Lua").expectStatus().isOk
 
         val saved = current()
         assertEquals("STORE_PAUSED", saved["availability"]["reason"].asString())
         assertEquals(parse(allWeek), saved["hours"])
+        assertEquals(500, saved["fulfillment"]["delivery"]["fee"].asInt())
         assertEquals("Sopa da Lua", saved["profile"]["name"].asString())
     }
 

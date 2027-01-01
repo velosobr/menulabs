@@ -49,3 +49,8 @@ Aceitar, recusar, cancelar, mudar status, confirmar Pix, avisar no WhatsApp e ab
 
 ## Perguntas em aberto para a sessão do chunk
 - Como evitar toque acidental em cancelar?
+
+## Para esta sessão, de `be-orders`
+- A fila já traz o endereço completo, o tamanho, as opções e a observação dos itens, a origem e o link do cliente.
+- **Corrigir:** `AddressDto.neighborhood`, no app, é obrigatório, mas o contrato permite `null`. Uma entrega com taxa única e sem bairro digitado impede a leitura da fila inteira.
+- Um pedido manual pode vir sem telefone.

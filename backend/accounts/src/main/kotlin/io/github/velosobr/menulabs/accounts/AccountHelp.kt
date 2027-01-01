@@ -13,12 +13,19 @@ class RecoveryLinkAsked(val email: String)
 class AccountHelp(
     private val accountRepository: AccountRepository,
     private val passwordResetRequests: PasswordResetRequests,
+    private val emailChanges: EmailChanges,
     private val eventPublisher: ApplicationEventPublisher,
 ) : AccountSupport {
 
     override fun findAccountId(email: String): UUID? = accountRepository.findCredentials(normalizeEmail(email))?.userId?.value
 
     override fun sendRecoveryLink(email: String) = eventPublisher.publishEvent(RecoveryLinkAsked(email))
+
+    override fun startEmailChange(accountId: UUID, newEmail: String) = emailChanges.startChange(UserId(accountId), newEmail)
+
+    override fun finishEmailChange(accountId: UUID) = emailChanges.finishChange(UserId(accountId))
+
+    override fun cancelEmailChange(accountId: UUID) = emailChanges.cancelChange(UserId(accountId))
 
     @TransactionalEventListener
     fun requestLink(asked: RecoveryLinkAsked) = passwordResetRequests.requestLink(asked.email)

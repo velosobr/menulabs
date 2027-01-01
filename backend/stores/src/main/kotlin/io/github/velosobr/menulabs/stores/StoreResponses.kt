@@ -17,9 +17,17 @@ data class StoreResponse(
     val paused: Boolean,
     val hours: List<OpeningHoursResponse>,
     val hoursVersion: Int,
+    val fulfillment: FulfillmentBody,
+    val fulfillmentVersion: Int,
 )
 
-data class PublicStoreResponse(val id: UUID, val profile: StoreProfileResponse)
+data class PublicStoreResponse(
+    val id: UUID,
+    val profile: StoreProfileResponse,
+    val availability: StoreAvailability,
+    val hours: List<OpeningHoursResponse>,
+    val fulfillment: FulfillmentBody,
+)
 
 data class OpeningHoursResponse(val day: DayOfWeek, val opens: String, val closes: String)
 
@@ -44,11 +52,25 @@ class StoreResponses(private val storeImages: StoreImages, private val storefron
         profileVersion = store.profile.version,
         availability = store.availabilityAt(Instant.now()),
         paused = store.settings.paused,
-        hours = store.settings.hours.map { OpeningHoursResponse(it.day, it.opens.toString(), it.closes.toString()) },
+        hours = hoursOf(store),
         hoursVersion = store.settings.hoursVersion,
+        fulfillment = store.settings.fulfillment.toBody(),
+        fulfillmentVersion = store.settings.fulfillmentVersion,
     )
 
-    fun publicStoreOf(store: Store) = PublicStoreResponse(store.profile.storeId.value, profileOf(store.profile))
+    /** Without the address when the store has no pickup. */
+    fun publicStoreOf(store: Store): PublicStoreResponse {
+        val fulfillment = store.settings.fulfillment
+        return PublicStoreResponse(
+            id = store.profile.storeId.value,
+            profile = profileOf(store.profile),
+            availability = store.availabilityAt(Instant.now()),
+            hours = hoursOf(store),
+            fulfillment = fulfillment.copy(address = fulfillment.address.takeIf { fulfillment.pickupEnabled }).toBody(),
+        )
+    }
+
+    private fun hoursOf(store: Store) = store.settings.hours.map { OpeningHoursResponse(it.day, it.opens.toString(), it.closes.toString()) }
 
     private fun profileOf(profile: StoreProfile): StoreProfileResponse {
         val images = storeImages.findImages(profile.storeId, setOfNotNull(profile.logoId, profile.coverId))

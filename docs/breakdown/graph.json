@@ -346,6 +346,7 @@
       "size": "M",
       "summary": "Horários, pausa manual, taxas por bairro ou fixa, retirada e pedido mínimo.",
       "doneWhen": "O backend responde se a loja está aberta e quanto custa entregar em cada bairro.",
+      "status": "done",
       "dependsOn": [
         "be-store-profile"
       ]
@@ -441,7 +442,8 @@
       "dependsOn": [
         "be-store-profile",
         "be-account-recovery"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-metrics",

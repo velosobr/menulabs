@@ -47,3 +47,6 @@ Nova medição de NF-01 e NF-02 no ambiente real, distribuição do app e guia d
 ## Perguntas em aberto para a sessão do chunk
 - Quem são as outras lojas? O M1 pede pelo menos 3 em uso e temos só o Açaí do Brunão.
 - Como o lojista relata um problema?
+
+## Para esta sessão, de `be-admin`
+- Criar a conta de administrador e guardar o contato conhecido de cada dona, usado para conferir quem pede a troca de e-mail.

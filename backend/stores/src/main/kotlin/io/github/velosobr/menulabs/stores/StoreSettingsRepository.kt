@@ -19,6 +19,8 @@ class StoreSettingsRepository(private val jdbcClient: JdbcClient, private val se
                     paused = row.getBoolean("paused"),
                     hoursVersion = row.getInt("hours_version"),
                     hours = settingsDocuments.readHours(row.getString("hours")),
+                    fulfillmentVersion = row.getInt("fulfillment_version"),
+                    fulfillment = settingsDocuments.readFulfillment(row.getString("fulfillment")),
                 )
             }
             .single()
@@ -35,4 +37,13 @@ class StoreSettingsRepository(private val jdbcClient: JdbcClient, private val se
             WHERE store_id = ? AND hours_version = ?
             """,
         ).params(settingsDocuments.writeHours(hours), storeId.value, version).update() == 1
+
+    /** Returns false when [version] is no longer the current one. */
+    fun updateFulfillment(storeId: StoreId, version: Int, fulfillment: FulfillmentSettings): Boolean =
+        jdbcClient.sql(
+            """
+            UPDATE stores.settings SET fulfillment_version = fulfillment_version + 1, fulfillment = CAST(? AS jsonb)
+            WHERE store_id = ? AND fulfillment_version = ?
+            """,
+        ).params(settingsDocuments.writeFulfillment(fulfillment), storeId.value, version).update() == 1
 }

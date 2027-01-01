@@ -36,12 +36,16 @@ class SampleStores(
     private val storeRegistration: StoreRegistration,
     private val storeProfiles: StoreProfiles,
     private val storeProfileEditor: StoreProfileEditor,
+    private val sampleSettings: SampleSettings,
     private val sampleMenu: SampleMenu,
 ) : ApplicationRunner {
 
     override fun run(args: ApplicationArguments) {
         createMissingStores()
-        sampleStores.forEach { sampleMenu.createIfMissing(it.id) }
+        sampleStores.forEach {
+            sampleSettings.saveIfNeverChanged(it.id)
+            sampleMenu.createIfMissing(it.id)
+        }
     }
 
     private fun createMissingStores() {

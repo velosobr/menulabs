@@ -11,6 +11,7 @@ import io.github.velosobr.menulabs.accounts.resetToken
 import io.github.velosobr.menulabs.common.menu.StoreMenus
 import io.github.velosobr.menulabs.common.order.OrderRules
 import io.github.velosobr.menulabs.common.order.StoreOrderRules
+import io.github.velosobr.menulabs.common.store.StoreAvailability
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
 import io.github.velosobr.menulabs.media.encoded
@@ -66,6 +67,8 @@ private const val NAME = "Zulmira Quaresma"
 private const val EMAIL = "zulmira@example.com"
 private const val PHONE = "(11) 98765-4321"
 private const val ORDER_PHONE = "+5511987654321"
+private const val STREET = "Travessa das Magnólias"
+private const val HOUSE_NUMBER = "4321-fundos"
 private const val CPF = "123.456.789-09"
 private const val TRACKING_CODE = "zulmira-tracking-code"
 private const val PASSWORD = "senha-da-zulmira"
@@ -210,6 +213,29 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `address of the store, which may be the home of the owner`(output: CapturedOutput) {
+        val slug = "store-${UUID.randomUUID()}".take(40)
+        val store = JsonMapper.shared().readTree(post("/stores", """{"name":"Store","slug":"$slug"}""", expectedStatus = 201))
+
+        listOf(1 to 200, 1 to 409, 0 to 400, null to 400).forEach { (version, status) ->
+            val address = """{"street":"$STREET","number":"$HOUSE_NUMBER","neighborhood":"$NAME","city":"$NAME","state":"SP"}"""
+            val area = """{"id":"area","name":"$NAME","fee":400}"""
+            client.put().uri("/stores/${store["id"].asString()}/fulfillment").headers { it.setBearerAuth(accessToken) }
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(
+                    """
+                    {"version":$version,"fulfillment":{"delivery":{"mode":"BY_NEIGHBORHOOD","areas":[$area]},"pickupEnabled":true,"minimumOrder":0,
+                     "address":$address}}
+                    """,
+                )
+                .exchange().expectStatus().isEqualTo(status)
+        }
+        client.get().uri("/storefront/stores/$slug").exchange().expectStatus().isOk
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `product with the name and the phone of a person`(output: CapturedOutput) {
         val store = JsonMapper.shared().readTree(post("/stores", """{"name":"Store","slug":"${"store-${UUID.randomUUID()}".take(40)}"}""", expectedStatus = 201))
         val path = "/stores/${store["id"].asString()}"
@@ -285,7 +311,9 @@ class PersonalDataLeakTest : BackendTest() {
     @Test
     fun `help of an administrator to a person`(output: CapturedOutput) {
         val email = "help-$EMAIL"
-        register(NAME, email)
+        val slug = "store-${UUID.randomUUID()}".take(40)
+        accessToken = register(NAME, email)["accessToken"].asString()
+        post("/stores", """{"name":"$NAME","slug":"$slug"}""", expectedStatus = 201)
         registerAdministrator()
         accessToken = JsonMapper.shared().readTree(
             post("/auth/sessions", """{"email":"$ADMINISTRATOR_EMAIL","password":"$OWNER_PASSWORD"}""", expectedStatus = 200),
@@ -295,6 +323,15 @@ class PersonalDataLeakTest : BackendTest() {
         inbox.awaitEmails(email)
         post("/admin/recovery-links", """{"email":"unknown-$email"}""", expectedStatus = 404)
         post("/admin/recovery-links", """{"email":"$email $NAME"}""", expectedStatus = 400)
+        post("/admin/email-changes", """{"email":"$email","newEmail":"new-$email"}""", expectedStatus = 202)
+        post("/admin/email-changes", """{"email":"$email","newEmail":"$email"}""", expectedStatus = 409)
+        post("/admin/email-changes", """{"email":"$email","newEmail":"$NAME"}""", expectedStatus = 400)
+        post("/admin/email-changes/finish", """{"email":"$email"}""", expectedStatus = 409)
+        inbox.awaitEmails(email, count = 2)
+        post("/admin/stores/$slug/block", """{"reason":"$NAME"}""", expectedStatus = 400)
+        inbox.failFor(email, times = 3)
+        post("/admin/stores/$slug/block", """{"reason":"FRAUD"}""", expectedStatus = 204)
+        await().until { output.all.contains("An e-mail was not sent") }
 
         assertNothingLeaked(output, expectedLog = "Administrative operation recorded: Operation(administratorId=$ADMINISTRATOR_ID, type=RECOVERY_LINK")
     }
@@ -370,7 +407,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, STREET, "Magnólias", HOUSE_NUMBER, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }
@@ -388,8 +425,8 @@ class LeakTestConfiguration {
 
     @Bean
     @Primary
-    fun leakTestOrderRules() = StoreOrderRules {
-        OrderRules(currency = "BRL", OrderSettings(delivery = null, pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)))
+    fun leakTestOrderRules() = StoreOrderRules { _, _ ->
+        OrderRules(currency = "BRL", OrderSettings(delivery = null, pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)), StoreAvailability())
     }
 
     @Bean

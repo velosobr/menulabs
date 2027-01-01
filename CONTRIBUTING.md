@@ -324,6 +324,9 @@ An administrator helps people and stops stores without touching the database ([A
 
 ```sh
 backend/scripts/admin.sh whoami
+backend/scripts/admin.sh store brasa-27
+backend/scripts/admin.sh block brasa-27 OTHER
+backend/scripts/admin.sh unblock brasa-27
 backend/scripts/admin.sh operations
 ```
 
@@ -335,6 +338,17 @@ MENULABS_ADMIN_ACCOUNT_IDS=the-id docker compose --profile full up --wait
 
 - The script calls the backend, not the BFF. `MENULABS_BACKEND_URL` is its address, http://127.0.0.1:8080 by default. For a server, open an SSH tunnel to it. Never publish the port of the backend.
 - `recovery-link` sends the link to the mailbox of the person. Nobody else sees it. When the account already has 3 valid links, nothing is sent, and the previous ones still work.
+
+A person who lost the mailbox needs another e-mail. This is where someone could pretend to be the owner of a store:
+
+1. Talk to the person through a contact that you already had, such as the WhatsApp of the store. Never use one that came with the request.
+2. Run `backend/scripts/admin.sh change-email`. The current address receives a warning. If its owner sets a new password with "Esqueci minha senha", the change is cancelled.
+3. After 3 days, run `backend/scripts/admin.sh finish-email-change`. Every session ends, and a recovery link goes to the new address. `cancel-email-change` gives up.
+
+A blocked store stops completely, and nothing is deleted. The public gets 404, and its members get 403. The live channel ends within 5 seconds. The owners receive an e-mail, without the reason. The block is not the pause of the owner, who cannot undo it.
+
+- You write nothing in a route with `{storeId}`: an interceptor refuses the blocked store, and `StoreBlockTest` attacks every one of them.
+- A route that finds the store in another way, such as by its link, and a connection that stays open ask `StoreBlocks`.
 
 When you create an operation:
 
@@ -350,6 +364,19 @@ A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-lin
 - Anyone finds a store at `/storefront/stores/{slug}`, in the backend. When `profile.slug` is not the link that was asked for, redirect with a 302. A permanent redirect would become a loop if the store returned to the old link.
 - A new address at the root of the BFF goes in `StoreSlug.kt`, in `shared/`. `ReservedLinksTest` fails without it.
 - The answer of a route that saves what a screen shows has a version, and the request sends it back. An old one gets 409 with `EDIT_CONFLICT`.
+
+## Settings of the stores
+
+A store has hours, a manual pause, delivery and pickup, in `:backend:stores` ([ADR 26](docs/decisions/0026-give-each-setting-of-a-store-its-own-version.md)).
+
+- Hours and delivery have one version each. The pause has none: it is never refused, and it changes no other version. A new setting with its own screen gets its own version, in `stores.settings`.
+- `WeeklyHours.kt` tells whether a store is open and when it opens. Its cases are in `domain-examples/store-hours.json`. Clients receive the answer and never calculate it.
+- To accept an order, use `StoreOrderRules`, in `:common`, with the instant when the order arrived. It is null when the store does not exist.
+- `POST /stores/{storeId}/orders` refuses every delivery until the order keeps the address of the customer (`be-orders`).
+- `StorePaymentMethods` is temporary until `be-payments`: cash and card in the local environment, and nothing outside it. Never add `PIX` without a key.
+- The address of a store may be the home of the owner. It is public only when pickup is on, and never goes to a log.
+- Hours and delivery are saved as JSON, by `SettingsDocuments`. A new field needs a default value, because old stores do not have it.
+- The sample stores are open all the time, for pickup, so that an order works at any hour. A setting that someone changed is kept.
 
 ## Menus
 

@@ -75,5 +75,11 @@ class StoreController(
         return currentStore(StoreId(storeId))
     }
 
+    @PutMapping("/{storeId}/fulfillment")
+    fun updateFulfillment(@PathVariable storeId: UUID, @Valid @RequestBody request: UpdateFulfillmentRequest): StoreResponse {
+        storeSettingsEditor.changeFulfillment(StoreId(storeId), request.version, request.fulfillment.toSettings())
+        return currentStore(StoreId(storeId))
+    }
+
     private fun currentStore(storeId: StoreId): StoreResponse = storeResponses.storeOf(stores.findStore(storeId) ?: throw storeNotFound())
 }

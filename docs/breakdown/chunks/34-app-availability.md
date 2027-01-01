@@ -51,3 +51,7 @@ Marcar produto ou opção como esgotado e pausar a loja.
 ## Para esta sessão, de `be-catalog`
 - Esgotar não muda a versão do produto. Se um alvo não existe mais, a resposta é 404 e nada muda: recarregar e repetir.
 - A mesma opção em vários produtos é uma cópia em cada um. Juntar pelos identificadores de grupo e opção ([ADR 0023](../../decisions/0023-keep-the-options-inside-each-product.md)).
+
+## Para esta sessão, de `be-store-settings`
+- A pausa diz o estado desejado e não tem versão. Repetir é seguro, também depois de uma resposta perdida.
+- Retomar fora do horário não abre a loja: mostrar `availability` da resposta.

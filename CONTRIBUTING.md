@@ -386,6 +386,7 @@ An order keeps a copy of everything that was bought, in `:backend:orders`, so ch
 - Prices, fees and names never come from the request. `expectedTotal` is only compared.
 - The address is for deliveries. One that comes with a pickup is not saved.
 - Every request that creates an order has an `Idempotency-Key`, saved with the order ([ADR 27](docs/decisions/0027-keep-the-idempotency-key-and-a-random-code-in-each-order.md)). The same key and content return the saved order, also when both requests arrive together. A refused order does not use the key.
+- The store registers an order that came by phone or chat at `/stores/{storeId}/manual-orders`, with a session. It ignores the hours, the pause and the minimum, keeps every other rule, and starts as `ACCEPTED`. Only the items of the menu are sold.
 - Anyone with the code follows an order at `/storefront/orders/{trackingCode}`, in the backend. Nothing that the customer typed is in that answer. Outside of the isolation there is only the hash of each code.
 - The name, the phone, the address and the notes of the items belong to the customer, and never go to a log.
 

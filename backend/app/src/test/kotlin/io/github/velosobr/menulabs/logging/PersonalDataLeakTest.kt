@@ -189,6 +189,7 @@ class PersonalDataLeakTest : BackendTest() {
         post("/stores/$store/orders", body = order(NAME), expectedStatus = 201)
 
         storeMemberRepository.insertOwner(ownerId, StoreId(store))
+        post("/stores/$store/manual-orders", body = order(NAME), expectedStatus = 201)
         client.get().uri("/stores/$store/queue").headers { it.setBearerAuth(accessToken) }.exchange().expectStatus().isOk
         OrderStreamConsumer(baseUrl, store, lastEventId = "0", accessToken).use { consumer ->
             assertTrue(consumer.nextChange().data.contains(NAME))

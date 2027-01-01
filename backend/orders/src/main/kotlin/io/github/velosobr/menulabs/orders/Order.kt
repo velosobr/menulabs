@@ -28,9 +28,9 @@ data class Order(
     val payment: OrderPayment,
 )
 
-enum class OrderSource { STOREFRONT }
+enum class OrderSource { STOREFRONT, MANUAL }
 
-data class Customer(val name: String, val phone: String)
+data class Customer(val name: String, val phone: String?)
 
 data class OrderItem(
     val productId: String,
@@ -64,4 +64,5 @@ data class NewOrder(
     val customer: Customer,
     val address: DeliveryAddress? = null,
     val notes: Map<Int, String> = emptyMap(),
+    val source: OrderSource = OrderSource.STOREFRONT,
 )

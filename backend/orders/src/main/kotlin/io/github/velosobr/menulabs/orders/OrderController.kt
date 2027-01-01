@@ -27,4 +27,16 @@ class OrderController(private val orderPlacement: OrderPlacement, private val re
         val key = requestKeys.keyOf(idempotencyKey, OrderSource.STOREFRONT, request)
         return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(), key).toResponse()
     }
+
+    /** An order that came by phone or chat. It ignores the hours, the pause and the minimum, and starts as `ACCEPTED`. */
+    @PostMapping("/manual-orders")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun createManualOrder(
+        @PathVariable storeId: UUID,
+        @RequestHeader("Idempotency-Key") idempotencyKey: UUID,
+        @Valid @RequestBody request: CreateManualOrderRequest,
+    ): OrderResponse {
+        val key = requestKeys.keyOf(idempotencyKey, OrderSource.MANUAL, request)
+        return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(), key).toResponse()
+    }
 }

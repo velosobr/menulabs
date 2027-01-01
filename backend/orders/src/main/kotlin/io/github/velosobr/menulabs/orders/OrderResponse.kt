@@ -29,7 +29,7 @@ data class OrderResponse(
     val payment: PaymentResponse,
 )
 
-data class CustomerResponse(val name: String, val phone: String)
+data class CustomerResponse(val name: String, val phone: String?)
 
 data class AddressResponse(
     val street: String,

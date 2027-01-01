@@ -16,6 +16,6 @@ class RequestKeys(jsonMapper: JsonMapper) {
         .build()
 
     /** A missing field and a null one make the same hash, and so does a new field that the client does not send. */
-    fun keyOf(value: UUID, source: OrderSource, request: PlaceOrderRequest) =
+    fun keyOf(value: UUID, source: OrderSource, request: OrderRequest) =
         RequestKey(value, sha256("$source ${compactMapper.writeValueAsString(request)}"))
 }

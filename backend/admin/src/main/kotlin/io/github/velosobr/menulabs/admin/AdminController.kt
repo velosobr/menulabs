@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -18,11 +19,17 @@ import java.util.UUID
 // Not a data class: its text would show the e-mail.
 class RecoveryLinkRequest(@field:NotBlank @field:Email @field:Size(max = 254) val email: String)
 
+data class BlockRequest(val reason: BlockReason)
+
 data class OperationsResponse(val operations: List<RecordedOperation>)
 
 @RestController
 @RequestMapping("/admin")
-class AdminController(private val accountOperations: AccountOperations, private val operationRecord: OperationRecord) {
+class AdminController(
+    private val accountOperations: AccountOperations,
+    private val storeOperations: StoreOperations,
+    private val operationRecord: OperationRecord,
+) {
 
     @SensitiveAction
     @GetMapping("/operations")
@@ -33,6 +40,21 @@ class AdminController(private val accountOperations: AccountOperations, private 
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun sendRecoveryLink(administrator: Principal, @Valid @RequestBody request: RecoveryLinkRequest) =
         accountOperations.sendRecoveryLink(administrator.id, request.email)
+
+    @SensitiveAction
+    @GetMapping("/stores/{slug}")
+    fun getStore(@PathVariable slug: String): FoundStore = storeOperations.findStore(slug)
+
+    @SensitiveAction
+    @PostMapping("/stores/{slug}/block")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun blockStore(administrator: Principal, @PathVariable slug: String, @RequestBody request: BlockRequest) =
+        storeOperations.blockStore(administrator.id, slug, request.reason)
+
+    @SensitiveAction
+    @PostMapping("/stores/{slug}/unblock")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun unblockStore(administrator: Principal, @PathVariable slug: String) = storeOperations.unblockStore(administrator.id, slug)
 
     private val Principal.id: UUID get() = UUID.fromString(name)
 }

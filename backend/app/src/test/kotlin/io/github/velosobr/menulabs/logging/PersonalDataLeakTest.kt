@@ -18,6 +18,7 @@ import io.github.velosobr.menulabs.media.encoded
 import io.github.velosobr.menulabs.media.picture
 import io.github.velosobr.menulabs.media.withSegment
 import io.github.velosobr.menulabs.orders.OrderStreamConsumer
+import io.github.velosobr.menulabs.shared.DeliveryPricing
 import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.OrderSettings
 import io.github.velosobr.menulabs.shared.PaymentMethod
@@ -250,8 +251,10 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
-    fun `order refused by a rule`(output: CapturedOutput) {
+    fun `order refused by a rule or by an invalid field`(output: CapturedOutput) {
         post("/stores/${UUID.randomUUID()}/orders", body = order(NAME, expectedTotal = 1), expectedStatus = 422)
+        post("/stores/${UUID.randomUUID()}/orders", body = order(NAME, houseNumber = HOUSE_NUMBER.repeat(3)), expectedStatus = 400)
+        post("/stores/${UUID.randomUUID()}/orders", body = order(NAME).replace("DELIVERY", NAME), expectedStatus = 400)
 
         assertNothingLeaked(output)
     }
@@ -346,8 +349,9 @@ class PersonalDataLeakTest : BackendTest() {
 
     private fun customer(name: String) = """{"name":"$name","email":"$EMAIL","phone":"$PHONE","cpf":"$CPF"}"""
 
-    private fun order(name: String, expectedTotal: Long = 2200) = """
-        {"items":[{"productId":"x-salada","quantity":1}],"fulfillment":"PICKUP","payment":{"method":"CARD"},
+    private fun order(name: String, expectedTotal: Long = 2200, houseNumber: String = HOUSE_NUMBER) = """
+        {"items":[{"productId":"x-salada","quantity":1,"note":"para $NAME"}],"fulfillment":"DELIVERY","payment":{"method":"CARD"},
+         "address":{"street":"$STREET","number":"$houseNumber","complement":"$NAME","neighborhood":"$NAME","reference":"$ORDER_PHONE"},
          "expectedTotal":$expectedTotal,"customer":{"name":"$name","phone":"$ORDER_PHONE"}}
     """
 
@@ -426,7 +430,7 @@ class LeakTestConfiguration {
     @Bean
     @Primary
     fun leakTestOrderRules() = StoreOrderRules { _, _ ->
-        OrderRules(currency = "BRL", OrderSettings(delivery = null, pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)), StoreAvailability())
+        OrderRules(currency = "BRL", OrderSettings(DeliveryPricing.Fixed(Money.ZERO), pickupEnabled = true, Money.ZERO, setOf(PaymentMethod.CARD)), StoreAvailability())
     }
 
     @Bean

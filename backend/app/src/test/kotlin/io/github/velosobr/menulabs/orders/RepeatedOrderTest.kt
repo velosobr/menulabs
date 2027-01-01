@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.orders
 
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
@@ -12,6 +13,8 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.jdbc.core.simple.JdbcClient
 import tools.jackson.databind.JsonNode
+import tools.jackson.databind.json.JsonMapper
+import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.CyclicBarrier
@@ -27,6 +30,12 @@ class RepeatedOrderTest : OrdersTest() {
 
     @Autowired
     private lateinit var jdbcClient: JdbcClient
+
+    @Autowired
+    private lateinit var requestKeys: RequestKeys
+
+    @Autowired
+    private lateinit var jsonMapper: JsonMapper
 
     private val key = "${UUID.randomUUID()}"
 
@@ -50,6 +59,19 @@ class RepeatedOrderTest : OrdersTest() {
         }
 
         assertEquals(1, orders.toSet().size)
+    }
+
+    @Test
+    fun `what the client did not send stays out of the hash, so a new field does not break the retries`() {
+        val request = jsonMapper.readValue(orderRequest(payment = """{"method":"CARD"}"""), PlaceOrderRequest::class.java)
+
+        val expected = """
+            STOREFRONT {"items":[{"productId":"x-salada","options":[],"quantity":2},{"productId":"suco-de-laranja","options":[],"quantity":1}],
+            "fulfillment":"PICKUP","address":{"street":"Rua das Acácias","number":"10"},"payment":{"method":"CARD"},"expectedTotal":5200,
+            "customer":{"name":"Marina Teste","phone":"+5511900000000"}}
+        """.trimIndent().replace("\n", "")
+        val hash = requestKeys.keyOf(UUID.randomUUID(), OrderSource.STOREFRONT, request).hash
+        assertArrayEquals(MessageDigest.getInstance("SHA-256").digest(expected.toByteArray()), hash)
     }
 
     @Test

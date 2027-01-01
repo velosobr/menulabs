@@ -44,7 +44,7 @@ private class StoreBlockInterceptor(private val storeBlocks: StoreBlocks) : Hand
     private fun requireUnblocked(storeId: StoreId, request: HttpServletRequest) {
         if (!storeBlocks.isBlocked(storeId)) return
         // Only a member of the store reaches this point with a session.
-        throw if (request.userPrincipal == null) notFound() else ProblemException(HttpStatus.FORBIDDEN, "FORBIDDEN")
+        throw if (request.userPrincipal == null) notFound() else ProblemException(HttpStatus.FORBIDDEN, "STORE_BLOCKED")
     }
 
     private fun requestedStore(request: HttpServletRequest): StoreId? {

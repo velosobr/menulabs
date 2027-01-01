@@ -1040,11 +1040,13 @@ components:
             accepted: { $ref: 'examples/order-accepted.json' }
             refundDue: { $ref: 'examples/order-refund-due.json' }
     Forbidden:
-      description: The role does not allow it, or the password must be confirmed first
+      description: The role does not allow it, the platform blocked the store, or the password must be confirmed first
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
-          examples: { reauthentication: { $ref: 'examples/problem-reauthentication-required.json' } }
+          examples:
+            reauthentication: { $ref: 'examples/problem-reauthentication-required.json' }
+            storeBlocked: { $ref: 'examples/problem-store-blocked.json' }
     InvalidCredentials:
       description: Wrong e-mail or password, without saying which
       content:
@@ -1181,7 +1183,7 @@ components:
         |---|---|
         | 400 | `BAD_REQUEST` (unreadable), `VALIDATION_FAILED` (with `errors`) |
         | 401 | `UNAUTHORIZED` |
-        | 403 | `FORBIDDEN`, `REAUTHENTICATION_REQUIRED` |
+        | 403 | `FORBIDDEN`, `STORE_BLOCKED` (by the platform, in every route of the store), `REAUTHENTICATION_REQUIRED` |
         | 404, 405, 406 | `NOT_FOUND`, `METHOD_NOT_ALLOWED`, `NOT_ACCEPTABLE` |
         | 409 | `ORDER_CONFLICT` (with `errors`), `REQUEST_IN_PROGRESS`, `EDIT_CONFLICT`, `SLUG_UNAVAILABLE`, `EMAIL_UNAVAILABLE`, `CATEGORY_NOT_EMPTY`, `OPEN_ORDERS` |
         | 410 | `CURSOR_EXPIRED`, `APP_UPDATE_REQUIRED` |
@@ -1194,6 +1196,7 @@ components:
         - VALIDATION_FAILED
         - UNAUTHORIZED
         - FORBIDDEN
+        - STORE_BLOCKED
         - REAUTHENTICATION_REQUIRED
         - NOT_FOUND
         - METHOD_NOT_ALLOWED

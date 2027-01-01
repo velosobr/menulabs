@@ -30,7 +30,7 @@ Chosen option: "Accounts listed in the configuration of the server", because onl
 
 - **Administrator.** A common account, listed by its ID in `MENULABS_ADMIN_ACCOUNT_IDS`. The e-mail does not work for this, because it is not confirmed: anyone could register the listed address first.
 - **Every operation** needs a password typed in the last 5 minutes. The routes are under `/admin`, only in the backend. The BFF does not forward them.
-- **Blocked store.** It stops completely. The public gets 404, as for a store that does not exist. Its members get 403, and the live channel ends. Nothing is deleted, and unblocking brings everything back.
+- **Blocked store.** It stops completely. The public gets 404, as for a store that does not exist. Its members get 403, with `STORE_BLOCKED`, and the live channel ends. Nothing is deleted, and unblocking brings everything back.
 - **One place.** An interceptor checks every route with `{storeId}`. The search by link and the open channel ask `StoreBlocks`.
 - **Apart from the pause.** The pause belongs to the store. The block belongs to the platform, in the `admin` module, and the owner cannot undo it.
 - **Record.** Each operation is saved in the same transaction, with IDs and values of closed lists. The user of the application only reads and adds. A trigger refuses changes, also from the owner of the tables. The log has a copy.
@@ -44,7 +44,6 @@ Chosen option: "Accounts listed in the configuration of the server", because onl
 - Good, because the owner has time to stop someone who pretends to be them.
 - Bad, because a new administrator needs a restart.
 - Bad, because a store blocked by mistake cannot finish its open orders until it is unblocked.
-- Bad, because the clients have no text of their own for a blocked store. The owner learns the reason to look for help by e-mail.
 - Bad, because the administrator of the database server can still remove the trigger.
 
 ### Confirmation

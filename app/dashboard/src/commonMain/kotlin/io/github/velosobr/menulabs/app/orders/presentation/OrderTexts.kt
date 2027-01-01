@@ -87,7 +87,7 @@ internal val Fulfillment.icon: DrawableResource?
 
 internal val ApiError.ordersMessage: StringResource
     get() = when (this) {
-        ApiError.APP_UPDATE_REQUIRED, ApiError.UNAUTHORIZED, ApiError.FORBIDDEN, ApiError.NOT_FOUND -> message
+        ApiError.APP_UPDATE_REQUIRED, ApiError.UNAUTHORIZED, ApiError.FORBIDDEN, ApiError.STORE_BLOCKED, ApiError.NOT_FOUND -> message
         else -> Res.string.orders_failed_text
     }
 

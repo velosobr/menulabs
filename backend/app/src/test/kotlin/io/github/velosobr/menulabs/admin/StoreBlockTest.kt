@@ -107,6 +107,15 @@ class StoreBlockTest : AdminTest() {
     }
 
     @Test
+    fun `only the members know that the store is blocked`() {
+        val stranger = openAccount()
+        block()
+
+        assertEquals(parse("""{"status":403,"title":"Forbidden","code":"STORE_BLOCKED"}"""), openQueue(owner).json(expectedStatus = 403))
+        assertEquals("NOT_FOUND", openQueue(stranger).code(expectedStatus = 404))
+    }
+
+    @Test
     fun `an old link does not find a blocked store, and nobody else takes it`() {
         changeLink("$slug-b").expectStatus().isOk
         block()
@@ -263,6 +272,8 @@ class StoreBlockTest : AdminTest() {
     private fun findStore(): JsonNode = send(HttpMethod.GET, "/admin/stores/$slug", administrator).json(expectedStatus = 200)
 
     private fun placeOrder(storeId: String = store): RestTestClient.ResponseSpec = post("/stores/$storeId/orders", ORDER)
+
+    private fun openQueue(accessToken: String): RestTestClient.ResponseSpec = send(HttpMethod.GET, "/stores/$store/queue", accessToken)
 
     private fun changeLink(link: String) =
         send(HttpMethod.PUT, "/stores/$store/profile", owner, """{"version":1,"name":"Pastel da Feira","slug":"$link"}""")

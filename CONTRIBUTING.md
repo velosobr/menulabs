@@ -345,7 +345,7 @@ A person who lost the mailbox needs another e-mail. This is where someone could 
 2. Run `backend/scripts/admin.sh change-email`. The current address receives a warning. If its owner sets a new password with "Esqueci minha senha", the change is cancelled.
 3. After 3 days, run `backend/scripts/admin.sh finish-email-change`. Every session ends, and a recovery link goes to the new address. `cancel-email-change` gives up.
 
-A blocked store stops completely, and nothing is deleted. The public gets 404, and its members get 403. The live channel ends within 5 seconds. The owners receive an e-mail, without the reason. The block is not the pause of the owner, who cannot undo it.
+A blocked store stops completely, and nothing is deleted. The public gets 404, and its members get 403, with `STORE_BLOCKED`, which has its own text in the dashboard and in the app. The live channel ends within 5 seconds. The owners receive an e-mail, without the reason. The block is not the pause of the owner, who cannot undo it.
 
 - You write nothing in a route with `{storeId}`: an interceptor refuses the blocked store, and `StoreBlockTest` attacks every one of them.
 - A route that finds the store in another way, such as by its link, and a connection that stays open ask `StoreBlocks`.

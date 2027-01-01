@@ -22,7 +22,7 @@ private val unnoticedDisconnection = 3.seconds
 private val stableConnection = 10.seconds
 
 private val definitiveErrors =
-    setOf(ApiError.APP_UPDATE_REQUIRED, ApiError.UNAUTHORIZED, ApiError.FORBIDDEN, ApiError.NOT_FOUND)
+    setOf(ApiError.APP_UPDATE_REQUIRED, ApiError.UNAUTHORIZED, ApiError.FORBIDDEN, ApiError.STORE_BLOCKED, ApiError.NOT_FOUND)
 
 sealed interface OrderFeedState {
     data object Loading : OrderFeedState

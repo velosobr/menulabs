@@ -62,3 +62,6 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 
 ## Para esta sessão, de `be-admin`
 - Uma loja bloqueada responde 404 em `/storefront/stores/{slug}` e no cardápio, como uma que não existe. Até esta sessão trocar as lojas temporárias, a página dela ainda abre, e só o pedido é recusado. Um cache não pode manter a loja aberta depois do bloqueio.
+
+## Para esta sessão, de `be-orders`
+- Falta a rota do acompanhamento: o backend responde em `/storefront/orders/{trackingCode}`, com `storeId`, sem a observação. O limite de requisições dela já existe em `PublicRouteLimits`.

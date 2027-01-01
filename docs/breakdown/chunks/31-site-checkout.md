@@ -49,3 +49,10 @@ Dados do cliente, entrega ou retirada, pagamento e envio protegido contra repeti
 ## Perguntas em aberto para a sessão do chunk
 - O endereço usa busca por CEP?
 - Os dados ficam salvos no aparelho para a próxima compra?
+
+## Para esta sessão, de `be-orders`
+- O BFF já aceita tamanho, opções, observação, bairro e endereço, e o backend aceita entrega.
+- Repetir o envio com a mesma chave devolve o mesmo pedido, então `MAY_BE_DUPLICATED`, em `StorefrontTexts.kt`, pode dar lugar ao texto aprovado.
+- A mesma chave com outro conteúdo recebe 422 com `IDEMPOTENCY_KEY_REUSED`: se o carrinho ou os dados mudarem, criar outra chave. Um pedido recusado não gasta a chave.
+- 409 com `REQUEST_IN_PROGRESS`: o primeiro envio ainda está rodando. Repetir com a mesma chave.
+- Entrega sem endereço, ou com rua ou número em branco, recebe 400 com o campo.

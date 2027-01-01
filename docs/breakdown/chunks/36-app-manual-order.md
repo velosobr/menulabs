@@ -46,3 +46,7 @@ Lançar pela operação um pedido recebido na conversa.
 
 ## Perguntas em aberto para a sessão do chunk
 - Como lançar rápido com uma mão?
+
+## Para esta sessão, de `be-orders`
+- Só entram itens do cardápio. O telefone é opcional, e o endereço é obrigatório na entrega.
+- O servidor aceita abaixo do mínimo sem avisar. O aviso é da tela, com o mínimo dos ajustes da loja.

@@ -53,3 +53,6 @@ Chave Pix com nova autenticação, copia e cola com valor, confirmação manual,
 - Implementar `StorePaymentMethods`, em `:common`, e apagar `TemporaryPaymentMethodsConfig`. Até lá, só o ambiente local aceita dinheiro e cartão, e ninguém aceita Pix.
 - Dar uma versão própria ao pagamento, em `stores.settings` ou na tabela do módulo, como em horários e entrega ([ADR 0026](../../decisions/0026-give-each-setting-of-a-store-its-own-version.md)).
 - As lojas de exemplo precisam continuar aceitando dinheiro e cartão.
+
+## Para esta sessão, de `be-orders`
+- `GET /storefront/orders/{trackingCode}`, no backend, ainda não traz o código Pix.

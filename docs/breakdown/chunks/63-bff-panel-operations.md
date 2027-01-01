@@ -49,3 +49,6 @@ Fila, detalhe, pedido manual, histórico, esgotado, pausa e registro de push.
 
 ## Perguntas em aberto para a sessão do chunk
 - App e web recebem a mesma resposta ou versões próprias?
+
+## Para esta sessão, de `be-orders`
+- Falta a rota do pedido manual: o backend responde em `/stores/{storeId}/manual-orders`, com a sessão e `Idempotency-Key`. O corpo é o do contrato.

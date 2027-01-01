@@ -48,3 +48,7 @@ Status, Pix com QR code e copia e cola, e botão do WhatsApp com resumo.
 ## Perguntas em aberto para a sessão do chunk
 - A página atualiza em tempo real ou de tempos em tempos?
 - O link deixa de funcionar depois de quanto tempo?
+
+## Para esta sessão, de `be-orders`
+- O código de acompanhamento não vence. Decidir aqui por quanto tempo a página mostra o pedido.
+- A resposta nunca traz a observação dos itens, nem o endereço: links são encaminhados.

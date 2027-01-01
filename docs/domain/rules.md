@@ -205,11 +205,14 @@ O domínio devolve código, campo e parâmetros. O texto fica nos clientes. Os e
 
 Do momento da compra: nomes do produto, do tamanho, dos grupos e das opções; preço unitário, quantidade, unidades inclusas e valor cobrado; subtotal, taxa, total, moeda e nome do bairro. Mudar o cardápio não muda pedidos antigos.
 
+Do cliente: nome, telefone, observação dos itens e, na entrega, o endereço. Quem acompanha o pedido pelo link não vê nenhum deles.
+
 ## Pedido manual
 
 - Ignora loja fechada e pausa. Abaixo do mínimo, só avisa.
 - Mantém preços, limites, itens esgotados e bairros atendidos. Só aceita itens do cardápio.
 - Nasce `RECEIVED` e já passa a `ACCEPTED`, sem alerta sonoro. O telefone é opcional.
+- Qualquer pessoa com vínculo com a loja pode lançar.
 
 ## Fora do M1
 

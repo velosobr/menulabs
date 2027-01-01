@@ -30,8 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconButton
 import io.github.velosobr.menulabs.app.core.presentation.component.FilterRow
@@ -78,7 +81,7 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
             ActionIconButton(Res.drawable.store, stringResource(Res.string.stores_title), onStoresClick)
         }
     }
-    if (state.waitingOrders.isNotEmpty()) Box(Modifier.keepScreenOn())
+    if (state.waitingOrders.isNotEmpty()) ScreenKeptOn()
     if (state.orders.isEmpty()) {
         Column {
             topBar()
@@ -101,6 +104,13 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
             }
         },
     )
+}
+
+/** Android never turns the screen off again when this is still active as the app comes back to the front. */
+@Composable
+private fun ScreenKeptOn() {
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (lifecycle == Lifecycle.State.RESUMED) Box(Modifier.keepScreenOn())
 }
 
 @Composable

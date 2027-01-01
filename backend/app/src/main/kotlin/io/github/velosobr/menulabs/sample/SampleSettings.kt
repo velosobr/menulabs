@@ -13,7 +13,7 @@ import java.time.LocalTime
 
 private const val NEVER_CHANGED = 1
 
-/** Open all the time, so that an order is accepted at any hour. The BFF shows the same address, from its TemporaryStoresConfig. */
+/** The BFF shows the same address, from its TemporaryStoresConfig. */
 @Component
 @Profile("local")
 class SampleSettings(private val stores: Stores, private val storeSettingsEditor: StoreSettingsEditor) {

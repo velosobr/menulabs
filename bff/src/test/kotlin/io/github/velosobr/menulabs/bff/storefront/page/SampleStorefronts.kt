@@ -129,6 +129,12 @@ private fun changed(name: String, product: MenuProduct, availability: StoreAvail
 private fun Product.withoutOptions(vararg ids: String) =
     copy(groups = groups.map { group -> group.copy(options = group.options.map { if (it.id in ids) it.copy(available = false) else it }) })
 
+val storeForDelivery = storefront(
+    storeWithPhotos.store.profile.copy(slug = "forno-da-vila-so-entrega"),
+    *storeWithPhotos.menu.sections.toTypedArray(),
+    menu = openMenu.copy(fulfillment = fixedDelivery.copy(pickupEnabled = false)),
+)
+
 val storeForPickup = storefront(
     PublicStore("Sabor da Serra", "sabor-da-serra", "https://menulabs.example/sabor-da-serra", "BRL", "America/Sao_Paulo", "#0B5C8A"),
     MenuSection("copos", "Copos", listOf(sampleProduct, productWithLowMaximum)),
@@ -142,7 +148,7 @@ val storeOfTheContract = storefront(
 )
 
 val sampleStorefronts = listOf(
-    storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeWithManyPhotos, storeThatOpensToday,
+    storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeForDelivery, storeWithManyPhotos, storeThatOpensToday,
     storeOfTheContract,
 ) + changedStores
 

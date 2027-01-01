@@ -19,6 +19,12 @@ interface BackendAuthApi {
     @PostExchange("/auth/sign-out")
     fun signOut(@RequestBody token: BackendRefreshToken)
 
+    @PostExchange("/auth/password-reset-requests")
+    fun requestPasswordReset(@RequestBody email: BackendPasswordResetEmail)
+
+    @PostExchange("/auth/password-resets")
+    fun resetPassword(@RequestBody reset: BackendPasswordReset)
+
     @PostExchange("/auth/reauthentication")
     fun reauthenticate(@RequestHeader(HttpHeaders.AUTHORIZATION) authorization: String, @RequestBody password: BackendPassword): BackendSession
 }
@@ -31,5 +37,9 @@ class BackendCredentials(val email: String, val password: String)
 class BackendRefreshToken(val refreshToken: String)
 
 class BackendPassword(val password: String)
+
+class BackendPasswordResetEmail(val email: String)
+
+class BackendPasswordReset(val token: String, val newPassword: String)
 
 class BackendSession(val accessToken: String, val expiresInSeconds: Long, val refreshToken: String?)

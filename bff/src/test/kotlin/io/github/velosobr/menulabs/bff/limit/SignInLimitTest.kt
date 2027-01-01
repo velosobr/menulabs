@@ -1,6 +1,7 @@
 package io.github.velosobr.menulabs.bff.limit
 
 import io.github.velosobr.menulabs.bff.DASHBOARD_URL
+import io.github.velosobr.menulabs.bff.respond
 import io.github.velosobr.menulabs.bff.session.ACCESS_TOKEN
 import io.github.velosobr.menulabs.bff.session.SessionTest
 import io.github.velosobr.menulabs.bff.session.respondWithAccount
@@ -143,6 +144,40 @@ class SignInLimitTest : SessionTest() {
         assertEquals(429, confirmPassword(RIGHT, ACCESS_TOKEN))
         assertEquals(200, signIn(password = RIGHT))
     }
+
+    @Test
+    fun `asking for links waits after twenty, for any e-mail`() {
+        backend.answer = { it.respondWithProblem(400, "VALIDATION_FAILED") }
+        repeat(30) { assertEquals(400, requestReset()) }
+        backend.answer = { it.respond(503) }
+        repeat(30) { assertEquals(503, requestReset()) }
+        backend.answer = { it.respond(202) }
+
+        val statuses = List(21) { requestReset() }
+
+        assertEquals(List(20) { 202 } + 429, statuses)
+        assertEquals(202, requestReset(clientFrom(newNetwork())))
+    }
+
+    @Test
+    fun `invalid links wait after twenty, and a refused password does not count`() {
+        backend.answer = { it.respondWithProblem(400, "VALIDATION_FAILED") }
+        repeat(30) { assertEquals(400, resetPassword()) }
+        backend.answer = { it.respond(204) }
+        repeat(30) { assertEquals(204, resetPassword()) }
+        backend.answer = { it.respondWithProblem(422, "RESET_TOKEN_INVALID") }
+
+        val statuses = List(21) { resetPassword() }
+
+        assertEquals(List(20) { 422 } + 429, statuses)
+        assertEquals(422, resetPassword(clientFrom(newNetwork())))
+    }
+
+    private fun requestReset(from: RestTestClient = client) =
+        statusOf(post("password-reset-requests", """{"email":"${newEmail()}"}""", from = from))
+
+    private fun resetPassword(from: RestTestClient = client) =
+        statusOf(post("password-resets", """{"token":"mlp_${UUID.randomUUID()}","newPassword":"$RIGHT"}""", from = from))
 
     private fun newEmail() = "${UUID.randomUUID()}@example.com"
 

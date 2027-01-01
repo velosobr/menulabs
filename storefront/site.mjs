@@ -35,8 +35,9 @@ after(async () => {
 export const image = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect width="200" height="100" fill="#8a2a12"/><circle cx="100" cy="50" r="40" fill="#f2b01e"/></svg>'
 
 export async function open(context, address, { width = PHONE, height = 844, failImages = /missing/, ...options } = {}) {
-  const page = await browser.newPage({ viewport: { width, height }, ...options })
-  context.after(() => page.close())
+  const visitor = await browser.newContext({ viewport: { width, height }, ...options })
+  context.after(() => visitor.close())
+  const page = await visitor.newPage()
   await page.route('**/sample-images/**', (route) =>
     failImages.test(route.request().url()) ? route.abort() : route.fulfill({ contentType: 'image/svg+xml', body: image }),
   )

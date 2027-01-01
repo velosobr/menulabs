@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.ContentCard
@@ -24,14 +23,17 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.circle_alert
 import io.github.velosobr.menulabs.app.resources.order_item
+import io.github.velosobr.menulabs.app.resources.wallet
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun OrderCard(order: Order, now: Instant, modifier: Modifier = Modifier) {
-    ContentCard(modifier.semantics(mergeDescendants = true) {}) {
+internal fun OrderCard(order: Order, now: Instant, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ContentCard(modifier, onClick) {
         FlowRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically,
@@ -47,10 +49,9 @@ internal fun OrderCard(order: Order, now: Instant, modifier: Modifier = Modifier
             ElapsedTime(order, now)
         }
         CustomerAndTotal(order)
-        Column {
-            order.items.forEach { Text(stringResource(Res.string.order_item, it.quantity, it.productName)) }
-        }
+        OrderItems(order)
         FulfillmentLine(order)
+        PaymentLine(order)
     }
 }
 
@@ -72,21 +73,28 @@ private fun CustomerAndTotal(order: Order) {
 }
 
 @Composable
-internal fun OrderRow(order: Order, now: Instant, modifier: Modifier = Modifier) {
-    ListRow(order.number.toString(), order.customerName.orEmpty(), fulfillmentText(order), modifier) {
+internal fun OrderRow(order: Order, now: Instant, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    ListRow(order.number.toString(), order.customerName.orEmpty(), fulfillmentText(order), modifier, isSelected, onClick) {
         StatusTag(order.status)
         ElapsedTime(order, now)
     }
 }
 
 @Composable
-private fun StatusTag(status: OrderStatus) {
+internal fun OrderItems(order: Order) {
+    Column {
+        order.items.forEach { Text(stringResource(Res.string.order_item, it.quantity, it.productName)) }
+    }
+}
+
+@Composable
+internal fun StatusTag(status: OrderStatus) {
     val label = status.label ?: return
     Tag(stringResource(label), style = if (status.needsAction) TagStyle.ATTENTION else TagStyle.NEUTRAL)
 }
 
 @Composable
-private fun ElapsedTime(order: Order, now: Instant) {
+internal fun ElapsedTime(order: Order, now: Instant) {
     Text(
         elapsedText(since = order.placedAt, now = now),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -95,11 +103,26 @@ private fun ElapsedTime(order: Order, now: Instant) {
 }
 
 @Composable
-private fun FulfillmentLine(order: Order) {
-    val text = fulfillmentText(order) ?: return
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+internal fun FulfillmentLine(order: Order) {
+    IconLine(order.fulfillment.icon ?: return, fulfillmentText(order) ?: return)
+}
+
+@Composable
+private fun PaymentLine(order: Order) {
+    val isPending = order.payment.needsAction
+    IconLine(if (isPending) Res.drawable.circle_alert else Res.drawable.wallet, paymentText(order) ?: return, isPending)
+}
+
+@Composable
+private fun IconLine(icon: DrawableResource, text: String, isStrong: Boolean = false) {
+    val color = if (isStrong) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2)) {
-        order.fulfillment.icon?.let { Icon(painterResource(it), contentDescription = null, Modifier.size(20.dp), tint = color) }
-        Text(text, color = color, style = MaterialTheme.typography.bodyMedium)
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(20.dp), tint = color)
+        Text(
+            text,
+            color = color,
+            fontWeight = if (isStrong) DesignTokens.fontWeightSemibold else null,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

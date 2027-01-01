@@ -20,6 +20,7 @@ interface StorefrontTexts {
     val store: StoreTexts
     val checkout: CheckoutTexts
     val product: ProductTexts
+    val cart: CartTexts
 
     fun choose(product: String): String
 
@@ -81,6 +82,42 @@ data class ProductTexts(
     val noteExample: String,
     val quantity: String,
     val add: String,
+    val save: String,
+    val notKept: ErrorTexts,
+    val scriptsNeeded: ErrorTexts,
+)
+
+/** The scripts replace each `{name}`. */
+data class CartTexts(
+    val open: String,
+    val title: String,
+    val empty: ErrorTexts,
+    val note: String,
+    val edit: String,
+    val remove: String,
+    val removed: String,
+    val undo: String,
+    val addMore: String,
+    val delivery: String,
+    val belowMinimum: ErrorTexts,
+    val belowMinimumWithoutPickup: ErrorTexts,
+    val tooMany: ErrorTexts,
+    val soldOut: String,
+    val oneSoldOut: ErrorTexts,
+    val manySoldOut: ErrorTexts,
+    val invalidChoice: String,
+    val invalidChoices: ErrorTexts,
+    val lostNote: String,
+    val oldPrice: String,
+    val priceWentUp: ErrorTexts,
+    val priceWentDown: ErrorTexts,
+    val manyPrices: ErrorTexts,
+    val closed: String,
+    val paused: ErrorTexts,
+    val keptHere: String,
+    val goOn: String,
+    val goOnWhenOpen: String,
+    val goOnWhenResumed: String,
     val scriptsNeeded: ErrorTexts,
 )
 
@@ -167,7 +204,43 @@ class PortugueseTexts : StorefrontTexts {
         noteExample = "Ex.: sem cebola",
         quantity = "quantidade",
         add = "Adicionar",
+        save = "Salvar",
+        notKept = ErrorTexts("Não conseguimos guardar o item", "Este navegador bloqueia o armazenamento. Libere nas configurações ou abra a loja em outro navegador."),
         scriptsNeeded = ErrorTexts("Ative o JavaScript para montar", "Sem ele, esta página só mostra as opções."),
+    )
+
+    override val cart = CartTexts(
+        open = "Ver carrinho",
+        title = "Seu pedido",
+        empty = ErrorTexts("Seu pedido começa no cardápio", "Escolha um produto e ele aparece aqui."),
+        note = "Observação: {note}",
+        edit = "Editar {name}",
+        remove = "Remover {name}",
+        removed = "{name} saiu do pedido",
+        undo = "Desfazer",
+        addMore = "Adicionar mais itens",
+        delivery = "Entrega",
+        belowMinimum =
+            ErrorTexts("Faltam {missing} para a entrega", "O mínimo é {minimum} em produtos. Para retirar na loja, não há mínimo."),
+        belowMinimumWithoutPickup = ErrorTexts("Faltam {missing} para a entrega", "O mínimo é {minimum} em produtos."),
+        tooMany = ErrorTexts("Seu pedido tem itens demais", "O limite é de {max} itens diferentes. Retire {excess} para continuar."),
+        soldOut = "Acabou agora",
+        oneSoldOut = ErrorTexts("Um item acabou", "{names} saiu do total e não vai no pedido."),
+        manySoldOut = ErrorTexts("Alguns itens acabaram", "{names} saíram do total e não vão no pedido."),
+        invalidChoice = "Esta escolha não vale mais",
+        invalidChoices = ErrorTexts("Falta rever uma escolha", "Edite para incluir no pedido: {names}."),
+        lostNote = "A observação não ficou guardada. Edite para escrever de novo.",
+        oldPrice = "Antes: {before}",
+        priceWentUp = ErrorTexts("Um preço mudou", "{names} subiu {difference}. O total já está atualizado."),
+        priceWentDown = ErrorTexts("Um preço mudou", "{names} desceu {difference}. O total já está atualizado."),
+        manyPrices = ErrorTexts("Alguns preços mudaram", "O total já está atualizado."),
+        closed = "A loja fechou",
+        paused = ErrorTexts("A loja pausou os pedidos", "O envio volta quando a loja retomar"),
+        keptHere = "Seu pedido fica guardado neste aparelho.",
+        goOn = "Continuar",
+        goOnWhenOpen = "Envio quando abrir",
+        goOnWhenResumed = "Envio quando a loja voltar",
+        scriptsNeeded = ErrorTexts("Ative o JavaScript para ver seu pedido", "Sem ele, esta página não mostra o que você escolheu."),
     )
 
     override fun choose(product: String) = "Escolher $product"

@@ -27,7 +27,7 @@ class Access internal constructor(internal val sessionId: Int, val token: String
 /**
  * The only owner of the tokens.
  *
- * @param scope Lives as long as the app, so that a renewal ends even when who asked for it is gone.
+ * @param scope Lives as long as the app.
  */
 class Session(private val api: SessionApi, private val vault: SessionVault, private val scope: CoroutineScope) {
 
@@ -62,13 +62,13 @@ class Session(private val api: SessionApi, private val vault: SessionVault, priv
         }
     }.await()
 
-    suspend fun signOut() {
-        val closed = scope.async { changes.withLock { current?.also { close(isExpired = false) } } }.await() ?: return
+    suspend fun signOut() = scope.async {
+        val closed = changes.withLock { current?.also { close(isExpired = false) } } ?: return@async
         scope.launch {
             closed.renewal?.join()
             api.signOut(closed.refreshToken)
         }
-    }
+    }.await()
 
     suspend fun rememberStore(storeId: String) {
         changes.withLock {

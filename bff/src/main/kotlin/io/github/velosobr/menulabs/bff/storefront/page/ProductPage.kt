@@ -58,7 +58,9 @@ internal fun BODY.productPage(
         form(classes = "assembly") {
             id = "product"
             novalidate = true
+            attributes["data-store"] = store.profile.slug
             attributes["data-currency"] = store.profile.currency
+            attributes["data-cart"] = "$menuUrl/cart"
             div {
                 id = "product-data"
                 hide()
@@ -80,6 +82,11 @@ internal fun BODY.productPage(
                         if (product.isSoldOut) soldOutNotice(menuUrl, context)
                     }
                     lostChoices(context)
+                    div("urgent") {
+                        id = "not-kept"
+                        role = "status"
+                        notice("error", context.texts.product.notKept, context, isHidden = true)
+                    }
                     storeNotice()
                     h1 { +product.name }
                     product.description?.let {
@@ -135,7 +142,11 @@ private fun FlowContent.addBar(product: MenuProduct, currency: String, context: 
         stepper("quantity", value = 1, what = texts.quantity, context) { max = MAX_QUANTITY.toString() }
         button(type = ButtonType.submit, classes = if (product.isSoldOut) "button unavailable" else "button") {
             disabled = true
-            span { +texts.add }
+            span("to-add") { +texts.add }
+            span("to-save") {
+                hide()
+                +texts.save
+            }
             +" "
             b("price") { +price }
         }

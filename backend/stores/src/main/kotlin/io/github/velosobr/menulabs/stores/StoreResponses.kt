@@ -2,13 +2,34 @@ package io.github.velosobr.menulabs.stores
 
 import io.github.velosobr.menulabs.common.media.StoreImage
 import io.github.velosobr.menulabs.common.media.StoreImages
+import io.github.velosobr.menulabs.common.store.StoreAvailability
 import io.github.velosobr.menulabs.common.store.StorefrontAddress
 import org.springframework.stereotype.Component
+import java.time.DayOfWeek
+import java.time.Instant
 import java.util.UUID
 
-data class StoreResponse(val id: UUID, val profile: StoreProfileResponse, val profileVersion: Int)
+data class StoreResponse(
+    val id: UUID,
+    val profile: StoreProfileResponse,
+    val profileVersion: Int,
+    val availability: StoreAvailability,
+    val paused: Boolean,
+    val hours: List<OpeningHoursResponse>,
+    val hoursVersion: Int,
+    val fulfillment: FulfillmentBody,
+    val fulfillmentVersion: Int,
+)
 
-data class PublicStoreResponse(val id: UUID, val profile: StoreProfileResponse)
+data class PublicStoreResponse(
+    val id: UUID,
+    val profile: StoreProfileResponse,
+    val availability: StoreAvailability,
+    val hours: List<OpeningHoursResponse>,
+    val fulfillment: FulfillmentBody,
+)
+
+data class OpeningHoursResponse(val day: DayOfWeek, val opens: String, val closes: String)
 
 data class StoreProfileResponse(
     val name: String,
@@ -25,9 +46,31 @@ data class StoreProfileResponse(
 @Component
 class StoreResponses(private val storeImages: StoreImages, private val storefrontAddress: StorefrontAddress) {
 
-    fun storeOf(profile: StoreProfile) = StoreResponse(profile.storeId.value, profileOf(profile), profile.version)
+    fun storeOf(store: Store) = StoreResponse(
+        id = store.profile.storeId.value,
+        profile = profileOf(store.profile),
+        profileVersion = store.profile.version,
+        availability = store.availabilityAt(Instant.now()),
+        paused = store.settings.paused,
+        hours = hoursOf(store),
+        hoursVersion = store.settings.hoursVersion,
+        fulfillment = store.settings.fulfillment.toBody(),
+        fulfillmentVersion = store.settings.fulfillmentVersion,
+    )
 
-    fun publicStoreOf(profile: StoreProfile) = PublicStoreResponse(profile.storeId.value, profileOf(profile))
+    /** Without the address when the store has no pickup. */
+    fun publicStoreOf(store: Store): PublicStoreResponse {
+        val fulfillment = store.settings.fulfillment
+        return PublicStoreResponse(
+            id = store.profile.storeId.value,
+            profile = profileOf(store.profile),
+            availability = store.availabilityAt(Instant.now()),
+            hours = hoursOf(store),
+            fulfillment = fulfillment.copy(address = fulfillment.address.takeIf { fulfillment.pickupEnabled }).toBody(),
+        )
+    }
+
+    private fun hoursOf(store: Store) = store.settings.hours.map { OpeningHoursResponse(it.day, it.opens.toString(), it.closes.toString()) }
 
     private fun profileOf(profile: StoreProfile): StoreProfileResponse {
         val images = storeImages.findImages(profile.storeId, setOfNotNull(profile.logoId, profile.coverId))

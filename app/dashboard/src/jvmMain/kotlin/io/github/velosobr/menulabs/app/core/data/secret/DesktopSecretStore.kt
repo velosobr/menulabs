@@ -1,8 +1,6 @@
 package io.github.velosobr.menulabs.app.core.data.secret
 
 import java.nio.file.Path
-import java.security.MessageDigest
-import java.util.HexFormat
 
 internal const val SECRET_LABEL = "MenuLabs"
 
@@ -25,9 +23,6 @@ internal fun createSecretStore(name: String, folder: Path, system: DesktopSystem
     DesktopSystem.WINDOWS -> DpapiSecretStore(folder.resolve("session-${fileNameOf(name)}"))
     DesktopSystem.LINUX -> SecretServiceStore(name)
 }
-
-internal fun fileNameOf(name: String): String =
-    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(name.encodeToByteArray())).take(16)
 
 internal inline fun <T> usingSystemLibrary(action: () -> T): T = try {
     action()

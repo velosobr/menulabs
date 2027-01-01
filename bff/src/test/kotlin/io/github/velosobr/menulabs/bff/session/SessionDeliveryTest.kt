@@ -1,7 +1,9 @@
 package io.github.velosobr.menulabs.bff.session
 
+import io.github.velosobr.menulabs.bff.respond
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -119,13 +121,32 @@ class SessionDeliveryTest : SessionTest() {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["password-reset-requests", "password-resets"])
-    fun `recovering the access is unavailable, instead of promising an e-mail`(path: String) {
-        val answer = postFromDashboard(path, """{"email":"beatriz@brasa27.example"}""")
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            """password-reset-requests | {"email":"beatriz@brasa27.example"}                          | 202""",
+            """password-resets         | {"token":"mlp_example","newPassword":"costela na brasa"} | 204""",
+        ],
+    )
+    fun `recovering the access reaches the backend, and opens no session`(path: String, body: String, status: Int) {
+        backend.answer = { it.respond(status) }
 
-        assertEquals("SERVICE_UNAVAILABLE", answer.json("Problem", 503)["code"].asString())
-        answer.expectHeader().valueEquals("Retry-After", "3600")
-        assertTrue(backend.requests.isEmpty())
+        val answer = postFromDashboard(path, body)
+
+        assertNull(answer.expectStatus().isEqualTo(status).expectBody(String::class.java).returnResult().responseBody)
+        assertEquals(emptyList<String>(), answer.setCookies())
+        assertEquals("/auth/$path", backend.requests.single().path)
+        assertEquals(jsonMapper.readTree(body), jsonMapper.readTree(backend.requests.single().body))
+    }
+
+    @ParameterizedTest
+    @CsvSource("422, RESET_TOKEN_INVALID", "400, VALIDATION_FAILED")
+    fun `a link or a password that is refused reaches the dashboard`(status: Int, code: String) {
+        answerWithProblem(status, code)
+
+        val answer = postFromDashboard("password-resets", """{"token":"used","newPassword":"costela na brasa"}""")
+
+        assertEquals(code, answer.json("Problem", status)["code"].asString())
     }
 
     private fun requestTo(path: String, delivery: String) = if (path == "sessions") signInRequest(delivery) else registerRequest(delivery)

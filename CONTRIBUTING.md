@@ -135,7 +135,7 @@ npm run test:pages
 
 The last command starts the BFF with sample stores and opens the pages in Google Chrome. The screenshots and the performance reports are in `storefront/dist-pages/`. To see the same pages while you work, run `./gradlew :bff:bootTestRun` and open http://localhost:8082/forno-da-vila.
 
-With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `MENULABS_BFF_URL=http://127.0.0.1:8083 npm run test:local-order` does the same in Chrome and looks for it in the backend, through the [signed-in address](#accounts-and-access).
+With the local environment running, http://localhost:8081/brasa-27/checkout sends a real order, and `npm run test:local-order` does the same in Chrome and looks for it in the backend, with the [sample account](#accounts-and-access).
 
 To measure the pages on a real Android phone, turn on USB debugging, connect the phone by cable, leave Chrome open on it, and run this with the local environment running:
 
@@ -153,24 +153,30 @@ The reasons are in [ADR 11](docs/decisions/0011-write-the-storefront-with-kotlin
 - Rules that the browser previews, such as the price, go in `rules-ts/`, tested with `domain-examples/`. The server always decides.
 - The files of `storefront/dist/` are generated and not versioned.
 - The scripts of a page have at most 30 KB compressed, and the styles 15 KB.
-- What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. A button that sends it starts disabled, and the script enables it.
+- What a customer types goes only in the body of the request: never in an address, in the storage of the browser or in the console. The only exception is the note of an item, which stays in the `sessionStorage` of the tab until the order is sent. A button that sends it starts disabled, and the script enables it.
 - Pages never call third parties. Fonts, icons and scripts come from the BFF.
 - A photo goes through `photo`, with `sizes` equal to its width on the screen. Only the cover has priority; the others use `loading="lazy"`.
 
-On the page of a product, the server writes the rule, the counter and the errors of each group once for every size that changes them, and the script shows the ones of the chosen size. "Adicionar" fires `item-ready` on the form, with an `OrderRequestItem` of the contract and the unit price that the customer saw. It never fires with an invalid choice. The menu of the contract is at http://localhost:8082/exemplos, and `product.test.mjs` makes there every choice of `domain-examples/product-price.json`.
+On the page of a product, the server writes the rule, the counter and the errors of each group once for every size that changes them, and the script shows the ones of the chosen size. "Adicionar" fires `item-ready` on the form, with an `OrderRequestItem` of the contract and the unit price that the customer saw. It never fires with an invalid choice. `storefront.ts` puts it in the cart and opens the cart. The menu of the contract is at http://localhost:8082/exemplos, and `product.test.mjs` makes there every choice of `domain-examples/product-price.json`.
 
-An open store or product page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
+The cart is in the `localStorage`, one for each store, for 7 days since the last change. Use it only through `cart.ts`: every change reads the storage again, so that one tab does not erase what another added, and what cannot be read is an empty cart. It keeps identifiers, units, the price that the customer saw and the names, never the note. The page of the cart receives the whole menu, in `CartData`, and takes the name, the photo and the price from it.
+
+The server sends the pieces of the cart in `<template>` elements, with places such as `{name}`. `fromTemplate` fills them with text, never with markup. "Continuar" fires `order-ready` on the form, with the items as `OrderRequestItem`s of the contract and the subtotal. It never fires with an order that the server would refuse for both delivery and pickup.
+
+A line of the cart is edited in the page of its product, at `?item=` and the random id of the line. `cart-page.ts` leaves out of the order, and in sight, what can no longer be ordered, and keeps the price that the customer saw until they press "Continuar" or edit the item.
+
+An open store, product or cart page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
 
 ## From the storefront to the app
 
-One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment and the [signed-in address](#accounts-and-access) running, and Node 24, Google Chrome and the Android SDK installed:
+One test orders in Chrome, on the pages of the storefront, and waits for each order on the screen of the app. With the local environment running, and Node 24, Google Chrome and the Android SDK installed:
 
 ```sh
 (cd storefront && npm ci)
-MENULABS_BFF_URL=http://127.0.0.1:8083 ./gradlew :app:dashboard:localEnvironmentTest
+./gradlew :app:dashboard:localEnvironmentTest
 ```
 
-It also cuts the connection of the app while customers order. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds.
+The app signs in with the [sample account](#accounts-and-access), like an owner. The test also cuts its connection while customers order, and makes the server refuse its access token. The times are in `app/dashboard/build/order-journey.md`. Each order has up to 5 seconds, and half of them have up to 1 second: without the second limit, a broken signal inside the backend would go unnoticed, because it also reads the changes every 3 seconds.
 
 ## Dashboard app
 
@@ -181,15 +187,13 @@ Start the local environment, and open the app on the desktop, or on an Android d
 ```sh
 docker compose --profile full up --build --wait
 
-node bff/local/signed-in.mjs
+./gradlew :app:dashboard:run
 
-./gradlew :app:dashboard:run -Pmenulabs.api-url=http://127.0.0.1:8083/api
-
-adb reverse tcp:8081 tcp:8083
+adb reverse tcp:8081 tcp:8081
 ./gradlew :app:android:installDebug
 ```
 
-There is no sign-in in the app yet, so it goes through the [signed-in address](#accounts-and-access), and the development app opens the queue of Brasa 27. Add `-Pmenulabs.store-id=b0a5a270-0000-4000-8000-000000000028` to open Massa da Praça, and, on the desktop, `-Pmenulabs.api-url` to use another address. A published app has no store. The app closes the connection when it leaves the screen ([ADR 14](docs/decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md)).
+Sign in with the [sample account](#accounts-and-access) and choose a store. The app remembers both, so this happens once. To use another address on the desktop, add `-Pmenulabs.api-url`; each address has its own session. The app opens the web dashboard at `menulabs.dashboard-url`, to create an account or recover the password. It closes the connection when it leaves the screen ([ADR 14](docs/decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md)).
 
 To work without a backend, use the examples of the contract instead. The live channel sends one order and then stays silent, so the app reconnects every few seconds:
 
@@ -201,6 +205,16 @@ npm run stub
 
 `./gradlew --project-dir app build` runs what CI runs.
 
+### Session
+
+When you create a screen:
+
+- Ask for data with the client of `signedInWith`. It sends the access token, renews it once and repeats the request, also in the live channel. The screen knows nothing about it.
+- A route without a session uses the common client. Only the sign-in does.
+- When the session ends, `DashboardApp` discards every screen and ViewModel. Keep nothing of a store outside of them.
+- A password stays in the state of the ViewModel, never in `rememberSaveable` or `SavedStateHandle`. Classes that carry a password or a token are not data classes.
+- Never write to the device outside of `SecretStore`, or to the log. The build fails.
+
 ### Protected storage
 
 The app keeps its session in the protected storage of each system ([ADR 22](docs/decisions/0022-keep-the-app-session-in-the-protected-storage-of-each-system.md)). The first command tests the one of your computer, as CI does on macOS, Windows and Linux. The second one needs an Android device or emulator, and does not run in CI, so run it when you change `KeystoreSecretStore`:
@@ -209,6 +223,19 @@ The app keeps its session in the protected storage of each system ([ADR 22](docs
 ./gradlew :app:dashboard:protectedStorageTest
 
 ./gradlew :app:dashboard:connectedAndroidDeviceTest
+```
+
+### New order alert
+
+With the queue on screen, the app rings every 4 seconds until someone opens each new order on that device, or until the order is no longer "Recebido" ([ADR 24](docs/decisions/0024-ring-in-the-app-until-each-order-is-opened.md)).
+
+- On Android it uses the alarm volume, so it also rings on silent. On the desktop it uses the volume of the system.
+- It is quiet with the app in the background or the window minimized, because the connection closes too.
+- An order that appears beside the list, without anyone choosing it, still rings.
+- To change the sound, edit `app/dashboard/sounds/new_order.py` and run it from the root of the repository:
+
+```sh
+python3 app/dashboard/sounds/new_order.py
 ```
 
 ### Components and texts
@@ -277,17 +304,11 @@ The BFF limits wrong passwords, registrations, orders and order status, counted 
 
 The local environment starts with Brasa 27 and Massa da Praça. Their owner signs in with `dono@example.com` and `example-password`, and a new account has no store.
 
-The app cannot sign in yet, so this opens the local BFF at http://127.0.0.1:8083, already signed in with the sample account:
-
-```sh
-node bff/local/signed-in.mjs
-```
-
 Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, with at least 32 random bytes. To change it, restart with another value: clients renew their access tokens by themselves.
 
 ### Recovering an account
 
-`POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment, ask for one at the [Swagger of the backend](http://127.0.0.1:8080/swagger-ui/index.html) with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
+`POST /auth/password-reset-requests` sends a link to the dashboard, valid for 1 hour ([ADR 21](docs/decisions/0021-recover-access-with-links-sent-in-the-background.md)). To see it, start the local environment and `npm run dev` in `web/`, tap "Esqueci minha senha" with `dono@example.com`, and open the mailbox at http://127.0.0.1:8025.
 
 - The answer goes out before the backend looks for the account. Do not put anything in the request that depends on it, not even a log.
 - `POST /auth/password-resets` sets the new password with the token of the link. It works once, and ends every session and every other link of the account.
@@ -297,6 +318,45 @@ Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, w
 
 Outside the local profile, the backend does not start without `MENULABS_SMTP_HOST`, `MENULABS_EMAIL_FROM` and `MENULABS_DASHBOARD_URL`. `MENULABS_SMTP_PORT` is 587 by default, and `MENULABS_SMTP_USERNAME` and `MENULABS_SMTP_PASSWORD` are the ones of the provider. The server must accept STARTTLS.
 
+## Operating the platform
+
+An administrator helps people and stops stores without touching the database ([ADR 25](docs/decisions/0025-operate-the-platform-with-recorded-operations.md)). The script needs `curl` and `jq`, and asks for the e-mail and the password:
+
+```sh
+backend/scripts/admin.sh whoami
+backend/scripts/admin.sh store brasa-27
+backend/scripts/admin.sh block brasa-27 OTHER
+backend/scripts/admin.sh unblock brasa-27
+backend/scripts/admin.sh operations
+```
+
+To create an administrator, register a common account and list its ID, which `whoami` shows, in `MENULABS_ADMIN_ACCOUNT_IDS`. More than one ID is separated by commas. Then restart the backend. In the local environment:
+
+```sh
+MENULABS_ADMIN_ACCOUNT_IDS=the-id docker compose --profile full up --wait
+```
+
+- The script calls the backend, not the BFF. `MENULABS_BACKEND_URL` is its address, http://127.0.0.1:8080 by default. For a server, open an SSH tunnel to it. Never publish the port of the backend.
+- `recovery-link` sends the link to the mailbox of the person. Nobody else sees it. When the account already has 3 valid links, nothing is sent, and the previous ones still work.
+
+A person who lost the mailbox needs another e-mail. This is where someone could pretend to be the owner of a store:
+
+1. Talk to the person through a contact that you already had, such as the WhatsApp of the store. Never use one that came with the request.
+2. Run `backend/scripts/admin.sh change-email`. The current address receives a warning. If its owner sets a new password with "Esqueci minha senha", the change is cancelled.
+3. After 3 days, run `backend/scripts/admin.sh finish-email-change`. Every session ends, and a recovery link goes to the new address. `cancel-email-change` gives up.
+
+A blocked store stops completely, and nothing is deleted. The public gets 404, and its members get 403. The live channel ends within 5 seconds. The owners receive an e-mail, without the reason. The block is not the pause of the owner, who cannot undo it.
+
+- You write nothing in a route with `{storeId}`: an interceptor refuses the blocked store, and `StoreBlockTest` attacks every one of them.
+- A route that finds the store in another way, such as by its link, and a connection that stays open ask `StoreBlocks`.
+
+When you create an operation:
+
+- Put its route under `/admin`, with `@SensitiveAction`. `AdminAccessTest` attacks it.
+- Call `OperationRecord.recordOperation` in the transaction that makes the change. The record takes IDs and values of a list, never a text that someone typed. Not even the owner of the tables can change it.
+- What cannot be undone, such as an e-mail, goes out after the commit.
+- Add a command to the script, and test it in `AdminScriptTest`.
+
 ## Links of the stores
 
 A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-link-of-a-store.md)). When it changes, the old one leads to the same store.
@@ -304,6 +364,30 @@ A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-lin
 - Anyone finds a store at `/storefront/stores/{slug}`, in the backend. When `profile.slug` is not the link that was asked for, redirect with a 302. A permanent redirect would become a loop if the store returned to the old link.
 - A new address at the root of the BFF goes in `StoreSlug.kt`, in `shared/`. `ReservedLinksTest` fails without it.
 - The answer of a route that saves what a screen shows has a version, and the request sends it back. An old one gets 409 with `EDIT_CONFLICT`.
+
+## Settings of the stores
+
+A store has hours, a manual pause, delivery and pickup, in `:backend:stores` ([ADR 26](docs/decisions/0026-give-each-setting-of-a-store-its-own-version.md)).
+
+- Hours and delivery have one version each. The pause has none: it is never refused, and it changes no other version. A new setting with its own screen gets its own version, in `stores.settings`.
+- `WeeklyHours.kt` tells whether a store is open and when it opens. Its cases are in `domain-examples/store-hours.json`. Clients receive the answer and never calculate it.
+- To accept an order, use `StoreOrderRules`, in `:common`, with the instant when the order arrived. It is null when the store does not exist.
+- `POST /stores/{storeId}/orders` refuses every delivery until the order keeps the address of the customer (`be-orders`).
+- `StorePaymentMethods` is temporary until `be-payments`: cash and card in the local environment, and nothing outside it. Never add `PIX` without a key.
+- The address of a store may be the home of the owner. It is public only when pickup is on, and never goes to a log.
+- Hours and delivery are saved as JSON, by `SettingsDocuments`. A new field needs a default value, because old stores do not have it.
+- The sample stores are open all the time, for pickup, so that an order works at any hour. A setting that someone changed is kept.
+
+## Menus
+
+Each store has its own menu, in `:backend:catalog`. A product carries its sizes and groups of options ([ADR 23](docs/decisions/0023-keep-the-options-inside-each-product.md)).
+
+- To price an order, use `StoreMenus.findProducts`, in `:common`. A product that the store does not have is absent.
+- Everything that changes a menu calls `MenuRepository.lockMenu` first, inside `inStore`.
+- Change the version of a product when something that the editor sends changes. Availability and order do not change it.
+- The sizes and groups are saved as JSON, by `OptionsDocument`. A new field needs a default value, because old products do not have it.
+- Anyone reads a menu at `/storefront/stores/{storeId}/menu`, in the backend.
+- `SampleMenu` and `TemporaryMenuConfig`, in the BFF, sell the same products. The test of the local environment fails when they are different.
 
 ## Images
 

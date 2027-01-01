@@ -1,12 +1,18 @@
 package io.github.velosobr.menulabs.orders
 
 import io.github.velosobr.menulabs.BackendTest
+import io.github.velosobr.menulabs.common.store.StoreId
+import io.github.velosobr.menulabs.sample.SampleMenu
+import io.github.velosobr.menulabs.sample.SampleSettings
 import io.github.velosobr.menulabs.shared.Fulfillment
 import io.github.velosobr.menulabs.shared.OrderDraft
 import io.github.velosobr.menulabs.shared.OrderDraftItem
 import io.github.velosobr.menulabs.shared.PaymentChoice
 import io.github.velosobr.menulabs.shared.PaymentMethod
 import io.github.velosobr.menulabs.shared.ProductSelection
+import io.github.velosobr.menulabs.stores.StoreRegistration
+import org.junit.jupiter.api.BeforeEach
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.client.RestTestClient
@@ -17,15 +23,34 @@ import java.util.UUID
 @ActiveProfiles("local")
 abstract class OrdersTest : BackendTest() {
 
+    @Autowired
+    private lateinit var storeRegistration: StoreRegistration
+
+    @Autowired
+    private lateinit var sampleSettings: SampleSettings
+
+    @Autowired
+    private lateinit var sampleMenu: SampleMenu
+
     protected val store: UUID = UUID.randomUUID()
     protected val otherStore: UUID = UUID.randomUUID()
-    protected val ownerToken: String by lazy { signInAsOwnerOf(store, otherStore) }
+    protected lateinit var ownerToken: String
 
     protected val draft = OrderDraft(
         items = listOf(OrderDraftItem("x-salada", ProductSelection(), quantity = 1)),
         fulfillment = Fulfillment.PICKUP,
         payment = PaymentChoice(PaymentMethod.CARD),
     )
+
+    @BeforeEach
+    fun openStores() {
+        ownerToken = signInAsOwnerOf()
+        listOf(store, otherStore).map(::StoreId).forEach {
+            storeRegistration.createStore(accountIdOf(ownerToken), "Pastel da Feira", slug = "loja-${it.value}".take(40), it)
+            sampleSettings.saveIfNeverChanged(it)
+            sampleMenu.createIfMissing(it)
+        }
+    }
 
     protected fun placeOrder(storeId: UUID = store): JsonNode = post(orderRequest(), storeId).json(expectedStatus = 201)
 

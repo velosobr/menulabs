@@ -48,6 +48,7 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.lifecycle.runtime.compose)
             implementation(libs.navigation.compose)
+            implementation(libs.navigationevent.compose)
         }
         named("jvmAndAndroidMain") {
             dependencies {
@@ -76,13 +77,9 @@ kotlin {
 
 compose.desktop.application {
     mainClass = "io.github.velosobr.menulabs.app.MainKt"
-    jvmArgs("-Dmenulabs.api-url=${providers.gradleProperty("menulabs.api-url").get()}", "-Dmenulabs.version=0.1.0")
+    jvmArgs("-Dmenulabs.version=0.1.0")
+    listOf("menulabs.api-url", "menulabs.dashboard-url").forEach { jvmArgs("-D$it=${providers.gradleProperty(it).get()}") }
     jvmArgs("--enable-native-access=ALL-UNNAMED")
-}
-
-// TODO(app-auth): use the store of the session.
-tasks.withType<JavaExec>().named { it == "run" }.configureEach {
-    systemProperty("menulabs.store-id", providers.gradleProperty("menulabs.store-id").get())
 }
 
 val localEnvironmentTag = "local-environment"

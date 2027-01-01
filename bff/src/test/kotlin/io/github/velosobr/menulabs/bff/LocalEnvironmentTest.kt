@@ -5,6 +5,8 @@ import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.dashboard.ReceivedChange
 import io.github.velosobr.menulabs.bff.store.Store
 import io.github.velosobr.menulabs.bff.store.TemporaryStoresConfig
+import io.github.velosobr.menulabs.bff.storefront.page.TemporaryMenuConfig
+import org.awaitility.Awaitility.await
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -33,6 +35,7 @@ class LocalEnvironmentTest {
     private val url = System.getenv("MENULABS_BFF_URL") ?: "http://127.0.0.1:8081"
     private val backendUrl = System.getenv("MENULABS_BACKEND_URL") ?: "http://127.0.0.1:8080"
     private val dashboardUrl = System.getenv("MENULABS_DASHBOARD_URL") ?: "http://localhost:5173"
+    private val mailboxUrl = System.getenv("MENULABS_MAILBOX_URL") ?: "http://127.0.0.1:8025"
     private val client = RestTestClient.bindToServer().baseUrl(url).build()
     private val jsonMapper = JsonMapper()
     private val store = sampleStore("brasa-27")
@@ -117,6 +120,29 @@ class LocalEnvironmentTest {
                 with(expected.profile) { listOf(name, slug, brandColor, currency, timeZone) },
                 listOf("name", "slug", "brandColor", "currency", "timeZone").map { profile[it].stringValue(null) },
             )
+            ClientContract.assertFollows("StoreAvailability", found["availability"].toString())
+            ClientContract.assertFollows("FulfillmentSettings", found["fulfillment"].toString())
+            assertEquals(jsonMapper.valueToTree<JsonNode>(expected.address), found["fulfillment"]["address"])
+            assertTrue(found["availability"]["open"].asBoolean())
+        }
+    }
+
+    @Test
+    fun `the backend sells the products that the pages show`() {
+        listOf(store, otherStore).forEach { store ->
+            val body = RestTestClient.bindToServer().baseUrl(backendUrl).build().get().uri("/storefront/stores/${store.id}/menu").exchange()
+                .expectStatus().isOk()
+                .expectBody(String::class.java).returnResult().responseBody
+            val sold = jsonMapper.readTree(body)["categories"].values().flatMap { category ->
+                category["products"].values().filter { it["available"].asBoolean() }.map { product ->
+                    listOf(category["name"], product["id"], product["name"], product["description"]).map { it.asString() } + product["price"].asLong()
+                }
+            }
+
+            val shown = TemporaryMenuConfig().sampleMenus().menuOf(store).sections.flatMap { section ->
+                section.products.map { listOf(section.name, it.id, it.name, it.description, it.product.price?.minorUnits) }
+            }
+            assertEquals(shown, sold)
         }
     }
 
@@ -216,6 +242,31 @@ class LocalEnvironmentTest {
         val wait = refused.returnResult(String::class.java).responseHeaders.getFirst(HttpHeaders.RETRY_AFTER)
         assertTrue(checkNotNull(wait).toInt() in 1..60) { wait }
         signInAsOwner()
+    }
+
+    @Test
+    fun `someone who forgot the password gets a link, and every device signs in again`() {
+        val email = "${UUID.randomUUID()}@example.com"
+        val phone = postToSession("registrations", """{"name":"Rafael Torres","email":"$email","password":"nhoque de domingo","refreshTokenDelivery":"BODY"}""")
+            .checked("Session", expectedStatus = 201)["accessToken"].asString()
+
+        postToSession("password-reset-requests", """{"email":"$email"}""", dashboardUrl).expectStatus().isEqualTo(202)
+        val reset = """{"token":"${tokenSentTo(email)}","newPassword":"lasanha de segunda"}"""
+        postToSession("password-resets", reset, dashboardUrl).expectStatus().isNoContent()
+
+        assertEquals("RESET_TOKEN_INVALID", postToSession("password-resets", reset, dashboardUrl).checked("Problem", expectedStatus = 422)["code"].asString())
+        getAccount(phone).checked("Problem", expectedStatus = 401)
+        postToSession("sessions", """{"email":"$email","password":"nhoque de domingo","refreshTokenDelivery":"BODY"}""").checked("Problem", expectedStatus = 422)
+        postToSession("sessions", """{"email":"$email","password":"lasanha de segunda","refreshTokenDelivery":"BODY"}""").checked("Session", expectedStatus = 200)
+    }
+
+    private fun tokenSentTo(email: String): String {
+        val mailbox = RestTestClient.bindToServer().baseUrl(mailboxUrl).build()
+        fun read(path: String) = jsonMapper.readTree(mailbox.get().uri(path).exchange().expectBody(String::class.java).returnResult().responseBody)
+        val messages = await().atMost(Duration.ofSeconds(10)).until({ read("/api/v1/search?query=to:$email")["messages"] }) { !it.isEmpty }
+        val text = read("/api/v1/message/${messages[0]["ID"].asString()}")["Text"].asString()
+        assertTrue("$dashboardUrl/reset-password#token=" in text) { text }
+        return text.substringAfter("#token=").substringBefore('\n').trim()
     }
 
     private fun getAccount(accessToken: String) = client.get().uri("/api/account").headers { it.setBearerAuth(accessToken) }.exchange()

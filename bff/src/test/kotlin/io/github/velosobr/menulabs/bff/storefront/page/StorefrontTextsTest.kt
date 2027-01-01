@@ -39,17 +39,18 @@ class StorefrontTextsTest {
         val emptyPage = render { storePage(store, emptyMenu, now, it) }
         val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
         val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) { storeNotice(storeThatOpensToday.menu, now, it) } }
+        val cartPage = render { cartPage(store, storeThatOpensToday.menu, "{}", now, it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
         val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } +
             listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(cup) +
             pausedStore.menu.sections.filter { it.products.isNotEmpty() }.flatMap { section -> section.products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } + section.name }
-        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(errorPage)
+        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(cartPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
-        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it.none(Char::isLetter) || it.startsWith(". ~") })
+        assertEquals(emptyList<String>(), texts.filterNot { it in storeTexts || it.startsWith("~") || it.startsWith("R$") || it.startsWith("+ R$") || it.replace(Regex("\\{\\w+}"), "").none(Char::isLetter) || it.startsWith(". ~") })
     }
 
     @ParameterizedTest
@@ -104,7 +105,14 @@ private object OtherLanguage : StorefrontTexts {
         "~soon", "~order",
     )
 
-    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", ErrorTexts("~scripts", "~needed"))
+    override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", "~save", ErrorTexts("~not kept", "~another browser"), ErrorTexts("~scripts", "~needed"))
+
+    override val cart = CartTexts(
+        "~open", "~your order", ErrorTexts("~nothing yet", "~choose one"), "~note {note}", "~edit {name}", "~remove {name}", "~removed {name}", "~undo", "~add more", "~delivery",
+        ErrorTexts("~missing {missing}", "~the minimum is {minimum}"), ErrorTexts("~missing", "~no pickup"), ErrorTexts("~too many", "~remove {excess}"), "~ended", ErrorTexts("~one ended", "~{names}"), ErrorTexts("~many ended", "~{names}"),
+        "~choice", ErrorTexts("~choices", "~{names}"), "~lost note", "~before {before}", ErrorTexts("~up", "~{names}"), ErrorTexts("~down", "~{names}"), ErrorTexts("~prices", "~updated"), "~closed", ErrorTexts("~paused", "~later"), "~kept", "~go on", "~when open", "~when back",
+        ErrorTexts("~scripts", "~needed"),
+    )
 
     override fun choose(product: String) = "~choose $product"
 

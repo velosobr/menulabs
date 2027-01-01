@@ -32,12 +32,15 @@ private val publicRoutes = OrRequestMatcher(
     // Customers buy without an account.
     route(HttpMethod.POST, "/stores/{storeId}/orders"),
     route(HttpMethod.GET, "/storefront/stores/{slug}"),
+    route(HttpMethod.GET, "/storefront/stores/{storeId}/menu"),
     route(HttpMethod.GET, "/images/**"),
     route(HttpMethod.GET, "/actuator/health/**"),
     route(HttpMethod.GET, "/v3/api-docs/**"),
     route(HttpMethod.GET, "/swagger-ui.html"),
     route(HttpMethod.GET, "/swagger-ui/**"),
 )
+
+private val adminRoutes = PathPatternRequestMatcher.withDefaults().matcher("/admin/**")
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
@@ -56,18 +59,26 @@ class SecurityConfig {
 
     @Bean
     @Order(2)
-    fun protectedRoutesFilterChain(http: HttpSecurity, memberStoreAccess: MemberStoreAccess): SecurityFilterChain {
+    fun protectedRoutesFilterChain(
+        http: HttpSecurity,
+        memberStoreAccess: MemberStoreAccess,
+        administrators: Administrators,
+    ): SecurityFilterChain {
         val unauthorized = AuthenticationEntryPoint { _, response, _ ->
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
             response.sendError(HttpStatus.UNAUTHORIZED.value())
         }
         // The store of someone else looks like one that does not exist.
-        val storeNotFound = AccessDeniedHandler { _, response, _ -> response.sendError(HttpStatus.NOT_FOUND.value()) }
+        val refused = AccessDeniedHandler { request, response, _ ->
+            val status = if (adminRoutes.matches(request)) HttpStatus.FORBIDDEN else HttpStatus.NOT_FOUND
+            response.sendError(status.value())
+        }
         http {
             withoutBrowserFeatures()
             authorizeHttpRequests {
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ERROR), permitAll)
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ASYNC), permitAll)
+                authorize(adminRoutes, administrators)
                 authorize("/stores/{storeId}/**", memberStoreAccess)
                 authorize(anyRequest, authenticated)
             }
@@ -77,7 +88,7 @@ class SecurityConfig {
             }
             exceptionHandling {
                 authenticationEntryPoint = unauthorized
-                accessDeniedHandler = storeNotFound
+                accessDeniedHandler = refused
             }
         }
         return http.build()

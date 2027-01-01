@@ -1,21 +1,18 @@
 import { groupsOf, priceProduct, priceSoFar, unitsOf, type OptionGroup, type Product, type SelectedOption } from '../../rules-ts/product-price.ts'
+import type { NewLine } from './cart'
+import { moneyFormat } from './money'
 import { addUnits, readUnits, showUnits } from './steppers'
-
-/** What `item-ready` carries. `item` is an `OrderRequestItem` of the contract. */
-export interface ReadyItem {
-  item: { productId: string; variantId?: string; options: SelectedOption[]; quantity: number; note?: string }
-  unitPrice: number
-}
+import { write } from './text'
 
 export interface Assembly {
   /** Keeps the choices while the page changes. What it returns puts them back, and tells the customer which ones sold out. */
   keep: () => () => void
 }
 
-export function assembleProduct(form: HTMLFormElement): Assembly {
+/** `chosen` is the item of the cart that the customer edits. */
+export function assembleProduct(form: HTMLFormElement, chosen?: NewLine): Assembly {
   let product = readProduct(form)
-  const currency = new Intl.NumberFormat(document.documentElement.lang, { style: 'currency', currency: form.dataset.currency })
-  const minorUnits = 10 ** (currency.resolvedOptions().maximumFractionDigits ?? 2)
+  const format = moneyFormat(form.dataset.currency)
   const quantity = form.elements.namedItem('quantity') as HTMLInputElement
   const note = form.elements.namedItem('note') as HTMLTextAreaElement
   let triedToAdd = false
@@ -38,30 +35,36 @@ export function assembleProduct(form: HTMLFormElement): Assembly {
 
     const unitPrice = priceSoFar(product, selection) ?? 0
     const isKnown = unitPrice > 0 || 'unitPrice' in priceProduct(product, selection)
-    const price = isKnown ? currency.format((unitPrice * readUnits(quantity)) / minorUnits) : ''
+    const price = isKnown ? format(unitPrice * readUnits(quantity)) : ''
     for (const element of form.querySelectorAll('.price')) write(element, price)
     showUnits(quantity, readUnits(quantity) < Number(quantity.max))
     const length = form.querySelector('#note-length span')
     if (length) write(length, String(note.value.length))
     const button = form.querySelector<HTMLButtonElement>('.add-bar .button')
     if (button) button.disabled = button.classList.contains('unavailable')
+    button?.querySelector('.to-add')?.toggleAttribute('hidden', chosen !== undefined)
+    button?.querySelector('.to-save')?.toggleAttribute('hidden', chosen === undefined)
+  }
+
+  const choose = (choices: Map<string, { units: number; name: string }>) => {
+    for (const input of form.querySelectorAll('input')) {
+      if (input === quantity) continue
+      putUnits(input, choices.get(keyOf(input))?.units ?? 0)
+      choices.delete(keyOf(input))
+    }
+    showLostChoices(form, Array.from(choices.values(), ({ name }) => name))
+    update()
   }
 
   const keep = () => {
-    const chosen = Array.from(form.querySelectorAll('input')).filter((input) => input !== quantity && readUnitsOf(input) > 0)
-    const kept = new Map(chosen.map((input) => [keyOf(input), { units: readUnitsOf(input), name: nameOf(input) }]))
+    const inputs = Array.from(form.querySelectorAll('input')).filter((input) => input !== quantity && readUnitsOf(input) > 0)
+    const kept = new Map(inputs.map((input) => [keyOf(input), { units: readUnitsOf(input), name: nameOf(input) }]))
     const focused = document.activeElement as HTMLElement
     const focusedKey = form.contains(focused) ? keyOf(focused) : undefined
 
     return () => {
       product = readProduct(form)
-      for (const input of form.querySelectorAll('input')) {
-        if (input === quantity) continue
-        putUnits(input, kept.get(keyOf(input))?.units ?? 0)
-        kept.delete(keyOf(input))
-      }
-      showLostChoices(form, Array.from(kept.values(), ({ name }) => name))
-      update()
+      choose(kept)
       if (focused.isConnected || !focusedKey) return
       const control = Array.from(form.querySelectorAll<HTMLElement>('input, button')).find((element) => keyOf(element) === focusedKey)
       control?.removeAttribute('tabindex')
@@ -79,9 +82,8 @@ export function assembleProduct(form: HTMLFormElement): Assembly {
 
     const typed = note.value.trim()
     const item = { productId: product.id, ...(variantId && { variantId }), options, quantity: readUnits(quantity), ...(typed && { note: typed }) }
-    const detail: ReadyItem = { item, unitPrice: result.unitPrice }
-    // TODO(site-cart): keep the item and open the cart. Until then, nothing listens to this event.
-    form.dispatchEvent(new CustomEvent('item-ready', { detail, bubbles: true }))
+    const detail: NewLine = { item, unitPrice: result.unitPrice, names: namesOf(form) }
+    form.dispatchEvent(new CustomEvent('item-ready', { detail, bubbles: true, cancelable: true }))
   }
 
   form.addEventListener('change', update)
@@ -102,7 +104,11 @@ export function assembleProduct(form: HTMLFormElement): Assembly {
   })
   // The browser can bring back the choices of an earlier visit after this script runs.
   window.addEventListener('pageshow', update)
-  update()
+  if (chosen) {
+    quantity.value = String(chosen.item.quantity)
+    note.value = chosen.item.note ?? ''
+    choose(choicesOf(chosen))
+  } else update()
   return { keep }
 }
 
@@ -114,6 +120,25 @@ const keyOf = (control: HTMLElement) =>
     .join(' ')
 
 const nameOf = (input: HTMLElement) => input.closest('.option')?.querySelector('span')?.textContent ?? ''
+
+function choicesOf({ item, names }: NewLine): Map<string, { units: number; name: string }> {
+  const options = item.options.map(({ groupId, optionId, quantity }) => {
+    const key = `${groupId} ${optionId}`
+    return [`group-${key}`, { units: quantity, name: names[key] ?? '' }] as const
+  })
+  const size = item.variantId ? [[`variant ${item.variantId}`, { units: 1, name: names.variant ?? '' }] as const] : []
+  return new Map([...size, ...options])
+}
+
+function namesOf(form: HTMLElement): Record<string, string> {
+  const size = form.querySelector<HTMLInputElement>('[name=variant]:checked')
+  const options = groupElements(form).flatMap((group) =>
+    inputsOf(group)
+      .filter((input) => readUnitsOf(input) > 0)
+      .map((input) => [`${group.dataset.group} ${input.dataset.option ?? input.value}`, nameOf(input)]),
+  )
+  return { product: form.querySelector('h1')?.textContent ?? '', ...(size && { variant: nameOf(size) }), ...Object.fromEntries(options) }
+}
 
 const readUnitsOf = (input: HTMLInputElement) => (input.type === 'number' ? readUnits(input) : Number(input.checked))
 
@@ -178,8 +203,4 @@ function goToFirstError(form: HTMLElement): void {
   const controls = Array.from(group?.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button') ?? [])
   group?.scrollIntoView({ block: 'start' })
   controls.find((control) => !control.disabled && control.offsetParent)?.focus({ preventScroll: true })
-}
-
-function write(element: Element, text: string): void {
-  if (element.textContent !== text) element.textContent = text
 }

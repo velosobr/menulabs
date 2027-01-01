@@ -1,8 +1,11 @@
 package io.github.velosobr.menulabs
 
+import io.github.velosobr.menulabs.accounts.Account
+import io.github.velosobr.menulabs.accounts.AccountRepository
 import io.github.velosobr.menulabs.accounts.DASHBOARD_URL
 import io.github.velosobr.menulabs.accounts.EmailTestConfiguration
 import io.github.velosobr.menulabs.accounts.PASSWORD
+import io.github.velosobr.menulabs.accounts.PasswordHasher
 import io.github.velosobr.menulabs.accounts.StoreMemberRepository
 import io.github.velosobr.menulabs.accounts.UserId
 import io.github.velosobr.menulabs.common.store.StoreId
@@ -23,9 +26,14 @@ import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 import java.util.UUID
 
 val SIGNING_KEY: String = "${UUID.randomUUID()}"
+
+val ADMINISTRATOR_ID: UUID = UUID.fromString("a0a5a270-0000-4000-8000-000000000001")
+
+const val ADMINISTRATOR_EMAIL = "administrator@example.com"
 
 val IMAGE_FOLDER: Path = Files.createTempDirectory("menulabs-images").also { it.toFile().deleteOnExit() }
 
@@ -38,6 +46,12 @@ abstract class BackendTest {
 
     @Autowired
     private lateinit var storeMemberRepository: StoreMemberRepository
+
+    @Autowired
+    private lateinit var accountRepository: AccountRepository
+
+    @Autowired
+    private lateinit var passwordHasher: PasswordHasher
 
     protected val baseUrl: String get() = "http://localhost:$port"
 
@@ -54,9 +68,16 @@ abstract class BackendTest {
             client.post().uri("/auth/registrations").contentType(MediaType.APPLICATION_JSON)
                 .body("""{"name":"Marina Teste","email":"${UUID.randomUUID()}@example.com","password":"$PASSWORD"}"""),
         )["accessToken"].asString()
-        val account = answerOf(client.get().uri("/account").headers { it.setBearerAuth(accessToken) })
-        stores.forEach { storeMemberRepository.insertOwner(UserId(UUID.fromString(account["id"].asString())), StoreId(it)) }
+        stores.forEach { storeMemberRepository.insertOwner(UserId(accountIdOf(accessToken)), StoreId(it)) }
         return accessToken
+    }
+
+    protected fun accountIdOf(accessToken: String): UUID =
+        UUID.fromString(answerOf(client.get().uri("/account").headers { it.setBearerAuth(accessToken) })["id"].asString())
+
+    protected fun registerAdministrator() {
+        val account = Account(UserId(ADMINISTRATOR_ID), "Administrator", ADMINISTRATOR_EMAIL)
+        accountRepository.insertAccount(account, passwordHasher.hashPassword(PASSWORD), Instant.now())
     }
 
     private fun answerOf(request: RestTestClient.RequestHeadersSpec<*>): JsonNode =
@@ -82,6 +103,7 @@ class PostgresTestConfiguration {
         properties.add("spring.flyway.user") { "menulabs_owner" }
         properties.add("spring.flyway.password") { "owner" }
         properties.add("menulabs.auth.signing-key", SIGNING_KEY::toString)
+        properties.add("menulabs.admin.account-ids") { "$ADMINISTRATOR_ID" }
         properties.add("menulabs.media.directory", IMAGE_FOLDER::toString)
         properties.add("menulabs.storefront.public-url") { "https://menulabs.example/" }
         properties.add("menulabs.dashboard.public-url") { "$DASHBOARD_URL/" }

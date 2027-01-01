@@ -21,7 +21,7 @@ class ApiDocumentationConfig {
             Info()
                 .title("MenuLabs backend")
                 .version("0")
-                .description("Internal API, called only by the BFF. Until the menus exist, every store sells the same sample products: x-salada, batata-frita and suco-de-laranja, for pickup."),
+                .description("Internal API, called only by the BFF. Until the settings of the stores exist, every order is for pickup."),
         )
         .components(Components().addSecuritySchemes(ACCESS_TOKEN, SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer")))
         .addSecurityItem(SecurityRequirement().addList(ACCESS_TOKEN))

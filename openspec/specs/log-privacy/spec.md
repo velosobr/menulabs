@@ -115,3 +115,25 @@ Nome, telefone e endereço do cliente MUST NOT ser escritos no log do app, inclu
 #### Scenario: Pedido ilegível
 - **WHEN** o app recebe um pedido que não consegue ler
 - **THEN** nada do conteúdo dele aparece na saída do app
+
+### Requirement: Recuperação fora dos registros
+O token de recuperação, o link e o e-mail do destinatário MUST NOT aparecer em logs, métricas ou rastreamento do backend nem do BFF, inclusive quando o envio falha.
+
+#### Scenario: Recuperação completa
+- **WHEN** alguém pede o link, erra a senha nova, troca a senha e repete o link
+- **THEN** e-mail, senha e token não aparecem em logs, métricas ou rastreamento
+
+#### Scenario: Recuperação pelo BFF
+- **WHEN** o pedido e a troca passam pelo BFF, inclusive com o backend falhando com um erro que repete o token
+- **THEN** e-mail, senha e token não aparecem em logs, métricas ou rastreamento do BFF
+
+#### Scenario: Falha que repete a mensagem
+- **WHEN** o servidor de e-mail falha com um erro que contém o endereço e o link
+- **THEN** o log mostra a falha com os dois mascarados
+
+### Requirement: Operações administrativas fora dos registros
+E-mail, nome, senha, token e link MUST NOT aparecer em logs, métricas ou rastreamento quando um administrador ajuda uma pessoa ou bloqueia uma loja, inclusive quando a operação é recusada. O log SHALL mostrar o identificador da operação.
+
+#### Scenario: Ajuda completa
+- **WHEN** o administrador envia um link, pede a troca de e-mail, erra o endereço e bloqueia a loja da pessoa
+- **THEN** o log mostra as operações, e nenhum dado pessoal aparece em logs, métricas ou rastreamento

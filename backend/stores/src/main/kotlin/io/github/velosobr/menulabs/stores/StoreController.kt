@@ -43,23 +43,43 @@ data class UpdateProfileRequest(
 @RequestMapping("/stores")
 class StoreController(
     private val storeRegistration: StoreRegistration,
-    private val storeProfiles: StoreProfiles,
+    private val stores: Stores,
     private val storeProfileEditor: StoreProfileEditor,
+    private val storeSettingsEditor: StoreSettingsEditor,
     private val storeResponses: StoreResponses,
 ) {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun createStore(account: Principal, @Valid @RequestBody request: CreateStoreRequest): StoreResponse =
-        storeResponses.storeOf(storeRegistration.createStore(UUID.fromString(account.name), request.name, request.slug))
+        currentStore(storeRegistration.createStore(UUID.fromString(account.name), request.name, request.slug).storeId)
 
     @GetMapping("/{storeId}")
-    fun getStore(@PathVariable storeId: UUID): StoreResponse {
-        val profile = storeProfiles.findProfile(StoreId(storeId)) ?: throw storeNotFound()
-        return storeResponses.storeOf(profile)
-    }
+    fun getStore(@PathVariable storeId: UUID): StoreResponse = currentStore(StoreId(storeId))
 
     @PutMapping("/{storeId}/profile")
-    fun updateProfile(@PathVariable storeId: UUID, @Valid @RequestBody request: UpdateProfileRequest): StoreResponse =
-        storeResponses.storeOf(storeProfileEditor.changeProfile(StoreId(storeId), request.version, request.toChange()))
+    fun updateProfile(@PathVariable storeId: UUID, @Valid @RequestBody request: UpdateProfileRequest): StoreResponse {
+        storeProfileEditor.changeProfile(StoreId(storeId), request.version, request.toChange())
+        return currentStore(StoreId(storeId))
+    }
+
+    @PutMapping("/{storeId}/hours")
+    fun updateHours(@PathVariable storeId: UUID, @Valid @RequestBody request: UpdateHoursRequest): StoreResponse {
+        storeSettingsEditor.changeHours(StoreId(storeId), request.version, request.hours.map { it.toOpeningHours() })
+        return currentStore(StoreId(storeId))
+    }
+
+    @PutMapping("/{storeId}/pause")
+    fun updatePause(@PathVariable storeId: UUID, @RequestBody request: UpdatePauseRequest): StoreResponse {
+        storeSettingsEditor.changePause(StoreId(storeId), request.paused)
+        return currentStore(StoreId(storeId))
+    }
+
+    @PutMapping("/{storeId}/fulfillment")
+    fun updateFulfillment(@PathVariable storeId: UUID, @Valid @RequestBody request: UpdateFulfillmentRequest): StoreResponse {
+        storeSettingsEditor.changeFulfillment(StoreId(storeId), request.version, request.fulfillment.toSettings())
+        return currentStore(StoreId(storeId))
+    }
+
+    private fun currentStore(storeId: StoreId): StoreResponse = storeResponses.storeOf(stores.findStore(storeId) ?: throw storeNotFound())
 }

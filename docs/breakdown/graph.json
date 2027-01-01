@@ -218,7 +218,8 @@
       "doneWhen": "O fluxo de redefinição passa localmente com uma caixa de e-mail de teste.",
       "dependsOn": [
         "be-auth"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-media",
@@ -345,6 +346,7 @@
       "size": "M",
       "summary": "Horários, pausa manual, taxas por bairro ou fixa, retirada e pedido mínimo.",
       "doneWhen": "O backend responde se a loja está aberta e quanto custa entregar em cada bairro.",
+      "status": "done",
       "dependsOn": [
         "be-store-profile"
       ]
@@ -356,6 +358,7 @@
       "size": "M",
       "summary": "Categorias, produtos, grupos de opções, esgotado, alergênicos e interface de consulta para o pedido.",
       "doneWhen": "Um cardápio completo é criado, alterado e consultado pela interface de :common.",
+      "status": "done",
       "dependsOn": [
         "be-store-profile"
       ]
@@ -439,7 +442,8 @@
       "dependsOn": [
         "be-store-profile",
         "be-account-recovery"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "be-metrics",
@@ -523,6 +527,7 @@
       "size": "S",
       "summary": "Itens, quantidades, prévia do total e pedido mínimo.",
       "doneWhen": "O carrinho sobrevive a recarregar a página e mostra a prévia correta.",
+      "status": "done",
       "dependsOn": [
         "m0-gate"
       ]
@@ -575,7 +580,8 @@
       "dependsOn": [
         "app-design-system",
         "api-contract"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "app-order-queue",

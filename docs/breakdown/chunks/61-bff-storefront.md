@@ -50,3 +50,15 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 ## Para esta sessão, de `be-store-profile`
 - Buscar a loja em `/storefront/stores/{slug}` no backend e apagar `TemporaryStoresConfig`.
 - Se o link da resposta for diferente do pedido, redirecionar com 302, nunca com um permanente ([ADR 0018](../../decisions/0018-keep-every-link-of-a-store.md)).
+
+## Para esta sessão, de `be-catalog`
+- Buscar o cardápio em `/storefront/stores/{storeId}/menu` no backend e apagar `TemporaryMenuConfig`. Depois disso, `SampleMenu` pode ganhar tamanhos, opções e fotos.
+- O backend não devolve `assemblyTemplate`, `assemblyRole` nem `drawing`. O BFF responde `null`.
+
+## Para esta sessão, de `be-store-settings`
+- `/storefront/stores/{slug}`, no backend, também traz abertura, horários e entrega, no formato do contrato. O endereço só vem com a retirada ligada, e `Store`, no BFF, hoje o exige.
+- Faltam os meios de pagamento, que são de `be-payments`.
+- `nextOpening`, no erro `STORE_CLOSED`, vem em segundos. O texto da página usa o instante de `availability`.
+
+## Para esta sessão, de `be-admin`
+- Uma loja bloqueada responde 404 em `/storefront/stores/{slug}` e no cardápio, como uma que não existe. Até esta sessão trocar as lojas temporárias, a página dela ainda abre, e só o pedido é recusado. Um cache não pode manter a loja aberta depois do bloqueio.

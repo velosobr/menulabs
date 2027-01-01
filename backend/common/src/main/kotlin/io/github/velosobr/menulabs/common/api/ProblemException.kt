@@ -9,8 +9,6 @@ class ProblemException(
     val errors: List<ApiError> = emptyList(),
 ) : RuntimeException(code)
 
-fun ruleViolation(errors: List<DomainError>) = ProblemException(
-    HttpStatus.UNPROCESSABLE_CONTENT,
-    "RULE_VIOLATION",
-    errors.map { ApiError(it.code.name, it.path, it.params) },
-)
+fun ruleViolation(errors: List<ApiError>) = ProblemException(HttpStatus.UNPROCESSABLE_CONTENT, "RULE_VIOLATION", errors)
+
+fun List<DomainError>.toApiErrors(): List<ApiError> = map { ApiError(it.code.name, it.path, it.params) }

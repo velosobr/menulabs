@@ -14,6 +14,8 @@ class PasswordLimits(private val backendProblems: BackendProblems) {
     private val mistakesOfAccount = RequestLimit(atOnce = 50, oneEvery = Duration.ofMinutes(1))
     private val signInsOfNetwork = RequestLimit(atOnce = 100, oneEvery = Duration.ofSeconds(10))
     private val registrationsOfNetwork = RequestLimit(atOnce = 20, oneEvery = Duration.ofMinutes(3))
+    private val resetRequestsOfNetwork = RequestLimit(atOnce = 20, oneEvery = Duration.ofMinutes(3))
+    private val invalidResetsOfNetwork = RequestLimit(atOnce = 20, oneEvery = Duration.ofMinutes(3))
     private val wrongConfirmations = RequestLimit(atOnce = 5, oneEvery = Duration.ofMinutes(1))
 
     fun <T> limitSignIn(network: String, email: String, signIn: () -> T): T {
@@ -29,11 +31,17 @@ class PasswordLimits(private val backendProblems: BackendProblems) {
     fun <T> limitRegistration(network: String, register: () -> T): T =
         registrationsOfNetwork.countOnly(ProblemCode.EMAIL_UNAVAILABLE, network, countsSuccess = true, action = register)
 
+    fun limitResetRequest(network: String, request: () -> Unit) =
+        resetRequestsOfNetwork.countOnly(mistake = null, network, countsSuccess = true, action = request)
+
+    fun limitReset(network: String, reset: () -> Unit) =
+        invalidResetsOfNetwork.countOnly(ProblemCode.RESET_TOKEN_INVALID, network, action = reset)
+
     fun <T> limitConfirmation(accountId: String, confirm: () -> T): T =
         wrongConfirmations.countOnly(ProblemCode.INVALID_CREDENTIALS, accountId, action = confirm)
 
     private fun <T> RequestLimit.countOnly(
-        mistake: ProblemCode,
+        mistake: ProblemCode?,
         vararg key: String,
         countsSuccess: Boolean = false,
         action: () -> T,
@@ -43,7 +51,7 @@ class PasswordLimits(private val backendProblems: BackendProblems) {
         try {
             return action().also { counts = countsSuccess }
         } catch (ex: HttpClientErrorException) {
-            counts = backendProblems.problemOf(ex)?.code == mistake
+            counts = mistake != null && backendProblems.problemOf(ex)?.code == mistake
             throw ex
         } finally {
             if (!counts) giveBack(*key)

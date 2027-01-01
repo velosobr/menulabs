@@ -23,6 +23,7 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
 - Monitoramento e alertas
 - Entrega contínua com reversão
 - Pasta, disco ou serviço para as imagens, atrás de `ImageFiles` (ADR 0015), e `MENULABS_MEDIA_DIRECTORY` e `MENULABS_STOREFRONT_URL`. Com uma CDN, `img-src` do site também muda
+- Provedor de e-mail por SMTP, com as variáveis listadas em `be-account-recovery`. Comparação em `openspec/changes/archive/`, na mudança `be-account-recovery`
 - Memória do backend: duas imagens do tamanho máximo ao mesmo tempo ocupam cerca de 700 MB
 - Endereço do painel separado do das lojas, e a lista de proxies confiáveis do BFF
 
@@ -58,3 +59,7 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
   - Só trocar se o ganho reduzir o custo do servidor e compensar mais uma linguagem no build e no CI. A troca pede um ADR novo.
   - Blood saiu em dezembro de 2026 e ainda é pré-alfa: o verificador de memória ainda aceita alguns programas inseguros, e este código lê arquivo de desconhecido. Por enquanto serve só para o estudo.
   - Conferir antes de começar em Blood: se há leitor de JPEG, PNG e WebP, ou se dá para chamar bibliotecas em C.
+
+## Para esta sessão, de `be-admin`
+- `MENULABS_ADMIN_ACCOUNT_IDS` no backend. O script fala com o backend por um túnel SSH, e a porta do backend nunca fica pública.
+- O log traz uma cópia de cada operação administrativa. Guardá-lo fora do servidor do banco protege o registro de quem administra o banco.

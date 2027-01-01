@@ -32,6 +32,7 @@ Chosen option: "Link sent after the answer, from a queue in memory", because bot
 - **Link.** 256 random bits, stored as a SHA-256 hash. It lasts 1 hour and works once. It comes after the `#` of the address, which browsers do not send to servers.
 - **Asking again** does not cancel the previous link. Otherwise, anyone could cancel the link of the owner. Using one cancels all.
 - **Limit.** Up to 3 valid links for each account. When a request sends nothing, the owner already has a link that works.
+- **Limit of the BFF.** For each network, 20 requests and 20 invalid links at once, then one of each every 3 minutes, counted as in [ADR 20](0020-count-requests-in-the-memory-of-the-bff.md).
 - **Failure.** Three attempts. Then the link is deleted, so it does not count, and the log records the error without the address.
 - **New password.** It ends every session of the account, including one that is being opened with the old password. The person signs in again.
 - **Provider.** SMTP behind `EmailSender`, always encrypted outside the local environment. The provider is only configuration.

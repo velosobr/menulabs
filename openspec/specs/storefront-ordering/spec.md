@@ -22,25 +22,26 @@ O BFF SHALL criar o pedido na loja indicada pelo endereço público e responder 
 - **THEN** o cliente recebe todos os problemas, sem alteração
 
 ### Requirement: Resposta sem dado do cliente
-A resposta da criação MUST NOT conter nome, telefone ou endereço do cliente. Em retirada, SHALL trazer o endereço da loja.
+A resposta da criação MUST NOT conter nome, telefone, endereço ou observação do cliente. Em retirada, SHALL trazer o endereço da loja.
 
 #### Scenario: Pedido para retirar
 - **WHEN** um pedido de retirada é criado
 - **THEN** a resposta traz o endereço da loja e não traz o nome nem o telefone enviados
 
-### Requirement: Nada do pedido some calado
-O BFF SHALL recusar um pedido com informação que ainda não pode ser gravada, apontando cada campo.
-
-#### Scenario: Item com observação
-- **WHEN** um item traz tamanho, opção ou observação, que ainda não são gravados
-- **THEN** a resposta é 400, com cada campo em `errors`, e nenhum pedido é criado
+#### Scenario: Entrega com observação
+- **WHEN** uma entrega com observação é criada
+- **THEN** a resposta traz os itens com tamanho e opções, e não traz a observação nem o endereço
 
 ### Requirement: Chave de repetição exigida
-O BFF SHALL exigir a chave de repetição do contrato e repassá-la ao backend.
+O BFF SHALL exigir a chave de repetição do contrato e repassá-la ao backend. Repetir o envio com a mesma chave SHALL devolver o mesmo pedido.
 
 #### Scenario: Sem chave
 - **WHEN** o pedido chega sem chave, ou com uma chave que não é UUID
 - **THEN** a resposta é 400, e o backend não é chamado
+
+#### Scenario: Mesma chave
+- **WHEN** o cliente repete o envio com a mesma chave
+- **THEN** a resposta tem o mesmo número e o mesmo código de acompanhamento, e a fila da loja tem um só pedido
 
 ### Requirement: Pedido feito na página
 O site SHALL oferecer uma página em que o cliente informa nome e celular, sem criar conta, vê o item e o total, e envia um pedido real para retirar na loja.
@@ -93,3 +94,14 @@ Nome e celular MUST NOT aparecer no endereço da página, no armazenamento do na
 #### Scenario: Depois do envio
 - **WHEN** o pedido é enviado, com ou sem sucesso
 - **THEN** só a requisição do pedido leva nome e celular
+
+### Requirement: Pedido completo repassado
+O BFF SHALL repassar ao backend tamanho, opções, observação, bairro e endereço, sem descartar nem alterar nenhum.
+
+#### Scenario: Entrega com opções
+- **WHEN** o cliente envia uma entrega com tamanho, opções, observação e endereço
+- **THEN** o backend recebe todos, como foram enviados
+
+#### Scenario: Campo inválido
+- **WHEN** o backend recusa um campo do endereço ou de um item
+- **THEN** o cliente recebe o caminho do campo

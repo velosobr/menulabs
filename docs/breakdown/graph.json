@@ -370,6 +370,7 @@
       "size": "M",
       "summary": "Total calculado no servidor, cópia de nomes e preços, proteção contra duplicidade, link de acompanhamento e pedido manual.",
       "doneWhen": "Preço adulterado é ignorado e o reenvio do mesmo pedido não o duplica.",
+      "status": "done",
       "dependsOn": [
         "be-catalog",
         "be-store-settings"

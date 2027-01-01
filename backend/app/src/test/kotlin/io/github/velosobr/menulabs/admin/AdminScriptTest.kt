@@ -8,12 +8,18 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.springframework.beans.factory.annotation.Autowired
+import java.nio.file.Path
 import java.util.concurrent.TimeUnit
+import kotlin.io.path.writeText
 
 private class ScriptResult(val exitCode: Int, val output: String)
 
 class AdminScriptTest : AdminTest() {
+
+    @TempDir
+    private lateinit var folder: Path
 
     @Autowired
     private lateinit var inbox: TestInbox
@@ -98,11 +104,12 @@ class AdminScriptTest : AdminTest() {
         jdbcClient.sql("SELECT count(*) FROM accounts.sessions WHERE user_id = ?").param(ADMINISTRATOR_ID).query(Int::class.java).single()
 
     private fun run(command: String, vararg answers: String, backend: String = baseUrl): ScriptResult {
+        val input = folder.resolve("answers").also { file -> file.writeText(answers.joinToString("") { "$it\n" }) }
         val process = ProcessBuilder(listOf("sh", System.getProperty("menulabs.admin.script")) + command.split(" "))
+            .redirectInput(input.toFile())
             .redirectErrorStream(true)
             .apply { environment()["MENULABS_BACKEND_URL"] = backend }
             .start()
-        process.outputStream.bufferedWriter().use { input -> answers.forEach { input.write("$it\n") } }
         val output = process.inputStream.bufferedReader().readText()
         assertTrue(process.waitFor(30, TimeUnit.SECONDS)) { output }
         return ScriptResult(process.exitValue(), output)

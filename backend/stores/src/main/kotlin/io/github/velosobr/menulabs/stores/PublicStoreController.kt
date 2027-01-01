@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController
 
 @RestController
 class PublicStoreController(
-    private val storeProfiles: StoreProfiles,
+    private val stores: Stores,
     private val storeBlocks: StoreBlocks,
     private val storeResponses: StoreResponses,
 ) {
@@ -15,7 +15,7 @@ class PublicStoreController(
     /** An old link answers with the current one in the profile. */
     @GetMapping("/storefront/stores/{slug}")
     fun getPublicStore(@PathVariable slug: String): PublicStoreResponse {
-        val profile = storeProfiles.findProfileByLink(slug)?.takeUnless { storeBlocks.isBlocked(it.storeId) } ?: throw storeNotFound()
-        return storeResponses.publicStoreOf(profile)
+        val store = stores.findStoreByLink(slug)?.takeUnless { storeBlocks.isBlocked(it.profile.storeId) } ?: throw storeNotFound()
+        return storeResponses.publicStoreOf(store)
     }
 }

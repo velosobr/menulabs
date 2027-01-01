@@ -10,6 +10,7 @@ import io.github.velosobr.menulabs.common.order.StoreOrderRules
 import io.github.velosobr.menulabs.common.store.StoreAvailability
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
+import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.OrderPrice
 import io.github.velosobr.menulabs.shared.OrderStatus
 import io.github.velosobr.menulabs.shared.PaymentStatus
@@ -47,7 +48,8 @@ class OrderPlacement(
     }
 
     private fun saveOrder(storeId: StoreId, request: NewOrder, key: RequestKey): Order {
-        val rules = storeOrderRules.findOrderRules(storeId, at = Instant.now()) ?: throw ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND")
+        val currentRules = storeOrderRules.findOrderRules(storeId, at = Instant.now()) ?: throw ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND")
+        val rules = if (request.source == OrderSource.MANUAL) currentRules.forManualOrder() else currentRules
         val products = storeMenus.findProducts(storeId, request.draft.items.map { it.productId }.toSet()).associateBy { it.id }
         val price = acceptedPrice(priceOrder(request.draft, rules.settings, products), rules.availability)
         val order = request.toOrder(orderRepository.nextOrderNumber(storeId), rules, price, products)
@@ -57,6 +59,9 @@ class OrderPlacement(
         eventPublisher.publishEvent(OrderChanged(storeId))
         return order
     }
+
+    private fun OrderRules.forManualOrder() =
+        copy(settings = settings.copy(minimumOrder = Money.ZERO), availability = StoreAvailability())
 
     private fun acceptedPrice(price: Validated<OrderPrice>, availability: StoreAvailability): OrderPrice {
         val problems = listOfNotNull(availability.toProblem()) + (price as? Validated.Invalid)?.errors.orEmpty().toApiErrors()
@@ -72,9 +77,9 @@ class OrderPlacement(
         id = UUID.randomUUID(),
         trackingCode = newTrackingCode(),
         number = number,
-        version = 1,
-        source = OrderSource.STOREFRONT,
-        status = OrderStatus.RECEIVED,
+        version = if (source == OrderSource.MANUAL) 2 else 1,
+        source = source,
+        status = if (source == OrderSource.MANUAL) OrderStatus.ACCEPTED else OrderStatus.RECEIVED,
         fulfillment = draft.fulfillment,
         placedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS),
         customer = customer,

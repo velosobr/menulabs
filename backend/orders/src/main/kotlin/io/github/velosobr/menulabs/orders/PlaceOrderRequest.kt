@@ -16,15 +16,36 @@ import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import org.springframework.http.HttpStatus
 
+private const val PHONE_PATTERN = """^\+[1-9][0-9]{7,14}$"""
+
+sealed interface OrderRequest {
+    val items: List<OrderItemRequest>
+    val fulfillment: Fulfillment
+    val neighborhoodId: String?
+    val address: AddressRequest?
+    val payment: PaymentRequest
+    val expectedTotal: Long
+}
+
 data class PlaceOrderRequest(
-    @field:Valid val items: List<OrderItemRequest>,
-    val fulfillment: Fulfillment,
-    val neighborhoodId: String?,
-    @field:Valid val address: AddressRequest?,
-    val payment: PaymentRequest,
-    val expectedTotal: Long,
+    @field:Valid override val items: List<OrderItemRequest>,
+    override val fulfillment: Fulfillment,
+    override val neighborhoodId: String?,
+    @field:Valid override val address: AddressRequest?,
+    override val payment: PaymentRequest,
+    override val expectedTotal: Long,
     @field:Valid val customer: CustomerRequest,
-)
+) : OrderRequest
+
+data class CreateManualOrderRequest(
+    @field:Valid override val items: List<OrderItemRequest>,
+    override val fulfillment: Fulfillment,
+    override val neighborhoodId: String?,
+    @field:Valid override val address: AddressRequest?,
+    override val payment: PaymentRequest,
+    override val expectedTotal: Long,
+    @field:Valid val customer: ManualCustomerRequest,
+) : OrderRequest
 
 data class OrderItemRequest(
     val productId: String,
@@ -48,10 +69,19 @@ data class PaymentRequest(val method: PaymentMethod, val changeFor: Long?)
 
 data class CustomerRequest(
     @field:NotBlank @field:Size(max = 80) val name: String,
-    @field:Pattern(regexp = """^\+[1-9][0-9]{7,14}$""") val phone: String,
+    @field:Pattern(regexp = PHONE_PATTERN) val phone: String,
 )
 
-internal fun PlaceOrderRequest.toNewOrder(): NewOrder {
+data class ManualCustomerRequest(
+    @field:NotBlank @field:Size(max = 80) val name: String,
+    @field:Pattern(regexp = PHONE_PATTERN) val phone: String?,
+)
+
+internal fun PlaceOrderRequest.toNewOrder() = toNewOrder(Customer(customer.name, customer.phone), OrderSource.STOREFRONT)
+
+internal fun CreateManualOrderRequest.toNewOrder() = toNewOrder(Customer(customer.name, customer.phone), OrderSource.MANUAL)
+
+private fun OrderRequest.toNewOrder(customer: Customer, source: OrderSource): NewOrder {
     if (fulfillment == Fulfillment.DELIVERY && address == null) {
         throw ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", listOf(ApiError("INVALID_FIELD", "address")))
     }
@@ -63,9 +93,10 @@ internal fun PlaceOrderRequest.toNewOrder(): NewOrder {
             payment = PaymentChoice(payment.method, payment.changeFor?.let(::Money)),
             expectedTotal = Money(expectedTotal),
         ),
-        customer = Customer(customer.name, customer.phone),
+        customer = customer,
         address = address?.toAddress(),
         notes = items.mapIndexedNotNull { position, item -> item.note.trimToNull()?.let { position to it } }.toMap(),
+        source = source,
     )
 }
 

@@ -76,7 +76,7 @@ O som SHALL parar na hora quando a fila sai da tela, a loja é trocada ou a sess
 - **THEN** nada toca
 
 ### Requirement: Alerta que se ouve no balcão
-No Android, o alerta SHALL usar o volume do despertador, e por isso toca com o aparelho no silencioso. Os botões de volume SHALL ajustar esse volume com o app aberto. No computador, SHALL usar o volume do sistema. Enquanto toca, a tela MUST NOT apagar sozinha.
+No Android, o alerta SHALL usar o volume do despertador, e por isso toca com o aparelho no silencioso. Os botões de volume SHALL ajustar esse volume com o app aberto. No computador, SHALL usar o volume do sistema. Enquanto toca, a tela do Android MUST NOT apagar sozinha.
 
 #### Scenario: Aparelho no silencioso
 - **WHEN** um pedido chega com o Android no silencioso e a fila na tela

@@ -40,6 +40,7 @@ Instalador, janela, alerta sonoro e notificação do sistema.
 - Se o chunk virar mais de um PR, cada PR mostra a sua parte.
 
 ## Decisões do breakdown
+- Ler "Para os próximos chunks" em [`app-order-queue`](38-app-order-queue.md).
 - Compose Multiplatform para Android e desktop no M1. O iOS só compila; a finalização é do M2.
 - O app tem só a operação do dia. A configuração fica na web.
 

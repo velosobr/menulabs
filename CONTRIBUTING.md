@@ -225,6 +225,19 @@ The app keeps its session in the protected storage of each system ([ADR 22](docs
 ./gradlew :app:dashboard:connectedAndroidDeviceTest
 ```
 
+### New order alert
+
+With the queue on screen, the app rings every 4 seconds until someone opens each new order on that device, or until the order is no longer "Recebido" ([ADR 24](docs/decisions/0024-ring-in-the-app-until-each-order-is-opened.md)).
+
+- On Android it uses the alarm volume, so it also rings on silent. On the desktop it uses the volume of the system.
+- It is quiet with the app in the background or the window minimized, because the connection closes too.
+- An order that appears beside the list, without anyone choosing it, still rings.
+- To change the sound, edit `app/dashboard/sounds/new_order.py` and run it from the root of the repository:
+
+```sh
+python3 app/dashboard/sounds/new_order.py
+```
+
 ### Components and texts
 
 The catalog shows every shared component, in both themes and with a large font:

@@ -54,7 +54,7 @@ fun TopBar(title: String, modifier: Modifier = Modifier, onBackClick: (() -> Uni
             Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2), verticalAlignment = Alignment.CenterVertically) {
-            if (shell != null && !shell.hasSideMenu && onBackClick == null) StoreStatusButton(shell.storeStatus, shell.onStoreStatusClick)
+            if (shell?.storeStatus != null && !shell.hasSideMenu && onBackClick == null) StoreStatusButton(shell.storeStatus, shell.onStoreStatusClick)
             actions()
         }
     }

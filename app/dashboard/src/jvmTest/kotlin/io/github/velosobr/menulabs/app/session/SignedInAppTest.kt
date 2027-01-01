@@ -131,6 +131,20 @@ class SignedInAppTest {
     }
 
     @Test
+    fun `a wide screen shows the name of the store in the menu, and still leads to the way out`() = onScreen(width = 1024) {
+        signInAs(EMAIL, PASSWORD)
+        waitForText("Cliente da brasa", isWhole = false)
+        waitForText("Brasa 27")
+        onNodeWithText("Loja aberta").assertDoesNotExist()
+
+        openStores()
+        waitForText("Sair")
+        onNodeWithText("Sair").press()
+
+        waitForText("E-mail")
+    }
+
+    @Test
     fun `sends who has no store to the web, and lets them sign out`() = onPhone {
         storesOf[EMAIL] = emptyList()
         signInAs(EMAIL, PASSWORD)
@@ -242,7 +256,9 @@ class SignedInAppTest {
         return JsonObject(parsed + ("orders" to JsonArray(orders.take(1)))).toString()
     }
 
-    private fun onPhone(body: suspend ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 400, height = 900) {
+    private fun onPhone(body: suspend ComposeUiTest.() -> Unit) = onScreen(width = 400, body)
+
+    private fun onScreen(width: Int, body: suspend ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width, height = 900) {
         startTestApp(server.engine(), store)
         setContent { DashboardApp() }
         body()

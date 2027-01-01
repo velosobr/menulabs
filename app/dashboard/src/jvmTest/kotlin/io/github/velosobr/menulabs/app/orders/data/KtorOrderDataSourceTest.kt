@@ -14,6 +14,9 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderQueue
 import io.github.velosobr.menulabs.app.orders.domain.OrderSignal
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
+import io.github.velosobr.menulabs.app.orders.domain.Payment
+import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
+import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import io.github.velosobr.menulabs.app.respondJson
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
@@ -79,6 +82,7 @@ class KtorOrderDataSourceTest {
                 items = listOf(OrderItem(2, "Copo de açaí")),
                 currency = "BRL",
                 total = 4900,
+                payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
             ),
             queue.orders.first(),
         )

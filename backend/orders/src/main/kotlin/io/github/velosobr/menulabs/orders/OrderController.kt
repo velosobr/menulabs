@@ -18,5 +18,5 @@ class OrderController(private val orderPlacement: OrderPlacement) {
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     fun placeOrder(@PathVariable storeId: UUID, @Valid @RequestBody request: PlaceOrderRequest): OrderResponse =
-        orderPlacement.placeOrder(StoreId(storeId), request.toDraft(), request.customer.toCustomer()).toResponse()
+        orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder()).toResponse()
 }

@@ -87,7 +87,7 @@ class OrderFeedTest : OrdersTest() {
         Executors.newVirtualThreadPerTaskExecutor().use { executor ->
             val slow = executor.submit {
                 storeTransactions.inStore(StoreId(store)) {
-                    orderPlacement.placeOrder(StoreId(store), draft, Customer("Marina Teste", "+5511900000000"))
+                    orderPlacement.placeOrder(StoreId(store), NewOrder(draft, Customer("Marina Teste", "+5511900000000")))
                     saved.countDown()
                     mayCommit.await(10, TimeUnit.SECONDS)
                 }

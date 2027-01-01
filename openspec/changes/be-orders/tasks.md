@@ -6,12 +6,12 @@
 
 ## 1. Pedido completo (PR 2)
 
-- [ ] 1.1 Criar a migração com tamanho, observação, grupos, endereço e origem; verificar um banco que já tinha pedidos e os ataques entre lojas
-- [ ] 1.2 Guardar tamanho, opções, unidades inclusas e observação, com testes antes; verificar que mudar ou apagar o produto não muda o pedido
-- [ ] 1.3 Aceitar entrega com endereço e apagar `withoutDelivery`, com testes antes; verificar entrega sem endereço, bairro de outra loja, nome do bairro copiado e retirada sem endereço guardado
-- [ ] 1.4 Incluir endereço e observação no teste de vazamento; verificar logs, métricas e rastreamento
-- [ ] 1.5 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 1.6 Produzir o entregável: Swagger com o preço adulterado ignorado, em uma loja fictícia; verificar que o CI passou
+- [x] 1.1 Criar a migração com tamanho, observação, grupos, endereço e origem; verificar um banco que já tinha pedidos e os ataques entre lojas
+- [x] 1.2 Guardar tamanho, opções, unidades inclusas e observação, com testes antes; verificar que mudar ou apagar o produto não muda o pedido
+- [x] 1.3 Aceitar entrega com endereço e apagar `withoutDelivery`, com testes antes; verificar entrega sem endereço, bairro de outra loja, nome do bairro copiado e retirada sem endereço guardado
+- [x] 1.4 Incluir endereço e observação no teste de vazamento; verificar logs, métricas e rastreamento
+- [x] 1.5 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 1.6 Produzir o entregável: Swagger com o preço adulterado ignorado, em uma loja fictícia; verificar que o CI passou
 
 ## 2. Repetição e acompanhamento (PR 3)
 

@@ -10,8 +10,8 @@ Um pedido de entrega SHALL trazer rua e número do cliente. Com taxa por bairro,
 - **THEN** o pedido é gravado com a taxa do bairro, o nome dele e o endereço
 
 #### Scenario: Entrega sem endereço
-- **WHEN** o pedido de entrega chega sem endereço, ou sem rua ou número
-- **THEN** a resposta é 400, com cada campo que falta, e nada é gravado
+- **WHEN** o pedido de entrega chega sem endereço, ou com rua ou número em branco
+- **THEN** a resposta é 400, com cada campo, e nada é gravado
 
 #### Scenario: Taxa única
 - **WHEN** a loja cobra uma taxa única, e o cliente digita o bairro

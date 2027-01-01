@@ -372,11 +372,20 @@ A store has hours, a manual pause, delivery and pickup, in `:backend:stores` ([A
 - Hours and delivery have one version each. The pause has none: it is never refused, and it changes no other version. A new setting with its own screen gets its own version, in `stores.settings`.
 - `WeeklyHours.kt` tells whether a store is open and when it opens. Its cases are in `domain-examples/store-hours.json`. Clients receive the answer and never calculate it.
 - To accept an order, use `StoreOrderRules`, in `:common`, with the instant when the order arrived. It is null when the store does not exist.
-- `POST /stores/{storeId}/orders` refuses every delivery until the order keeps the address of the customer (`be-orders`).
 - `StorePaymentMethods` is temporary until `be-payments`: cash and card in the local environment, and nothing outside it. Never add `PIX` without a key.
 - The address of a store may be the home of the owner. It is public only when pickup is on, and never goes to a log.
 - Hours and delivery are saved as JSON, by `SettingsDocuments`. A new field needs a default value, because old stores do not have it.
 - The sample stores are open all the time, for pickup, so that an order works at any hour. A setting that someone changed is kept.
+
+## Orders
+
+An order keeps a copy of everything that was bought, in `:backend:orders`, so changing the menu, the fee or a neighborhood never changes it.
+
+- `PurchaseCopy.kt` makes the copy: names, prices, the units that came free, and the name of the neighborhood of the store. Keep no reference that someone needs to read later, because the product may be deleted.
+- The options and the address are saved as JSON, by `OrderDocuments`. A new field needs a default value, because old orders do not have it.
+- Prices, fees and names never come from the request. `expectedTotal` is only compared.
+- The address is for deliveries. One that comes with a pickup is not saved.
+- The name, the phone, the address and the notes of the items belong to the customer, and never go to a log.
 
 ## Menus
 

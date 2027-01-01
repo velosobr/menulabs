@@ -16,7 +16,7 @@ import java.util.UUID
 private val finalStatuses = listOf(OrderStatus.COMPLETED, OrderStatus.REJECTED, OrderStatus.CANCELLED).map { it.name }
 
 @Repository
-class OrderRepository(private val jdbcClient: JdbcClient) {
+class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocuments: OrderDocuments) {
 
     fun nextOrderNumber(storeId: StoreId): Int = jdbcClient.sql(
         """
@@ -30,10 +30,10 @@ class OrderRepository(private val jdbcClient: JdbcClient) {
         jdbcClient.sql(
             """
             INSERT INTO orders.orders (
-                store_id, id, number, version, status, fulfillment, placed_at, customer_name, customer_phone,
+                store_id, id, number, version, source, status, fulfillment, placed_at, customer_name, customer_phone, address,
                 currency, subtotal, delivery_fee, total, payment_method, payment_status, change_for
             ) VALUES (
-                :storeId, :id, :number, :version, :status, :fulfillment, :placedAt, :customerName, :customerPhone,
+                :storeId, :id, :number, :version, :source, :status, :fulfillment, :placedAt, :customerName, :customerPhone, CAST(:address AS jsonb),
                 :currency, :subtotal, :deliveryFee, :total, :paymentMethod, :paymentStatus, :changeFor
             )
             """,
@@ -42,11 +42,13 @@ class OrderRepository(private val jdbcClient: JdbcClient) {
             .param("id", order.id)
             .param("number", order.number)
             .param("version", order.version)
+            .param("source", order.source.name)
             .param("status", order.status.name)
             .param("fulfillment", order.fulfillment.name)
             .param("placedAt", order.placedAt.atOffset(ZoneOffset.UTC))
             .param("customerName", order.customer.name)
             .param("customerPhone", order.customer.phone)
+            .param("address", order.address?.let(orderDocuments::writeAddress))
             .param("currency", order.currency)
             .param("subtotal", order.subtotal.minorUnits)
             .param("deliveryFee", order.deliveryFee.minorUnits)
@@ -91,48 +93,57 @@ class OrderRepository(private val jdbcClient: JdbcClient) {
     private fun insertItem(storeId: StoreId, order: Order, position: Int, item: OrderItem) {
         jdbcClient.sql(
             """
-            INSERT INTO orders.order_items (store_id, order_id, position, product_id, product_name, quantity, unit_price, total)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO orders.order_items (
+                store_id, order_id, position, product_id, product_name, variant_name, quantity, unit_price, total, note, groups
+            ) VALUES (
+                :storeId, :orderId, :position, :productId, :productName, :variantName, :quantity, :unitPrice, :total, :note, CAST(:groups AS jsonb)
+            )
             """,
         )
-            .params(
-                storeId.value,
-                order.id,
-                position,
-                item.productId,
-                item.productName,
-                item.quantity,
-                item.unitPrice.minorUnits,
-                item.total.minorUnits,
-            )
+            .param("storeId", storeId.value)
+            .param("orderId", order.id)
+            .param("position", position)
+            .param("productId", item.productId)
+            .param("productName", item.productName)
+            .param("variantName", item.variantName)
+            .param("quantity", item.quantity)
+            .param("unitPrice", item.unitPrice.minorUnits)
+            .param("total", item.total.minorUnits)
+            .param("note", item.note)
+            .param("groups", orderDocuments.writeGroups(item.groups))
             .update()
     }
+
+    private fun ResultSet.toOrder() = Order(
+        id = getObject("id", UUID::class.java),
+        number = getInt("number"),
+        version = getInt("version"),
+        source = OrderSource.valueOf(getString("source")),
+        status = OrderStatus.valueOf(getString("status")),
+        fulfillment = Fulfillment.valueOf(getString("fulfillment")),
+        placedAt = getObject("placed_at", OffsetDateTime::class.java).toInstant(),
+        customer = Customer(getString("customer_name"), getString("customer_phone")),
+        address = getString("address")?.let(orderDocuments::readAddress),
+        items = emptyList(),
+        currency = getString("currency"),
+        subtotal = Money(getLong("subtotal")),
+        deliveryFee = Money(getLong("delivery_fee")),
+        total = Money(getLong("total")),
+        payment = OrderPayment(
+            method = PaymentMethod.valueOf(getString("payment_method")),
+            status = PaymentStatus.valueOf(getString("payment_status")),
+            changeFor = getObject("change_for", Long::class.javaObjectType)?.let(::Money),
+        ),
+    )
+
+    private fun ResultSet.toItem() = OrderItem(
+        productId = getString("product_id"),
+        productName = getString("product_name"),
+        variantName = getString("variant_name"),
+        quantity = getInt("quantity"),
+        unitPrice = Money(getLong("unit_price")),
+        total = Money(getLong("total")),
+        note = getString("note"),
+        groups = orderDocuments.readGroups(getString("groups")),
+    )
 }
-
-private fun ResultSet.toOrder() = Order(
-    id = getObject("id", UUID::class.java),
-    number = getInt("number"),
-    version = getInt("version"),
-    status = OrderStatus.valueOf(getString("status")),
-    fulfillment = Fulfillment.valueOf(getString("fulfillment")),
-    placedAt = getObject("placed_at", OffsetDateTime::class.java).toInstant(),
-    customer = Customer(getString("customer_name"), getString("customer_phone")),
-    items = emptyList(),
-    currency = getString("currency"),
-    subtotal = Money(getLong("subtotal")),
-    deliveryFee = Money(getLong("delivery_fee")),
-    total = Money(getLong("total")),
-    payment = OrderPayment(
-        method = PaymentMethod.valueOf(getString("payment_method")),
-        status = PaymentStatus.valueOf(getString("payment_status")),
-        changeFor = getObject("change_for", Long::class.javaObjectType)?.let(::Money),
-    ),
-)
-
-private fun ResultSet.toItem() = OrderItem(
-    productId = getString("product_id"),
-    productName = getString("product_name"),
-    quantity = getInt("quantity"),
-    unitPrice = Money(getLong("unit_price")),
-    total = Money(getLong("total")),
-)

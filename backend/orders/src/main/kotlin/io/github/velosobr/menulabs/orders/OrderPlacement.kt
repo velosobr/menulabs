@@ -5,13 +5,12 @@ import io.github.velosobr.menulabs.common.api.ProblemException
 import io.github.velosobr.menulabs.common.api.ruleViolation
 import io.github.velosobr.menulabs.common.api.toApiErrors
 import io.github.velosobr.menulabs.common.menu.StoreMenus
+import io.github.velosobr.menulabs.common.order.OrderRules
 import io.github.velosobr.menulabs.common.order.StoreOrderRules
 import io.github.velosobr.menulabs.common.store.StoreAvailability
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
-import io.github.velosobr.menulabs.shared.OrderDraft
 import io.github.velosobr.menulabs.shared.OrderPrice
-import io.github.velosobr.menulabs.shared.OrderSettings
 import io.github.velosobr.menulabs.shared.OrderStatus
 import io.github.velosobr.menulabs.shared.PaymentStatus
 import io.github.velosobr.menulabs.shared.Product
@@ -34,11 +33,11 @@ class OrderPlacement(
     private val eventPublisher: ApplicationEventPublisher,
 ) {
 
-    fun placeOrder(storeId: StoreId, draft: OrderDraft, customer: Customer): Order = storeTransactions.inStore(storeId) {
+    fun placeOrder(storeId: StoreId, request: NewOrder): Order = storeTransactions.inStore(storeId) {
         val rules = storeOrderRules.findOrderRules(storeId, at = Instant.now()) ?: throw ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND")
-        val products = storeMenus.findProducts(storeId, draft.items.map { it.productId }.toSet()).associateBy { it.id }
-        val price = acceptedPrice(priceOrder(draft, rules.settings.withoutDelivery(), products), rules.availability)
-        val order = newOrder(orderRepository.nextOrderNumber(storeId), draft, customer, rules.currency, price, products)
+        val products = storeMenus.findProducts(storeId, request.draft.items.map { it.productId }.toSet()).associateBy { it.id }
+        val price = acceptedPrice(priceOrder(request.draft, rules.settings, products), rules.availability)
+        val order = request.toOrder(orderRepository.nextOrderNumber(storeId), rules, price, products)
         orderRepository.insertOrder(storeId, order)
         orderChangeRepository.insertChange(storeId, order.id)
         eventPublisher.publishEvent(OrderChanged(storeId))
@@ -55,28 +54,18 @@ class OrderPlacement(
     private fun StoreAvailability.toProblem(): ApiError? =
         reason?.let { ApiError(it.name, params = listOfNotNull(nextOpening).associate { opening -> "nextOpening" to opening.epochSecond }) }
 
-    // TODO(be-orders): remove when the order keeps the address of the customer.
-    private fun OrderSettings.withoutDelivery() = copy(delivery = null)
-
-    private fun newOrder(
-        number: Int,
-        draft: OrderDraft,
-        customer: Customer,
-        currency: String,
-        price: OrderPrice,
-        products: Map<String, Product>,
-    ) = Order(
+    private fun NewOrder.toOrder(number: Int, rules: OrderRules, price: OrderPrice, products: Map<String, Product>) = Order(
         id = UUID.randomUUID(),
         number = number,
         version = 1,
+        source = OrderSource.STOREFRONT,
         status = OrderStatus.RECEIVED,
         fulfillment = draft.fulfillment,
         placedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS),
         customer = customer,
-        items = draft.items.zip(price.items) { item, itemPrice ->
-            OrderItem(item.productId, products.getValue(item.productId).name, item.quantity, itemPrice.unitPrice, itemPrice.total)
-        },
-        currency = currency,
+        address = copyAddress(rules.settings),
+        items = copyItems(price, products),
+        currency = rules.currency,
         subtotal = price.subtotal,
         deliveryFee = price.deliveryFee,
         total = price.total,

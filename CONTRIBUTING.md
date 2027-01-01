@@ -385,6 +385,8 @@ An order keeps a copy of everything that was bought, in `:backend:orders`, so ch
 - The options and the address are saved as JSON, by `OrderDocuments`. A new field needs a default value, because old orders do not have it.
 - Prices, fees and names never come from the request. `expectedTotal` is only compared.
 - The address is for deliveries. One that comes with a pickup is not saved.
+- Every request that creates an order has an `Idempotency-Key`, saved with the order ([ADR 27](docs/decisions/0027-keep-the-idempotency-key-and-a-random-code-in-each-order.md)). The same key and content return the saved order, also when both requests arrive together. A refused order does not use the key.
+- Anyone with the code follows an order at `/storefront/orders/{trackingCode}`, in the backend. Nothing that the customer typed is in that answer. Outside of the isolation there is only the hash of each code.
 - The name, the phone, the address and the notes of the items belong to the customer, and never go to a log.
 
 ## Menus

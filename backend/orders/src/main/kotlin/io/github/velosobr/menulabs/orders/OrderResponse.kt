@@ -13,11 +13,13 @@ data class OrderResponse(
     val id: UUID,
     val version: Int,
     val number: Int,
+    val source: OrderSource,
     val status: OrderStatus,
     val nextStatuses: Set<OrderStatus>,
     val fulfillment: Fulfillment,
     val placedAt: Instant,
     val customer: CustomerResponse,
+    val address: AddressResponse?,
     val items: List<OrderItemResponse>,
     val currency: String,
     val subtotal: Long,
@@ -28,7 +30,27 @@ data class OrderResponse(
 
 data class CustomerResponse(val name: String, val phone: String)
 
-data class OrderItemResponse(val productName: String, val quantity: Int, val unitPrice: Long, val total: Long)
+data class AddressResponse(
+    val street: String,
+    val number: String,
+    val complement: String?,
+    val neighborhood: String?,
+    val reference: String?,
+)
+
+data class OrderItemResponse(
+    val productName: String,
+    val variantName: String?,
+    val quantity: Int,
+    val unitPrice: Long,
+    val total: Long,
+    val note: String?,
+    val groups: List<OrderItemGroupResponse>,
+)
+
+data class OrderItemGroupResponse(val name: String, val includedQuantity: Int, val charge: Long, val options: List<OrderItemOptionResponse>)
+
+data class OrderItemOptionResponse(val name: String, val quantity: Int, val price: Long)
 
 data class PaymentResponse(
     val method: PaymentMethod,
@@ -42,12 +64,14 @@ internal fun Order.toResponse() = OrderResponse(
     id = id,
     version = version,
     number = number,
+    source = source,
     status = status,
     nextStatuses = status.nextStatuses(fulfillment),
     fulfillment = fulfillment,
     placedAt = placedAt,
     customer = CustomerResponse(customer.name, customer.phone),
-    items = items.map { OrderItemResponse(it.productName, it.quantity, it.unitPrice.minorUnits, it.total.minorUnits) },
+    address = address?.run { AddressResponse(street, number, complement, neighborhood, reference) },
+    items = items.map { it.toResponse() },
     currency = currency,
     subtotal = subtotal.minorUnits,
     deliveryFee = deliveryFee.minorUnits,
@@ -59,6 +83,19 @@ internal fun Order.toResponse() = OrderResponse(
         changeFor = payment.changeFor?.minorUnits,
         refundDue = isRefundDue(payment.status, status),
     ),
+)
+
+private fun OrderItem.toResponse() = OrderItemResponse(
+    productName = productName,
+    variantName = variantName,
+    quantity = quantity,
+    unitPrice = unitPrice.minorUnits,
+    total = total.minorUnits,
+    note = note,
+    groups = groups.map { group ->
+        val options = group.options.map { OrderItemOptionResponse(it.name, it.quantity, it.price.minorUnits) }
+        OrderItemGroupResponse(group.name, group.includedQuantity, group.charge.minorUnits, options)
+    },
 )
 
 data class OrderQueueResponse(val orders: List<OrderResponse>, val cursor: String)

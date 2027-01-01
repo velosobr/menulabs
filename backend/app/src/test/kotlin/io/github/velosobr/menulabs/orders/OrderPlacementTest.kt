@@ -41,8 +41,8 @@ class OrderPlacementTest : OrdersTest() {
         assertEquals(
             parse(
                 """
-                [{"productName":"X-salada","quantity":2,"unitPrice":2200,"total":4400},
-                 {"productName":"Suco de laranja","quantity":1,"unitPrice":800,"total":800}]
+                [{"productName":"X-salada","variantName":null,"quantity":2,"unitPrice":2200,"total":4400,"note":null,"groups":[]},
+                 {"productName":"Suco de laranja","variantName":null,"quantity":1,"unitPrice":800,"total":800,"note":null,"groups":[]}]
                 """,
             ),
             order["items"],

@@ -78,6 +78,6 @@ abstract class OrdersTest : BackendTest() {
         phone: String = "+5511900000000",
     ) = """
         {"items":$items,"fulfillment":"$fulfillment","payment":$payment,"expectedTotal":$expectedTotal,
-         "customer":{"name":"$name","phone":"$phone"}}
+         "address":{"street":"Rua das Acácias","number":"10"},"customer":{"name":"$name","phone":"$phone"}}
     """
 }

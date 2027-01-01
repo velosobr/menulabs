@@ -77,7 +77,7 @@ class OrderStreamTest : OrdersTest() {
         consume(lastEventId = "0").use { consumer ->
             assertThrows(IllegalStateException::class.java) {
                 storeTransactions.inStore(StoreId(store)) {
-                    orderPlacement.placeOrder(StoreId(store), draft, Customer("Undone", "+5511900000000"))
+                    orderPlacement.placeOrder(StoreId(store), NewOrder(draft, Customer("Undone", "+5511900000000")))
                     error("rollback")
                 }
             }

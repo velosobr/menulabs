@@ -100,15 +100,6 @@ class OrderFromStoreTest : StoreSettingsTest() {
     }
 
     @Test
-    fun `a delivery is refused while the order does not keep the address of the customer`() {
-        saveHours(allWeek).expectStatus().isOk
-        saveFulfillment(fulfillment("""{"mode":"FIXED","fee":500}""", pickupEnabled = true)).expectStatus().isOk
-
-        assertEquals(parse("""[{"code":"FULFILLMENT_NOT_AVAILABLE","path":"fulfillment"}]"""), errorsOf(order(fulfillment = "DELIVERY", expectedTotal = 2700)))
-        assertEquals(emptyList<JsonNode>(), queue())
-    }
-
-    @Test
     fun `a store that does not exist is not found`() {
         assertEquals("NOT_FOUND", order(storeId = "${UUID.randomUUID()}").code(expectedStatus = 404))
         assertNull(storeOrderRules.findOrderRules(StoreId(UUID.randomUUID()), Instant.now()))
@@ -160,13 +151,12 @@ class OrderFromStoreTest : StoreSettingsTest() {
 
     private fun order(
         storeId: String = store.id,
-        fulfillment: String = "PICKUP",
         payment: String = "CARD",
         expectedTotal: Long = 2200,
     ): RestTestClient.ResponseSpec = post(
         "/stores/$storeId/orders",
         """
-        {"items":[{"productId":"x-salada","quantity":1}],"fulfillment":"$fulfillment","payment":{"method":"$payment"},"expectedTotal":$expectedTotal,
+        {"items":[{"productId":"x-salada","quantity":1}],"fulfillment":"PICKUP","payment":{"method":"$payment"},"expectedTotal":$expectedTotal,
          "customer":{"name":"Marina Teste","phone":"+5511900000000"}}
         """,
     )

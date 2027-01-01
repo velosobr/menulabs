@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(project(":backend:accounts"))
+    implementation(project(":backend:admin"))
     implementation(project(":backend:catalog"))
     implementation(project(":backend:common"))
     implementation(project(":backend:media"))
@@ -46,4 +47,7 @@ tasks.test {
     val databaseRoles = rootProject.layout.projectDirectory.file("backend/database/roles.sql")
     inputs.file(databaseRoles).withPathSensitivity(PathSensitivity.NONE)
     systemProperty("menulabs.database.roles", databaseRoles.asFile.path)
+    val adminScript = rootProject.layout.projectDirectory.file("backend/scripts/admin.sh")
+    inputs.file(adminScript).withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("menulabs.admin.script", adminScript.asFile.path)
 }

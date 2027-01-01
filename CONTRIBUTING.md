@@ -318,6 +318,31 @@ Outside the local profile, the backend also needs `MENULABS_AUTH_SIGNING_KEY`, w
 
 Outside the local profile, the backend does not start without `MENULABS_SMTP_HOST`, `MENULABS_EMAIL_FROM` and `MENULABS_DASHBOARD_URL`. `MENULABS_SMTP_PORT` is 587 by default, and `MENULABS_SMTP_USERNAME` and `MENULABS_SMTP_PASSWORD` are the ones of the provider. The server must accept STARTTLS.
 
+## Operating the platform
+
+An administrator helps people and stops stores without touching the database ([ADR 25](docs/decisions/0025-operate-the-platform-with-recorded-operations.md)). The script needs `curl` and `jq`, and asks for the e-mail and the password:
+
+```sh
+backend/scripts/admin.sh whoami
+backend/scripts/admin.sh operations
+```
+
+To create an administrator, register a common account and list its ID, which `whoami` shows, in `MENULABS_ADMIN_ACCOUNT_IDS`. More than one ID is separated by commas. Then restart the backend. In the local environment:
+
+```sh
+MENULABS_ADMIN_ACCOUNT_IDS=the-id docker compose --profile full up --wait
+```
+
+- The script calls the backend, not the BFF. `MENULABS_BACKEND_URL` is its address, http://127.0.0.1:8080 by default. For a server, open an SSH tunnel to it. Never publish the port of the backend.
+- `recovery-link` sends the link to the mailbox of the person. Nobody else sees it. When the account already has 3 valid links, nothing is sent, and the previous ones still work.
+
+When you create an operation:
+
+- Put its route under `/admin`, with `@SensitiveAction`. `AdminAccessTest` attacks it.
+- Call `OperationRecord.recordOperation` in the transaction that makes the change. The record takes IDs and values of a list, never a text that someone typed. Not even the owner of the tables can change it.
+- What cannot be undone, such as an e-mail, goes out after the commit.
+- Add a command to the script, and test it in `AdminScriptTest`.
+
 ## Links of the stores
 
 A link belongs to one store forever ([ADR 18](docs/decisions/0018-keep-every-link-of-a-store.md)). When it changes, the old one leads to the same store.

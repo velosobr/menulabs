@@ -35,6 +35,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
+import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
 import io.github.velosobr.menulabs.app.resources.store
@@ -114,7 +115,7 @@ private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (O
             verticalArrangement = Arrangement.spacedBy(if (hasDetailBeside) DesignTokens.space2 else DesignTokens.space3),
             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         ) {
-            item(key = "filters") { OrderFilters(state, onAction, margin) }
+            item(key = OrderFilter.ALL) { OrderFilters(state, onAction, margin) }
             items(state.shownOrders, key = { it.id }) { order ->
                 val onClick = { onAction(OrdersAction.OnOrderClick(order.id)) }
                 if (hasDetailBeside) {

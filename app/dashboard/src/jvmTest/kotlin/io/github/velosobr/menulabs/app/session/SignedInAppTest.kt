@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import io.github.velosobr.menulabs.app.DashboardApp
 import io.github.velosobr.menulabs.app.contractExample
 import io.github.velosobr.menulabs.app.press
@@ -133,7 +134,7 @@ class SignedInAppTest {
     @Test
     fun `a wide screen shows the name of the store in the menu, and still leads to the way out`() = onScreen(width = 1024) {
         signInAs(EMAIL, PASSWORD)
-        waitForText("Cliente da brasa", isWhole = false)
+        waitUntilAtLeastOneExists(hasText("Cliente da brasa"), timeoutMillis = 10_000)
         waitForText("Brasa 27")
         onNodeWithText("Loja aberta").assertDoesNotExist()
 

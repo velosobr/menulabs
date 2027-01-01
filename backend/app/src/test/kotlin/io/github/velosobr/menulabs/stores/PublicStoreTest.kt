@@ -5,35 +5,41 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod
 import tools.jackson.databind.JsonNode
 
-class PublicStoreTest : StoresTest() {
+class PublicStoreTest : StoreSettingsTest() {
 
     @Test
     fun `anyone finds a store by its link, and sees only what the storefront shows`() {
-        val store = createStore(openAccount()).json(expectedStatus = 201)
         createStore(openAccount(), "$slug-other", name = "Sopa da Lua").expectStatus().isCreated
+        saveHours(allWeek).expectStatus().isOk
+        val saved = saveFulfillment(fulfillment(byNeighborhood(area("a", "Centro", 400)), pickupEnabled = true, minimumOrder = 2000)).json(expectedStatus = 200)
 
-        val found = find(slug)
+        val shown = listOf("id", "profile", "availability", "hours", "fulfillment").joinToString { """"$it":${saved[it]}""" }
+        assertEquals(parse("{$shown}"), find(slug))
+    }
 
-        assertEquals(parse("""{"id":${store["id"]},"profile":${store["profile"]}}"""), found)
+    @Test
+    fun `the address of a store without pickup is only for the owner`() {
+        val saved = saveFulfillment(fulfillment("""{"mode":"FIXED","fee":500}""", pickupEnabled = false)).json(expectedStatus = 200)
+
+        assertEquals(parse(ADDRESS), saved["fulfillment"]["address"])
+        assertEquals(parse(fulfillment("""{"mode":"FIXED","fee":500}""", pickupEnabled = false, address = null)), find(slug)["fulfillment"])
     }
 
     @Test
     fun `every link that the store had leads to it, with the current one`() {
-        val owner = openAccount()
-        val storeId = createStore(owner).json(expectedStatus = 201)["id"].asString()
         listOf("$slug-b", "$slug-c").forEachIndexed { index, link ->
-            send(HttpMethod.PUT, "/stores/$storeId/profile", owner, """{"version":${index + 1},"name":"Pastel da Feira","slug":"$link"}""").expectStatus().isOk
+            send(HttpMethod.PUT, "/stores/${store.id}/profile", owner, """{"version":${index + 1},"name":"Pastel da Feira","slug":"$link"}""").expectStatus().isOk
         }
 
         val found = listOf(slug, "$slug-b", "$slug-c").map(::find)
 
-        assertEquals(listOf(storeId), found.map { it["id"].asString() }.distinct())
+        assertEquals(listOf(store.id), found.map { it["id"].asString() }.distinct())
         assertEquals(listOf("$slug-c"), found.map { it["profile"]["slug"].asString() }.distinct())
     }
 
     @Test
     fun `a link that no store has is not found`() {
-        listOf(slug, "images", "Not-A-Link").forEach { link ->
+        listOf("$slug-x", "images", "Not-A-Link").forEach { link ->
             assertEquals("NOT_FOUND", send(HttpMethod.GET, "/storefront/stores/$link", accessToken = null).code(expectedStatus = 404))
         }
     }

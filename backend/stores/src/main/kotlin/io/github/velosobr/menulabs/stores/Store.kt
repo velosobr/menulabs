@@ -10,4 +10,10 @@ data class Store(val profile: StoreProfile, val settings: StoreSettings) {
         availabilityAt(instant, ZoneId.of(profile.timeZone), settings.hours, settings.paused)
 }
 
-data class StoreSettings(val paused: Boolean, val hoursVersion: Int, val hours: List<OpeningHours>)
+data class StoreSettings(
+    val paused: Boolean,
+    val hoursVersion: Int,
+    val hours: List<OpeningHours>,
+    val fulfillmentVersion: Int,
+    val fulfillment: FulfillmentSettings,
+)

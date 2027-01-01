@@ -25,6 +25,9 @@ abstract class StoreSettingsTest : StoresTest() {
 
     protected fun saveHours(hours: String, version: Int = 1) = change("hours", """{"version":$version,"hours":$hours}""")
 
+    protected fun saveFulfillment(fulfillment: String, version: Int = 1) =
+        change("fulfillment", """{"version":$version,"fulfillment":$fulfillment}""")
+
     protected fun pause(paused: Boolean = true) = change("pause", """{"paused":$paused}""")
 
     protected fun saveName(name: String, version: Int = 1) = change("profile", """{"version":$version,"name":"$name","slug":"$slug"}""")
@@ -43,3 +46,12 @@ abstract class StoreSettingsTest : StoresTest() {
 fun interval(day: String, opens: String, closes: String) = """{"day":"$day","opens":"$opens","closes":"$closes"}"""
 
 val allWeek = DayOfWeek.entries.joinToString(prefix = "[", postfix = "]") { interval(it.name, "00:00", "00:00") }
+
+const val ADDRESS = """{"street":"Rua das Palmeiras","number":"100","neighborhood":"Centro","city":"Cidade Exemplo","state":"SP"}"""
+
+fun area(id: String, name: String, fee: Long) = """{"id":"$id","name":"$name","fee":$fee}"""
+
+fun byNeighborhood(vararg areas: String) = """{"mode":"BY_NEIGHBORHOOD","areas":[${areas.joinToString()}]}"""
+
+fun fulfillment(delivery: String? = null, pickupEnabled: Boolean = false, minimumOrder: Long = 0, address: String? = ADDRESS) =
+    """{"delivery":$delivery,"pickupEnabled":$pickupEnabled,"minimumOrder":$minimumOrder,"address":$address}"""

@@ -52,6 +52,13 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
 - Qual o limite mensal de gasto?
 - VPS, PaaS ou nuvem grande?
 - O nome MenuLabs está livre como marca e domínio?
+- Vale trocar o processador de imagens? Fazer antes um experimento separado, fora do produto, com três candidatos: Rust, Blood e `libvips`.
+  - Motivo: o atual, em Kotlin, ocupa até 335 MB por imagem no pior caso (`openspec/changes/archive/2026-12-31-be-media/design.md`). Isso pesa no tamanho e no preço do servidor.
+  - Medir em todos, com as mesmas fotos e o mesmo limite de memória: pico de memória, tempo por foto, peso e qualidade das versões geradas.
+  - Manter as regras do ADR 0015: formatos, limites, larguras, metadados removidos e arquivos falsos recusados.
+  - Só trocar se o ganho reduzir o custo do servidor e compensar mais uma linguagem no build e no CI. A troca pede um ADR novo.
+  - Blood saiu em dezembro de 2026 e ainda é pré-alfa: o verificador de memória ainda aceita alguns programas inseguros, e este código lê arquivo de desconhecido. Por enquanto serve só para o estudo.
+  - Conferir antes de começar em Blood: se há leitor de JPEG, PNG e WebP, ou se dá para chamar bibliotecas em C.
 
 ## Para esta sessão, de `be-admin`
 - `MENULABS_ADMIN_ACCOUNT_IDS` no backend. O script fala com o backend por um túnel SSH, e a porta do backend nunca fica pública.

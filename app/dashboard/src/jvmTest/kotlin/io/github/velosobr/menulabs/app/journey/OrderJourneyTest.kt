@@ -115,8 +115,11 @@ class OrderJourneyTest {
         assertEquals(2, network.accessTokens.size) { "Both apps share one session, renewed once" }
         assertEquals(HTTP_OK, statusWith(network.accessTokens.last()))
 
+        assertTrue(sound.plays > 0) { "The orders did not ring" }
+
         signOut()
 
+        ui.waitUntil("The sound stopped") { !sound.isPlaying }
         assertEquals(emptyList<String>(), customersIn(SampleStore.BRASA))
         ui.waitUntil("The server ended the session", lost.inWholeMilliseconds) { statusWith(network.accessTokens.last()) == HTTP_UNAUTHORIZED }
     }
@@ -214,7 +217,7 @@ class OrderJourneyTest {
                 }
     }
 
-    private val sound = FakeAlertSound()
+    private val sound = FakeAlertSound(apps = SampleStore.entries.size)
 
     private fun journey(steps: Journey.() -> Unit) {
         val site = System.getenv("MENULABS_BFF_URL") ?: "http://127.0.0.1:8081"

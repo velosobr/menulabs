@@ -5,7 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
-class FakeAlertSound : AlertSound {
+class FakeAlertSound(private val apps: Int = 1) : AlertSound {
 
     private val playing = AtomicInteger()
     private val started = AtomicInteger()
@@ -15,7 +15,7 @@ class FakeAlertSound : AlertSound {
 
     override suspend fun play() {
         started.incrementAndGet()
-        check(playing.incrementAndGet() == 1) { "Two sounds at the same time" }
+        check(playing.incrementAndGet() <= apps) { "Two sounds at the same time" }
         try {
             delay(1_500.milliseconds)
         } finally {

@@ -100,7 +100,7 @@ O perfil SHALL ter uma versão que cresce a cada mudança, e uma edição SHALL 
 - **THEN** só uma é aceita
 
 ### Requirement: Consulta pública pelo link
-Qualquer pessoa SHALL encontrar uma loja que não está bloqueada pelo link atual ou por um antigo, e a resposta MUST trazer só o que o site mostra a todos.
+Qualquer pessoa SHALL encontrar uma loja que não está bloqueada pelo link atual ou por um antigo, e a resposta MUST trazer só o que o site mostra a todos: identificador, perfil, abertura, horários, entrega e retirada. O endereço SHALL aparecer somente com a retirada ligada.
 
 #### Scenario: Link que não existe
 - **WHEN** alguém procura um link que nenhuma loja tem
@@ -112,4 +112,9 @@ Qualquer pessoa SHALL encontrar uma loja que não está bloqueada pelo link atua
 
 #### Scenario: Conteúdo da resposta
 - **WHEN** alguém encontra a loja pelo link
-- **THEN** a resposta traz identificador e perfil, sem versão, dono nem links antigos
+- **THEN** a resposta não traz versões, dono nem links antigos
+
+#### Scenario: Loja que só entrega
+- **GIVEN** uma loja com endereço salvo e retirada desligada
+- **WHEN** alguém a encontra pelo link
+- **THEN** a resposta não traz o endereço

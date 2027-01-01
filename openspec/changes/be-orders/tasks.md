@@ -15,11 +15,11 @@
 
 ## 2. Repetição e acompanhamento (PR 3)
 
-- [ ] 2.1 Devolver o mesmo pedido para a mesma chave, com testes antes; verificar envios seguidos e simultâneos, outro conteúdo, outra loja, pedido recusado e espera longa
-- [ ] 2.2 Criar o código de acompanhamento e completar os pedidos antigos, com testes antes; verificar o tamanho, a unicidade e que a tabela sem isolamento não tem o código
-- [ ] 2.3 Responder a consulta pública, com testes antes; verificar que não há dado do cliente, código desconhecido, código de outra loja e loja bloqueada
-- [ ] 2.4 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 2.5 Produzir o entregável: Swagger com o envio repetido devolvendo o mesmo pedido; verificar que o CI passou
+- [x] 2.1 Devolver o mesmo pedido para a mesma chave, com testes antes; verificar envios seguidos e simultâneos, outro conteúdo, outra loja, pedido recusado e espera longa
+- [x] 2.2 Criar o código de acompanhamento e completar os pedidos antigos, com testes antes; verificar o tamanho, a unicidade e que a tabela sem isolamento não tem o código
+- [x] 2.3 Responder a consulta pública, com testes antes; verificar que não há dado do cliente, código desconhecido, código de outra loja e loja bloqueada
+- [x] 2.4 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 2.5 Produzir o entregável: Swagger com o envio repetido devolvendo o mesmo pedido; verificar que o CI passou
 
 ## 3. Pedido manual (PR 4)
 

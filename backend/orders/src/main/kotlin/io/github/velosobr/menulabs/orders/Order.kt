@@ -11,6 +11,7 @@ import java.util.UUID
 
 data class Order(
     val id: UUID,
+    val trackingCode: String,
     val number: Int,
     val version: Int,
     val source: OrderSource,

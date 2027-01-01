@@ -11,6 +11,7 @@ import java.util.UUID
 
 data class OrderResponse(
     val id: UUID,
+    val trackingCode: String,
     val version: Int,
     val number: Int,
     val source: OrderSource,
@@ -62,6 +63,7 @@ data class PaymentResponse(
 
 internal fun Order.toResponse() = OrderResponse(
     id = id,
+    trackingCode = trackingCode,
     version = version,
     number = number,
     source = source,
@@ -85,7 +87,7 @@ internal fun Order.toResponse() = OrderResponse(
     ),
 )
 
-private fun OrderItem.toResponse() = OrderItemResponse(
+internal fun OrderItem.toResponse() = OrderItemResponse(
     productName = productName,
     variantName = variantName,
     quantity = quantity,

@@ -31,6 +31,7 @@ private val publicRoutes = OrRequestMatcher(
     route(HttpMethod.POST, "/auth/password-resets"),
     // Customers buy without an account.
     route(HttpMethod.POST, "/stores/{storeId}/orders"),
+    route(HttpMethod.GET, "/storefront/orders/{trackingCode}"),
     route(HttpMethod.GET, "/storefront/stores/{slug}"),
     route(HttpMethod.GET, "/storefront/stores/{storeId}/menu"),
     route(HttpMethod.GET, "/images/**"),

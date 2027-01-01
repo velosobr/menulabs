@@ -170,6 +170,19 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `order followed by its code`(output: CapturedOutput) {
+        val order = JsonMapper.shared().readTree(post("/stores/${UUID.randomUUID()}/orders", body = order(NAME), expectedStatus = 201))
+        val code = order["trackingCode"].asString()
+
+        client.get().uri("/storefront/orders/$code?customer={name}", NAME).exchange().expectStatus().isOk
+        client.get().uri("/storefront/orders/$code-$TRACKING_CODE").exchange().expectStatus().isNotFound
+
+        assertNothingLeaked(output)
+        tracerProvider.forceFlush()
+        assertTrue(code !in output.all && code !in spans.finishedSpanItems.toString()) { "The code leaked" }
+    }
+
+    @Test
     fun `order read from the queue and from the stream`(output: CapturedOutput) {
         val ownerId = UserId(UUID.fromString(accountOf(accessToken)["id"].asString()))
         val store = UUID.randomUUID()
@@ -389,6 +402,7 @@ class PersonalDataLeakTest : BackendTest() {
         val answer = client.post().uri("$path?customer={name}", NAME)
             .headers { it.setBearerAuth(accessToken) }
             .header("X-Customer", NAME)
+            .header("Idempotency-Key", "${UUID.randomUUID()}")
             .header("traceparent", "00-$TRACE_ID-b7ad6b7169203331-01")
             .contentType(type)
             .body(body)

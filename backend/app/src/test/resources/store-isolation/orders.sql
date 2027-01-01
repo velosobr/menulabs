@@ -4,12 +4,14 @@ VALUES (current_setting('menulabs.store_id')::uuid, 1, 1);
 WITH sample_order AS (
     INSERT INTO orders.orders (
         store_id, id, number, version, status, fulfillment, placed_at, customer_name, customer_phone,
-        currency, subtotal, delivery_fee, total, payment_method, payment_status, source, address
+        currency, subtotal, delivery_fee, total, payment_method, payment_status, source, address,
+        tracking_code, idempotency_key, request_hash
     )
     VALUES (
         current_setting('menulabs.store_id')::uuid, gen_random_uuid(), 1, 1, 'RECEIVED', 'PICKUP', now(), 'Same customer in every store',
         '+5511900000000', 'BRL', 2200, 0, 2200, 'CARD', 'PENDING', 'STOREFRONT',
-        '{"street": "Same address in every store", "number": "1"}'
+        '{"street": "Same address in every store", "number": "1"}',
+        'same-code-in-each-store', '0b9f6f0e-6d0c-4a53-9a55-3f1f1f0c7a11', sha256('same request')
     )
     RETURNING store_id, id
 ), sample_change AS (

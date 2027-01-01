@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
@@ -13,10 +14,17 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/stores/{storeId}")
-class OrderController(private val orderPlacement: OrderPlacement) {
+class OrderController(private val orderPlacement: OrderPlacement, private val requestKeys: RequestKeys) {
 
+    /** Sending the same request again, with the same key, returns the order that was saved. */
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
-    fun placeOrder(@PathVariable storeId: UUID, @Valid @RequestBody request: PlaceOrderRequest): OrderResponse =
-        orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder()).toResponse()
+    fun placeOrder(
+        @PathVariable storeId: UUID,
+        @RequestHeader("Idempotency-Key") idempotencyKey: UUID,
+        @Valid @RequestBody request: PlaceOrderRequest,
+    ): OrderResponse {
+        val key = requestKeys.keyOf(idempotencyKey, OrderSource.STOREFRONT, request)
+        return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(), key).toResponse()
+    }
 }

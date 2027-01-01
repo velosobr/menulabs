@@ -97,13 +97,16 @@ class StoreBlockTest : AdminTest() {
 
     @Test
     fun `a blocked store sells nothing, and looks like one that does not exist`() {
+        val code = placeOrder().json(expectedStatus = 201)["trackingCode"].asString()
+        send(HttpMethod.GET, "/storefront/orders/$code", accessToken = null).expectStatus().isOk
         block()
 
         val unknown = parse("""{"status":404,"title":"Not Found","code":"NOT_FOUND"}""")
         assertEquals(unknown, placeOrder().json(expectedStatus = 404))
         assertEquals(unknown, send(HttpMethod.GET, "/storefront/stores/$slug", accessToken = null).json(expectedStatus = 404))
         assertEquals(unknown, send(HttpMethod.GET, "/storefront/stores/$store/menu", accessToken = null).json(expectedStatus = 404))
-        assertEquals(0, countOrders())
+        assertEquals(unknown, send(HttpMethod.GET, "/storefront/orders/$code", accessToken = null).json(expectedStatus = 404))
+        assertEquals(1, countOrders())
     }
 
     @Test

@@ -24,9 +24,10 @@ abstract class AccountsTest : BackendTest() {
     protected fun getAccount(accessToken: String?): RestTestClient.ResponseSpec =
         client.get().uri("/account").headers { headers -> accessToken?.let(headers::setBearerAuth) }.exchange()
 
-    protected fun post(path: String, body: String, accessToken: String? = null): RestTestClient.ResponseSpec =
+    protected fun post(path: String, body: String, accessToken: String? = null, key: String? = "${UUID.randomUUID()}"): RestTestClient.ResponseSpec =
         client.post().uri(path)
             .headers { headers -> accessToken?.let(headers::setBearerAuth) }
+            .headers { headers -> key?.let { headers.set("Idempotency-Key", it) } }
             .contentType(MediaType.APPLICATION_JSON)
             .body(body)
             .exchange()

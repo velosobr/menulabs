@@ -5,6 +5,7 @@ import io.github.velosobr.menulabs.bff.BffTest
 import io.github.velosobr.menulabs.bff.DASHBOARD_URL
 import io.github.velosobr.menulabs.bff.StubOrderFeed
 import io.github.velosobr.menulabs.bff.backendChange
+import io.github.velosobr.menulabs.bff.backendDelivery
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.dashboard.OrderStreamConsumer
 import io.github.velosobr.menulabs.bff.respond
@@ -95,14 +96,14 @@ class PersonalDataLeakTest : BffTest() {
 
     @Test
     fun `order of the storefront`(output: CapturedOutput) {
-        backend.answer = { it.respond(201, backendOrder(customerName = NAME, customerPhone = PHONE)) }
+        backend.answer = { it.respond(201, backendDelivery(typed = NAME)) }
 
         client.post().uri("/api/storefront/stores/forno-da-vila/orders")
             .header("Idempotency-Key", UUID.randomUUID().toString())
             .contentType(MediaType.APPLICATION_JSON)
             .body(
-                """{"items":[],"fulfillment":"PICKUP","payment":{"method":"CARD"},"expectedTotal":0,
-                "customer":{"name":"$NAME","phone":"$PHONE"},"address":{"street":"$NAME","number":"1"}}""",
+                """{"items":[{"productId":"tapioca","options":[],"quantity":1,"note":"$NAME"}],"fulfillment":"DELIVERY",
+                "payment":{"method":"CARD"},"expectedTotal":0,"customer":{"name":"$NAME","phone":"$PHONE"},"address":{"street":"$NAME","number":"1"}}""",
             )
             .exchange()
             .expectStatus().isCreated()
@@ -148,7 +149,7 @@ class PersonalDataLeakTest : BffTest() {
 
     @Test
     fun `queue of the dashboard`(output: CapturedOutput) {
-        backend.answer = { it.respond(200, """{"orders":[${backendOrder(customerName = NAME, customerPhone = PHONE)}],"cursor":"1"}""") }
+        backend.answer = { it.respond(200, """{"orders":[${backendOrder(customerName = NAME, customerPhone = PHONE)},${backendDelivery(typed = NAME)}],"cursor":"1"}""") }
 
         val queue = client.get().uri("/api/stores/${sampleStore.id}/queue").headers { it.setBearerAuth(ACCESS_TOKEN) }.exchange()
             .expectStatus().isOk()

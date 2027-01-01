@@ -29,17 +29,17 @@ data class TrackedOrderResponse(
 
 data class TrackedPaymentResponse(val method: String, val status: String, val changeFor: Long?, val pixCopyPaste: String?)
 
-// TODO(be-orders): use the tracking code of the order, which must not be its ID.
+/** The customer may forward the link, so the notes are not in the answer. */
 internal fun BackendOrder.toTrackedOrder(store: Store) = TrackedOrderResponse(
-    trackingCode = id,
-    trackingUrl = store.trackingUrlOf(id),
+    trackingCode = trackingCode,
+    trackingUrl = store.trackingUrlOf(trackingCode),
     number = number,
     status = status,
     cancellationReason = null,
     fulfillment = fulfillment,
     pickupAddress = store.address.takeIf { fulfillment == PICKUP },
     placedAt = placedAt,
-    items = items.map { it.toResponse() },
+    items = items.map { it.toResponse().copy(note = null) },
     subtotal = subtotal,
     deliveryFee = deliveryFee,
     total = total,

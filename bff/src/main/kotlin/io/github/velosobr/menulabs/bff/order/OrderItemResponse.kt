@@ -1,8 +1,8 @@
 package io.github.velosobr.menulabs.bff.order
 
 import io.github.velosobr.menulabs.bff.backend.BackendOrderItem
+import io.github.velosobr.menulabs.bff.backend.OrderItemGroup
 
-// TODO(be-orders): fill the variant, the note and the groups.
 data class OrderItemResponse(
     val productName: String,
     val variantName: String?,
@@ -10,15 +10,7 @@ data class OrderItemResponse(
     val unitPrice: Long,
     val total: Long,
     val note: String?,
-    val groups: List<Nothing>,
+    val groups: List<OrderItemGroup>,
 )
 
-fun BackendOrderItem.toResponse() = OrderItemResponse(
-    productName = productName,
-    variantName = null,
-    quantity = quantity,
-    unitPrice = unitPrice,
-    total = total,
-    note = null,
-    groups = emptyList(),
-)
+fun BackendOrderItem.toResponse() = OrderItemResponse(productName, variantName, quantity, unitPrice, total, note, groups)

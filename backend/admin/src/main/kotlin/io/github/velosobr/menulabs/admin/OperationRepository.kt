@@ -9,12 +9,13 @@ import java.util.UUID
 class OperationRepository(private val jdbcClient: JdbcClient) {
 
     fun insertOperation(operation: Operation) {
-        jdbcClient.sql("INSERT INTO admin.operations (id, administrator_id, type, store_id, account_id) VALUES (?, ?, ?, ?, ?)")
+        jdbcClient.sql("INSERT INTO admin.operations (id, administrator_id, type, store_id, account_id, reason) VALUES (?, ?, ?, ?, ?, ?)")
             .param(operation.id)
             .param(operation.administratorId)
             .param(operation.type.name)
             .param(operation.storeId)
             .param(operation.accountId)
+            .param(operation.reason?.name)
             .update()
     }
 

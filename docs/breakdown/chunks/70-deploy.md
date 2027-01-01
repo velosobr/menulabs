@@ -52,3 +52,7 @@ Escolha do provedor, ambiente, segredos, HTTPS, imagens, monitoramento e entrega
 - Qual o limite mensal de gasto?
 - VPS, PaaS ou nuvem grande?
 - O nome MenuLabs está livre como marca e domínio?
+
+## Para esta sessão, de `be-admin`
+- `MENULABS_ADMIN_ACCOUNT_IDS` no backend. O script fala com o backend por um túnel SSH, e a porta do backend nunca fica pública.
+- O log traz uma cópia de cada operação administrativa. Guardá-lo fora do servidor do banco protege o registro de quem administra o banco.

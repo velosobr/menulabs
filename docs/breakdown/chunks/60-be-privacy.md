@@ -54,3 +54,8 @@ Exportação da loja, exclusão de conta, exclusão de dados de um cliente e ano
 
 ## Para esta sessão, de `be-store-profile`
 - Decidir o que acontece com os links de uma loja excluída. Liberar um link entrega os clientes dele a outra loja ([ADR 0018](../../decisions/0018-keep-every-link-of-a-store.md)). A aplicação ainda não tem permissão de apagar em `stores`.
+
+## Para esta sessão, de `be-admin`
+- Uma loja bloqueada recusa toda rota com `{storeId}`, inclusive as de exportar e excluir. A dona continua com direito aos próprios dados: decidir quais rotas ficam abertas durante o bloqueio.
+- O registro das operações guarda o identificador da conta e não pode ser apagado. Ele não tem dado pessoal, e sem a conta não aponta para ninguém.
+- Uma troca de e-mail pendente guarda o endereço novo em `accounts.email_changes`, apagado junto com a conta.

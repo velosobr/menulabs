@@ -47,11 +47,35 @@ class AdminScriptTest : AdminTest() {
     }
 
     @Test
+    fun `the administrator blocks a store by its address, and lets it work again`() {
+        val store = createStore(openSession().accessToken).json(expectedStatus = 201)["id"].asString()
+
+        assertSucceeded("$slug is blocked", run("block https://menulabs.example/$slug/ FRAUD", ADMINISTRATOR_EMAIL, PASSWORD))
+        assertSucceeded("\"blocked\": true", run("store $slug", ADMINISTRATOR_EMAIL, PASSWORD))
+        assertRefused("409 STORE_ALREADY_BLOCKED", run("block $slug FRAUD", ADMINISTRATOR_EMAIL, PASSWORD))
+        assertSucceeded("BLOCK_STORE\tstore $store\tFRAUD", run("operations", ADMINISTRATOR_EMAIL, PASSWORD))
+        assertSucceeded("$slug works again", run("unblock $slug", ADMINISTRATOR_EMAIL, PASSWORD))
+        assertSucceeded("\"blocked\": false", run("store $slug", ADMINISTRATOR_EMAIL, PASSWORD))
+    }
+
+    @Test
+    fun `the new e-mail of a person is typed twice`() {
+        openSession()
+
+        assertRefused("different", run("change-email", ADMINISTRATOR_EMAIL, PASSWORD, email, "new-$email", "nwe-$email"))
+        assertRefused("404 NOT_FOUND", run("cancel-email-change", ADMINISTRATOR_EMAIL, PASSWORD, email))
+        assertSucceeded("after 3 days", run("change-email", ADMINISTRATOR_EMAIL, PASSWORD, email, "new-$email", "new-$email"))
+        assertRefused("409 EMAIL_CHANGE_TOO_EARLY", run("finish-email-change", ADMINISTRATOR_EMAIL, PASSWORD, email))
+        assertSucceeded("stays the same", run("cancel-email-change", ADMINISTRATOR_EMAIL, PASSWORD, email))
+    }
+
+    @Test
     fun `a common account is refused`() {
         openSession()
 
         assertRefused("403 FORBIDDEN", run("operations", email, PASSWORD))
         assertRefused("403 FORBIDDEN", run("recovery-link", email, PASSWORD, email))
+        assertRefused("403 FORBIDDEN", run("block $slug FRAUD", email, PASSWORD))
     }
 
     @Test

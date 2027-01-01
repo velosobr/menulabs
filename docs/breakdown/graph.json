@@ -593,7 +593,8 @@
       "dependsOn": [
         "m0-gate",
         "app-design-system"
-      ]
+      ],
+      "status": "done"
     },
     {
       "id": "app-order-detail",

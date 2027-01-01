@@ -21,7 +21,7 @@
 
 ### D1. O que é visto, e para quem
 
-Visto é aberto por alguém, neste aparelho. Registrado no [ADR 24](../../../docs/decisions/0024-ring-in-the-app-until-each-order-is-opened.md).
+Visto é aberto por alguém, neste aparelho. Registrado no [ADR 24](../../../../docs/decisions/0024-ring-in-the-app-until-each-order-is-opened.md).
 
 | Opção | Por que não |
 |---|---|

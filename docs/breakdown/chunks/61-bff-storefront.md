@@ -59,3 +59,6 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 - `/storefront/stores/{slug}`, no backend, também traz abertura, horários e entrega, no formato do contrato. O endereço só vem com a retirada ligada, e `Store`, no BFF, hoje o exige.
 - Faltam os meios de pagamento, que são de `be-payments`.
 - `nextOpening`, no erro `STORE_CLOSED`, vem em segundos. O texto da página usa o instante de `availability`.
+
+## Para esta sessão, de `be-admin`
+- Uma loja bloqueada responde 404 em `/storefront/stores/{slug}` e no cardápio, como uma que não existe. Até esta sessão trocar as lojas temporárias, a página dela ainda abre, e só o pedido é recusado. Um cache não pode manter a loja aberta depois do bloqueio.

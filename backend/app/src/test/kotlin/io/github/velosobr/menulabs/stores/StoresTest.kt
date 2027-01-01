@@ -40,17 +40,18 @@ abstract class StoresTest : AccountsTest() {
 
     protected val JsonNode.id: String get() = this["id"].asString()
 
-    protected fun uploadImage(storeId: String, accessToken: String): JsonNode {
+    protected fun uploadImage(storeId: String, accessToken: String): JsonNode = sendImage(storeId, accessToken).json(expectedStatus = 201)
+
+    protected fun sendImage(storeId: String, accessToken: String?): RestTestClient.ResponseSpec {
         val form = LinkedMultiValueMap<String, Any>()
         form.add("file", object : ByteArrayResource(photo) {
             override fun getFilename() = "photo.jpg"
         })
         return client.post().uri("/stores/$storeId/images")
-            .headers { it.setBearerAuth(accessToken) }
+            .headers { headers -> accessToken?.let(headers::setBearerAuth) }
             .contentType(MediaType.MULTIPART_FORM_DATA)
             .body(form)
             .exchange()
-            .json(expectedStatus = 201)
     }
 
     protected fun <T> atTheSameTime(times: Int, block: (Int) -> T): List<T> {

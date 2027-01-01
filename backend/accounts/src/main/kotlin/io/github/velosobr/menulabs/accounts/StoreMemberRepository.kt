@@ -34,6 +34,13 @@ class StoreMemberRepository(private val jdbcClient: JdbcClient) {
             .query(Boolean::class.java)
             .single()
 
+    fun findOwnerEmails(storeId: StoreId): List<String> =
+        jdbcClient.sql("SELECT u.email FROM accounts.store_members m JOIN accounts.users u ON u.id = m.user_id WHERE m.store_id = ? AND m.role = ?")
+            .params(storeId.value, StoreRole.OWNER.name)
+            .query(String::class.java)
+            .list()
+            .filterNotNull()
+
     fun findMemberships(userId: UserId): List<StoreMembership> =
         jdbcClient.sql("SELECT store_id, role FROM accounts.store_members WHERE user_id = ? ORDER BY store_id")
             .param(userId.value)

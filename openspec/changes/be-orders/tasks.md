@@ -23,9 +23,9 @@
 
 ## 3. Pedido manual (PR 4)
 
-- [ ] 3.1 Lançar o pedido manual, com testes antes; verificar loja fechada, pausada, abaixo do mínimo, item fora do cardápio, sem telefone, sem sessão e por quem não é da loja
-- [ ] 3.2 Provar os testes com erros propositais; verificar que cada um faz o build falhar
-- [ ] 3.3 Produzir o entregável: Swagger com o pedido manual aceito com a loja fechada; verificar que o CI passou
+- [x] 3.1 Lançar o pedido manual, com testes antes; verificar loja fechada, pausada, abaixo do mínimo, item fora do cardápio, sem telefone, sem sessão e por quem não é da loja
+- [x] 3.2 Provar os testes com erros propositais; verificar que cada um faz o build falhar
+- [x] 3.3 Produzir o entregável: Swagger com o pedido manual aceito com a loja fechada; verificar que o CI passou
 
 ## 4. BFF (PR 5)
 

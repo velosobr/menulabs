@@ -11,6 +11,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import io.github.velosobr.menulabs.app.DashboardApp
 import io.github.velosobr.menulabs.app.contractExample
+import io.github.velosobr.menulabs.app.orders.FakeAlertSound
 import io.github.velosobr.menulabs.app.press
 import io.github.velosobr.menulabs.app.respondJson
 import io.github.velosobr.menulabs.app.signInAs
@@ -29,6 +30,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -49,6 +51,7 @@ private const val OTHER_PASSWORD = "other-password"
 class SignedInAppTest {
 
     private val store = FakeSecretStore()
+    private val sound = FakeAlertSound()
     private val openChannels = AtomicInteger()
     private val channelsOf = CopyOnWriteArrayList<String>()
     private val storesOf = mutableMapOf(EMAIL to listOf("brasa" to "Brasa 27"), OTHER_EMAIL to listOf("massa" to "Massa da Praça"))
@@ -58,6 +61,7 @@ class SignedInAppTest {
         val path = request.url.encodedPath
         when {
             path == "/api/account" -> respondJson(accountWith(storesOf.getValue(email)))
+            path == "/api/stores/vazia/queue" -> respondJson(contractExample("order-queue-empty"))
             path.endsWith("/queue") -> respondJson(queueOf(path.split("/")[3]))
             else -> respond(
                 CoroutineScope(Dispatchers.Default).writer { follow(path.split("/")[3], channel) }.channel,
@@ -117,6 +121,65 @@ class SignedInAppTest {
         waitForText("Cliente da massa", isWhole = false)
         waitUntil("Only one channel is open") { openChannels.get() == 1 && channelsOf.last() == "massa" }
         waitUntil("The other store left the screen") { onAllNodesWithText("Cliente da brasa", substring = true).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun `changing the store stops the sound, and coming back does not ring for what was seen`() = onPhone {
+        storesOf[EMAIL] = listOf("brasa" to "Brasa 27", "vazia" to "Massa da Praça")
+        signInAs(EMAIL, PASSWORD)
+        waitForText("Suas lojas")
+        onNodeWithText("Brasa 27").press()
+        waitForText("Pedido novo", isWhole = false)
+        waitUntil("It rings") { sound.isPlaying }
+
+        openStores()
+        waitUntil("It is quiet", timeoutMillis = 1_000) { !sound.isPlaying }
+        openStore("Massa da Praça")
+        waitForText("Tudo em dia")
+        assertStaysQuiet()
+
+        openStores()
+        openStore("Brasa 27")
+        waitForText("Pedido novo", isWhole = false)
+        onNodeWithText("Pedido novo", substring = true).press()
+        waitForDescription("Voltar")
+        onNodeWithContentDescription("Voltar").press()
+
+        openStores()
+        openStore("Massa da Praça")
+        waitForText("Tudo em dia")
+        openStores()
+        openStore("Brasa 27")
+        waitForText("Cliente da brasa", isWhole = false)
+        assertStaysQuiet()
+    }
+
+    @Test
+    fun `signing out stops the sound, also for the next account`() = onPhone {
+        storesOf[OTHER_EMAIL] = listOf("vazia" to "Massa da Praça")
+        signInAs(EMAIL, PASSWORD)
+        waitUntil("It rings", timeoutMillis = 10_000) { sound.isPlaying }
+        openStores()
+        waitForText("Sair")
+        onNodeWithText("Sair").press()
+        waitForText("E-mail")
+        assertStaysQuiet()
+
+        signInAs(OTHER_EMAIL, OTHER_PASSWORD)
+        waitForText("Tudo em dia")
+        assertStaysQuiet()
+    }
+
+    @Test
+    fun `a session that the server ended stops the sound`() = onPhone {
+        signInAs(EMAIL, PASSWORD)
+        waitUntil("It rings", timeoutMillis = 10_000) { sound.isPlaying }
+
+        server.endSessions()
+        openStores()
+
+        waitForText("Entre de novo")
+        assertStaysQuiet()
     }
 
     @Test
@@ -223,6 +286,19 @@ class SignedInAppTest {
         assertFalse(listOf("access-", "refresh-", PASSWORD, EMAIL).any { it in text }) { text }
     }
 
+    private fun ComposeUiTest.openStore(name: String) {
+        waitForText(name)
+        onNodeWithText(name).press()
+    }
+
+    private suspend fun ComposeUiTest.assertStaysQuiet() {
+        waitUntil("It is quiet", timeoutMillis = 1_000) { !sound.isPlaying }
+        val before = sound.plays
+        withContext(Dispatchers.Default) { delay(5_000) }
+        waitForIdle()
+        assertEquals(before, sound.plays)
+    }
+
     private fun ComposeUiTest.openStores() {
         waitForDescription("Suas lojas")
         onNode(hasContentDescription("Suas lojas")).press()
@@ -260,7 +336,7 @@ class SignedInAppTest {
     private fun onPhone(body: suspend ComposeUiTest.() -> Unit) = onScreen(width = 400, body)
 
     private fun onScreen(width: Int, body: suspend ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width, height = 900) {
-        startTestApp(server.engine(), store)
+        startTestApp(server.engine(), store, sound)
         setContent { DashboardApp() }
         body()
     }

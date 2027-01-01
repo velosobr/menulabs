@@ -14,6 +14,7 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersViewModel
 import io.github.velosobr.menulabs.app.stores.data.KtorAccountDataSource
 import io.github.velosobr.menulabs.app.stores.domain.AccountDataSource
+import io.github.velosobr.menulabs.app.stores.presentation.StoreNameViewModel
 import io.github.velosobr.menulabs.app.stores.presentation.StoresViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -43,5 +44,6 @@ internal fun dashboardModule(
     single<OrderDataSource> { KtorOrderDataSource(get(named<SignedIn>())) }
     viewModel { (isExpired: Boolean) -> SignInViewModel(isExpired, get(), get()) }
     viewModel { (isChoosing: Boolean) -> StoresViewModel(isChoosing, get(), get()) }
+    viewModel { (storeId: String) -> StoreNameViewModel(storeId, get()) }
     viewModel { (storeId: String) -> OrdersViewModel(OrderFeed(get(), storeId)) }
 }

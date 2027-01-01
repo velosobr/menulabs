@@ -61,10 +61,10 @@ private fun SignedInApp(lastStoreId: String?) {
             )
         }
         composable<OrdersRoute> { entry ->
-            OrdersRoot(
-                storeId = entry.toRoute<OrdersRoute>().storeId,
-                onStoresClick = { navController.navigate(StoresRoute(isChoosing = true)) { launchSingleTop = true } },
-            )
+            val storeId = entry.toRoute<OrdersRoute>().storeId
+            StoreMenu(storeId) {
+                OrdersRoot(storeId, onStoresClick = { navController.navigate(StoresRoute(isChoosing = true)) { launchSingleTop = true } })
+            }
         }
     }
 }

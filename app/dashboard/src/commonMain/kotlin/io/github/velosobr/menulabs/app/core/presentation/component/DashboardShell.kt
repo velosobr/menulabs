@@ -57,6 +57,10 @@ import org.jetbrains.compose.resources.stringResource
 data class MenuItem(val text: String, val icon: DrawableResource)
 
 /**
+ * The bottom menu appears from two [items] on.
+ *
+ * @param storeName Null while it is unknown.
+ * @param storeStatus Null while it is unknown.
  * @param isInsideDetail Hides the bottom menu, and leaves the room to the actions of the detail.
  */
 @Composable
@@ -64,8 +68,8 @@ fun DashboardShell(
     items: List<MenuItem>,
     selected: Int,
     onSelect: (Int) -> Unit,
-    storeName: String,
-    storeStatus: StoreStatus,
+    storeName: String?,
+    storeStatus: StoreStatus?,
     onStoreStatusClick: () -> Unit,
     modifier: Modifier = Modifier,
     isInsideDetail: Boolean = false,
@@ -77,7 +81,7 @@ fun DashboardShell(
             Row {
                 if (hasSideMenu) SideMenu(items, selected, onSelect, storeName, storeStatus, onStoreStatusClick)
                 Column(Modifier.weight(1f)) {
-                    val hasBottomMenu = !hasSideMenu && !isInsideDetail
+                    val hasBottomMenu = !hasSideMenu && !isInsideDetail && items.size > 1
                     val used = if (hasBottomMenu) WindowInsetsSides.Bottom else WindowInsetsSides.Start
                     val insets = if (hasBottomMenu || hasSideMenu) WindowInsets.safeDrawing.only(used) else WindowInsets(0)
                     Box(Modifier.weight(1f).consumeWindowInsets(insets)) { content() }
@@ -135,8 +139,8 @@ private fun SideMenu(
     items: List<MenuItem>,
     selected: Int,
     onSelect: (Int) -> Unit,
-    storeName: String,
-    storeStatus: StoreStatus,
+    storeName: String?,
+    storeStatus: StoreStatus?,
     onStoreStatusClick: () -> Unit,
 ) {
     Surface(Modifier.fillMaxHeight()) {
@@ -160,8 +164,8 @@ private fun SideMenu(
                     verticalArrangement = Arrangement.spacedBy(DesignTokens.space1),
                     modifier = Modifier.padding(start = DesignTokens.space2, top = DesignTokens.space5, end = DesignTokens.space2),
                 ) {
-                    Text(storeName, fontWeight = DesignTokens.fontWeightBold)
-                    StoreStatusButton(storeStatus, onStoreStatusClick)
+                    storeName?.let { Text(it, fontWeight = DesignTokens.fontWeightBold) }
+                    storeStatus?.let { StoreStatusButton(it, onStoreStatusClick) }
                 }
             }
         }

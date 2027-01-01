@@ -30,11 +30,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconButton
+import io.github.velosobr.menulabs.app.core.presentation.component.FilterRow
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.forFontScale
 import io.github.velosobr.menulabs.app.core.presentation.wideWidth
-import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
@@ -68,29 +68,30 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
             when (val feed = state.feed) {
                 OrderFeedState.Loading -> LoadingCards(Modifier.listSize(isWide).padding(top = DesignTokens.space1))
                 is OrderFeedState.Failed -> OrdersFailure(feed.error, onRetryClick = { onAction(OrdersAction.OnRetryClick) })
-                is OrderFeedState.Following -> OrdersFollowing(feed, state.now, isWide)
+                is OrderFeedState.Following -> OrdersFollowing(state, feed.disconnectedSince, isWide, onAction)
             }
         }
     }
 }
 
 @Composable
-private fun OrdersFollowing(feed: OrderFeedState.Following, now: Instant, isWide: Boolean) {
+private fun OrdersFollowing(state: OrdersState, disconnectedSince: Instant?, isWide: Boolean, onAction: (OrdersAction) -> Unit) {
     Column {
-        feed.disconnectedSince?.let { DisconnectedNotice(it, Modifier.listSize(isWide)) }
-        if (feed.orders.isEmpty()) OrdersEmpty() else OrderList(feed.orders, now, isWide)
+        disconnectedSince?.let { DisconnectedNotice(it, Modifier.listSize(isWide)) }
+        if (state.orders.isEmpty()) OrdersEmpty() else OrderList(state, isWide, onAction)
     }
 }
 
 @Composable
-private fun OrderList(orders: List<Order>, now: Instant, isWide: Boolean) {
+private fun OrderList(state: OrdersState, isWide: Boolean, onAction: (OrdersAction) -> Unit) {
+    val orders = state.shownOrders
     val listState = rememberLazyListState()
+    var shownFilter by remember { mutableStateOf(state.filter) }
     var newestOrder by remember { mutableStateOf(orders.first().id) }
     SideEffect {
-        if (orders.first().id != newestOrder) {
-            newestOrder = orders.first().id
-            if (!listState.canScrollBackward) listState.requestScrollToItem(0)
-        }
+        if (state.filter != shownFilter || (orders.first().id != newestOrder && !listState.canScrollBackward)) listState.requestScrollToItem(0)
+        shownFilter = state.filter
+        newestOrder = orders.first().id
     }
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal).asPaddingValues()
     val direction = LocalLayoutDirection.current
@@ -105,10 +106,22 @@ private fun OrderList(orders: List<Order>, now: Instant, isWide: Boolean) {
         verticalArrangement = Arrangement.spacedBy(if (isWide) DesignTokens.space2 else DesignTokens.space3),
         modifier = Modifier.fillMaxSize(),
     ) {
+        item { OrderFilters(state, onAction, Modifier.listSize(isWide)) }
         items(orders, key = { it.id }) { order ->
-            if (isWide) OrderRow(order, now, Modifier.listSize(isWide)) else OrderCard(order, now, Modifier.listSize(isWide))
+            if (isWide) OrderRow(order, state.now, Modifier.listSize(isWide)) else OrderCard(order, state.now, Modifier.listSize(isWide))
         }
     }
+}
+
+@Composable
+private fun OrderFilters(state: OrdersState, onAction: (OrdersAction) -> Unit, modifier: Modifier) {
+    val filters = state.counts.keys.toList()
+    FilterRow(
+        options = state.counts.map { (filter, count) -> stringResource(filter.label, count) },
+        selected = filters.indexOf(state.filter),
+        onSelect = { onAction(OrdersAction.OnFilterClick(filters[it])) },
+        modifier = modifier,
+    )
 }
 
 private fun Modifier.listSize(isWide: Boolean): Modifier =

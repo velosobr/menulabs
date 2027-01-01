@@ -36,4 +36,4 @@ internal data class AddressDto(val neighborhood: String)
 internal data class OrderItemDto(val productName: String, val quantity: Int)
 
 @Serializable
-internal data class OrderPaymentDto(val refundDue: Boolean)
+internal data class OrderPaymentDto(val method: String, val status: String, val changeFor: Long?, val refundDue: Boolean)

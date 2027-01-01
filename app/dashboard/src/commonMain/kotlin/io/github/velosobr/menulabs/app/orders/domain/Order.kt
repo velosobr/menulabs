@@ -15,6 +15,7 @@ data class Order(
     val items: List<OrderItem>,
     val currency: String,
     val total: Long,
+    val payment: Payment,
 )
 
 data class OrderItem(val quantity: Int, val productName: String)
@@ -30,6 +31,13 @@ enum class OrderStatus {
     CANCELLED,
     UNKNOWN,
 }
+
+/** @param isRefundDue The order was paid and then undone, and the store has not returned the money yet. */
+data class Payment(val method: PaymentMethod, val status: PaymentStatus, val changeFor: Long?, val isRefundDue: Boolean)
+
+enum class PaymentMethod { PIX, CASH, CARD, UNKNOWN }
+
+enum class PaymentStatus { PENDING, CONFIRMED, REFUNDED, UNKNOWN }
 
 enum class Fulfillment { DELIVERY, PICKUP, UNKNOWN }
 

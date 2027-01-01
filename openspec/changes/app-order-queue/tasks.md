@@ -6,10 +6,10 @@
 
 ## 2. Menu, filtros e pagamento (PR 2)
 
-- [ ] 2.1 Ler o pagamento do pedido e mostrá-lo no cartão; verificar cada forma, a devolução e uma forma desconhecida
-- [ ] 2.2 Filtrar por status, com quantidades; verificar estado desconhecido, filtro que fica vazio e pedido que muda de estado
-- [ ] 2.3 Mostrar o menu com o nome da loja; verificar conta sem resposta, tela larga e estreita e o caminho até Sair
-- [ ] 2.4 Produzir o entregável: telas ao lado do design, em claro e escuro, e a lista de erros propositais; verificar que o CI passou
+- [x] 2.1 Ler o pagamento do pedido e mostrá-lo no cartão; verificar cada forma, a devolução e uma forma desconhecida
+- [x] 2.2 Filtrar por status, com quantidades; verificar estado desconhecido, filtro que fica vazio e pedido que muda de estado
+- [x] 2.3 Mostrar o menu com o nome da loja; verificar conta sem resposta, tela larga e estreita e o caminho até Sair
+- [x] 2.4 Produzir o entregável: telas ao lado do design, em claro e escuro, e a lista de erros propositais; verificar que o CI passou
 
 ## 3. Pedido aberto (PR 3)
 

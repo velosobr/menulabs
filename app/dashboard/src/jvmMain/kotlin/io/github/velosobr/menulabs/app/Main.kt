@@ -19,6 +19,7 @@ fun main() {
         apiUrl = System.getProperty("menulabs.api-url"),
         dashboardUrl = System.getProperty("menulabs.dashboard-url"),
         clientVersion = "desktop/${System.getProperty("menulabs.version")}",
+        hasOrderActions = System.getProperty("menulabs.order-actions").toBoolean(),
     )
     val folder = appFolder()
     SingleInstance.acquire(folder, fileNameOf(config.apiUrl))?.use {

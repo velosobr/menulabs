@@ -9,6 +9,12 @@ import org.koin.core.context.startKoin
 
 const val API_URL = "https://api.example.com/api"
 
-internal fun startTestApp(engine: HttpClientEngine, store: SecretStore = FakeSecretStore(), sound: AlertSound = FakeAlertSound()) {
-    startKoin { modules(dashboardModule(API_URL, "https://menulabs.example", "desktop/0.1.0", engine, store, sound, hasMapApps = false)) }
+internal fun startTestApp(
+    engine: HttpClientEngine,
+    store: SecretStore = FakeSecretStore(),
+    sound: AlertSound = FakeAlertSound(),
+    hasOrderActions: Boolean = false,
+) {
+    val module = dashboardModule(API_URL, "https://menulabs.example", "desktop/0.1.0", engine, store, sound, hasMapApps = false, hasOrderActions)
+    startKoin { modules(module) }
 }

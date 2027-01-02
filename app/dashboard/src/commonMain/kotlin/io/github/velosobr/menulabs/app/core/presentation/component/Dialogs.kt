@@ -47,12 +47,13 @@ fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     confirmStyle: ActionStyle = ActionStyle.PRIMARY,
+    isConfirmEnabled: Boolean = true,
 ) {
     CenteredDialog(onDismiss, maxWidth = 400.dp) {
         DialogTitle(title, text)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2, Alignment.End), modifier = Modifier.fillMaxWidth()) {
             ActionButton(dismissText, onDismiss, style = ActionStyle.TEXT)
-            ActionButton(confirmText, onConfirm, style = confirmStyle)
+            ActionButton(confirmText, onConfirm, style = confirmStyle, isEnabled = isConfirmEnabled)
         }
     }
 }

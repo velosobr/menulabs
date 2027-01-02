@@ -21,7 +21,7 @@ Consulta de pedidos passados e total vendido no dia, no fuso da loja.
 - Total vendido no dia no fuso da loja
 
 ## Fora do escopo
-- Relatórios avançados (Pro)
+- Relatórios avançados (depois do M2)
 
 ## Parte de
 - `be-order-lifecycle`: mudanças de estado e registro de eventos.

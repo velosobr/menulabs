@@ -1,10 +1,10 @@
-# PRD macro: delivery próprio, gratuito e open source
+# PRD macro: delivery próprio, barato, completo e open source
 
 | Campo | Valor |
 |---|---|
 | Nome | MenuLabs (neste documento: "a plataforma") |
-| Versão | 0.2, alinhada ao breakdown em `docs/breakdown/` |
-| Data | 24/12/2026 |
+| Versão | 0.3, com o modelo de plano único |
+| Data | 01/01/2027 |
 | Responsável | Velosobr |
 
 ## Como usar este documento
@@ -26,9 +26,9 @@ Instruções para o Claude Code:
 
 ## 1. Visão
 
-**Uma frase:** qualquer pequeno negócio de comida cria seu próprio delivery, com a sua marca, sem pagar comissão e sem limite de pedidos.
+**Uma frase:** qualquer pequeno negócio de comida cria seu próprio delivery, com a sua marca, por um preço baixo e único, sem comissão e sem limite de pedidos.
 
-**Pitch em inglês:** *"Free, open-source food delivery for small businesses. Your brand, your customers, zero commission."*
+**Pitch em inglês:** *"Affordable, open-source food delivery for small businesses. One plan, everything included, zero commission."*
 
 ### 1.1 Problema
 
@@ -43,9 +43,9 @@ As alternativas têm barreiras:
 
 ### 1.2 Objetivos
 
-1. **Social [DECIDIDO]:** entregar um produto gratuito e útil para quem está começando.
-2. **Portfólio [DECIDIDO]:** demonstrar, em um produto real, domínio de KMP, Compose Multiplatform e backend para vagas internacionais.
-3. **Negócio [DECIDIDO]:** ter um plano Pro que sustente a operação e possa crescer.
+1. **Produto [DECIDIDO]:** entregar um delivery barato e completo para o pequeno lojista.
+2. **Negócio [DECIDIDO]:** viver a experiência de vender um produto que se paga e reinvestir nele o que sobrar. Não precisa ser uma segunda renda agora.
+3. **Portfólio [DECIDIDO]:** demonstrar, em um produto real, domínio de KMP, Compose Multiplatform e backend para vagas internacionais.
 
 Em caso de conflito no M1, a ordem de prioridade é a listada acima. **[PROPOSTA]**
 
@@ -74,8 +74,8 @@ O responsável conhece empreendedores que hoje resolvem tudo pelo WhatsApp e tes
 
 ## 3. Proposta de valor e diferenciais
 
-1. **Pedidos ilimitados no plano gratuito.** **[PROPOSTA]**
-2. **Código aberto de ponta a ponta**, incluindo o backend. **[DECIDIDO]** quanto a ser open source; a divisão exata está na seção 9.
+1. **Tudo incluído por um preço único**, com pedidos ilimitados e sem comissão. **[DECIDIDO]**
+2. **Código aberto de ponta a ponta**, incluindo o backend. **[DECIDIDO]** As licenças estão na seção 9.2.
 3. **WhatsApp integrado**, sem obrigar o lojista a abandonar o canal que já usa. **[DECIDIDO]**
 4. **White label:** o cliente vê a marca da loja. **[DECIDIDO]**
 
@@ -126,7 +126,7 @@ Uma loja real consegue: criar o cardápio, divulgar o link, receber pedidos, con
 - API oficial do WhatsApp e robô de atendimento
 - Emissão fiscal, controle de estoque e integração com iFood
 - Aplicativo publicado com a marca de cada loja
-- Qualquer cobrança do plano Pro
+- Cobrança automática da mensalidade (M2). No piloto, o controle é manual
 
 ---
 
@@ -226,9 +226,9 @@ Regras completas, nomes em inglês e exemplos em `docs/domain/rules.md`.
 | PAG-01 | Gerar Pix "copia e cola" e QR code com o valor, direto para a chave da loja | P0 |
 | PAG-02 | Confirmar o recebimento manualmente no painel | P0 |
 | PAG-03 | Aceitar dinheiro, com campo de troco, e cartão na entrega | P0 |
-| PAG-04 | Confirmar pagamento automaticamente por um provedor | P2 |
+| PAG-04 | Confirmar o Pix automaticamente, pela conta da própria loja em um provedor | P1 |
 
-- A plataforma **não recebe nem repassa dinheiro** no M1.
+- A plataforma **não recebe nem repassa dinheiro** dos pedidos. No PAG-04, a tarifa do provedor é paga pela loja.
 - O painel orienta o lojista a conferir o Pix no extrato do banco, não no comprovante enviado pelo cliente.
 - A chave Pix fica visível para quem paga. O cadastro recomenda usar chave aleatória em vez de CPF ou telefone.
 
@@ -254,11 +254,11 @@ Regras completas, nomes em inglês e exemplos em `docs/domain/rules.md`.
 | WPP-02 | Salvar o pedido **antes** de abrir o WhatsApp | P0 |
 | WPP-03 | Enviar ao cliente, com um toque do lojista, a mensagem de status pronta | P0 |
 | WPP-04 | Mostrar prévia do link com logo e nome da loja | P0 |
-| WPP-05 | Enviar avisos automáticos pela API oficial (Pro) | P2 |
-| WPP-06 | Receber pedidos por um robô na conversa (Pro) | P2 |
+| WPP-05 | Enviar avisos automáticos pela API oficial, cobrados à parte | P2 |
+| WPP-06 | Receber pedidos por um robô na conversa, cobrado à parte | P2 |
 
 - Use somente meios oficiais. Automação não oficial do WhatsApp Web é proibida no projeto, pelo risco de bloqueio do número da loja.
-- Pela API oficial, há referência de R$ 0,035 por mensagem de serviço ou utilidade no Brasil desde outubro de 2026 [6]. Por isso, os avisos automáticos ficam no Pro.
+- Pela API oficial, há referência de R$ 0,035 por mensagem de serviço ou utilidade no Brasil desde outubro de 2026 [6]. Por isso, os avisos automáticos são cobrados à parte.
 
 ### 7.7 Entrega (ENT)
 
@@ -312,42 +312,81 @@ O código é público, então a segurança não pode depender de segredo no cód
 
 ---
 
-## 9. Modelo aberto e plano Pro
+## 9. Modelo de negócio
 
-### 9.1 Divisão
+### 9.1 Plano único
 
-| Grátis e aberto | Pro |
+Um plano só, barato e com tudo incluído. Não há versão gratuita permanente nem plano mais caro. **[DECIDIDO]**
+
+| Item | Regra |
 |---|---|
-| Pedidos ilimitados | Domínio próprio |
-| Site com a marca da loja | Várias unidades |
-| Painel completo para uma loja | Relatórios avançados |
-| Pix direto, WhatsApp por link | Avisos automáticos no WhatsApp |
-| Montagem animada, no M3 | Fidelidade e cupons |
-| App do entregador | App com a marca da loja |
-| Exportação dos dados | Suporte prioritário |
+| Preço | R$ 39,90 por mês **[PROPOSTA]** |
+| Teste | Os primeiros 30 pedidos concluídos são grátis, sem prazo e sem cartão **[PROPOSTA]** |
+| Pedidos | Ilimitados, sem comissão |
+| Várias unidades | Uma assinatura por loja **[PROPOSTA]** |
+| Contrato | Mensal, sem fidelidade. A loja cancela quando quiser **[PROPOSTA]** |
 
-A divisão é **[PROPOSTA]**.
+**Incluído:** site com a marca da loja, painel completo, app do painel, histórico, exportação dos dados, Pix direto na conta da loja e WhatsApp por link. Os recursos dos próximos marcos, como Pix automático, app do entregador, relatórios, cupons e domínio próprio, entram no mesmo plano quando ficarem prontos.
 
-**Princípio:** o Pro cobra por escala, conveniência ou custo externo. Nunca cobra para receber pedidos, exportar dados ou corrigir falhas de segurança.
+**Cobrado à parte, só o que tem custo por uso:** avisos automáticos pela API oficial do WhatsApp. Com a referência de R$ 0,035 por mensagem, 300 pedidos com 3 avisos custam R$ 31,50 por mês, quase a mensalidade inteira.
 
-**App com a marca da loja:** a Apple exige que apps criados a partir de modelos sejam enviados pelo dono do conteúdo, na prática pela conta de desenvolvedor do próprio negócio [7]. Isso torna o recurso caro de operar e inadequado ao plano gratuito.
+**App com a marca da loja:** fora do plano. A Apple exige que apps criados a partir de modelos sejam enviados pelo dono do conteúdo, na prática pela conta de desenvolvedor do próprio negócio [7]. Isso torna o recurso caro de operar.
+
+**Princípios:**
+
+- Nunca cobrar comissão nem limitar os pedidos de quem assina.
+- Nunca cobrar para exportar dados ou corrigir falhas de segurança.
+- Avisar antes do fim do teste. Nenhuma loja descobre a cobrança no meio do movimento.
+- Sem assinatura, a loja deixa de receber pedidos novos, mas termina os que estão em andamento e mantém o acesso ao histórico e à exportação. Isso é diferente da suspensão por abuso, que fecha o painel.
+- Pagamento atrasado tem um prazo de tolerância antes de a loja parar de receber pedidos. Prazo: **[ABERTO]**.
 
 ### 9.2 Licenças [PROPOSTA]
 
-- **Backend e site da loja:** AGPL-3.0. Quem modificar e oferecer como serviço precisa abrir as mudanças.
-- **Apps e bibliotecas compartilhadas:** Apache-2.0, para evitar conflito com lojas de aplicativos e facilitar o reuso.
-- **Módulos Pro:** repositório privado, conectado por interfaces públicas.
-- **Contribuições:** acordo de contribuição (CLA), necessário para manter o Pro fechado junto de um núcleo AGPL.
+O código continua aberto. A loja paga pelo serviço pronto: hospedagem, atualização, backup e suporte.
+
+- **Backend, BFF, site da loja e painel web:** AGPL-3.0. Qualquer pessoa pode copiar, usar e até vender. Quem modificar e oferecer como serviço precisa abrir as mudanças.
+- **App, módulo compartilhado e contrato da API:** Apache-2.0, para evitar conflito com lojas de aplicativos e facilitar o reuso.
+- **Sem módulos fechados:** tudo o que a plataforma oferece está no repositório público.
+- **Contribuições:** sem módulos fechados, o acordo de contribuição (CLA) deixa de ser obrigatório. Ele só seria necessário para mudar a licença depois.
+- **Marca:** as licenças do código não dão direito ao nome MenuLabs.
 
 Validar com alguém especializado antes de aceitar a primeira contribuição externa.
 
 ### 9.3 Sustentabilidade
 
-Conta **hipotética**: 1.000 lojas ativas, 5% no Pro a R$ 49,90, geram cerca de R$ 2.495 por mês, antes de impostos e custos. O preço e a conversão não foram validados.
+O objetivo é o produto se pagar. O que sobrar volta para ele, primeiro em infraestrutura e depois em divulgação.
 
-- O custo por loja gratuita precisa ser medido desde o M1.
-- O suporte é o maior risco de custo. Prioridade para autoatendimento, guias curtos e comunidade.
-- O plano gratuito terá limites de uso justo para imagens e abuso, nunca para o número de pedidos legítimos.
+Conta **hipotética**, com R$ 200 de custo fixo por mês e R$ 35 líquidos por loja:
+
+| Lojas pagantes | Entrada líquida | Sobra por mês |
+|---|---|---|
+| 6 | R$ 210 | R$ 10 |
+| 10 | R$ 350 | R$ 150 |
+| 30 | R$ 1.050 | R$ 850 |
+
+Faltam nessa conta os impostos fixos da empresa, o tempo de suporte e o custo real do servidor, que será medido desde o M1.
+
+- **Tráfego pago só depois de cerca de 10 lojas** vendidas em conversa direta e que continuem pagando. **[PROPOSTA]**
+- O suporte é o maior risco de custo. Prioridade para autoatendimento e guias curtos.
+- Há limites de uso justo para imagens e abuso, nunca para pedidos legítimos.
+
+### 9.4 Mercado
+
+Preço baixo não basta como diferencial: já há opções gratuitas e uma de R$ 29. A promessa é ter tudo incluído por um preço único e previsível.
+
+| Sistema | Preço por mês |
+|---|---|
+| Pitch | Grátis até 20 itens; R$ 29 sem limite de itens [9] |
+| Goomer | Grátis até 30 pedidos; pagos de R$ 59,94 a R$ 299,90 [3] |
+| InstaDelivery | Grátis até R$ 2.000 de faturamento; depois, a partir de R$ 67,90 [10] |
+| Anota AI | A partir de R$ 99,99, até 150 pedidos; as fontes divergem [3] |
+| Eu Cardápio | R$ 129,90 [11] |
+
+Levantamento de 01/01/2027, feito a partir de resultados de busca. Conferir nos sites oficiais antes de usar.
+
+### 9.5 Validação
+
+Antes de fixar o preço, oferecer o plano a 5 lojistas por R$ 39,90. O que valida é o primeiro mês pago, não a intenção. **[PROPOSTA]**
 
 ---
 
@@ -379,7 +418,7 @@ Orientam o planejamento, mas não substituem os ADRs.
 5. Canal de tempo real e notificações: SSE com cursor, registrado no ADR 0009
 6. Contrato da API e versionamento
 7. Hospedagem, armazenamento de imagens e custo por loja
-8. Fronteira entre o núcleo aberto e o Pro
+8. Cobrança da mensalidade: provedor, fim do teste e atraso
 9. BFF separado na frente do monólito: registrado no ADR 0002
 10. Painel em React e app em Compose: registrado no ADR 0003
 11. Monólito modular no backend: registrado no ADR 0001
@@ -408,19 +447,20 @@ Cada marco termina por critério de saída, não por data.
 
 ### M2. Lançamento aberto
 
-- App do entregador, app do painel em iOS e demais itens P1
+- App do entregador, app do painel em iOS e demais itens P1, com o Pix automático (PAG-04) entre os primeiros
+- Cobrança automática da mensalidade e controle do teste de 30 pedidos
 - Site do projeto, documentação e README em inglês, vídeo de demonstração e loja de exemplo
 - Revisão geral de segurança, termos de uso e privacidade. A revisão da compra acontece antes, no M1 (`purchase-security-review`)
 
-**Saída:** uma loja desconhecida se cadastra e recebe o primeiro pedido sem ajuda.
+**Saída:** uma loja desconhecida se cadastra e recebe o primeiro pedido e assina o plano sem ajuda.
 
-### M3. Pro
+### M3. Crescimento
 
-- Cobrança e os primeiros recursos Pro escolhidos com base no piloto
+- Recursos que ajudam a loja a vender mais, como relatórios e cupons, escolhidos com base no uso. Entram no mesmo plano
 - App para o cliente final, se o piloto mostrar necessidade
 - Montagem animada do produto, se as perguntas do ADR 13 tiverem resposta
 
-**Saída:** lojas pagantes cobrem o custo da infraestrutura.
+**Saída:** as mensalidades cobrem todos os custos fixos, e a sobra é reinvestida.
 
 ---
 
@@ -434,6 +474,7 @@ Cada marco termina por critério de saída, não por data.
 | Cliente | Percentual que abre o site e conclui o pedido |
 | Retenção | Lojas ativas após 4 semanas |
 | Qualidade | Pedidos perdidos, duplicados ou corrigidos à mão |
+| Negócio | Lojas que assinam ao fim do teste, cancelamentos por mês e mensalidades menos custos |
 | Custo | Infraestrutura e tempo de suporte por loja ativa |
 | Portfólio | Contribuidores, lojas reais e menções em comunidades Kotlin |
 
@@ -444,12 +485,14 @@ Cada marco termina por critério de saída, não por data.
 | Risco | Resposta |
 |---|---|
 | Lojista volta ao WhatsApp puro | Testar com o piloto cedo; o link precisa economizar trabalho já no primeiro dia |
-| "Grátis" não diferencia | Destacar pedidos ilimitados, marca própria e código aberto |
+| Preço baixo não diferencia | Destacar tudo incluído, preço único, marca própria e pedidos ilimitados |
+| Lojista usa o teste e não assina | Perguntar o motivo a cada loja e validar o preço antes de investir em divulgação |
 | Pedido chega e ninguém vê | Alerta repetido, push e aviso de falta de conexão |
 | Golpe do falso comprovante de Pix | Confirmação manual com orientação para conferir o extrato |
 | Vazamento entre lojas | SEG-01 e SEG-02 como condição para o piloto |
 | Escopo grande demais para uma pessoa | Seguir a seção 5.2 e os critérios de saída |
 | Suporte consome o projeto | Autoatendimento e crescimento controlado |
+| Alguém copia e vende o produto | Aceito. A AGPL obriga a abrir as mudanças, e o serviço e a marca continuam próprios |
 
 **Sinal para rever a ideia:** se, no piloto, as lojas não divulgarem o link por conta própria após a primeira semana, pare de adicionar recursos e descubra o motivo.
 
@@ -464,12 +507,15 @@ Cada marco termina por critério de saída, não por data.
 5. O modelo de licenças da seção 9.2 está aprovado?
 6. Qual é o limite mensal de gasto com infraestrutura no piloto?
 7. A comunidade poderá hospedar a própria instância com suporte oficial ou só com documentação?
+8. Como formalizar a venda: tipo de empresa, nota fiscal e impostos? Precisa de resposta antes da primeira mensalidade.
+9. As lojas do piloto pagam depois dos 30 pedidos ou têm uma condição própria?
+10. Qual é o prazo de tolerância para pagamento atrasado?
 
 ---
 
 ## 15. Referências
 
-Consultadas em dezembro de 2026. Várias são blogs de fornecedores; confirme preços e taxas na fonte oficial antes de usar em material público.
+Consultadas em dezembro de 2026 e janeiro de 2027. Várias são blogs de fornecedores; confirme preços e taxas na fonte oficial antes de usar em material público.
 
 1. Taxas do iFood: https://cowimi.com.br/blog/ifood-99food-ou-keeta
 2. Faixa de preço de cardápio digital: https://reidodelivery.com.br/blog/quanto-custa-cardapio-digital
@@ -479,6 +525,9 @@ Consultadas em dezembro de 2026. Várias são blogs de fornecedores; confirme pr
 6. Preços da API do WhatsApp no Brasil: https://vectalk.com.br/blog/en/whatsapp-api-pricing-brazil/
 7. Regra 4.2.6 da App Store: https://appinstitute.com/apple-app-store-guidelines/
 8. Opções de web em Kotlin: https://kotlinlang.org/docs/multiplatform/choosing-web-target.html
+9. Plano do Pitch: https://www.tabnews.com.br/maisdennis/pitch-fizemos-um-cardapio-digital-em-que-o-pedido-chega-pronto-no-whatsapp-sem-taxa-por-pedido
+10. Planos do InstaDelivery: https://www.ticket.com.br/ticket-instadelivery/
+11. Plano do Eu Cardápio: https://www.b2bstack.com.br/product/eu-cardapio
 
 ---
 

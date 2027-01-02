@@ -93,6 +93,7 @@ tasks.named<Test>("jvmTest") {
     useJUnitPlatform { excludeTags(localEnvironmentTag, protectedStorageTag) }
     val contract = rootProject.layout.projectDirectory.dir("api-contract")
     inputs.files(contract.dir("examples"), contract.file("openapi.yaml")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootProject.layout.projectDirectory.dir("domain-examples")).withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("menulabs.api-contract", contract.asFile.path)
 }
 

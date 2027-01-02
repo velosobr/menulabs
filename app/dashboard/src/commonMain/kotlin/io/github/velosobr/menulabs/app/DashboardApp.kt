@@ -19,9 +19,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.velosobr.menulabs.app.access.presentation.SignInRoot
+import io.github.velosobr.menulabs.app.core.domain.Device
 import io.github.velosobr.menulabs.app.core.domain.session.Session
 import io.github.velosobr.menulabs.app.core.domain.session.SessionState
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
+import io.github.velosobr.menulabs.app.core.presentation.LocalHasMapApps
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersRoot
 import io.github.velosobr.menulabs.app.orders.presentation.OrdersRoute
 import io.github.velosobr.menulabs.app.orders.presentation.SeenOrdersViewModel
@@ -31,14 +33,16 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun DashboardApp(session: Session = koinInject()) {
+fun DashboardApp(session: Session = koinInject(), device: Device = koinInject()) {
     DashboardTheme {
-        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-            val state by session.state.collectAsStateWithLifecycle()
-            when (val current = state) {
-                SessionState.Opening -> Unit
-                is SessionState.SignedOut -> OwnViewModels { SignInRoot(current.isExpired) }
-                is SessionState.SignedIn -> key(current.id) { OwnViewModels { SignedInApp(current.lastStoreId) } }
+        CompositionLocalProvider(LocalHasMapApps provides device.hasMapApps) {
+            Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                val state by session.state.collectAsStateWithLifecycle()
+                when (val current = state) {
+                    SessionState.Opening -> Unit
+                    is SessionState.SignedOut -> OwnViewModels { SignInRoot(current.isExpired) }
+                    is SessionState.SignedIn -> key(current.id) { OwnViewModels { SignedInApp(current.lastStoreId) } }
+                }
             }
         }
     }

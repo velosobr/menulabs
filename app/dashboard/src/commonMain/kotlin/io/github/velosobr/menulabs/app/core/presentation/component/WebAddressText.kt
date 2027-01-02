@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.component.support.focusRing
+import io.github.velosobr.menulabs.app.core.presentation.openFirst
 
 /**
  * A sentence that opens a page in the browser.
@@ -43,18 +43,9 @@ fun WebAddressText(text: String, address: String, url: String, modifier: Modifie
             .fillMaxWidth()
             .focusRing(interactions, MaterialTheme.shapes.small)
             .clip(MaterialTheme.shapes.small)
-            .clickable(interactions, ripple(), role = Role.Button) { browser.openIfPossible(url) }
+            .clickable(interactions, ripple(), role = Role.Button) { browser.openFirst(listOf(url)) }
             .heightIn(min = DesignTokens.sizeTouch),
     ) {
         Text(sentence, textAlign = TextAlign.Center)
-    }
-}
-
-// Android throws the first one without a browser, and the desktop the second.
-private fun UriHandler.openIfPossible(url: String) {
-    try {
-        openUri(url)
-    } catch (_: IllegalArgumentException) {
-    } catch (_: UnsupportedOperationException) {
     }
 }

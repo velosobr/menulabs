@@ -29,11 +29,12 @@ import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.order_title
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** @param notices Above the order. */
 @Composable
-internal fun OrderAlone(order: Order, now: Instant, onBackClick: () -> Unit, notices: @Composable () -> Unit) {
+internal fun OrderAlone(order: Order, now: Instant, onBackClick: () -> Unit, onFailure: (StringResource) -> Unit, notices: @Composable () -> Unit) {
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onBackClick)
     Column {
         TopBar(stringResource(Res.string.order_title, order.number.toString()), onBackClick = onBackClick)
@@ -42,19 +43,19 @@ internal fun OrderAlone(order: Order, now: Instant, onBackClick: () -> Unit, not
         Column(Modifier.verticalScroll(rememberScrollState())) {
             if (!areNoticesFixed) notices()
             val sides = WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
-            OrderDetails(order, now, hasNumber = false, Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides)))
+            OrderDetails(order, now, hasNumber = false, onFailure, Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides)))
         }
     }
 }
 
-// TODO(app-order-detail): add the chat, the map and the actions.
+// TODO(app-order-detail): add the actions.
 @Composable
-internal fun OrderDetails(order: Order, now: Instant, hasNumber: Boolean, modifier: Modifier = Modifier) {
+internal fun OrderDetails(order: Order, now: Instant, hasNumber: Boolean, onFailure: (StringResource) -> Unit, modifier: Modifier = Modifier) {
     TwoColumns(
         modifier = modifier.padding(DesignTokens.space4),
         first = {
             Heading(order, now, hasNumber)
-            CustomerSection(order)
+            CustomerSection(order, onFailure)
         },
         second = {
             ItemsSection(order)

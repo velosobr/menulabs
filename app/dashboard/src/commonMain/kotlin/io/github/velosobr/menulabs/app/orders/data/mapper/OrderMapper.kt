@@ -36,7 +36,7 @@ internal fun OrderDto.toDomain() = Order(
     number = number,
     source = source.toEnumOr(OrderSource.UNKNOWN),
     status = status.toEnumOr(OrderStatus.UNKNOWN),
-    isOpen = nextStatuses.isNotEmpty() || payment.refundDue,
+    nextStatuses = nextStatuses.map { it.toEnumOr(OrderStatus.UNKNOWN) },
     cancellation = cancellation?.toDomain(),
     placedAt = placedAt,
     customer = customer?.let { Customer(it.name, it.phone) },
@@ -48,6 +48,7 @@ internal fun OrderDto.toDomain() = Order(
     deliveryFee = deliveryFee,
     total = total,
     payment = payment.toDomain(),
+    trackingUrl = trackingUrl,
     events = events.map { it.toDomain() },
 )
 
@@ -67,6 +68,7 @@ private fun OrderItemDto.toDomain() = OrderItem(
 private fun OrderPaymentDto.toDomain() = Payment(
     method = method.toEnumOr(PaymentMethod.UNKNOWN),
     status = status.toEnumOr(PaymentStatus.UNKNOWN),
+    nextStatuses = nextStatuses.map { it.toEnumOr(PaymentStatus.UNKNOWN) },
     changeFor = changeFor,
     isRefundDue = refundDue,
 )

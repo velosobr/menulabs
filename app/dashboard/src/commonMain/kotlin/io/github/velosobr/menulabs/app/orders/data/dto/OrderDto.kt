@@ -28,6 +28,7 @@ internal data class OrderDto(
     val deliveryFee: Long,
     val total: Long,
     val payment: OrderPaymentDto,
+    val trackingUrl: String,
     val events: List<OrderEventDto>,
 )
 
@@ -63,7 +64,7 @@ internal data class OrderItemGroupDto(val options: List<OrderItemOptionDto>)
 internal data class OrderItemOptionDto(val name: String, val quantity: Int)
 
 @Serializable
-internal data class OrderPaymentDto(val method: String, val status: String, val changeFor: Long?, val refundDue: Boolean)
+internal data class OrderPaymentDto(val method: String, val status: String, val nextStatuses: List<String>, val changeFor: Long?, val refundDue: Boolean)
 
 @Serializable
 internal data class OrderEventDto(val at: Instant, val actor: String?, val orderStatus: String?, val paymentStatus: String?)

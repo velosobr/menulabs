@@ -19,13 +19,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.unit.Dp
@@ -40,6 +43,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconBut
 import io.github.velosobr.menulabs.app.core.presentation.component.FilterRow
 import io.github.velosobr.menulabs.app.core.presentation.component.ListDetail
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
+import io.github.velosobr.menulabs.app.core.presentation.component.QuickNoticeHost
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
@@ -50,7 +54,10 @@ import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
 import io.github.velosobr.menulabs.app.resources.store
 import io.github.velosobr.menulabs.app.resources.stores_title
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -90,6 +97,15 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
         }
         return
     }
+    val quickNotices = remember { SnackbarHostState() }
+    Box {
+        Orders(state, onAction, topBar, rememberFailureNotice(quickNotices))
+        QuickNoticeHost(quickNotices, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)))
+    }
+}
+
+@Composable
+private fun Orders(state: OrdersState, onAction: (OrdersAction) -> Unit, topBar: @Composable () -> Unit, onFailure: (StringResource) -> Unit) {
     ListDetail(
         isDetailOpen = state.openOrder != null,
         isBesideAlwaysFull = true,
@@ -98,13 +114,21 @@ fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresC
         detail = { isAlone ->
             if (isAlone) {
                 state.openOrder?.let { order ->
-                    OrderAlone(order, state.now, onBackClick = { onAction(OrdersAction.OnCloseOrderClick) }) { Notices(state, onAction, Modifier.sideMargin()) }
+                    OrderAlone(order, state.now, onBackClick = { onAction(OrdersAction.OnCloseOrderClick) }, onFailure) {
+                        Notices(state, onAction, Modifier.sideMargin())
+                    }
                 }
             } else {
-                state.orderBeside?.let { key(it.id) { OrderDetails(it, state.now, hasNumber = true, Modifier.verticalScroll(rememberScrollState())) } }
+                state.orderBeside?.let { key(it.id) { OrderDetails(it, state.now, hasNumber = true, onFailure, Modifier.verticalScroll(rememberScrollState())) } }
             }
         },
     )
+}
+
+@Composable
+private fun rememberFailureNotice(quickNotices: SnackbarHostState): (StringResource) -> Unit {
+    val scope = rememberCoroutineScope()
+    return { text -> scope.launch { quickNotices.showSnackbar(getString(text)) } }
 }
 
 /** Android never turns the screen off again when this is still active as the app comes back to the front. */

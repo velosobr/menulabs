@@ -6,4 +6,4 @@ import io.github.velosobr.menulabs.app.core.data.secret.fileNameOf
 import io.github.velosobr.menulabs.app.orders.data.AndroidAlertSound
 
 fun startDashboard(context: Context, config: AppConfig) =
-    startDashboard(config, KeystoreSecretStore(context, fileNameOf(config.apiUrl)), AndroidAlertSound())
+    startDashboard(config, KeystoreSecretStore(context, fileNameOf(config.apiUrl)), AndroidAlertSound(), hasMapApps = true)

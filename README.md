@@ -1,6 +1,6 @@
 # MenuLabs
 
-White-label food delivery for small businesses. Free, open source, with no commission and no order limit.
+White-label food delivery for small businesses. Open source, with one affordable plan, no commission and no order limit.
 
 Any small food business can create its own delivery page, with its own brand, and share it as a link on WhatsApp. Customers order from a lightweight website, and the store owner handles orders from a web dashboard or an app.
 

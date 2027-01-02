@@ -3,7 +3,7 @@
 > Plano inicial criado com Project Breakdown em 24/12/2026. É o contexto de partida das sessões de cada chunk, não uma especificação viva. Cada sessão produz seus próprios documentos detalhados.
 
 ## Visão
-A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio delivery, com a sua marca, sem comissão e sem limite de pedidos. O cliente final compra por um site leve, aberto por um link no WhatsApp. O lojista atende por um painel web ou por um aplicativo. O projeto é gratuito, open source e também serve para estudar desenvolvimento guiado por IA. A primeira loja do piloto é o **Açaí do Brunão**.
+A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio delivery, com a sua marca, sem comissão e sem limite de pedidos. O cliente final compra por um site leve, aberto por um link no WhatsApp. O lojista atende por um painel web ou por um aplicativo. O projeto é open source, tem um plano único e barato (seção 9 do PRD) e também serve para estudar desenvolvimento guiado por IA. A primeira loja do piloto é o **Açaí do Brunão**.
 
 ## Produtos
 
@@ -112,6 +112,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | HTML com kotlinx.html e TypeScript puro no site | [0011](../decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md) |
 | Conexão do app aberta só com a tela visível | [0014](../decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md) |
 | Alerta do app até cada pedido ser aberto naquele aparelho | [0024](../decisions/0024-ring-in-the-app-until-each-order-is-opened.md) |
+| Mudança de estado confirmada pelo servidor antes de aparecer no app | [0029](../decisions/0029-ask-the-server-before-saying-that-a-change-failed.md) |
 | Build Gradle único no monorepo | [0005](../decisions/0005-use-a-single-gradle-build-for-the-monorepo.md) |
 | Montagem animada adiada para o M3 (ADR 2 do PRD) | [0013](../decisions/0013-postpone-the-animated-assembly-to-m3.md) |
 | Isolamento entre lojas (ADR 3 do PRD) | [0008](../decisions/0008-isolate-stores-with-row-level-security.md) |

@@ -8,6 +8,7 @@ class MenuLabsApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        startDashboard(this, AppConfig(BuildConfig.API_URL, BuildConfig.DASHBOARD_URL, "android/${BuildConfig.VERSION_NAME}"))
+        val config = AppConfig(BuildConfig.API_URL, BuildConfig.DASHBOARD_URL, "android/${BuildConfig.VERSION_NAME}", BuildConfig.HAS_ORDER_ACTIONS)
+        startDashboard(this, config)
     }
 }

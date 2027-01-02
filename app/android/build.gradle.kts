@@ -24,11 +24,13 @@ android {
         debug {
             buildConfigField("String", "API_URL", "\"http://localhost:8081/api\"")
             buildConfigField("String", "DASHBOARD_URL", "\"${providers.gradleProperty("menulabs.dashboard-url").get()}\"")
+            buildConfigField("boolean", "HAS_ORDER_ACTIONS", providers.gradleProperty("menulabs.order-actions").get())
         }
         release {
             // TODO(deploy): use the public addresses of the BFF and of the web dashboard.
             buildConfigField("String", "API_URL", "\"https://menulabs.invalid/api\"")
             buildConfigField("String", "DASHBOARD_URL", "\"https://menulabs.invalid\"")
+            buildConfigField("boolean", "HAS_ORDER_ACTIONS", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

@@ -39,6 +39,8 @@ import kotlinx.html.h1
 import kotlinx.html.h2
 import kotlinx.html.header
 import kotlinx.html.id
+import kotlinx.html.input
+import kotlinx.html.label
 import kotlinx.html.li
 import kotlinx.html.main
 import kotlinx.html.p
@@ -129,12 +131,26 @@ private fun FlowContent.orderForm(store: Store, menu: StoreMenu, now: ZonedDateT
             div {
                 id = "customer"
                 box(texts.customer) {
+                    div {
+                        id = "remembered"
+                        hide()
+                        notice("info", texts.remembered, context) {
+                            button(type = ButtonType.button, classes = "text-button") { +texts.forget }
+                        }
+                    }
                     textField("name", texts.name, texts.nameMissing, context) {
                         attributes["autocomplete"] = "name"
                         maxLength = MAX_NAME_LENGTH.toString()
                     }
                     textField("phone", texts.phone, texts.phoneInvalid, context, hint = texts.phoneHint, type = InputType.tel) {
                         attributes["autocomplete"] = "tel"
+                    }
+                    label("check") {
+                        input(type = InputType.checkBox, name = "remember") {
+                            id = "remember"
+                            attributes["autocomplete"] = "off"
+                        }
+                        +texts.remember
                     }
                 }
             }

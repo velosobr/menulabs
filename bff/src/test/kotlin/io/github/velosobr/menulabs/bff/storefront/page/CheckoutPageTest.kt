@@ -43,9 +43,17 @@ class CheckoutPageTest : BffTest() {
         assertEquals("forno-da-vila", form.attr("data-store"))
         assertEquals("/forno-da-vila/cart", form.attr("data-cart"))
         assertEquals(
-            listOf("fulfillment", "fulfillment", "neighborhood", "street", "number", "complement", "reference", "name", "phone", "payment", "payment", "payment", "change"),
+            listOf("fulfillment", "fulfillment", "neighborhood", "street", "number", "complement", "reference", "name", "phone", "remember", "payment", "payment", "payment", "change"),
             form.select("input").eachAttr("name"),
         )
+    }
+
+    @Test
+    fun `nobody is remembered without asking`() {
+        val page = open("forno-da-vila")
+
+        assertEquals(false, page.select("#remember").hasAttr("checked"))
+        assertTrue(page.select("#remembered").hasAttr("hidden"))
     }
 
     @Test
@@ -84,7 +92,7 @@ class CheckoutPageTest : BffTest() {
         val page = open("forno-da-vila")
 
         assertEquals(3, page.select("button[type=submit]").size)
-        assertEquals(0, page.select("#order button:not([disabled])").size)
+        assertEquals(0, page.select("#order [type=submit]:not([disabled])").size)
     }
 
     @Test

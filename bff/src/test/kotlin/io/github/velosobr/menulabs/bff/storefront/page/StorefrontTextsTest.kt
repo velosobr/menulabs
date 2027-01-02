@@ -100,7 +100,7 @@ private object OtherLanguage : StorefrontTexts {
     override val tryAgain = "~again"
     override val store = OtherStoreTexts
     override val checkout = CheckoutTexts(
-        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~how", "~delivery", "~address", "~neighborhood", "~choose",
+        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~remember", ErrorTexts("~remembered", "~check them"), "~forget", "~how", "~delivery", "~address", "~neighborhood", "~choose",
         "~no neighborhood", "~fee {fee}", "~street", "~no street", "~number", "~no number", "~complement", "~reference", "~payment",
         PaymentMethod.entries.associateWith { PaymentText("~$it", "~about $it", "~$it at home", "~$it at the store") },
         "~change for", "~change {change}", "~at least {total}", "~fix one", "~fix {count}",

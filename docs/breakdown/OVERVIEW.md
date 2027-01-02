@@ -125,6 +125,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | Operações administrativas registradas, por contas listadas na configuração | [0025](../decisions/0025-operate-the-platform-with-recorded-operations.md) |
 | Versão própria para cada ajuste da loja, e nenhuma para a pausa | [0026](../decisions/0026-give-each-setting-of-a-store-its-own-version.md) |
 | Chave de repetição e código de acompanhamento guardados com o pedido | [0027](../decisions/0027-keep-the-idempotency-key-and-a-random-code-in-each-order.md) |
+| Mudanças do pedido registradas com a conta de quem as fez, sem desfazer | [0030](../decisions/0030-record-each-change-of-an-order-with-its-account.md) |
 | Tempo real e notificações (ADR 5 do PRD) | [0009](../decisions/0009-send-order-changes-with-server-sent-events.md) |
 | Uma conexão do BFF com o backend por painel | [0010](../decisions/0010-keep-one-backend-stream-for-each-dashboard.md) |
 | Contrato e versionamento (ADR 6 do PRD) | [0006](../decisions/0006-write-the-client-api-contract-first-and-only-add-to-it.md) |

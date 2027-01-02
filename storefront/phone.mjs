@@ -5,7 +5,8 @@ import { parseArgs } from 'node:util'
 import { openTab } from './chrome-tab.mjs'
 import { MAX_USABLE_MS, observeVisit, readVisit, slow4g } from './first-visit.mjs'
 
-const pages = { Store: 'brasa-27', Product: 'brasa-27/products/acai-no-copo', Order: 'brasa-27/checkout' }
+const pages = { Store: 'brasa-27', Product: 'brasa-27/products/x-salada', Order: 'brasa-27/checkout' }
+const CART = 'menulabs-cart:brasa-27'
 const SILENCE_MS = 500
 
 const { values: options } = parseArgs({
@@ -36,6 +37,12 @@ if (!adb('shell', 'dumpsys', 'power').includes('mWakefulness=Awake')) {
   process.exit(1)
 }
 
+/** Runs in the page, before anything else. */
+function fillCart(key) {
+  const line = { id: 'phone', item: { productId: 'x-salada', options: [], quantity: 1 }, unitPrice: 2200, names: {}, hasNote: false }
+  localStorage.setItem(key, JSON.stringify({ version: 1, savedAt: Date.now(), lines: [line] }))
+}
+
 async function visit(tab, address, network) {
   const pending = new Set()
   let lastActivity = Date.now()
@@ -53,7 +60,7 @@ async function visit(tab, address, network) {
   if (network) await tab.send('Network.emulateNetworkConditions', network)
   await tab.send('Emulation.setCPUThrottlingRate', { rate: cpuSlowdown })
   await tab.send('Page.enable')
-  await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${observeVisit})()` })
+  await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${observeVisit})();(${fillCart})('${CART}')` })
   const { errorText } = await tab.send('Page.navigate', { url: `${site}/${address}` })
   if (errorText) throw new Error(`${address} did not open: ${errorText}`)
 
@@ -63,6 +70,7 @@ async function visit(tab, address, network) {
     if (Date.now() > deadline) throw new Error(`${address} was not ready in 30 seconds. Is Chrome visible on the phone?`)
     await wait(100)
   }
+  await tab.evaluate(`localStorage.removeItem('${CART}')`)
   return tab.evaluate(`(${readVisit})()`)
 }
 

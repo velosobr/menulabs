@@ -1,10 +1,8 @@
 import { amountsOf, MAX_ITEMS, MAX_QUANTITY, subtotalErrors, type DeliverySettings, type OrderAmounts, type OrderSelection } from '../../rules-ts/order-price.ts'
-import { priceProduct, type Product } from '../../rules-ts/product-price.ts'
 import { cartOf, type CartLine, type ChosenItem } from './cart'
 import { followCart } from './cart-bar'
-import { loadInTurn } from './images'
+import { canBeOrdered, cheapestAreaOf, findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow, type MenuProduct, type Row } from './menu'
 import { moneyFormat } from './money'
-import { update } from './refresh'
 import { fromTemplate, write } from './text'
 import { offerUndo } from './undo'
 
@@ -13,30 +11,6 @@ export interface ReadyOrder {
   items: ChosenItem[]
   subtotal: number
 }
-
-interface MenuProduct {
-  product: Product
-  name: string
-  photo: { srcset: string } | null
-  variants: Record<string, string>
-  options: Record<string, string>
-}
-
-interface Menu {
-  products: MenuProduct[]
-  settings: DeliverySettings
-  open: boolean
-}
-
-interface Row {
-  line: CartLine
-  product: MenuProduct | undefined
-  /** `undefined` when the item cannot be ordered. */
-  unitPrice: number | undefined
-  canBeEdited: boolean
-}
-
-type AvailableRow = Row & { unitPrice: number }
 
 export function showCart(form: HTMLFormElement): () => void {
   const store = form.dataset.store ?? ''
@@ -47,17 +21,13 @@ export function showCart(form: HTMLFormElement): () => void {
   let prices = new Map<string, number>()
 
   const show = () => {
-    const { products, settings, open } = readMenu()
-    const rows = cart.read().map((line): Row => {
-      const product = products.find(({ product: { id } }) => id === line.item.productId)
-      const price = priceProduct(product?.product, line.item)
-      if ('unitPrice' in price) return { line, product, unitPrice: price.unitPrice, canBeEdited: true }
-      return { line, product, unitPrice: undefined, canBeEdited: price.errors.every(({ code }) => code !== 'PRODUCT_UNAVAILABLE') }
-    })
+    const menu = readMenu()
+    const { settings, open } = menu
+    const rows = rowsOf(cart, menu)
     const items = rows.filter(isAvailable).map(({ line }) => line.item)
     prices = new Map(rows.filter(isAvailable).map(({ line, unitPrice }) => [line.id, unitPrice]))
     const selection = selectionOf(items, settings)
-    const amounts = amountsOf(selection, settings, (id) => products.find(({ product }) => product.id === id)?.product)
+    const amounts = amountsOf(selection, settings, findIn(menu))
     order = open && amounts && canBeOrdered(amounts.subtotal, settings) ? { items, subtotal: amounts.subtotal } : undefined
 
     parts.lines?.show(rows.map((row) => lineOf(row, format)))
@@ -99,42 +69,17 @@ export function showCart(form: HTMLFormElement): () => void {
   })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
-    // TODO(site-checkout): open the checkout, which reads the same cart.
     if (!order) return
     cart.acceptPrices(prices)
     show()
-    form.dispatchEvent(new CustomEvent('order-ready', { detail: order, bubbles: true }))
+    form.dispatchEvent(new CustomEvent('order-ready', { detail: order, bubbles: true, cancelable: true }))
   })
   followCart(store, show)
   return show
 }
 
-const readMenu = () => JSON.parse(document.getElementById('cart-data')?.dataset.menu ?? '') as Menu
-
-function partOf(id: string) {
-  const live = document.getElementById(id) as Element
-  let known = live.cloneNode(true) as Element
-  return {
-    show: (content: Element[]) => {
-      const next = known.cloneNode(false) as Element
-      next.append(...content)
-      update(live, known, next, () => {})
-      loadInTurn(live.querySelectorAll<HTMLImageElement>('img:not([srcset])'))
-      known = next
-    },
-  }
-}
-
-function selectionOf(items: ChosenItem[], { delivery }: DeliverySettings): OrderSelection {
-  if (!delivery) return { items, fulfillment: 'PICKUP' }
-  const areas = delivery.mode === 'BY_NEIGHBORHOOD' ? delivery.areas : []
-  const cheapest = areas.reduce((best, area) => (best && best.fee <= area.fee ? best : area), areas[0])
-  return { items, fulfillment: 'DELIVERY', neighborhoodId: cheapest?.id }
-}
-
-const canBeOrdered = (subtotal: number, settings: DeliverySettings) =>
-  (settings.pickupEnabled && subtotalErrors(subtotal, 'PICKUP', settings).length === 0) ||
-  (settings.delivery !== null && subtotalErrors(subtotal, 'DELIVERY', settings).length === 0)
+const selectionOf = (items: ChosenItem[], settings: DeliverySettings): OrderSelection =>
+  settings.delivery ? { items, fulfillment: 'DELIVERY', neighborhoodId: cheapestAreaOf(settings)?.id } : { items, fulfillment: 'PICKUP' }
 
 function lineOf({ line, product, unitPrice, canBeEdited }: Row, format: (value: number) => string): HTMLElement {
   const { id, item } = line
@@ -172,10 +117,6 @@ function lineOf({ line, product, unitPrice, canBeEdited }: Row, format: (value: 
   }
   return element
 }
-
-const isAvailable = (row: Row): row is AvailableRow => row.unitPrice !== undefined
-
-const nameOf = ({ product, line }: Pick<Row, 'product' | 'line'>) => product?.name ?? line.names.product ?? ''
 
 function soldOutNotice(rows: Row[]): HTMLElement[] {
   const names = [...new Set(rows.filter(({ canBeEdited }) => !canBeEdited).map(nameOf))]

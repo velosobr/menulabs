@@ -21,8 +21,8 @@
 
 - [x] 4.1 Decidir o próximo passo e a saída de cada pedido; verificar com `domain-examples/`, Pix pendente e valores desconhecidos
 - [x] 4.2 Enviar a mudança e tratar conflito e resposta perdida; verificar cada linha da tabela D4
-- [ ] 4.3 Mostrar a barra de ações, o diálogo do Pix, os avisos e a chave de configuração; verificar toque duplo, falta de conexão e chave desligada
-- [ ] 4.4 Produzir o entregável: telas de cada estado e a lista de erros propositais
+- [x] 4.3 Mostrar a barra de ações, o diálogo do Pix, os avisos e a chave de configuração; verificar toque duplo, falta de conexão e chave desligada
+- [x] 4.4 Produzir o entregável: telas de cada estado e a lista de erros propositais
 
 ## 5. Cartão (PR 6), recusa e cancelamento (PR 7)
 

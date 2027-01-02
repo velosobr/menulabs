@@ -53,7 +53,7 @@ O servidor diz o que é possível, em `nextStatuses`. O app escolhe uma delas co
 |---|---|
 | Aceitar, começar, pronto, saiu, concluir | Um toque, mais a pausa de 1 segundo |
 | Confirmar o Pix | Diálogo com o valor e a orientação, como no design |
-| Marcar a devolução | Diálogo com o valor. O pedido sai da fila e não há volta. Fora do design |
+| Marcar a devolução | Diálogo com o valor. O pedido sai da fila e não há volta. Fora do design, aprovado pelo mantenedor em 2027-01-02 |
 | Recusar e cancelar | Botão de texto, longe do principal; folha com motivo; nenhum motivo escolhido; botão desligado até escolher |
 
 - **Por que nenhum motivo escolhido:** o design mostra um já marcado. Assim, dois toques no mesmo lugar recusariam um pedido, e o cliente leria um motivo que ninguém escolheu.
@@ -62,7 +62,7 @@ O servidor diz o que é possível, em `nextStatuses`. O app escolhe uma delas co
 
 ### D4. Conflito, resposta perdida e queda
 
-Registrado no [ADR 29](../../../docs/decisions/0029-ask-the-server-before-saying-that-a-change-failed.md).
+Registrado no [ADR 29](../../../../docs/decisions/0029-ask-the-server-before-saying-that-a-change-failed.md).
 
 | O que aconteceu | O que o app faz |
 |---|---|

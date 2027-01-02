@@ -13,12 +13,12 @@
 
 ## 2. Entrega e pagamento (PR 3)
 
-- [ ] 2.1 Levar formas de pagamento e nomes dos bairros à página, com testes antes; verificar lojas com uma forma só
-- [ ] 2.2 Escolher entrega ou retirada, com bairro e endereço, com testes antes; verificar taxa, total e corpo do pedido
-- [ ] 2.3 Escolher o pagamento, com troco, com testes antes; verificar os valores digitados como as pessoas escrevem
-- [ ] 2.4 Mostrar os erros nos campos e no resumo, com testes antes; verificar foco, links e leitor de tela
-- [ ] 2.5 Provar os testes com erros propositais: total diferente do Kotlin, troco menor que o total e retirada com taxa; verificar que cada um faz a verificação falhar
-- [ ] 2.6 Produzir o entregável: prints de entrega, pagamentos e erros ao lado do design; verificar que o CI passou
+- [x] 2.1 Levar formas de pagamento e nomes dos bairros à página, com testes antes; verificar lojas com uma forma só
+- [x] 2.2 Escolher entrega ou retirada, com bairro e endereço, com testes antes; verificar taxa, total e corpo do pedido
+- [x] 2.3 Escolher o pagamento, com troco, com testes antes; verificar os valores digitados como as pessoas escrevem
+- [x] 2.4 Mostrar os erros nos campos e no resumo, com testes antes; verificar foco, links e leitor de tela
+- [x] 2.5 Provar os testes com erros propositais: total diferente do Kotlin, troco menor que o total e retirada com taxa; verificar que cada um faz a verificação falhar
+- [x] 2.6 Produzir o entregável: prints de entrega, pagamentos e erros ao lado do design; verificar que o CI passou
 
 ## 3. Repetição e avisos do design (PR 4)
 

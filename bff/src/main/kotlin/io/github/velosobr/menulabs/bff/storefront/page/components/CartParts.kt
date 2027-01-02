@@ -33,3 +33,11 @@ internal fun FlowContent.withoutScripts(menuUrl: String, texts: ErrorTexts, cont
         }
     }
 }
+
+/** What happened to items that the cart keeps, and the order does not take. */
+internal fun FlowContent.itemTemplates(context: PageContext) {
+    val texts = context.texts.cart
+    template("invalid-choice-template") { notice("warning", texts.invalidChoices, context) }
+    template("one-sold-out-template") { notice("warning", texts.oneSoldOut, context) }
+    template("many-sold-out-template") { notice("warning", texts.manySoldOut, context) }
+}

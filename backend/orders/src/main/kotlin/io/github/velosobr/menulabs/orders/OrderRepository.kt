@@ -13,10 +13,15 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
 
-private val finalStatuses = listOf(OrderStatus.COMPLETED, OrderStatus.REJECTED, OrderStatus.CANCELLED).map { it.name }
+// Written in the query, because with parameters PostgreSQL does not use the partial index.
+private const val IS_OPEN = "status NOT IN ('COMPLETED', 'REJECTED', 'CANCELLED')"
 
 @Repository
-class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocuments: OrderDocuments) {
+class OrderRepository(
+    private val jdbcClient: JdbcClient,
+    private val orderDocuments: OrderDocuments,
+    private val orderEventRepository: OrderEventRepository,
+) {
 
     fun nextOrderNumber(storeId: StoreId): Int = jdbcClient.sql(
         """
@@ -63,13 +68,13 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             .param("requestHash", key.hash)
             .update()
         order.items.forEachIndexed { position, item -> insertItem(storeId, order, position, item) }
+        orderEventRepository.insertEvents(storeId, order.id, order.events)
     }
 
-    fun findOpenOrders(storeId: StoreId): List<Order> = withItems(
+    fun findOpenOrders(storeId: StoreId): List<Order> = withDetails(
         storeId,
-        jdbcClient.sql("SELECT * FROM orders.orders WHERE store_id = :storeId AND status NOT IN (:finalStatuses) ORDER BY number")
+        jdbcClient.sql("SELECT * FROM orders.orders WHERE store_id = :storeId AND $IS_OPEN ORDER BY number")
             .param("storeId", storeId.value)
-            .param("finalStatuses", finalStatuses)
             .query { row, _ -> row.toOrder() }
             .list(),
     )
@@ -81,10 +86,10 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             .param("ids", ids)
             .query { row, _ -> row.toOrder() }
             .list()
-        return withItems(storeId, orders)
+        return withDetails(storeId, orders)
     }
 
-    fun findOrderByCode(storeId: StoreId, trackingCode: String): Order? = withItems(
+    fun findOrderByCode(storeId: StoreId, trackingCode: String): Order? = withDetails(
         storeId,
         jdbcClient.sql("SELECT * FROM orders.orders WHERE store_id = :storeId AND tracking_code = :trackingCode")
             .param("storeId", storeId.value)
@@ -93,7 +98,7 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             .list(),
     ).singleOrNull()
 
-    private fun withItems(storeId: StoreId, orders: List<Order>): List<Order> {
+    private fun withDetails(storeId: StoreId, orders: List<Order>): List<Order> {
         if (orders.isEmpty()) return emptyList()
         val items = jdbcClient.sql("SELECT * FROM orders.order_items WHERE store_id = :storeId AND order_id IN (:ids) ORDER BY position")
             .param("storeId", storeId.value)
@@ -101,7 +106,8 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             .query { row, _ -> row.getObject("order_id", UUID::class.java) to row.toItem() }
             .list()
             .groupBy({ it.first }, { it.second })
-        return orders.map { it.copy(items = items.getValue(it.id)) }
+        val events = orderEventRepository.findEvents(storeId, orders.map { it.id })
+        return orders.map { it.copy(items = items.getValue(it.id), events = events[it.id].orEmpty()) }
     }
 
     private fun insertItem(storeId: StoreId, order: Order, position: Int, item: OrderItem) {
@@ -149,6 +155,7 @@ class OrderRepository(private val jdbcClient: JdbcClient, private val orderDocum
             status = PaymentStatus.valueOf(getString("payment_status")),
             changeFor = getObject("change_for", Long::class.javaObjectType)?.let(::Money),
         ),
+        events = emptyList(),
     )
 
     private fun ResultSet.toItem() = OrderItem(

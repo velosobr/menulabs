@@ -12,6 +12,7 @@ import io.github.velosobr.menulabs.bff.storefront.page.components.emptyCart
 import io.github.velosobr.menulabs.bff.storefront.page.components.fulfillmentChoice
 import io.github.velosobr.menulabs.bff.storefront.page.components.hide
 import io.github.velosobr.menulabs.bff.storefront.page.components.icon
+import io.github.velosobr.menulabs.bff.storefront.page.components.itemTemplates
 import io.github.velosobr.menulabs.bff.storefront.page.components.iconLine
 import io.github.velosobr.menulabs.bff.storefront.page.components.menuData
 import io.github.velosobr.menulabs.bff.storefront.page.components.notice
@@ -88,6 +89,9 @@ internal fun BODY.checkoutPage(store: Store, menu: StoreMenu, data: String, now:
     }
     summaryTemplates(context)
     changeTemplates(menu, now, context)
+    itemTemplates(context)
+    template("lost-note-template") { notice("warning", context.texts.checkout.lostNote, context) { reviewLink(store, context) } }
+    dialogTemplate("already-sent-dialog", context.texts.checkout.alreadySent)
     credit(context)
 }
 
@@ -105,7 +109,12 @@ private fun FlowContent.orderForm(store: Store, menu: StoreMenu, now: ZonedDateT
             id = "order-fields"
             notice("error", texts.offline, context, failure = "offline", canTryAgain = true)
             notice("error", texts.unconfirmed, context, failure = "unconfirmed", canTryAgain = true)
-            notice("error", texts.refused, context, failure = "refused")
+            notice("error", texts.refused, context, failure = "refused") { reviewLink(store, context) }
+            div("notices") {
+                id = "cart-notices"
+                role = "status"
+                attributes["tabindex"] = "-1"
+            }
             div("notices") {
                 id = "order-notices"
                 role = "status"
@@ -289,17 +298,27 @@ private fun FlowContent.changeTemplates(menu: StoreMenu, now: ZonedDateTime, con
     template("gone-template") {
         if (menu.fulfillment.pickupEnabled) {
             notice("warning", texts.neighborhoodGone, context) {
-                button(type = ButtonType.button, classes = "text-button") {
-                    id = "pickup-instead"
-                    +texts.pickUpInstead
-                }
+                pickupInstead(context)
             }
         } else {
             notice("warning", texts.neighborhoodGoneWithoutPickup, context)
         }
     }
+    if (menu.fulfillment.pickupEnabled) {
+        template("delivery-minimum-template") { notice("info", context.texts.cart.belowMinimum, context) { pickupInstead(context) } }
+    } else {
+        template("delivery-minimum-template") { notice("info", context.texts.cart.belowMinimumWithoutPickup, context) }
+    }
     template("one-minute-template") { notice("warning", texts.waitOneMinute, context) }
     template("many-minutes-template") { notice("warning", texts.waitMinutes, context) }
+}
+
+private fun FlowContent.pickupInstead(context: PageContext) {
+    button(type = ButtonType.button, classes = "text-button pickup-instead") { +context.texts.checkout.pickUpInstead }
+}
+
+private fun FlowContent.reviewLink(store: Store, context: PageContext) {
+    a(href = "/${store.profile.slug}/cart", classes = "text-button") { +context.texts.checkout.review }
 }
 
 private fun FlowContent.sumTemplate(name: String, way: String, fee: String, total: String, context: PageContext) {

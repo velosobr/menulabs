@@ -32,7 +32,10 @@ async function openCart(context, store, saved, options) {
   await page.reload({ waitUntil: 'networkidle' })
   await page.evaluate(() => {
     window.orders = []
-    document.addEventListener('order-ready', ({ detail }) => window.orders.push(detail))
+    document.addEventListener('order-ready', (event) => {
+    event.preventDefault()
+    window.orders.push(event.detail)
+  })
   })
   return page
 }
@@ -248,8 +251,9 @@ describe('a cart whose menu changed', { concurrency: 3 }, () => {
     assert.deepEqual(await violationsOf(page), [])
 
     await goOn(page).click()
+    await page.waitForURL('**/checkout')
+    await page.goto(`${site}/forno-da-vila/cart`, { waitUntil: 'networkidle' })
     assert.equal(await textOf(notices(page)), '')
-    await page.reload({ waitUntil: 'networkidle' })
     assert.equal(await textOf(lines(page).first()), 'Marguerita R$ 84,00 2')
   })
 

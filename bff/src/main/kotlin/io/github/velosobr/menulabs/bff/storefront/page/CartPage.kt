@@ -4,12 +4,14 @@ import io.github.velosobr.menulabs.bff.store.PublicStore
 import io.github.velosobr.menulabs.bff.storefront.page.components.Icon
 import io.github.velosobr.menulabs.bff.storefront.page.components.amount
 import io.github.velosobr.menulabs.bff.storefront.page.components.credit
-import io.github.velosobr.menulabs.bff.storefront.page.components.emptyState
+import io.github.velosobr.menulabs.bff.storefront.page.components.emptyCart
 import io.github.velosobr.menulabs.bff.storefront.page.components.hide
 import io.github.velosobr.menulabs.bff.storefront.page.components.icon
+import io.github.velosobr.menulabs.bff.storefront.page.components.menuData
 import io.github.velosobr.menulabs.bff.storefront.page.components.notice
 import io.github.velosobr.menulabs.bff.storefront.page.components.stepperButtons
 import io.github.velosobr.menulabs.bff.storefront.page.components.template
+import io.github.velosobr.menulabs.bff.storefront.page.components.withoutScripts
 import kotlinx.html.BODY
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
@@ -26,7 +28,6 @@ import kotlinx.html.id
 import kotlinx.html.img
 import kotlinx.html.li
 import kotlinx.html.main
-import kotlinx.html.noScript
 import kotlinx.html.output
 import kotlinx.html.p
 import kotlinx.html.role
@@ -46,23 +47,9 @@ internal fun BODY.cartPage(store: PublicStore, menu: StoreMenu, data: String, no
         h1 { +context.texts.cart.title }
     }
     main("cart") {
-        div {
-            id = "cart-data"
-            hide()
-            attributes["data-menu"] = data
-        }
-        div("empty") {
-            id = "empty-cart"
-            hide()
-            emptyState(Icon.SHOPPING_BAG, context.texts.cart.empty, context)
-            a(href = menuUrl, classes = "button") { +context.texts.product.seeMenu }
-        }
-        noScript {
-            div("without-scripts") {
-                notice("warning", context.texts.cart.scriptsNeeded, context)
-                a(href = menuUrl, classes = "button") { +context.texts.product.seeMenu }
-            }
-        }
+        menuData(data)
+        emptyCart(menuUrl, context)
+        withoutScripts(menuUrl, context.texts.cart.scriptsNeeded, context)
         cartForm(store, menu, now, context)
         div("undo") {
             id = "undo"
@@ -120,6 +107,7 @@ private fun FlowContent.cartForm(store: PublicStore, menu: StoreMenu, now: Zoned
         hide()
         attributes["data-store"] = store.slug
         attributes["data-currency"] = store.currency
+        attributes["data-checkout"] = "/${store.slug}/checkout"
         div {
             id = "cart-items"
             closedNotice(menu, now, context)

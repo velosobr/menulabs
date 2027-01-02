@@ -25,11 +25,12 @@ data class SampleStorefront(val store: Store, val menu: StoreMenu)
 val sampleNow: Instant = Instant.parse("2026-12-30T20:00:00Z")
 
 val everyDay = DayOfWeek.entries.toList()
+private val everyPayment = PaymentMethod.entries.toList()
 private val noon = hours(everyDay, "11:00", "00:00")
 private val fixedDelivery = Fulfillment(Delivery.Fixed(Money(500)), minimumOrder = Money(2000))
 
 val emptyMenu = StoreMenu(StoreAvailability.Closed(nextOpening = null), emptyList(), Fulfillment(delivery = null, Money.ZERO), emptyList())
-internal val openMenu = StoreMenu(StoreAvailability.Open, noon, fixedDelivery, emptyList())
+internal val openMenu = StoreMenu(StoreAvailability.Open, noon, fixedDelivery, emptyList(), everyPayment)
 
 val storeWithPhotos = storefront(
     PublicStore(
@@ -75,7 +76,14 @@ val storeWithoutPhotos = storefront(
         hours(everyDay, "11:00", "15:00"),
         Fulfillment(Delivery.ByNeighborhood(listOf(DeliveryArea("jardim", "Jardim", Money(700)), DeliveryArea("centro", "Centro", Money(400)))), Money.ZERO),
         emptyList(),
+        everyPayment,
     ),
+)
+
+val storeByNeighborhood = storefront(
+    storeWithoutPhotos.store.profile.copy(slug = "marmita-da-lu-aberta"),
+    *storeWithoutPhotos.menu.sections.toTypedArray(),
+    menu = storeWithoutPhotos.menu.copy(availability = StoreAvailability.Open),
 )
 
 val hostileStore = storefront(
@@ -138,7 +146,7 @@ val storeForDelivery = storefront(
 val storeForPickup = storefront(
     PublicStore("Sabor da Serra", "sabor-da-serra", "https://menulabs.example/sabor-da-serra", "BRL", "America/Sao_Paulo", "#0B5C8A"),
     MenuSection("copos", "Copos", listOf(sampleProduct, productWithLowMaximum)),
-    menu = StoreMenu(StoreAvailability.Open, hours(everyDay, "00:00", "00:00"), Fulfillment(delivery = null, Money(2000)), emptyList()),
+    menu = StoreMenu(StoreAvailability.Open, hours(everyDay, "00:00", "00:00"), Fulfillment(delivery = null, Money(2000)), emptyList(), listOf(PaymentMethod.CASH, PaymentMethod.CARD)),
 )
 
 /** The menu of the contract, which is the one of `domain-examples/`. */
@@ -148,7 +156,7 @@ val storeOfTheContract = storefront(
 )
 
 val sampleStorefronts = listOf(
-    storeWithPhotos, storeWithoutPhotos, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeForDelivery, storeWithManyPhotos, storeThatOpensToday,
+    storeWithPhotos, storeWithoutPhotos, storeByNeighborhood, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeForDelivery, storeWithManyPhotos, storeThatOpensToday,
     storeOfTheContract,
 ) + changedStores
 

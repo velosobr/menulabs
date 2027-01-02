@@ -17,7 +17,10 @@ async function openCart(context, store, saved, options) {
   await page.reload({ waitUntil: 'networkidle' })
   await page.evaluate(() => {
     window.orders = []
-    document.addEventListener('order-ready', ({ detail }) => window.orders.push(detail))
+    document.addEventListener('order-ready', (event) => {
+    event.preventDefault()
+    window.orders.push(event.detail)
+  })
   })
   return page
 }

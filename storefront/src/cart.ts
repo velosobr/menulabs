@@ -74,7 +74,7 @@ export function cartOf(store: string, { local, session, now }: Browser = browser
       }),
     setQuantity: (id: string, quantity: number) =>
       change((lines) => lines.map((line) => (line.id === id ? withQuantity(line, Math.min(Math.max(quantity, 1), MAX_QUANTITY)) : line))),
-    remove: (id: string) => change((lines) => lines.filter((line) => line.id !== id)),
+    remove: (...ids: string[]) => change((lines) => lines.filter((line) => !ids.includes(line.id))),
     restore: (line: CartLine, index: number) => change((lines) => place(lines, line, index)),
     acceptPrices: (prices: Map<string, number>) =>
       change((lines) => lines.map((line) => ({ ...line, unitPrice: prices.get(line.id) ?? line.unitPrice }))),

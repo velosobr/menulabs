@@ -2,23 +2,23 @@
 
 ## 1. Checkout que vende o carrinho (PR 2)
 
-- [ ] 1.1 Mandar na página o cardápio, os modelos e o endereço da loja, com testes no BFF antes; verificar texto hostil, loja inexistente e página sem JavaScript
-- [ ] 1.2 Abrir o checkout por "Continuar" e mostrar o resumo do carrinho, com testes no Chrome antes; verificar carrinho vazio, sem item válido e de outra loja
-- [ ] 1.3 Enviar os itens do carrinho e esvaziá-lo só com a confirmação, com testes antes; verificar o corpo contra o contrato e o carrinho depois de cada falha
-- [ ] 1.4 Manter a confirmação ao recarregar, com testes antes; verificar que nada do cliente fica na aba
-- [ ] 1.5 Comprar pelo carrinho em `customer.mjs`, `local-order.test.mjs` e `phone.mjs`; verificar `OrderJourneyTest` sem mudança no `app/`
-- [ ] 1.6 Medir no CI o checkout com o carrinho cheio; verificar o limite de 3 s
-- [ ] 1.7 Provar os testes com erros propositais: item de outra loja, carrinho perdido depois de uma falha, carrinho cheio depois do envio e dado pessoal fora do pedido; verificar que cada um faz a verificação falhar
-- [ ] 1.8 Produzir o entregável: prints da retirada e da confirmação ao lado do design; verificar que o CI passou
+- [x] 1.1 Mandar na página o cardápio, os modelos e o endereço da loja, com testes no BFF antes; verificar texto hostil, loja inexistente e página sem JavaScript
+- [x] 1.2 Abrir o checkout por "Continuar" e mostrar o resumo do carrinho, com testes no Chrome antes; verificar carrinho vazio, sem item válido e de outra loja
+- [x] 1.3 Enviar os itens do carrinho e esvaziá-lo só com a confirmação, com testes antes; verificar o corpo contra o contrato e o carrinho depois de cada falha
+- [x] 1.4 Manter a confirmação ao recarregar, com testes antes; verificar que nada do cliente fica na aba
+- [x] 1.5 Comprar pelo carrinho em `customer.mjs`, `local-order.test.mjs` e `phone.mjs`; verificar `OrderJourneyTest` sem mudança no `app/`
+- [x] 1.6 Medir no CI o checkout com o carrinho cheio; verificar o limite de 3 s
+- [x] 1.7 Provar os testes com erros propositais: item de outra loja, carrinho perdido depois de uma falha, carrinho cheio depois do envio e dado pessoal fora do pedido; verificar que cada um faz a verificação falhar
+- [x] 1.8 Produzir o entregável: prints da retirada e da confirmação ao lado do design; verificar que o CI passou
 
 ## 2. Entrega e pagamento (PR 3)
 
-- [ ] 2.1 Levar formas de pagamento e nomes dos bairros à página, com testes antes; verificar lojas com uma forma só
-- [ ] 2.2 Escolher entrega ou retirada, com bairro e endereço, com testes antes; verificar taxa, total e corpo do pedido
-- [ ] 2.3 Escolher o pagamento, com troco, com testes antes; verificar os valores digitados como as pessoas escrevem
-- [ ] 2.4 Mostrar os erros nos campos e no resumo, com testes antes; verificar foco, links e leitor de tela
-- [ ] 2.5 Provar os testes com erros propositais: total diferente do Kotlin, troco menor que o total e retirada com taxa; verificar que cada um faz a verificação falhar
-- [ ] 2.6 Produzir o entregável: prints de entrega, pagamentos e erros ao lado do design; verificar que o CI passou
+- [x] 2.1 Levar formas de pagamento e nomes dos bairros à página, com testes antes; verificar lojas com uma forma só
+- [x] 2.2 Escolher entrega ou retirada, com bairro e endereço, com testes antes; verificar taxa, total e corpo do pedido
+- [x] 2.3 Escolher o pagamento, com troco, com testes antes; verificar os valores digitados como as pessoas escrevem
+- [x] 2.4 Mostrar os erros nos campos e no resumo, com testes antes; verificar foco, links e leitor de tela
+- [x] 2.5 Provar os testes com erros propositais: total diferente do Kotlin, troco menor que o total e retirada com taxa; verificar que cada um faz a verificação falhar
+- [x] 2.6 Produzir o entregável: prints de entrega, pagamentos e erros ao lado do design; verificar que o CI passou
 
 ## 3. Repetição e avisos do design (PR 4)
 

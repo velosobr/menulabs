@@ -37,16 +37,17 @@ class StorefrontTextsTest {
         val closedPage = render { storePage(store, storeThatOpensToday.menu.copy(sections = storeWithPhotos.menu.sections), now, it) }
         val pausedPage = render { storePage(store, pausedStore.menu, now, it) }
         val emptyPage = render { storePage(store, emptyMenu, now, it) }
-        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
+        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu, "{}", now, it) }
+        val neighborhoodPage = render { checkoutPage(storeByNeighborhood.store, storeByNeighborhood.menu, "{}", now, it) }
         val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) { storeNotice(storeThatOpensToday.menu, now, it) } }
         val cartPage = render { cartPage(store, storeThatOpensToday.menu, "{}", now, it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
         val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } +
-            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(cup) +
+            listOf(ADDRESS, "${store.name}, ~until 00:00", "Marmita da Lu", "ML", "Jardim", "Centro") + pausedStore.store.profile.name + textsOf(cup) +
             pausedStore.menu.sections.filter { it.products.isNotEmpty() }.flatMap { section -> section.products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } + section.name }
-        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(cartPage) + textsOf(errorPage)
+        val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(neighborhoodPage) + textsOf(productPage) + textsOf(cartPage) + textsOf(errorPage)
 
         assertEquals("en-US", storePage.selectFirst("html")?.attr("lang"))
         assertTrue(texts.containsAll(storeTexts))
@@ -99,10 +100,13 @@ private object OtherLanguage : StorefrontTexts {
     override val tryAgain = "~again"
     override val store = OtherStoreTexts
     override val checkout = CheckoutTexts(
-        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~payment",
-        "~card", "~summary", "~subtotal", "~pickup", "~free", "~total", "~send", ErrorTexts("~scripts", "~needed"),
+        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~how", "~delivery", "~address", "~neighborhood", "~choose",
+        "~no neighborhood", "~fee {fee}", "~street", "~no street", "~number", "~no number", "~complement", "~reference", "~payment",
+        PaymentMethod.entries.associateWith { PaymentText("~$it", "~about $it", "~$it at home", "~$it at the store") },
+        "~change for", "~change {change}", "~at least {total}", "~fix one", "~fix {count}",
+        "~summary", "~subtotal", "~pickup", "~free", "~total", "~send", ErrorTexts("~scripts", "~needed"),
         ErrorTexts("~offline", "~unknown"), ErrorTexts("~unconfirmed", "~unknown"), ErrorTexts("~refused", "~check"), "~received",
-        "~soon", "~order",
+        "~soon", "~sent home", "~order",
     )
 
     override val product = ProductTexts("~size", "~required", ErrorTexts("~ended", "~choose another"), "~see menu", ErrorTexts("~lost", "~the rest stays"), "~removed", "~understood", "~note", "~example", "~quantity", "~add", "~save", ErrorTexts("~not kept", "~another browser"), ErrorTexts("~scripts", "~needed"))

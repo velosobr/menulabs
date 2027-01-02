@@ -6,7 +6,7 @@ import { answer, assertFollowsContract, centsOf, checkoutOf, customer, line, pro
 import { open, path, PHONE, site, violationsOf } from './site.mjs'
 
 const STORE = 'forno-da-vila'
-const pizza = line('pizza', 'pizza-da-casa', 5800, {
+const pizza = line('pizza', 'pizza-da-casa', 6400, {
   variantId: 'grande',
   options: [{ groupId: 'sabores', optionId: 'queijos', quantity: 1 }],
   quantity: 2,
@@ -141,7 +141,7 @@ describe('checkout', { concurrency: 3 }, () => {
       const notice = page.locator('.notice:visible')
       await notice.waitFor()
 
-      assert.match(await notice.innerText(), new RegExp(`^${title}\\s+Não sabemos se o pedido chegou`))
+      assert.match(await notice.innerText(), new RegExp(`^${title}\\s+Não sabemos se o pedido chegou\\. Tente de novo: ele não será duplicado\\.`))
       assert.ok(await notice.evaluate((element) => element === document.activeElement))
       assert.equal(await page.getByLabel('Nome').inputValue(), customer.name)
       assert.equal(await page.getByLabel('Celular').inputValue(), customer.phone)

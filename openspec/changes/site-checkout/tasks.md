@@ -22,12 +22,12 @@
 
 ## 3. Repetição e avisos do design (PR 4)
 
-- [ ] 3.1 Guardar a chave até a resposta, com testes antes; verificar recarga, volta, duas abas, 2 horas e nova compra
-- [ ] 3.2 Trocar o aviso de pedido repetido pela promessa do design; verificar contra o backend local que repetir devolve o mesmo pedido
-- [ ] 3.3 Perguntar quando o total muda e avisar quando a loja fecha, com testes antes; verificar mudança vista pela página e recusa do servidor
-- [ ] 3.4 Avisar do bairro que saiu da lista e das muitas tentativas, com testes antes; verificar que nada digitado se perde
-- [ ] 3.5 Provar os testes com erros propositais: pedido duplicado e bairro não atendido, entre outros; verificar que cada um faz a verificação falhar
-- [ ] 3.6 Produzir o entregável: vídeo no celular com toques repetidos e um pedido só, e prints de cada aviso ao lado do design; verificar que o CI passou
+- [x] 3.1 Guardar a chave até a resposta, com testes antes; verificar recarga, volta, duas abas, 2 horas e nova compra
+- [x] 3.2 Trocar o aviso de pedido repetido pela promessa do design; verificar contra o backend local que repetir devolve o mesmo pedido
+- [x] 3.3 Perguntar quando o total muda e avisar quando a loja fecha, com testes antes; verificar mudança vista pela página e recusa do servidor
+- [x] 3.4 Avisar do bairro que saiu da lista e das muitas tentativas, com testes antes; verificar que nada digitado se perde
+- [x] 3.5 Provar os testes com erros propositais: pedido duplicado e bairro não atendido, entre outros; verificar que cada um faz a verificação falhar
+- [x] 3.6 Produzir o entregável: vídeo no celular com toques repetidos e um pedido só, e prints de cada aviso ao lado do design; verificar que o CI passou
 
 ## 4. Dados lembrados (PR 5)
 

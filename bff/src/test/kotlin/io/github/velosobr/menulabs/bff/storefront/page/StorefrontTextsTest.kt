@@ -105,6 +105,9 @@ private object OtherLanguage : StorefrontTexts {
         PaymentMethod.entries.associateWith { PaymentText("~$it", "~about $it", "~$it at home", "~$it at the store") },
         "~change for", "~change {change}", "~at least {total}", "~fix one", "~fix {count}",
         "~summary", "~subtotal", "~pickup", "~free", "~total", "~send", ErrorTexts("~scripts", "~needed"),
+        ErrorTexts("~not in {name}", "~choose another or pick up"), ErrorTexts("~not in {name}", "~choose another"), "~not there", "~pick up",
+        DialogTexts("~now {total}", "~{reason}", "~review", "~send {total}"), ChangeTexts("~{names} up", "~{names} down", "~{names} ended", "~{names} ended", "~fee", "~many"),
+        DialogTexts("~closed", "~kept", "~menu", "~keep"), DialogTexts("~paused", "~kept", "~menu", "~keep"), ErrorTexts("~one minute", "~wait"), ErrorTexts("~{minutes}", "~wait"),
         ErrorTexts("~offline", "~unknown"), ErrorTexts("~unconfirmed", "~unknown"), ErrorTexts("~refused", "~check"), "~received",
         "~soon", "~sent home", "~order",
     )

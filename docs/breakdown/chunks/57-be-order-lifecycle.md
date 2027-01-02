@@ -44,19 +44,11 @@ Mudanças de estado, recusa e cancelamento com motivo e registro de quem fez e q
 - Módulos não dependem uns dos outros. A consulta de preços usa uma interface em `:common`.
 - Todo dado de negócio é isolado por loja, com Row Level Security.
 
-## Perguntas em aberto para a sessão do chunk
-- Pedido sem resposta expira sozinho?
-- Dá para desfazer um toque errado?
+## Perguntas respondidas
+- **Expirar:** um pedido sem resposta não expira sozinho no M1.
+- **Desfazer:** não desfaz. Um passo errado termina em cancelamento, com motivo.
+- **Loja bloqueada:** o cliente continua sem acompanhar o pedido dela (404).
+- As decisões e as alternativas estão no [ADR 0030](../../decisions/0030-record-each-change-of-an-order-with-its-account.md) e no `design.md` da mudança arquivada.
 
-## Para esta sessão, de `be-admin`
-- Decidir se o cliente ainda acompanha um pedido de uma loja bloqueada. Uma rota com `{storeId}` já recusa sozinha; uma que usa só o código do pedido precisa perguntar a `StoreBlocks`.
-
-## Para esta sessão, de `be-orders`
-- Um pedido manual já nasce `ACCEPTED`, na versão 2. Falta registrar quem o lançou e as duas mudanças.
-- `GET /storefront/orders/{trackingCode}`, no backend, já responde 404 para uma loja bloqueada. Confirmar ou mudar essa decisão. Falta nela o motivo da recusa ou do cancelamento.
-- Mudar o estado não muda `idempotency_key`: a repetição do envio devolve o pedido como está.
-
-## Para esta sessão, de `app-order-detail`
-- O app pede o estado desejado e, depois de um 409 ou de uma resposta perdida, lê `GET /orders/{id}`. Pedir o estado atual precisa dar 200 sem criar registro.
-- O aviso "João já começou o preparo" vem do último item de `events`, com `actor`.
-- `confirmPayment` confirma e conclui em uma transação só. O pedido precisa chegar já concluído.
+## Para os próximos chunks
+- As notas de cada sessão estão nos arquivos de `be-payments`, `be-order-history`, `be-privacy`, `bff-storefront` e `bff-panel-operations`.

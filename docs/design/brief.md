@@ -4,7 +4,7 @@ Status: fase 2, fase 3, concluído, com as três etapas aprovadas
 Página do design: [`design.html`](design.html)
 
 ## Produto
-- **O que é:** delivery próprio, gratuito e open source para pequenos negócios de comida. Cada loja usa a sua marca.
+- **O que é:** delivery próprio, barato, completo e open source para pequenos negócios de comida. Cada loja usa a sua marca.
 - **Três produtos:** site da loja (cliente final), painel web (lojista, 16 telas) e app do painel (lojista, só a operação do dia).
 - **Cliente final:** recebe um link no WhatsApp, abre no celular pelo 4G, pede sem conta.
 - **Lojista:** começa vendendo pelo WhatsApp, muitas vezes sozinho e pelo celular.

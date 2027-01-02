@@ -1,6 +1,6 @@
 # MenuLabs
 
-Delivery white label, gratuito e open source para pequenos negócios de comida. A primeira loja do piloto é o Açaí do Brunão.
+Delivery white label, barato, completo e open source para pequenos negócios de comida. A primeira loja do piloto é o Açaí do Brunão.
 
 Planejamento: openspec
 

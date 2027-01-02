@@ -21,7 +21,7 @@ Pedidos passados e total vendido no dia.
 - Total do dia
 
 ## Fora do escopo
-- Relatórios avançados (Pro)
+- Relatórios avançados (depois do M2)
 
 ## Parte de
 - `m0-gate`: arquitetura provada e teste da fatia.

@@ -3,7 +3,7 @@
 > Plano inicial criado com Project Breakdown em 24/12/2026. É o contexto de partida das sessões de cada chunk, não uma especificação viva. Cada sessão produz seus próprios documentos detalhados.
 
 ## Visão
-A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio delivery, com a sua marca, sem comissão e sem limite de pedidos. O cliente final compra por um site leve, aberto por um link no WhatsApp. O lojista atende por um painel web ou por um aplicativo. O projeto é gratuito, open source e também serve para estudar desenvolvimento guiado por IA. A primeira loja do piloto é o **Açaí do Brunão**.
+A MenuLabs permite que qualquer pequeno negócio de comida crie seu próprio delivery, com a sua marca, sem comissão e sem limite de pedidos. O cliente final compra por um site leve, aberto por um link no WhatsApp. O lojista atende por um painel web ou por um aplicativo. O projeto é open source, tem um plano único e barato (seção 9 do PRD) e também serve para estudar desenvolvimento guiado por IA. A primeira loja do piloto é o **Açaí do Brunão**.
 
 ## Produtos
 

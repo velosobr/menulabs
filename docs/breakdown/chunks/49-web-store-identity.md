@@ -23,7 +23,7 @@ Nome, logo, cor e link da loja e QR code para compartilhar.
 - Campos de logo e capa que pedem só JPEG, PNG e WebP: assim o iPhone converte HEIC sozinho
 
 ## Fora do escopo
-- Domínio próprio (Pro)
+- Domínio próprio (depois do M2)
 
 ## Parte de
 - `m0-gate`: arquitetura provada e teste da fatia.

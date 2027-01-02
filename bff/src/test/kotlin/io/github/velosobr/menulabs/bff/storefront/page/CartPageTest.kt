@@ -33,7 +33,7 @@ class CartPageTest : BffTest() {
         assertTrue(menu["products"][3]["photo"].isNull)
         assertEquals("Média, 6 fatias", menu["products"][2]["variants"]["media"].asString())
         assertEquals("Quatro queijos", menu["products"][2]["options"]["sabores queijos"].asString())
-        assertEquals("""{"delivery":{"mode":"FIXED","fee":500},"pickupEnabled":true,"minimumOrder":2000}""", menu["settings"].toString())
+        assertEquals("""{"delivery":{"mode":"FIXED","fee":500},"pickupEnabled":true,"minimumOrder":2000,"paymentMethods":["PIX","CASH","CARD"]}""", menu["settings"].toString())
         assertTrue(menu["open"].asBoolean())
     }
 

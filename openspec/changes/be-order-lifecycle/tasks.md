@@ -7,9 +7,9 @@
 
 ## 1. Registro (PR 2)
 
-- [ ] 1.1 Criar a migração com `order_events`, os registros dos pedidos antigos e o índice da fila; verificar um banco que já tinha pedidos do site e manuais, e os ataques entre lojas
-- [ ] 1.2 Gravar o registro dos pedidos novos e manuais e mostrá-lo no pedido, com testes antes; verificar o nome, a conta apagada e o envio repetido
-- [ ] 1.3 Escrever os estados finais na consulta da fila; verificar com EXPLAIN que o índice é usado
+- [x] 1.1 Criar a migração com `order_events`, os registros dos pedidos antigos e o índice da fila; verificar um banco que já tinha pedidos do site e manuais, e os ataques entre lojas
+- [x] 1.2 Gravar o registro dos pedidos novos e manuais e mostrá-lo no pedido, com testes antes; verificar o nome, a conta apagada e o envio repetido
+- [x] 1.3 Escrever os estados finais na consulta da fila; verificar com EXPLAIN que o índice é usado
 - [ ] 1.4 Provar os testes com erros propositais; verificar que cada um faz o build falhar
 - [ ] 1.5 Produzir o entregável: o registro de um pedido manual no Swagger, em uma loja fictícia; verificar que o CI passou
 

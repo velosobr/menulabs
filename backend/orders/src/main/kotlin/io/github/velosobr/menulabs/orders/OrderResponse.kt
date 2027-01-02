@@ -1,5 +1,6 @@
 package io.github.velosobr.menulabs.orders
 
+import io.github.velosobr.menulabs.shared.CancellationReason
 import io.github.velosobr.menulabs.shared.Fulfillment
 import io.github.velosobr.menulabs.shared.OrderStatus
 import io.github.velosobr.menulabs.shared.PaymentMethod
@@ -27,6 +28,8 @@ data class OrderResponse(
     val deliveryFee: Long,
     val total: Long,
     val payment: PaymentResponse,
+    val cancellation: CancellationResponse?,
+    val events: List<OrderEventResponse>,
 )
 
 data class CustomerResponse(val name: String, val phone: String?)
@@ -61,6 +64,20 @@ data class PaymentResponse(
     val refundDue: Boolean,
 )
 
+data class CancellationResponse(val reason: CancellationReason, val text: String?)
+
+/** Sets either the status of the order or the one of the payment. */
+data class OrderEventResponse(
+    val at: Instant,
+    val actor: OrderActor,
+    val actorName: String?,
+    val previousOrderStatus: OrderStatus?,
+    val orderStatus: OrderStatus?,
+    val previousPaymentStatus: PaymentStatus?,
+    val paymentStatus: PaymentStatus?,
+    val reason: CancellationReason?,
+)
+
 internal fun Order.toResponse() = OrderResponse(
     id = id,
     trackingCode = trackingCode,
@@ -85,7 +102,24 @@ internal fun Order.toResponse() = OrderResponse(
         changeFor = payment.changeFor?.minorUnits,
         refundDue = isRefundDue(payment.status, status),
     ),
+    cancellation = cancellation?.run { CancellationResponse(reason, text) },
+    events = events.map { it.toResponse() },
 )
+
+private fun OrderEvent.toResponse(): OrderEventResponse {
+    val status = step as? OrderStep.StatusStep
+    val payment = step as? OrderStep.PaymentStep
+    return OrderEventResponse(
+        at = at,
+        actor = author.actor,
+        actorName = author.name,
+        previousOrderStatus = status?.from,
+        orderStatus = status?.to,
+        previousPaymentStatus = payment?.from,
+        paymentStatus = payment?.to,
+        reason = status?.cancellation?.reason,
+    )
+}
 
 internal fun OrderItem.toResponse() = OrderItemResponse(
     productName = productName,

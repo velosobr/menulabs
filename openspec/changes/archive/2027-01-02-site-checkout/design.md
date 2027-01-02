@@ -120,7 +120,7 @@ Entrega e pagamento são `radio`, o bairro é `select` e os diálogos são `dial
 
 ### D10. Situações fora do design
 
-Ficam no último PR, com os componentes aprovados: bairro ainda não escolhido, entrega abaixo do mínimo, item que acabou, observação perdida, pedido anterior que já chegou, recusa sem explicação e loja sem pagamento. O campo de bairro digitado entra com a entrega, porque usa o mesmo campo do design, e também vai para a aprovação.
+O mantenedor as aprovou em 2027-01-02. Ficam no último PR, com os componentes aprovados: bairro ainda não escolhido, entrega abaixo do mínimo, item que acabou, observação perdida, pedido anterior que já chegou, recusa sem explicação e loja sem pagamento. O campo de bairro digitado entra com a entrega, porque usa o mesmo campo do design, e também vai para a aprovação.
 
 ### D11. Sem ADR
 

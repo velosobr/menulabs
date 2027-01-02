@@ -13,7 +13,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.waitUntilAtLeastOneExists
 import androidx.compose.ui.test.waitUntilExactlyOneExists
 
-/** For what takes real time, on a busy computer. */
 const val PATIENCE = 10_000L
 
 val signInButton = hasText("Entrar") and hasClickAction()

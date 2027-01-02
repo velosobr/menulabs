@@ -65,7 +65,6 @@ fun nextStatusesOf(status: OrderStatus, fulfillment: Fulfillment): List<OrderSta
     OrderStatus.UNKNOWN -> listOf(OrderStatus.UNKNOWN)
 }
 
-/** What the server answers when the change works. */
 fun Order.after(action: OrderAction, actor: String = "Beatriz"): Order = when (action) {
     OrderAction.ACCEPT -> movedTo(OrderStatus.ACCEPTED, actor)
     OrderAction.PREPARE -> movedTo(OrderStatus.PREPARING, actor)

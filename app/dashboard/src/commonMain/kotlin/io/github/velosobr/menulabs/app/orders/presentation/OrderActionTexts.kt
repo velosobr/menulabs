@@ -90,7 +90,6 @@ internal suspend fun failureText(failure: OrderFailure): String {
     }
 }
 
-/** Null when the app does not know who changed the order, or how. */
 @Composable
 internal fun changeText(event: OrderEvent): String? = event.change?.let { change -> event.actor?.let { stringResource(change, it) } }
 

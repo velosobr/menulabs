@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withTimeoutOrNull
 
 class FakeOrderServer(private val clock: Clock) : OrderDataSource {
-
     data class Request(val at: Instant, val cursor: String?)
 
     val requests = mutableListOf<Request>()
@@ -44,7 +43,6 @@ class FakeOrderServer(private val clock: Clock) : OrderDataSource {
     val changeRequests = mutableListOf<ChangeRequest>()
     var canReadOrders = true
 
-    /** How the server answers to a change. By default, it works. */
     var onChange: suspend (ChangeRequest) -> ApiResult<Order> = { ApiResult.Success(apply(it)) }
 
     fun apply(request: ChangeRequest): Order = latest(request.orderId).after(request.action).copy(cancellation = request.cancellation).also { save(it) }

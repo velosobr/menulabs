@@ -31,7 +31,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** @param action Below the order, apart from the touch that opens it. */
 @Composable
 internal fun OrderCard(
     order: Order,

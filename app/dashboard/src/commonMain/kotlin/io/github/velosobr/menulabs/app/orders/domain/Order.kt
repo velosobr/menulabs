@@ -28,12 +28,10 @@ data class Order(
     val neighborhood: String? get() = address?.neighborhood
 }
 
-/** As text, it hides the person. */
 data class Customer(val name: String, val phone: String?) {
     override fun toString() = "Customer"
 }
 
-/** As text, it hides the place. */
 data class Address(
     val street: String,
     val number: String,
@@ -44,7 +42,6 @@ data class Address(
     override fun toString() = "Address"
 }
 
-/** As text, it hides what the customer wrote. */
 data class OrderItem(
     val quantity: Int,
     val productName: String,
@@ -72,7 +69,6 @@ enum class OrderStatus {
     UNKNOWN,
 }
 
-/** As text, it hides what the store wrote. */
 data class Cancellation(val reason: CancellationReason, val text: String?) {
     override fun toString() = "Cancellation($reason)"
 }
@@ -96,11 +92,7 @@ enum class PaymentStatus { PENDING, CONFIRMED, REFUNDED, UNKNOWN }
 
 enum class Fulfillment { DELIVERY, PICKUP, UNKNOWN }
 
-/**
- * As text, it hides who did it.
- *
- * @param actor A person of the store, or null for the customer.
- */
+/** @param actor A person of the store, or null for the customer. */
 data class OrderEvent(val at: Instant, val actor: String?, val orderStatus: OrderStatus?, val paymentStatus: PaymentStatus?) {
     override fun toString() = "OrderEvent($at, $orderStatus, $paymentStatus)"
 }

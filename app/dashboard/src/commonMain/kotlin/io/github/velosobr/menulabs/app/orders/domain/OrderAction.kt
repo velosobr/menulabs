@@ -15,7 +15,6 @@ enum class OrderAction {
     val needsReason: Boolean get() = this == REJECT || this == CANCEL
 }
 
-/** The one that moves the order forward now, or null when there is none that the app knows. */
 val Order.nextAction: OrderAction?
     get() {
         if (payment.isRefundDue) return OrderAction.MARK_REFUNDED.takeIf { PaymentStatus.REFUNDED in payment.nextStatuses }
@@ -38,7 +37,6 @@ val Order.nextAction: OrderAction?
         }
     }
 
-/** The one that ends the order without serving it. */
 val Order.wayOut: OrderAction?
     get() = when {
         status == OrderStatus.UNKNOWN -> null
@@ -47,11 +45,9 @@ val Order.wayOut: OrderAction?
         else -> null
     }
 
-/** The order waits for something that only a newer version of the app knows. */
 val Order.needsNewerApp: Boolean
     get() = isOpen && nextAction == null
 
-/** The ones that make sense for this order, from the most common. */
 fun Order.reasonsTo(action: OrderAction): List<CancellationReason> {
     val reasons = if (action == OrderAction.REJECT) rejectionReasons else cancellationReasons
     return reasons.filter { reason ->
@@ -99,7 +95,6 @@ internal fun OrderAction.isDone(order: Order): Boolean = when (this) {
 
 data class ChangeRequest(val orderId: String, val number: Int, val action: OrderAction, val cancellation: Cancellation? = null) {
 
-    /** Has the reason that the action needs. */
     val isComplete: Boolean
         get() = when {
             !action.needsReason -> true

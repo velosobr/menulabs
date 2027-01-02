@@ -33,7 +33,7 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 
 private val rowShape = RoundedCornerShape(20.dp)
 
-/** @param footer A button that the touch on the card does not reach. Receives the width that it should have. */
+/** @param footer Receives the width that the button should have. */
 @Composable
 fun ContentCard(
     modifier: Modifier = Modifier,

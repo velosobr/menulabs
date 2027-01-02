@@ -78,7 +78,7 @@ kotlin {
 compose.desktop.application {
     mainClass = "io.github.velosobr.menulabs.app.MainKt"
     jvmArgs("-Dmenulabs.version=0.1.0")
-    listOf("menulabs.api-url", "menulabs.dashboard-url").forEach { jvmArgs("-D$it=${providers.gradleProperty(it).get()}") }
+    listOf("menulabs.api-url", "menulabs.dashboard-url", "menulabs.order-actions").forEach { jvmArgs("-D$it=${providers.gradleProperty(it).get()}") }
     jvmArgs("--enable-native-access=ALL-UNNAMED")
 }
 

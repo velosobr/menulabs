@@ -14,6 +14,7 @@ import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderEvent
+import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
@@ -145,7 +146,8 @@ class OrderDetailsTest {
     }
 
     private fun showing(order: Order, check: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 400, height = 2000) {
-        setContent { DashboardTheme { OrderDetails(order, now = openingTime, hasNumber = false, onFailure = {}) } }
+        val state = OrdersState(OrderFeedState.Following(listOf(order), null), openingTime)
+        setContent { DashboardTheme { OrderDetails(order, state, hasNumber = false, onFailure = {}) } }
         check()
     }
 }

@@ -11,6 +11,7 @@ import io.github.velosobr.menulabs.app.core.domain.Device
 import io.github.velosobr.menulabs.app.core.domain.session.Session
 import io.github.velosobr.menulabs.app.orders.data.KtorOrderDataSource
 import io.github.velosobr.menulabs.app.orders.domain.AlertSound
+import io.github.velosobr.menulabs.app.orders.domain.OrderChanger
 import io.github.velosobr.menulabs.app.orders.domain.OrderDataSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
@@ -41,6 +42,7 @@ internal fun dashboardModule(
     secretStore: SecretStore,
     alertSound: AlertSound,
     hasMapApps: Boolean,
+    hasOrderActions: Boolean,
 ): Module = module {
     single { DashboardSite(dashboardUrl) }
     single { Device(hasMapApps) }
@@ -54,5 +56,7 @@ internal fun dashboardModule(
     viewModel { (storeId: String) -> StoreNameViewModel(storeId, get()) }
     single { alertSound }
     viewModel { SeenOrdersViewModel() }
-    viewModel { (storeId: String, seenOrders: SeenOrders) -> OrdersViewModel(OrderFeed(get(), storeId), seenOrders, get()) }
+    viewModel { (storeId: String, seenOrders: SeenOrders) ->
+        OrdersViewModel(OrderFeed(get(), storeId), seenOrders, get(), changer = if (hasOrderActions) OrderChanger(get(), storeId) else null)
+    }
 }

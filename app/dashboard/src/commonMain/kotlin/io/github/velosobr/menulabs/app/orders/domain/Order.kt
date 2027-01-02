@@ -8,7 +8,7 @@ data class Order(
     val number: Int,
     val source: OrderSource,
     val status: OrderStatus,
-    val isOpen: Boolean,
+    val nextStatuses: List<OrderStatus>,
     val cancellation: Cancellation?,
     val placedAt: Instant,
     val customer: Customer?,
@@ -23,6 +23,7 @@ data class Order(
     val trackingUrl: String,
     val events: List<OrderEvent>,
 ) {
+    val isOpen: Boolean get() = nextStatuses.isNotEmpty() || payment.isRefundDue
     val customerName: String? get() = customer?.name
     val neighborhood: String? get() = address?.neighborhood
 }
@@ -79,7 +80,13 @@ data class Cancellation(val reason: CancellationReason, val text: String?) {
 enum class CancellationReason { CUSTOMER_REQUEST, ITEM_UNAVAILABLE, STORE_OVERLOADED, OUT_OF_DELIVERY_AREA, NOT_PAID, OTHER, UNKNOWN }
 
 /** @param isRefundDue The order was paid and then undone, and the store has not returned the money yet. */
-data class Payment(val method: PaymentMethod, val status: PaymentStatus, val changeFor: Long?, val isRefundDue: Boolean) {
+data class Payment(
+    val method: PaymentMethod,
+    val status: PaymentStatus,
+    val nextStatuses: List<PaymentStatus>,
+    val changeFor: Long?,
+    val isRefundDue: Boolean,
+) {
     val isPixPending: Boolean get() = method == PaymentMethod.PIX && status == PaymentStatus.PENDING
 }
 

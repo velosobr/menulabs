@@ -49,15 +49,14 @@ export function update(live: Element, known: Element, next: Element, onAdded: On
 /**
  * Must run before any other script changes the page.
  * `keep` runs before each change, and what it returns runs after it.
+ * What it returns reads the page again at once.
  */
-export function followChanges(onAdded: OnAdded, keep?: () => () => void): void {
+export function followChanges(onAdded: OnAdded, keep?: () => () => void): () => Promise<void> {
   let known: Element = document.implementation.createHTMLDocument().importNode(document.body, true)
   let lastRead = Date.now()
-  let isReading = false
+  let reading: Promise<void> | undefined
 
-  const read = async () => {
-    if (document.hidden || isReading) return
-    isReading = true
+  const readPage = async () => {
     try {
       const response = await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(TIMEOUT_MS) })
       if (!response.ok) return
@@ -69,15 +68,18 @@ export function followChanges(onAdded: OnAdded, keep?: () => () => void): void {
       lastRead = Date.now()
     } catch {
       return
-    } finally {
-      isReading = false
     }
   }
+  const read = () => (reading ??= readPage().finally(() => (reading = undefined)))
+  const readIfVisible = () => {
+    if (!document.hidden) void read()
+  }
   const readIfOld = () => {
-    if (Date.now() - lastRead >= OLD_MS) void read()
+    if (Date.now() - lastRead >= OLD_MS) readIfVisible()
   }
 
-  setInterval(() => void read(), INTERVAL_MS)
+  setInterval(readIfVisible, INTERVAL_MS)
   document.addEventListener('visibilitychange', readIfOld)
   window.addEventListener('pageshow', readIfOld)
+  return read
 }

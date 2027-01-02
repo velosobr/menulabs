@@ -74,10 +74,7 @@ internal fun SheetExample(onClose: () -> Unit) {
 
 @Composable
 internal fun CardExamples() = Examples {
-    ContentCard {
-        Text("Marina Souza")
-        ActionButton("Aceitar pedido", {}, Modifier.fillMaxWidth())
-    }
+    ContentCard(onClick = {}, footer = { ActionButton("Aceitar pedido", {}, it) }) { Text("Marina Souza") }
     Section("Pix", trailing = { Tag("Confirmado", style = TagStyle.POSITIVE) })
     Section("Itens") { Text("1 Duplo bacon") }
     ListRow("148", "Marina Souza", "Entrega, Jardim América", isSelected = true, onClick = {}) {

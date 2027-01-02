@@ -11,8 +11,14 @@ import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.github.velosobr.menulabs.app.core.domain.map
 import io.github.velosobr.menulabs.app.orders.data.dto.OrderChangeDto
+import io.github.velosobr.menulabs.app.orders.data.dto.OrderDto
 import io.github.velosobr.menulabs.app.orders.data.dto.OrderQueueDto
+import io.github.velosobr.menulabs.app.orders.data.dto.UpdateOrderStatusDto
+import io.github.velosobr.menulabs.app.orders.data.dto.UpdatePaymentStatusDto
 import io.github.velosobr.menulabs.app.orders.data.mapper.toDomain
+import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
+import io.github.velosobr.menulabs.app.orders.domain.Order
+import io.github.velosobr.menulabs.app.orders.domain.OrderAction
 import io.github.velosobr.menulabs.app.orders.domain.OrderDataSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderQueue
 import io.github.velosobr.menulabs.app.orders.domain.OrderSignal
@@ -20,12 +26,17 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.retry
 import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.utils.unwrapCancellationException
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.readLine
 import kotlin.time.Duration
@@ -39,6 +50,7 @@ import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.flow.transform
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 
 private const val ORDER_CHANGE = "order-change"
 private val longestSilence = 10.seconds
@@ -46,6 +58,33 @@ private val longestSilence = 10.seconds
 private class StreamRefusedException(val error: ApiError, val retryAfter: Duration) : Exception()
 
 internal class KtorOrderDataSource(private val client: HttpClient) : OrderDataSource {
+
+    override suspend fun getOrder(storeId: String, orderId: String): ApiResult<Order> =
+        client.requestJson<OrderDto>("stores/$storeId/orders/$orderId").map { it.toDomain() }
+
+    override suspend fun changeOrder(storeId: String, request: ChangeRequest): ApiResult<Order> {
+        val order = "stores/$storeId/orders/${request.orderId}"
+        val answer = when (request.action) {
+            OrderAction.ACCEPT -> changeStatus(order, UpdateOrderStatusDto("ACCEPTED"))
+            OrderAction.PREPARE -> changeStatus(order, UpdateOrderStatusDto("PREPARING"))
+            OrderAction.MARK_READY -> changeStatus(order, UpdateOrderStatusDto("READY"))
+            OrderAction.SEND_OUT -> changeStatus(order, UpdateOrderStatusDto("OUT_FOR_DELIVERY"))
+            OrderAction.RECEIVE_AND_COMPLETE -> changeStatus(order, UpdateOrderStatusDto("COMPLETED", confirmPayment = true))
+            OrderAction.CONFIRM_PIX -> changePayment(order, UpdatePaymentStatusDto("CONFIRMED"))
+            OrderAction.MARK_REFUNDED -> changePayment(order, UpdatePaymentStatusDto("REFUNDED"))
+        }
+        return answer.map { it.toDomain() }
+    }
+
+    private suspend fun changeStatus(order: String, change: UpdateOrderStatusDto): ApiResult<OrderDto> = client.requestJson("$order/status") { put(change) }
+
+    private suspend fun changePayment(order: String, change: UpdatePaymentStatusDto): ApiResult<OrderDto> =
+        client.requestJson("$order/payment-status") { put(change) }
+
+    private inline fun <reified T> HttpRequestBuilder.put(body: T) {
+        method = HttpMethod.Put
+        setBody(TextContent(apiJson.encodeToString(body), ContentType.Application.Json))
+    }
 
     override suspend fun getQueue(storeId: String): ApiResult<OrderQueue> =
         client.requestJson<OrderQueueDto>("stores/$storeId/queue").map { it.toDomain() }

@@ -9,10 +9,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,6 +42,10 @@ class OrderFeed(
 
     private val _state = MutableStateFlow<OrderFeedState>(OrderFeedState.Loading)
     val state = _state.asStateFlow()
+
+    /** Every version that arrives, also of an order that ended. Nothing is kept for who comes later. */
+    val changes get() = _changes.asSharedFlow()
+    private val _changes = MutableSharedFlow<Order>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val openOrders = mutableMapOf<String, Order>()
     private val latestVersions = mutableMapOf<String, Long>()
@@ -120,14 +127,25 @@ class OrderFeed(
     }
 
     private fun apply(change: OrderChange) {
-        val known = latestVersions[change.order.id]
-        if (known == null || change.order.version > known) keep(change.order)
+        keepIfNewer(change.order)
         cursor = change.cursor
+    }
+
+    /** For an order that came in another answer. */
+    fun update(order: Order) {
+        keepIfNewer(order)
+        if (_state.value is OrderFeedState.Following) publishOrders()
+    }
+
+    private fun keepIfNewer(order: Order) {
+        val known = latestVersions[order.id]
+        if (known == null || order.version > known) keep(order)
     }
 
     private fun keep(order: Order) {
         latestVersions[order.id] = order.version
         if (order.isOpen) openOrders[order.id] = order else openOrders -= order.id
+        _changes.tryEmit(order)
     }
 
     private fun noticeContact() {

@@ -9,22 +9,25 @@ import kotlinx.html.visit
 
 enum class Icon(val fileName: String) {
     ARROW_LEFT("arrow-left"),
+    BANKNOTE("banknote"),
     BIKE("bike"),
+    CHEVRON_DOWN("chevron-down"),
     CIRCLE_ALERT("circle-alert"),
     CLOCK("clock"),
     CLOUD_OFF("cloud-off"),
+    CREDIT_CARD("credit-card"),
     IMAGE_OFF("image-off"),
     INFO("info"),
     MAP_PIN("map-pin"),
     MINUS("minus"),
     PENCIL("pencil"),
     PLUS("plus"),
+    QR_CODE("qr-code"),
     RECEIPT_TEXT("receipt-text"),
     SHOPPING_BAG("shopping-bag"),
     STORE("store"),
     TRASH("trash-2"),
     UTENSILS("utensils"),
-    WALLET("wallet"),
 }
 
 internal fun FlowOrPhrasingContent.icon(icon: Icon, context: PageContext, classes: String? = null) {

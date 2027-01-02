@@ -6,6 +6,8 @@ import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 
 interface OrderDataSource {
+    suspend fun getOrder(storeId: String, orderId: String): ApiResult<Order>
+    suspend fun changeOrder(storeId: String, request: ChangeRequest): ApiResult<Order>
     suspend fun getQueue(storeId: String): ApiResult<OrderQueue>
     fun followChanges(storeId: String, cursor: String): Flow<OrderSignal>
 }

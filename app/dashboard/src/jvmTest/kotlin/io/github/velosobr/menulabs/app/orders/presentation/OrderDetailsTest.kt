@@ -14,22 +14,21 @@ import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderEvent
+import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
-import io.github.velosobr.menulabs.app.orders.domain.Payment
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import io.github.velosobr.menulabs.app.orders.domain.SelectedOption
 import io.github.velosobr.menulabs.app.orders.itemOf
 import io.github.velosobr.menulabs.app.orders.openingTime
 import io.github.velosobr.menulabs.app.orders.orderOf
+import io.github.velosobr.menulabs.app.orders.pendingPix
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private val pix = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false)
-
-private val delivery = orderOf(148, payment = pix).copy(
+private val delivery = orderOf(148, payment = pendingPix).copy(
     fulfillment = Fulfillment.DELIVERY,
     customer = Customer("Marina Souza", "+5516991234567"),
     address = Address("Rua das Acácias", "120", "Apto 32", "Jardim América", reference = null),
@@ -73,29 +72,29 @@ class OrderDetailsTest {
 
     @Test
     fun `says what to do about the payment`() {
-        val cash = pix.copy(method = PaymentMethod.CASH)
+        val cash = pendingPix.copy(method = PaymentMethod.CASH)
         val check = "Confira R$ 64,80 no extrato do seu banco, não no comprovante enviado pelo cliente."
         val cases = listOf(
             delivery to listOf("Pix", "A receber", check),
             delivery.copy(status = OrderStatus.ACCEPTED) to listOf("$check O preparo começa depois da confirmação."),
-            delivery.copy(payment = pix.copy(status = PaymentStatus.CONFIRMED)) to listOf("Pix", "Confirmado"),
+            delivery.copy(payment = pendingPix.copy(status = PaymentStatus.CONFIRMED)) to listOf("Pix", "Confirmado"),
             delivery.copy(payment = cash.copy(changeFor = 10_000)) to listOf("Dinheiro", "Levar R$ 35,20 de troco para R$ 100,00."),
             delivery.copy(payment = cash.copy(changeFor = 10_000), fulfillment = Fulfillment.PICKUP) to listOf("Separar R$ 35,20 de troco para R$ 100,00."),
-            delivery.copy(payment = pix.copy(method = PaymentMethod.CARD)) to listOf("Cartão", "Levar a maquininha."),
-            delivery.copy(status = OrderStatus.CANCELLED, payment = pix.copy(status = PaymentStatus.CONFIRMED, isRefundDue = true)) to
+            delivery.copy(payment = pendingPix.copy(method = PaymentMethod.CARD)) to listOf("Cartão", "Levar a maquininha."),
+            delivery.copy(status = OrderStatus.CANCELLED, payment = pendingPix.copy(status = PaymentStatus.CONFIRMED, isRefundDue = true)) to
                 listOf("Devolver", "Devolva R$ 64,80 pelo seu banco. A MenuLabs não movimenta o dinheiro."),
-            delivery.copy(payment = pix.copy(status = PaymentStatus.REFUNDED)) to listOf("Devolvido"),
-            delivery.copy(payment = pix.copy(method = PaymentMethod.UNKNOWN)) to listOf("Pagamento", "A receber"),
+            delivery.copy(payment = pendingPix.copy(status = PaymentStatus.REFUNDED)) to listOf("Devolvido"),
+            delivery.copy(payment = pendingPix.copy(method = PaymentMethod.UNKNOWN)) to listOf("Pagamento", "A receber"),
         )
         for ((order, texts) in cases) showing(order) { assertShown(*texts.toTypedArray()) }
     }
 
     @Test
     fun `stays quiet about the change when there is none, and about the bank after the payment`() {
-        showing(delivery.copy(payment = pix.copy(method = PaymentMethod.CASH, changeFor = 6480))) {
+        showing(delivery.copy(payment = pendingPix.copy(method = PaymentMethod.CASH, changeFor = 6480))) {
             onNodeWithText("troco", substring = true).assertDoesNotExist()
         }
-        showing(delivery.copy(payment = pix.copy(status = PaymentStatus.CONFIRMED))) {
+        showing(delivery.copy(payment = pendingPix.copy(status = PaymentStatus.CONFIRMED))) {
             onNodeWithText("extrato", substring = true).assertDoesNotExist()
         }
     }
@@ -147,7 +146,8 @@ class OrderDetailsTest {
     }
 
     private fun showing(order: Order, check: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 400, height = 2000) {
-        setContent { DashboardTheme { OrderDetails(order, now = openingTime, hasNumber = false, onFailure = {}) } }
+        val state = OrdersState(OrderFeedState.Following(listOf(order), null), openingTime)
+        setContent { DashboardTheme { OrderDetails(order, state, hasNumber = false, onFailure = {}) } }
         check()
     }
 }

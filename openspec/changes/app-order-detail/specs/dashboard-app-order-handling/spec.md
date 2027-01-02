@@ -69,11 +69,15 @@ Confirmar o Pix e marcar uma devolução SHALL pedir uma segunda confirmação, 
 - **THEN** o pagamento fica como devolvido, e o pedido deixa a fila
 
 ### Requirement: Um envio por vez
-Cada pedido SHALL ter no máximo uma mudança em andamento. Enquanto ela acontece, e por pelo menos 1 segundo desde o toque, o botão SHALL mostrar que está enviando e nenhuma ação daquele pedido MUST aceitar outro toque.
+Cada pedido SHALL ter no máximo uma mudança em andamento. Enquanto ela acontece, e por pelo menos 1 segundo desde o toque quando o pedido muda, o botão SHALL mostrar que está enviando e nenhuma ação daquele pedido MUST aceitar outro toque.
 
 #### Scenario: Toque duplo
 - **WHEN** a pessoa toca duas vezes seguidas em "Aceitar pedido"
 - **THEN** o pedido é aceito uma vez, e o preparo não começa
+
+#### Scenario: Falha rápida
+- **WHEN** a mudança falha na hora e a pessoa toca em "Tentar de novo"
+- **THEN** o novo envio começa sem esperar
 
 #### Scenario: Dois pedidos
 - **WHEN** um pedido está enviando e a pessoa aceita outro

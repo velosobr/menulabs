@@ -1,76 +1,100 @@
-import { amountsOf, type OrderAmounts, type OrderSelection } from '../../rules-ts/order-price.ts'
-import { cartOf } from './cart'
+import { amountsOf, feeOf, priceOrder, type OrderAmounts } from '../../rules-ts/order-price.ts'
+import { cartOf, type CartLine } from './cart'
 import { followCart } from './cart-bar'
-import { findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow } from './menu'
+import { ask } from './dialog'
+import { canBeDelivered, canBeOrdered, cheapestAreaOf, dependsOnNeighborhood, findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow, type Menu, type Row } from './menu'
 import { moneyFormat } from './money'
+import { acceptsChanges, seenIn, type Seen } from './order-changes'
+import { orderForm, type Entered } from './order-form'
+import { forgetOrderKey, inTurn, useOrderKey } from './order-key'
+import { rememberCustomer } from './remember'
 import { forgetSentOrder, itemOf, keepSentOrder, readSentOrder, sentOrderOf, showSentOrder, sumOf, type SentOrder } from './sent-order'
-import { write } from './text'
+import { fromTemplate, write } from './text'
 
 interface Order {
-  rows: AvailableRow[]
   /** Every line of the cart, also the ones that cannot be ordered. */
-  lines: string[]
-  amounts: OrderAmounts
+  rows: Row[]
+  available: AvailableRow[]
+  /** With the lowest fee while the neighborhood is not chosen. */
+  amounts: OrderAmounts | undefined
+  entered: Entered
+  missing: string[]
+  menu: Menu
+}
+
+/** Sent, without an answer that says whether the store has it. */
+interface Pending {
+  content: string
+  body: string
+}
+
+export interface Checkout {
+  keep: () => () => void
 }
 
 type Failure = 'offline' | 'unconfirmed' | 'refused'
 
 interface Problem {
-  errors?: { path?: string }[]
+  code?: string
+  errors?: { code: string; path?: string }[]
 }
 
 const MAX_WAIT_MS = 15_000
 
-function phoneOf(typed: string): string | undefined {
-  const digits = typed.replace(/\D/g, '').replace(/^55(?=\d{11}$)/, '')
-  return /^[1-9]{2}9\d{8}$/.test(digits) ? `+55${digits}` : undefined
-}
+const SECONDS_IN_MINUTE = 60
 
-function markField(input: HTMLInputElement, isValid: boolean): void {
-  if (isValid) input.removeAttribute('aria-invalid')
-  else input.setAttribute('aria-invalid', 'true')
-  const field = input.closest('.field')
-  field?.querySelector('.error')?.toggleAttribute('hidden', isValid)
-  field?.querySelector('.hint')?.toggleAttribute('hidden', !isValid)
-}
-
-export function showCheckout(form: HTMLFormElement): () => void {
+/** `readAgain` brings the current menu and situation of the store. */
+export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<void>): Checkout {
   const store = form.dataset.store ?? ''
   const cart = cartOf(store)
   const format = moneyFormat(form.dataset.currency)
-  const name = form.elements.namedItem('name') as HTMLInputElement
-  const phone = form.elements.namedItem('phone') as HTMLInputElement
+  const fields = orderForm(form)
+  const customer = rememberCustomer(form, store)
   const button = form.querySelector<HTMLButtonElement>('.send button')
   const items = partOf('order-items')
   const sum = partOf('order-sum')
-  const idempotencyKey = crypto.randomUUID()
+  let seen: Seen = { lines: new Set(), settings: readMenu().settings }
+  let pending: Pending | undefined
   let isSending = false
   let isSent = false
 
-  const readOrder = (): Order | undefined => {
+  const readOrder = (): Order => {
     const menu = readMenu()
     const rows = rowsOf(cart, menu)
     const available = rows.filter(isAvailable)
-    const selection: OrderSelection = { items: available.map(({ line }) => line.item), fulfillment: 'PICKUP' }
-    const amounts = amountsOf(selection, menu.settings, findIn(menu))
-    return menu.open && amounts ? { rows: available, lines: rows.map(({ line }) => line.id), amounts } : undefined
+    const { entered, missing } = fields.read()
+    const { fulfillment, neighborhoodId = cheapestAreaOf(menu.settings)?.id } = entered
+    const amounts = amountsOf({ items: available.map(({ line }) => line.item), fulfillment, neighborhoodId }, menu.settings, findIn(menu))
+    return { rows, available, amounts: amounts && canBeOrdered(amounts.subtotal, menu.settings) ? amounts : undefined, entered, missing, menu }
   }
 
   const show = () => {
     if (isSent) return
-    const isEmpty = cart.read().length === 0
     const order = readOrder()
-    form.hidden = isEmpty
-    document.getElementById('empty-cart')?.toggleAttribute('hidden', !isEmpty)
-    if (!order) return
-    items.show(order.rows.map((row, index) => itemOf({ name: nameOf(row), quantity: row.line.item.quantity, total: order.amounts.items[index]?.total ?? 0 }, format)))
-    sum.show([sumOf(order.amounts, format)])
-    for (const price of form.querySelectorAll('.send .price')) write(price, format(order.amounts.total))
+    form.hidden = order.rows.length === 0
+    document.getElementById('empty-cart')?.toggleAttribute('hidden', order.rows.length > 0)
+    if (order.amounts) showOrder(order, order.amounts)
   }
 
-  const markFields = (invalid: HTMLInputElement[]) => {
-    for (const input of [name, phone]) markField(input, !invalid.includes(input))
-    invalid[0]?.focus()
+  const showOrder = ({ available, entered, menu }: Order, amounts: OrderAmounts) => {
+    const isPickup = entered.fulfillment === 'PICKUP'
+    const isLowest = !isPickup && !entered.neighborhoodId && dependsOnNeighborhood(menu.settings)
+    items.show(available.map((row, index) => itemOf({ name: nameOf(row), quantity: row.line.item.quantity, total: amounts.items[index]?.total ?? 0 }, format)))
+    sum.show([sumOf(isPickup ? 'pickup' : isLowest ? 'lowest' : 'delivery', amounts, format)])
+    for (const price of form.querySelectorAll('.send .price')) write(price, document.querySelector('#order-sum .total dd')?.textContent ?? '')
+
+    document.getElementById('address')?.toggleAttribute('hidden', isPickup)
+    document.getElementById('pickup')?.toggleAttribute('hidden', !isPickup)
+    document.getElementById('change-box')?.toggleAttribute('hidden', entered.payment.method !== 'CASH')
+    showText('neighborhood', '.hint', entered.neighborhoodId ? fromTemplate('fee-hint-template', { fee: format(amounts.deliveryFee) }) : undefined)
+    const change = (entered.payment.changeFor ?? -1) - amounts.total
+    showText('change', '.hint', change >= 0 && !isLowest ? fromTemplate('change-hint-template', { change: format(change) }) : undefined)
+    showText('change', '.error span', fromTemplate('change-error-template', { total: format(amounts.total) }))
+  }
+
+  const showText = (field: string, part: string, text: HTMLElement | undefined) => {
+    const place = document.querySelector(`#${field}-message ${part}`)
+    if (place) write(place, text?.textContent ?? '')
   }
 
   const showFailure = (failure?: Failure) => {
@@ -86,57 +110,106 @@ export function showCheckout(form: HTMLFormElement): () => void {
     button?.setAttribute('aria-busy', String(sending))
   }
 
-  const post = ({ rows, amounts }: Order, customer: { name: string; phone: string }) =>
-    fetch(form.action, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-      body: JSON.stringify({
-        items: rows.map(({ line }) => line.item),
-        fulfillment: 'PICKUP',
-        payment: { method: 'CARD' },
-        expectedTotal: amounts.total,
-        customer,
-      }),
-      signal: AbortSignal.timeout(MAX_WAIT_MS),
-    })
+  const leave = () => location.assign(form.dataset.cart ?? '')
 
-  const handleRefusal = async (response: Response) => {
-    const problem: Problem = await response.json().catch(() => ({}))
-    const refused = [name, phone].filter((input) => problem.errors?.some(({ path }) => path === `customer.${input.name}`))
-    if (refused.length > 0) markFields(refused)
-    else showFailure('refused')
+  const tellClosed = async (isPaused: boolean) => {
+    const isKept = await ask(isPaused ? 'paused-dialog-template' : 'closed-dialog-template')
+    if (!isKept) location.assign(form.dataset.menu ?? '')
   }
 
-  const confirm = (sent: SentOrder, { lines }: Order) => {
+  const confirm = (sent: SentOrder, lines: CartLine[]) => {
     isSent = true
+    pending = undefined
     keepSentOrder(store, sent)
-    cart.remove(...lines)
+    forgetOrderKey(store)
+    cart.remove(...lines.map(({ id }) => id))
+    customer.keep(sent.fulfillment !== 'PICKUP')
     form.reset()
     showSentOrder(sent, format)
   }
 
-  const send = async () => {
+  const handleRefusal = async (response: Response) => {
+    const { code, errors = [] }: Problem = await response.json().catch(() => ({}))
+    if (response.status === 409 || code === 'IDEMPOTENCY_KEY_REUSED') return showFailure('unconfirmed')
+    if (response.status === 429) {
+      const minutes = Math.max(Math.ceil(Number(response.headers.get('Retry-After')) / SECONDS_IN_MINUTE), 1)
+      return fields.showNotice(minutes === 1 ? 'one-minute-template' : 'many-minutes-template', { minutes: String(minutes) })
+    }
+    pending = undefined
+    setSending(true)
+    await readAgain()
+    setSending(false)
+    const isRefusedFor = (...codes: string[]) => errors.some((error) => codes.includes(error.code))
+    if (isRefusedFor('STORE_CLOSED', 'STORE_PAUSED')) return tellClosed(isRefusedFor('STORE_PAUSED'))
+    if (isRefusedFor('NEIGHBORHOOD_NOT_SERVED')) fields.refuseNeighborhood()
+    show()
+    if (fields.showErrors(errors.flatMap(({ path }) => path ?? []))) return
     const order = readOrder()
-    if (!order) return location.assign(form.dataset.cart ?? '')
-    const customer = { name: name.value.trim(), phone: phoneOf(phone.value) }
-    markFields([...(customer.name ? [] : [name]), ...(customer.phone ? [] : [phone])])
-    if (!customer.name || !customer.phone) return
+    if (!order.amounts) return leave()
+    if (isSame(order, order.amounts)) return showFailure('refused')
+    await send()
+  }
 
+  const isSame = ({ available }: Order, { deliveryFee }: OrderAmounts) =>
+    available.length === seen.lines.size && available.every(({ line, unitPrice }) => line.unitPrice === unitPrice) && deliveryFee === feeOf({ items: [], ...fields.read().entered }, seen.settings)
+
+  const deliver = async (order: Pending) => {
+    const lines = cart.read()
+    let refusal: Response | undefined
     button?.focus()
-    showFailure()
     setSending(true)
     try {
-      const response = await post(order, { name: customer.name, phone: customer.phone })
-      if (response.ok) confirm(sentOrderOf(await response.json()), order)
-      else if (response.status < 500) await handleRefusal(response)
-      else showFailure('unconfirmed')
+      await inTurn(store, async () => {
+        if (JSON.stringify(cart.read()) !== JSON.stringify(lines)) return show()
+        pending = order
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': useOrderKey(store) },
+          body: order.body,
+          signal: AbortSignal.timeout(MAX_WAIT_MS),
+        })
+        if (response.ok) confirm(sentOrderOf(await response.json()), lines)
+        else if (response.status < 500) refusal = response
+        else showFailure('unconfirmed')
+      })
     } catch (error) {
       showFailure(error instanceof DOMException && error.name === 'TimeoutError' ? 'unconfirmed' : 'offline')
     } finally {
       setSending(false)
     }
+    if (refusal) await handleRefusal(refusal)
   }
 
+  const send = async () => {
+    showFailure()
+    fields.clearNotices()
+    const { rows, available, amounts, entered, missing, menu } = readOrder()
+    const content = JSON.stringify([rows.map(({ line }) => line), entered])
+    if (pending?.content === content) return deliver(pending)
+    if (!menu.open) return tellClosed(menu.paused)
+    if (!amounts) return leave()
+
+    const draft = { items: available.map(({ line }) => line.item), ...entered }
+    const price = priceOrder(draft, menu.settings, findIn(menu))
+    const problems = price.errors ?? []
+    if (fields.showErrors([...missing, ...problems.map(({ path }) => path)])) return
+    if (price.errors) return problems.some(({ code }) => code === 'BELOW_MINIMUM_ORDER') ? leave() : showFailure('refused')
+    if (!(await acceptsChanges({ rows, settings: menu.settings, entered, total: price.total }, seen, format))) return
+    cart.acceptPrices(new Map(available.map(({ line, unitPrice }) => [line.id, unitPrice])))
+    seen = seenIn(rows, menu.settings)
+    await deliver({ content: JSON.stringify([cart.read(), entered]), body: JSON.stringify({ ...draft, expectedTotal: price.total }) })
+  }
+
+  const open = () => {
+    customer.fill()
+    const { menu, rows, amounts } = readOrder()
+    if (!menu.open || !amounts) return location.replace(form.dataset.cart ?? '')
+    seen = seenIn(rows, menu.settings)
+    const pickup = form.querySelector<HTMLInputElement>('input[type=radio][value=PICKUP]')
+    if (pickup && !canBeDelivered(amounts.subtotal, menu.settings)) pickup.checked = true
+  }
+
+  form.addEventListener('input', show)
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     if (!isSending) void send()
@@ -146,11 +219,23 @@ export function showCheckout(form: HTMLFormElement): () => void {
   const sent = readSentOrder(store)
   if (cart.read().length > 0) {
     forgetSentOrder(store)
-    if (!readOrder()) location.replace(form.dataset.cart ?? '')
+    open()
   } else if (sent) {
     isSent = true
     showSentOrder(sent, format)
   }
-  followCart(store, show)
-  return show
+  followCart(store, () => {
+    const { rows, menu } = readOrder()
+    seen = { ...seenIn(rows, menu.settings), settings: seen.settings }
+    show()
+  })
+  return {
+    keep: () => {
+      const restore = fields.keep()
+      return () => {
+        restore()
+        show()
+      }
+    },
+  }
 }

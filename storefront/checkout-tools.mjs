@@ -49,7 +49,7 @@ function keepCart([store, lines]) {
 }
 
 /** Opens the checkout of a store with these lines in the cart. Each request of an order takes the next answer. */
-export async function checkoutOf(context, { store, lines, answers = [], isReady = true, ...options }) {
+export async function checkoutOf(context, { store, lines, answers = [], isReady = true, isPickup = true, ...options }) {
   const page = await open(context, `${store}/cart`, options)
   page.setDefaultTimeout(15_000)
   const keep = (slug, content) => page.evaluate(keepCart, [slug, content])
@@ -64,6 +64,8 @@ export async function checkoutOf(context, { store, lines, answers = [], isReady 
   await page.goto(`${site}/${store}/checkout`, { waitUntil: isReady ? 'networkidle' : 'commit' })
   const send = page.getByRole('button', { name: 'Enviar pedido' })
   const fill = async ({ name, phone } = customer) => {
+    const pickup = page.getByRole('radio', { name: 'Retirada' })
+    if (isPickup && (await pickup.count())) await pickup.check()
     await page.getByLabel('Nome').fill(name)
     await page.getByLabel('Celular').fill(phone)
   }

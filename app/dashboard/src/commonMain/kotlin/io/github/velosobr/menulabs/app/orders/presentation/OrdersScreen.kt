@@ -17,9 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.unit.Dp
@@ -39,14 +38,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.ObserveAsEvents
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconButton
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.FilterRow
 import io.github.velosobr.menulabs.app.core.presentation.component.ListDetail
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
-import io.github.velosobr.menulabs.app.core.presentation.component.QuickNoticeHost
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
+import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
@@ -54,6 +55,7 @@ import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.orders_title
 import io.github.velosobr.menulabs.app.resources.store
 import io.github.velosobr.menulabs.app.resources.stores_title
+import io.github.velosobr.menulabs.app.resources.try_again
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
@@ -79,50 +81,59 @@ fun OrdersRoot(
         viewModel.onAction(OrdersAction.OnShown)
         onStopOrDispose { viewModel.onAction(OrdersAction.OnHidden) }
     }
-    OrdersScreen(state, viewModel::onAction, onStoresClick)
+    val quickNotices = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    ObserveAsEvents(viewModel.failures) { failure ->
+        scope.launch { if (quickNotices.show(failure)) viewModel.onAction(OrdersAction.OnConfirmClick(failure.request)) }
+    }
+    OrdersScreen(state, viewModel::onAction, onStoresClick, quickNotices)
+}
+
+/** Returns whether the person wants to try again. */
+private suspend fun SnackbarHostState.show(failure: OrderFailure): Boolean {
+    val text = failureText(failure)
+    val actionLabel = if (failure.canTryAgain) getString(Res.string.try_again) else null
+    currentSnackbarData?.dismiss()
+    return showSnackbar(text, actionLabel, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed
 }
 
 @Composable
-fun OrdersScreen(state: OrdersState, onAction: (OrdersAction) -> Unit, onStoresClick: () -> Unit = {}) {
+fun OrdersScreen(
+    state: OrdersState,
+    onAction: (OrdersAction) -> Unit,
+    onStoresClick: () -> Unit = {},
+    quickNotices: SnackbarHostState = remember { SnackbarHostState() },
+) {
     val topBar = @Composable {
         TopBar(stringResource(Res.string.orders_title)) {
             ActionIconButton(Res.drawable.store, stringResource(Res.string.stores_title), onStoresClick)
         }
     }
     if (state.waitingOrders.isNotEmpty()) ScreenKeptOn()
-    if (state.orders.isEmpty()) {
+    if (state.orders.isEmpty() && state.openOrder == null) {
         Column {
             topBar()
             NoOrders(state, onRetryClick = { onAction(OrdersAction.OnRetryClick) })
         }
         return
     }
-    val quickNotices = remember { SnackbarHostState() }
-    Box {
-        Orders(state, onAction, topBar, rememberFailureNotice(quickNotices))
-        QuickNoticeHost(quickNotices, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)))
-    }
-}
-
-@Composable
-private fun Orders(state: OrdersState, onAction: (OrdersAction) -> Unit, topBar: @Composable () -> Unit, onFailure: (StringResource) -> Unit) {
+    val onFailure = rememberFailureNotice(quickNotices)
     ListDetail(
         isDetailOpen = state.openOrder != null,
         isBesideAlwaysFull = true,
         topBar = topBar,
-        list = { hasDetailBeside -> OrderList(state, hasDetailBeside, onAction) },
+        list = { hasDetailBeside ->
+            if (hasDetailBeside) OrderList(state, hasDetailBeside = true, onAction) else WithQuickNotices(quickNotices) { OrderList(state, hasDetailBeside = false, onAction) }
+        },
         detail = { isAlone ->
             if (isAlone) {
-                state.openOrder?.let { order ->
-                    OrderAlone(order, state.now, onBackClick = { onAction(OrdersAction.OnCloseOrderClick) }, onFailure) {
-                        Notices(state, onAction, Modifier.sideMargin())
-                    }
-                }
+                state.openOrder?.let { OrderAlone(it, state, onAction, quickNotices, onFailure) { Notices(state, onAction, Modifier.sideMargin()) } }
             } else {
-                state.orderBeside?.let { key(it.id) { OrderDetails(it, state.now, hasNumber = true, onFailure, Modifier.verticalScroll(rememberScrollState())) } }
+                state.orderBeside?.let { OrderBeside(it, state, onAction, quickNotices, onFailure) }
             }
         },
     )
+    OrderQuestion(state, onAction)
 }
 
 @Composable
@@ -159,6 +170,10 @@ private fun Notices(state: OrdersState, onAction: (OrdersAction) -> Unit, modifi
 @Composable
 private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (OrdersAction) -> Unit) {
     val margin = if (hasDetailBeside) Modifier else Modifier.sideMargin()
+    if (state.orders.isEmpty()) {
+        OrdersEmpty()
+        return
+    }
     Column {
         val areNoticesFixed = !isFontLarge()
         if (areNoticesFixed) Notices(state, onAction, margin)
@@ -177,10 +192,25 @@ private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (O
                 if (hasDetailBeside) {
                     OrderRow(order, state.now, isSelected = order.id == state.orderBeside?.id, onClick)
                 } else {
-                    OrderCard(order, state.now, onClick, margin)
+                    OrderCard(order, state.now, onClick, margin, action = cardAction(order, state, onAction))
                 }
             }
         }
+    }
+}
+
+private fun cardAction(order: Order, state: OrdersState, onAction: (OrdersAction) -> Unit): (@Composable (Modifier) -> Unit)? {
+    val action = state.actionOf(order) ?: return null
+    return { modifier ->
+        OrderActionButton(
+            order = order,
+            action = action,
+            state = state,
+            onAction = onAction,
+            modifier = modifier,
+            style = if (order.id == state.shownOrders.first().id) ActionStyle.PRIMARY else ActionStyle.SECONDARY,
+            isOnCard = true,
+        )
     }
 }
 

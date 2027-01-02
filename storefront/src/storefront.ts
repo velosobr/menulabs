@@ -2,10 +2,11 @@ import { cartOf, removeOldCarts, type Cart, type CartLine, type NewLine } from '
 import { showCartBar } from './cart-bar'
 import { showCart } from './cart-page'
 import { followCategories } from './categories'
-import { showCheckout } from './checkout'
+import { showCheckout, type Checkout } from './checkout'
 import { removeFailedImages } from './images'
 import { assembleProduct, type Assembly } from './product'
 import { followChanges } from './refresh'
+import { forgetOldCustomers } from './remember'
 
 function improve(part: ParentNode): void {
   const categories = part.querySelector<HTMLElement>('.categories')
@@ -22,8 +23,10 @@ const product = document.querySelector<HTMLFormElement>('#product')
 const cart = document.querySelector<HTMLFormElement>('#cart')
 const order = document.querySelector<HTMLFormElement>('#order')
 let assembly: Assembly | undefined
+let checkout: Checkout | undefined
 let showChangedCart: (() => void) | undefined
-if (document.querySelector('#store-notice, #cart, #order')) followChanges(improve, () => assembly?.keep() ?? (() => showChangedCart?.()))
+const keep = () => assembly?.keep() ?? checkout?.keep() ?? (() => showChangedCart?.())
+const readAgain = document.querySelector('#store-notice, #cart, #order') ? followChanges(improve, keep) : async () => {}
 if (product) {
   const kept = cartOf(product.dataset.store ?? '')
   const cartUrl = product.dataset.cart ?? ''
@@ -48,8 +51,9 @@ if (cart) {
 const cartBar = document.querySelector<HTMLElement>('#cart-bar')
 if (cartBar) showCartBar(cartBar)
 removeOldCarts()
+forgetOldCustomers()
 
-if (order) showChangedCart = showCheckout(order)
+if (order) checkout = showCheckout(order, readAgain)
 
 improve(document)
 

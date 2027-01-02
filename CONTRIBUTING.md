@@ -167,7 +167,9 @@ A line of the cart is edited in the page of its product, at `?item=` and the ran
 
 The checkout reads the same cart, and sends only what can be ordered. What it shows comes from `menu.ts`, shared with the cart. The cart is emptied only when the server confirms the order. The confirmation stays in the `sessionStorage` of the tab, without anything that the customer typed, so that a reload does not look like an empty cart. Tests open it with `checkoutOf`, in `checkout-tools.mjs`.
 
-`order-form.ts` reads the form as a `PlaceOrderRequest` and shows each problem in its field, also the ones that the server sends back, by the `path` of the contract. `priceOrder` checks the rules before the request. A new field of the order goes in `FIELDS`.
+`order-form.ts` reads the form as a `PlaceOrderRequest` and shows each problem in its field, also the ones that the server sends back, by the `path` of the contract. `priceOrder` checks the rules before the request. A new field of the order goes in `FIELDS`. Each part of the form needs its own `id`, because `refresh.ts` replaces a part whose children look the same, with what the customer typed.
+
+An order has one key, in `order-key.ts`, kept in the `localStorage` until the store has the order, for up to 2 hours. Reloading, or changing the order after a failure, keeps the key, so the server can tell whether the first one arrived. One tab sends at a time. `order-changes.ts` compares what the customer saw with the current menu, and asks before sending another total. A new reason needs a template in `changeTemplates`.
 
 An open store, product, cart or checkout page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
 

@@ -401,7 +401,7 @@ fieldset.box,
   pointer-events: none;
 }
 
-[data-sending] .box {
+[data-sending] #order-fields {
   opacity: 0.55;
 }
 
@@ -497,9 +497,9 @@ fieldset.box,
 }
 
 .dialog h2 {
-  font-size: var(--ml-text-headline-size);
-  font-weight: var(--ml-font-weight-bold);
-  line-height: var(--ml-text-headline-line);
+  font-size: var(--ml-text-title-size);
+  font-weight: var(--ml-font-weight-semibold);
+  line-height: var(--ml-text-title-line);
 }
 
 .dialog p {

@@ -40,12 +40,14 @@ import androidx.lifecycle.compose.currentStateAsState
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
 import io.github.velosobr.menulabs.app.core.presentation.ObserveAsEvents
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionIconButton
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.FilterRow
 import io.github.velosobr.menulabs.app.core.presentation.component.ListDetail
 import io.github.velosobr.menulabs.app.core.presentation.component.LoadingCards
 import io.github.velosobr.menulabs.app.core.presentation.component.TopBar
 import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.core.presentation.isWindowWide
+import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
@@ -190,10 +192,25 @@ private fun OrderList(state: OrdersState, hasDetailBeside: Boolean, onAction: (O
                 if (hasDetailBeside) {
                     OrderRow(order, state.now, isSelected = order.id == state.orderBeside?.id, onClick)
                 } else {
-                    OrderCard(order, state.now, onClick, margin)
+                    OrderCard(order, state.now, onClick, margin, action = cardAction(order, state, onAction))
                 }
             }
         }
+    }
+}
+
+private fun cardAction(order: Order, state: OrdersState, onAction: (OrdersAction) -> Unit): (@Composable (Modifier) -> Unit)? {
+    val action = state.actionOf(order) ?: return null
+    return { modifier ->
+        OrderActionButton(
+            order = order,
+            action = action,
+            state = state,
+            onAction = onAction,
+            modifier = modifier,
+            style = if (order.id == state.shownOrders.first().id) ActionStyle.PRIMARY else ActionStyle.SECONDARY,
+            isOnCard = true,
+        )
     }
 }
 

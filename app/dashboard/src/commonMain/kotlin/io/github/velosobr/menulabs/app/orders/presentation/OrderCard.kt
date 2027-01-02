@@ -31,9 +31,16 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** @param action Below the order, apart from the touch that opens it. */
 @Composable
-internal fun OrderCard(order: Order, now: Instant, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    ContentCard(modifier, onClick) {
+internal fun OrderCard(
+    order: Order,
+    now: Instant,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: (@Composable (Modifier) -> Unit)? = null,
+) {
+    ContentCard(modifier, onClick, footer = action) {
         FlowRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically,

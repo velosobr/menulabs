@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.test.web.servlet.client.RestTestClient
 import tools.jackson.databind.JsonNode
 import java.util.UUID
@@ -25,6 +26,9 @@ class OrderStatusRaceTest : OrdersTest() {
 
     @Autowired
     private lateinit var orderLifecycle: OrderLifecycle
+
+    @Autowired
+    private lateinit var jdbcClient: JdbcClient
 
     @Test
     fun `accepting and rejecting at the same moment keeps only one of them`() {
@@ -96,6 +100,7 @@ class OrderStatusRaceTest : OrdersTest() {
         val body = """{"status":"ACCEPTED"}"""
 
         storeTransactions.inStore(StoreId(store)) {
+            jdbcClient.sql("SET LOCAL idle_in_transaction_session_timeout = '10s'").update()
             orderRepository.lockOrder(StoreId(store), id(order))
 
             val started = System.nanoTime()

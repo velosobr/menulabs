@@ -47,10 +47,12 @@ Aceitar, recusar, cancelar, mudar status, confirmar Pix, avisar no WhatsApp e ab
 - O app tem só a operação do dia. A configuração fica na web.
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 
-## Perguntas em aberto para a sessão do chunk
-- Como evitar toque acidental em cancelar?
+## Perguntas respondidas
+- **Toque acidental em cancelar:** botão de texto longe do principal, folha com motivo, nenhum motivo escolhido e botão desligado até escolher.
+- **Mudança feita em outro aparelho, resposta perdida e queda:** o app pergunta ao servidor antes de dizer que falhou ([ADR 0029](../../decisions/0029-ask-the-server-before-saying-that-a-change-failed.md)).
+- **Ações no ambiente real:** desligadas por configuração até `app-integration`.
 
 ## Para esta sessão, de `be-orders`
 - A fila já traz o endereço completo, o tamanho, as opções e a observação dos itens, a origem e o link do cliente.
-- **Corrigir:** `AddressDto.neighborhood`, no app, é obrigatório, mas o contrato permite `null`. Uma entrega com taxa única e sem bairro digitado impede a leitura da fila inteira.
+- **Corrigido:** uma entrega sem bairro impedia a leitura da fila inteira.
 - Um pedido manual pode vir sem telefone.

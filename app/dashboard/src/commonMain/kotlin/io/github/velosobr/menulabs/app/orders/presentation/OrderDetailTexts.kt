@@ -138,7 +138,6 @@ private fun pendingPaymentNote(order: Order, total: String): String? {
     }
 }
 
-/** Null when the app does not know what happened. */
 @Composable
 internal fun eventText(event: OrderEvent, order: Order): String? {
     val text = when {

@@ -138,12 +138,16 @@ class KtorOrderDataSourceTest {
             """MARK_READY           | status         | {"status":"READY"}""",
             """SEND_OUT             | status         | {"status":"OUT_FOR_DELIVERY"}""",
             """RECEIVE_AND_COMPLETE | status         | {"status":"COMPLETED","confirmPayment":true}""",
+            """COMPLETE             | status         | {"status":"COMPLETED"}""",
+            """REJECT               | status         | {"status":"REJECTED","reason":"OTHER","reasonText":"Acabou o gás"}""",
+            """CANCEL               | status         | {"status":"CANCELLED","reason":"OTHER","reasonText":"Acabou o gás"}""",
             """CONFIRM_PIX          | payment-status | {"status":"CONFIRMED"}""",
             """MARK_REFUNDED        | payment-status | {"status":"REFUNDED"}""",
         ],
     )
     fun `asks for each change the way the contract says`(action: OrderAction, route: String, body: String) = runTest {
-        val result = source { respondJson(contractExample("order-accepted")) }.changeOrder(STORE, ChangeRequest("order-128", 128, action))
+        val cancellation = Cancellation(CancellationReason.OTHER, "Acabou o gás").takeIf { action.needsReason }
+        val result = source { respondJson(contractExample("order-accepted")) }.changeOrder(STORE, ChangeRequest("order-128", 128, action, cancellation))
 
         assertEquals(OrderStatus.ACCEPTED, (assertInstanceOf(ApiResult.Success::class.java, result).value as Order).status)
         val request = requests.single()

@@ -70,6 +70,9 @@ internal class KtorOrderDataSource(private val client: HttpClient) : OrderDataSo
             OrderAction.MARK_READY -> changeStatus(order, UpdateOrderStatusDto("READY"))
             OrderAction.SEND_OUT -> changeStatus(order, UpdateOrderStatusDto("OUT_FOR_DELIVERY"))
             OrderAction.RECEIVE_AND_COMPLETE -> changeStatus(order, UpdateOrderStatusDto("COMPLETED", confirmPayment = true))
+            OrderAction.COMPLETE -> changeStatus(order, UpdateOrderStatusDto("COMPLETED"))
+            OrderAction.REJECT -> changeStatus(order, UpdateOrderStatusDto("REJECTED", request.cancellation?.reason?.name, request.cancellation?.text))
+            OrderAction.CANCEL -> changeStatus(order, UpdateOrderStatusDto("CANCELLED", request.cancellation?.reason?.name, request.cancellation?.text))
             OrderAction.CONFIRM_PIX -> changePayment(order, UpdatePaymentStatusDto("CONFIRMED"))
             OrderAction.MARK_REFUNDED -> changePayment(order, UpdatePaymentStatusDto("REFUNDED"))
         }

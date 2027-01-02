@@ -6,12 +6,19 @@ import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.ktor.http.HttpMethod
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.SocketTimeoutException
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+
+private val serverPatience = 200.milliseconds
 
 class HttpEngineTest {
 
@@ -43,5 +50,41 @@ class HttpEngineTest {
 
         assertEquals(ApiResult.Failure(ApiError.NETWORK), result)
         assertEquals(1, writes.get())
+    }
+
+    @Test
+    fun `a write works after the server closed the idle connection`() = runBlocking {
+        ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { socket ->
+            val requests = AtomicInteger()
+            thread(isDaemon = true) { socket.answerAndCloseIdleConnections(requests) }
+            val client = createApiClient("http://localhost:${socket.localPort}/api", "desktop/0.1.0", createHttpEngine())
+
+            val results = List(3) {
+                client.requestText("write") { method = HttpMethod.Put }.also { delay(serverPatience * 3) }
+            }
+
+            assertEquals(List(3) { ApiResult.Success("{}") }, results)
+            assertEquals(3, requests.get())
+        }
+    }
+
+    private fun ServerSocket.answerAndCloseIdleConnections(requests: AtomicInteger) {
+        while (true) {
+            val connection = accept()
+            thread(isDaemon = true) {
+                connection.soTimeout = serverPatience.inWholeMilliseconds.toInt()
+                val reader = connection.getInputStream().bufferedReader()
+                try {
+                    while (reader.readLine() != null) {
+                        while (reader.readLine().orEmpty().isNotEmpty()) Unit
+                        requests.incrementAndGet()
+                        connection.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}".toByteArray())
+                    }
+                } catch (_: SocketTimeoutException) {
+                } finally {
+                    connection.close()
+                }
+            }
+        }
     }
 }

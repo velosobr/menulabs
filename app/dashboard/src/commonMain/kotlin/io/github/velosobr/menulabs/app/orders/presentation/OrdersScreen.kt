@@ -89,7 +89,6 @@ fun OrdersRoot(
     OrdersScreen(state, viewModel::onAction, onStoresClick, quickNotices)
 }
 
-/** Returns whether the person wants to try again. */
 private suspend fun SnackbarHostState.show(failure: OrderFailure): Boolean {
     val text = failureText(failure)
     val actionLabel = if (failure.canTryAgain) getString(Res.string.try_again) else null

@@ -152,7 +152,7 @@ export function orderForm(form: HTMLFormElement) {
     showGone(false)
   })
   form.addEventListener('click', (event) => {
-    if ((event.target as Element).closest('#pickup-instead')) {
+    if ((event.target as Element).closest('.pickup-instead')) {
       const pickup = form.querySelector<HTMLInputElement>('input[type=radio][value=PICKUP]')
       pickup?.click()
       pickup?.focus()

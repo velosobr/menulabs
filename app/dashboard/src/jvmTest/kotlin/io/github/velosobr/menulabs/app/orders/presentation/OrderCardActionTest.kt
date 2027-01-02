@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import io.github.velosobr.menulabs.app.PATIENCE
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
@@ -44,12 +45,12 @@ class OrderCardActionTest {
 
     @Test
     fun `accepts from the queue without opening the order, and the sound stops`() = running(orderOf(1)) {
-        waitUntil { sound.isPlaying }
+        waitUntil(timeoutMillis = PATIENCE) { sound.isPlaying }
 
         onNodeWithText("Aceitar pedido").performClick()
 
         waitForText("Aceito")
-        waitUntil { !sound.isPlaying }
+        waitUntil(timeoutMillis = PATIENCE) { !sound.isPlaying }
         onNodeWithText("Pedidos").assertExists()
         onNodeWithText("Pedido novo", substring = true).assertDoesNotExist()
         waitForText("Começar preparo")
@@ -63,7 +64,7 @@ class OrderCardActionTest {
 
         waitForText("O pedido 1 não foi aceito")
         val before = sound.plays
-        waitUntil(timeoutMillis = 6_000) { sound.plays > before }
+        waitUntil(timeoutMillis = PATIENCE) { sound.plays > before }
     }
 
     @Test

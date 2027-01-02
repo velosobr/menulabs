@@ -65,12 +65,14 @@ fun nextStatusesOf(status: OrderStatus, fulfillment: Fulfillment): List<OrderSta
     OrderStatus.UNKNOWN -> listOf(OrderStatus.UNKNOWN)
 }
 
-/** What the server answers when the change works. */
 fun Order.after(action: OrderAction, actor: String = "Beatriz"): Order = when (action) {
     OrderAction.ACCEPT -> movedTo(OrderStatus.ACCEPTED, actor)
     OrderAction.PREPARE -> movedTo(OrderStatus.PREPARING, actor)
     OrderAction.MARK_READY -> movedTo(OrderStatus.READY, actor)
     OrderAction.SEND_OUT -> movedTo(OrderStatus.OUT_FOR_DELIVERY, actor)
+    OrderAction.COMPLETE -> movedTo(OrderStatus.COMPLETED, actor)
+    OrderAction.REJECT -> movedTo(OrderStatus.REJECTED, actor)
+    OrderAction.CANCEL -> movedTo(OrderStatus.CANCELLED, actor).let { it.copy(payment = if (it.payment.status == PaymentStatus.CONFIRMED) dueRefund else it.payment) }
     OrderAction.RECEIVE_AND_COMPLETE -> withPayment(PaymentStatus.CONFIRMED, actor).movedTo(OrderStatus.COMPLETED, actor)
     OrderAction.CONFIRM_PIX -> withPayment(PaymentStatus.CONFIRMED, actor)
     OrderAction.MARK_REFUNDED -> withPayment(PaymentStatus.REFUNDED, actor)

@@ -55,3 +55,8 @@ Mudanças de estado, recusa e cancelamento com motivo e registro de quem fez e q
 - Um pedido manual já nasce `ACCEPTED`, na versão 2. Falta registrar quem o lançou e as duas mudanças.
 - `GET /storefront/orders/{trackingCode}`, no backend, já responde 404 para uma loja bloqueada. Confirmar ou mudar essa decisão. Falta nela o motivo da recusa ou do cancelamento.
 - Mudar o estado não muda `idempotency_key`: a repetição do envio devolve o pedido como está.
+
+## Para esta sessão, de `app-order-detail`
+- O app pede o estado desejado e, depois de um 409 ou de uma resposta perdida, lê `GET /orders/{id}`. Pedir o estado atual precisa dar 200 sem criar registro.
+- O aviso "João já começou o preparo" vem do último item de `events`, com `actor`.
+- `confirmPayment` confirma e conclui em uma transação só. O pedido precisa chegar já concluído.

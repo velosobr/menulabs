@@ -115,7 +115,7 @@ describe('delivery', { concurrency: 3 }, () => {
     await fillAddress(page)
     await fill()
     await send.click()
-    await page.waitForURL('**/cart')
+    await page.waitForFunction(() => document.activeElement.id === 'cart-notices')
     assert.deepEqual(orders, [])
   })
 

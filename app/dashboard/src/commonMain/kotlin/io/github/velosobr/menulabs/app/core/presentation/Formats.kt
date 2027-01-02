@@ -17,14 +17,12 @@ fun formatMoney(amount: Long, currency: String): String {
     return "$symbol $units,${(amount % 100).toString().padStart(2, '0')}"
 }
 
-/** A phone of Brazil in the way people write it there, and any other as it came. */
 fun formatPhone(phone: String): String {
     val local = phone.removePrefix("+55")
     if (local == phone || local.length !in 10..11) return phone
     return "(${local.take(2)}) ${local.drop(2).dropLast(4)}-${local.takeLast(4)}"
 }
 
-/** With the day, unless it is the same of [now]. */
 @Composable
 fun dateAndTimeText(instant: Instant, now: Instant, timeZone: TimeZone = TimeZone.currentSystemDefault()): String {
     val date = instant.toLocalDateTime(timeZone).date

@@ -61,3 +61,6 @@ Chave Pix com nova autenticação, copia e cola com valor, confirmação manual,
 - A trava, o registro e o aviso de uma mudança estão em `OrderLifecycle`, e `orders.order_events` já aceita mudanças de pagamento (`from_payment`, `to_payment`). A rota `payment-status` deve usar o mesmo caminho.
 - `confirmPayment` já funciona ao concluir, só para dinheiro e cartão. Com Pix pendente, a resposta é `PAYMENT_NOT_CONFIRMED`.
 - Os testes de Pix confirmam o pagamento direto no banco. Trocar pela rota.
+
+## Para esta sessão, de `app-order-detail`
+- O app não oferece desfazer uma confirmação do Pix, porque o design não tem essa tela. O contrato permite.

@@ -7,7 +7,6 @@ import kotlinx.io.IOException
 /** Whether the system opens `geo:` links in a map application, as Android does. */
 val LocalHasMapApps = staticCompositionLocalOf { false }
 
-/** Opens the first link that the system accepts, and tells whether there was one. */
 fun UriHandler.openFirst(links: List<String>): Boolean = links.any(::open)
 
 // Android throws the first one when nothing opens the link, and the desktop the others.

@@ -46,13 +46,12 @@ Dados do cliente, entrega ou retirada, pagamento e envio protegido contra repeti
 - O M1 tem só a montagem simples. A animada fica para o M3 (ADR 0013).
 - Só começa depois de `m0-gate`, para não refazer trabalho se a arquitetura mudar.
 
-## Perguntas em aberto para a sessão do chunk
-- O endereço usa busca por CEP?
-- Os dados ficam salvos no aparelho para a próxima compra?
+## Perguntas respondidas
+- **CEP:** não usa. O bairro vem da lista da loja ou, com taxa única, é digitado e obrigatório.
+- **Dados salvos:** nome, celular e endereço, só quando o cliente pede, separados por loja, por 90 dias. Um toque apaga.
 
-## Para esta sessão, de `be-orders`
-- O BFF já aceita tamanho, opções, observação, bairro e endereço, e o backend aceita entrega.
-- Repetir o envio com a mesma chave devolve o mesmo pedido, então `MAY_BE_DUPLICATED`, em `StorefrontTexts.kt`, pode dar lugar ao texto aprovado.
-- A mesma chave com outro conteúdo recebe 422 com `IDEMPOTENCY_KEY_REUSED`: se o carrinho ou os dados mudarem, criar outra chave. Um pedido recusado não gasta a chave.
-- 409 com `REQUEST_IN_PROGRESS`: o primeiro envio ainda está rodando. Repetir com a mesma chave.
-- Entrega sem endereço, ou com rua ou número em branco, recebe 400 com o campo.
+## Para os próximos chunks
+- `site-tracking`: a confirmação é a de `sent-order.ts` e `#confirmation`, em `CheckoutPage.kt`. Trocar por abrir `trackingUrl`. O checkout não guarda o código. Hoje, um resumo fica na aba para a recarga não parecer um carrinho vazio.
+- `bff-storefront`: preencher `StoreMenu.paymentMethods`. Vazio, o checkout diz que a loja ainda não recebe pedidos.
+- `site-integration`: entrega e Pix só foram testados com a API simulada, porque as lojas de exemplo só têm retirada.
+- Um campo novo no formulário precisa de `id` próprio em cada parte. Sem ele, a releitura da página apaga o que o cliente digitou, e `CheckoutPageTest` falha.

@@ -26,15 +26,15 @@
 
 ## 5. Cartão (PR 6), recusa e cancelamento (PR 7)
 
-- [ ] 5.1 Pedir o motivo para recusar e cancelar; verificar sem motivo, texto vazio, pedido pago e pedido que muda com a folha aberta
+- [x] 5.1 Pedir o motivo para recusar e cancelar; verificar sem motivo, texto vazio, pedido pago e pedido que muda com a folha aberta
 - [x] 5.2 Pôr o próximo passo no cartão da fila; verificar envio, falha, falta de conexão e o som depois do aceite
 - [x] 5.3 Produzir o entregável: telas e a lista de erros propositais
 
 ## 6. Fora do design, vídeo e documentação (PR 7)
 
 - [ ] 6.1 Acrescentar a confirmação da devolução, o texto de pedido já pago e o aviso de estado desconhecido; verificar nos testes e com a aprovação do usuário
-- [ ] 6.2 Explicar as ações e a API simulada no `CONTRIBUTING.md`, e anotar o que fica para os próximos chunks
-- [ ] 6.3 Produzir o entregável: cada estado com suas ações, ao lado do design, no Android e no desktop, e vídeo do aceite à conclusão com a API simulada
+- [x] 6.2 Explicar as ações e a API simulada no `CONTRIBUTING.md`, e anotar o que fica para os próximos chunks
+- [x] 6.3 Produzir o entregável: cada estado com suas ações, ao lado do design, no Android e no desktop, e vídeo do aceite à conclusão com a API simulada
 
 ## Workflow follow-up
 

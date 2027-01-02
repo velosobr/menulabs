@@ -5,11 +5,6 @@ private const val UNRESERVED = "-._~"
 /** Opens the application, or a page in the browser when it is not installed. */
 internal fun chatLink(phone: String, message: String): String = "https://wa.me/${phone.filter(Char::isDigit)}?text=${message.percentEncoded()}"
 
-/**
- * From the best to the last resort.
- *
- * @param hasMapApps The system opens `geo:` in the map application that the person chose.
- */
 internal fun mapLinks(address: Address, hasMapApps: Boolean): List<String> {
     // TODO(app-availability): add the city of the store.
     val place = listOfNotNull(address.street, address.number, address.neighborhood).joinToString(", ").percentEncoded()

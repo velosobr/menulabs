@@ -31,6 +31,7 @@ import io.github.velosobr.menulabs.app.core.presentation.component.TwoColumns
 import io.github.velosobr.menulabs.app.core.presentation.dateAndTimeText
 import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 import io.github.velosobr.menulabs.app.orders.domain.Order
+import io.github.velosobr.menulabs.app.orders.domain.needsNewerApp
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.order_title
 import kotlin.time.Instant
@@ -53,7 +54,7 @@ internal fun OrderAlone(
         TopBar(stringResource(Res.string.order_title, order.number.toString()), onBackClick = onBackClick)
         val areNoticesFixed = !isFontLarge()
         if (areNoticesFixed) notices()
-        val sides = if (state.actionOf(order) == null) WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal else WindowInsetsSides.Horizontal
+        val sides = if (state.actionOf(order) == null && state.wayOutOf(order) == null) WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal else WindowInsetsSides.Horizontal
         WithQuickNotices(quickNotices, Modifier.weight(1f)) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 if (!areNoticesFixed) notices()
@@ -95,6 +96,7 @@ internal fun WithQuickNotices(state: SnackbarHostState, modifier: Modifier = Mod
 internal fun OrderDetails(order: Order, state: OrdersState, hasNumber: Boolean, onFailure: (StringResource) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.padding(DesignTokens.space4), Arrangement.spacedBy(14.dp)) {
         if (state.wasChangedElsewhere(order)) ChangedElsewhereNotice(order)
+        if (state.needsNewerApp(order)) NewerAppNotice()
         OrderSections(order, state.now, hasNumber, onFailure)
     }
 }

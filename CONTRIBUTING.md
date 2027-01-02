@@ -242,6 +242,20 @@ With the queue on screen, the app rings every 4 seconds until someone opens each
 python3 app/dashboard/sounds/new_order.py
 ```
 
+### Serving an order
+
+The app offers the next step of each order, in the detail and on the card of the queue. They are off by default, because the BFF does not answer to them yet. To see them with the examples of the contract, start the stub and run:
+
+```sh
+./gradlew :app:dashboard:run -Pmenulabs.order-actions=true
+```
+
+- `nextAction` and `wayOut`, in `OrderAction.kt`, decide what is offered, from `nextStatuses` and the payment. A new step goes there, never in a screen.
+- `OrderChanger` sends the change, and reads the order again before saying that it failed ([ADR 29](docs/decisions/0029-ask-the-server-before-saying-that-a-change-failed.md)). Never show a state that the server did not confirm.
+- An action that cannot be undone asks first. The next button appears where the last one was, so each order ignores touches for 1 second after a change.
+- A finished order leaves only its ID and version in memory. Classes with data of the customer hide it in `toString`.
+- The message for the customer is in `CustomerMessage.kt`. It never shows what the store wrote about another reason.
+
 ### Components and texts
 
 The catalog shows every shared component, in both themes and with a large font:

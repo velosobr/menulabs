@@ -51,3 +51,7 @@ Troca dos stubs pelo BFF real em Android e desktop.
 
 ## Perguntas em aberto para a sessão do chunk
 - O que acontece se dois aparelhos mudam o mesmo pedido?
+
+## Para esta sessão, de `app-order-detail`
+- As ações do pedido estão prontas e desligadas. Apagar `menulabs.order-actions` de `gradle.properties`, dos dois `build.gradle.kts`, de `AppConfig` e de `dashboardModule`, e refazer o caminho contra o BFF.
+- `OrderJourneyTest` ainda não aceita nem conclui pedidos.

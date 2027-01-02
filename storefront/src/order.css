@@ -529,3 +529,19 @@ fieldset.box,
 #order-notices {
   scroll-margin-top: 72px;
 }
+
+.check {
+  display: inline-flex;
+  gap: var(--ml-space-3);
+  align-items: center;
+  min-height: var(--ml-size-touch);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--store-text);
+}

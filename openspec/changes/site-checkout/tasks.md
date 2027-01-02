@@ -31,10 +31,10 @@
 
 ## 4. Dados lembrados (PR 5)
 
-- [ ] 4.1 Lembrar, mostrar e apagar os dados, com testes antes; verificar prazo, outra loja, envio que falhou e conteúdo inválido
-- [ ] 4.2 Atualizar o CONTRIBUTING; verificar os comandos
-- [ ] 4.3 Provar os testes com erros propositais: dado guardado sem consentimento, em endereço e no console; verificar que cada um faz a verificação falhar
-- [ ] 4.4 Produzir o entregável: print ao lado do design; verificar que o CI passou
+- [x] 4.1 Lembrar, mostrar e apagar os dados, com testes antes; verificar prazo, outra loja, envio que falhou e conteúdo inválido
+- [x] 4.2 Atualizar o CONTRIBUTING; verificar os comandos
+- [x] 4.3 Provar os testes com erros propositais: dado guardado sem consentimento, em endereço e no console; verificar que cada um faz a verificação falhar
+- [x] 4.4 Produzir o entregável: print ao lado do design; verificar que o CI passou
 
 ## 5. Situações fora do design (PR 6)
 

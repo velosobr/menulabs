@@ -6,6 +6,7 @@ import { showCheckout, type Checkout } from './checkout'
 import { removeFailedImages } from './images'
 import { assembleProduct, type Assembly } from './product'
 import { followChanges } from './refresh'
+import { forgetOldCustomers } from './remember'
 
 function improve(part: ParentNode): void {
   const categories = part.querySelector<HTMLElement>('.categories')
@@ -50,6 +51,7 @@ if (cart) {
 const cartBar = document.querySelector<HTMLElement>('#cart-bar')
 if (cartBar) showCartBar(cartBar)
 removeOldCarts()
+forgetOldCustomers()
 
 if (order) checkout = showCheckout(order, readAgain)
 

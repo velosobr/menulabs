@@ -7,6 +7,7 @@ import { moneyFormat } from './money'
 import { acceptsChanges, seenIn, type Seen } from './order-changes'
 import { orderForm, type Entered } from './order-form'
 import { forgetOrderKey, inTurn, useOrderKey } from './order-key'
+import { rememberCustomer } from './remember'
 import { forgetSentOrder, itemOf, keepSentOrder, readSentOrder, sentOrderOf, showSentOrder, sumOf, type SentOrder } from './sent-order'
 import { fromTemplate, write } from './text'
 
@@ -48,6 +49,7 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
   const cart = cartOf(store)
   const format = moneyFormat(form.dataset.currency)
   const fields = orderForm(form)
+  const customer = rememberCustomer(form, store)
   const button = form.querySelector<HTMLButtonElement>('.send button')
   const items = partOf('order-items')
   const sum = partOf('order-sum')
@@ -121,6 +123,7 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
     keepSentOrder(store, sent)
     forgetOrderKey(store)
     cart.remove(...lines.map(({ id }) => id))
+    customer.keep(sent.fulfillment !== 'PICKUP')
     form.reset()
     showSentOrder(sent, format)
   }
@@ -198,6 +201,7 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
   }
 
   const open = () => {
+    customer.fill()
     const { menu, rows, amounts } = readOrder()
     if (!menu.open || !amounts) return location.replace(form.dataset.cart ?? '')
     seen = seenIn(rows, menu.settings)

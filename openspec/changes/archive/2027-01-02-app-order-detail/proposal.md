@@ -17,7 +17,7 @@ O app mostra os pedidos e chama a loja, mas quem atende ainda precisa da web par
 - **Chave de configuração:** as ações ficam desligadas até o BFF atendê-las.
 - **Correção:** uma entrega sem bairro deixa de impedir a leitura da fila.
 
-São sete PRs: plano; detalhe; WhatsApp e mapa; regras e envio das ações; tela das ações; cartão da fila; e recusa, cancelamento, situações fora do design, vídeo e arquivamento. O último espera a aprovação visual do usuário.
+São sete PRs: plano; detalhe; WhatsApp e mapa; regras e envio das ações; tela das ações; cartão da fila; e recusa, cancelamento, situações fora do design, vídeo e arquivamento. O usuário aprovou o visual do último em 2027-01-02.
 
 ### Fora do escopo
 

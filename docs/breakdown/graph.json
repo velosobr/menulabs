@@ -606,6 +606,7 @@
       "size": "M",
       "summary": "Aceitar, recusar, cancelar, mudar status, confirmar Pix, avisar no WhatsApp e abrir o mapa.",
       "doneWhen": "Cada estado mostra só as ações válidas, com dados simulados.",
+      "status": "done",
       "dependsOn": [
         "m0-gate",
         "app-design-system"

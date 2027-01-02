@@ -6,10 +6,10 @@
 
 ## 2. Detalhe completo (PR 2)
 
-- [ ] 2.1 Ler todos os campos do pedido, com os opcionais ausentes; verificar com os exemplos do contrato e uma entrega sem bairro
-- [ ] 2.2 Guardar só a versão dos pedidos encerrados, e não mostrar dados do cliente em texto; verificar na fila e no texto do pedido
-- [ ] 2.3 Mostrar contato, endereço, itens, valores, pagamento e registro; verificar cada situação do design
-- [ ] 2.4 Produzir o entregável: telas ao lado do design, em claro e escuro, e a lista de erros propositais
+- [x] 2.1 Ler todos os campos do pedido, com os opcionais ausentes; verificar com os exemplos do contrato e uma entrega sem bairro
+- [x] 2.2 Guardar só a versão dos pedidos encerrados, e não mostrar dados do cliente em texto; verificar na fila e no texto do pedido
+- [x] 2.3 Mostrar contato, endereço, itens, valores, pagamento e registro; verificar cada situação do design
+- [x] 2.4 Produzir o entregável: telas ao lado do design, em claro e escuro, e a lista de erros propositais
 
 ## 3. WhatsApp e mapa (PR 3)
 

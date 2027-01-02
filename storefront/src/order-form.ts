@@ -1,7 +1,7 @@
 import type { OrderDraft } from '../../rules-ts/order-price.ts'
 import { partOf } from './menu'
 import { parseMoney } from './money'
-import { fromTemplate } from './text'
+import { fromTemplate, write } from './text'
 
 /** What the customer chose and typed, in the format of a `PlaceOrderRequest` of the contract. */
 export interface Entered extends Pick<OrderDraft, 'fulfillment' | 'neighborhoodId' | 'payment'> {
@@ -29,6 +29,10 @@ function phoneOf(typed: string): string | undefined {
 
 export function orderForm(form: HTMLFormElement) {
   const errors = partOf('field-errors')
+  const notices = partOf('order-notices')
+  const missingNeighborhood = form.querySelector('#neighborhood-message .error span')?.textContent ?? ''
+  /** The neighborhood that was chosen, and that the store left. */
+  let gone: string | undefined
   const inputOf = (name: string) => form.querySelector<HTMLInputElement | HTMLSelectElement>(`#${name}`)
   const textOf = (name: string) => inputOf(name)?.value.trim() ?? ''
 
@@ -70,6 +74,12 @@ export function orderForm(form: HTMLFormElement) {
   /** Shows the problems of these paths, and says whether there is a field for any of them. */
   const showErrors = (paths: string[]): boolean => {
     const wrong = new Set(paths.map((path) => FIELDS[path]))
+    if (gone !== undefined && wrong.size === 1 && wrong.has('neighborhood')) {
+      showErrors([])
+      showGone(true)
+      document.getElementById('order-notices')?.focus()
+      return true
+    }
     const fields = [...new Set(Object.values(FIELDS))].filter((name) => {
       const input = inputOf(name)
       if (input) mark(input, !wrong.has(name))
@@ -87,15 +97,76 @@ export function orderForm(form: HTMLFormElement) {
     return summary
   }
 
+  const showGone = (isWrong: boolean) => {
+    const neighborhood = inputOf('neighborhood')
+    const error = form.querySelector('#neighborhood-message .error span')
+    if (error) write(error, gone === undefined ? missingNeighborhood : fromTemplate('gone-error-template', {}).textContent ?? '')
+    if (neighborhood) mark(neighborhood, !isWrong)
+    notices.show(gone === undefined || new FormData(form).get('fulfillment') === 'PICKUP' ? [] : [fromTemplate('gone-template', { name: gone })])
+  }
+
+  const loseNeighborhood = (name: string) => {
+    const list = inputOf('neighborhood')
+    if (!(list instanceof HTMLSelectElement)) return
+    gone = name
+    list.querySelector('[data-gone]')?.remove()
+    const option = new Option(name, '', true, true)
+    option.dataset.gone = ''
+    list.append(option)
+    showGone(true)
+  }
+
+  /** What it returns runs after the page changes, and chooses the same neighborhood again. */
+  const keep = () => {
+    const before = inputOf('neighborhood')
+    const { value, name } = before instanceof HTMLSelectElement ? chosenIn(before) : { value: '', name: '' }
+    return () => {
+      const after = inputOf('neighborhood')
+      if (!(after instanceof HTMLSelectElement) || after === before) return
+      if (gone !== undefined) loseNeighborhood(gone)
+      else if (value && !Array.from(after.options).some((option) => option.value === value)) loseNeighborhood(name)
+      else after.value = value
+    }
+  }
+
+  /** For when the server refuses a neighborhood that is still in the list. */
+  const refuseNeighborhood = () => {
+    const list = inputOf('neighborhood')
+    if (!(list instanceof HTMLSelectElement) || gone !== undefined) return
+    const { name } = chosenIn(list)
+    list.selectedOptions[0]?.remove()
+    loseNeighborhood(name)
+  }
+
+  const showNotice = (template: string, values: Record<string, string>) => {
+    notices.show([fromTemplate(template, values)])
+    document.getElementById('order-notices')?.focus()
+  }
+  const clearNotices = () => showGone(gone !== undefined)
+
+  form.addEventListener('input', ({ target }) => {
+    if (gone === undefined) return
+    if (target !== inputOf('neighborhood')) return showGone(true)
+    gone = undefined
+    inputOf('neighborhood')?.querySelector('[data-gone]')?.remove()
+    showGone(false)
+  })
   form.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('#pickup-instead')) {
+      const pickup = form.querySelector<HTMLInputElement>('input[type=radio][value=PICKUP]')
+      pickup?.click()
+      pickup?.focus()
+    }
     const link = (event.target as Element).closest('#field-errors a')
     if (!link) return
     event.preventDefault()
     inputOf(link.getAttribute('href')?.slice(1) ?? '')?.focus()
   })
 
-  return { read, showErrors }
+  return { read, showErrors, keep, refuseNeighborhood, showNotice, clearNotices }
 }
+
+const chosenIn = (list: HTMLSelectElement) => ({ value: list.value, name: list.selectedOptions[0]?.textContent ?? '' })
 
 function mark(input: Element, isValid: boolean): void {
   if (isValid) input.removeAttribute('aria-invalid')

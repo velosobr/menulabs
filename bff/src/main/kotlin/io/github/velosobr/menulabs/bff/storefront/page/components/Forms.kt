@@ -72,6 +72,7 @@ private fun messageIdOf(field: String) = "$field-message"
 
 private fun FlowContent.field(name: String, label: String, error: String?, context: PageContext, hint: String?, control: FlowContent.() -> Unit) {
     div("field") {
+        id = "$name-field"
         label {
             htmlFor = name
             +label
@@ -103,6 +104,7 @@ internal fun FlowContent.notice(
     div("notice $kind") {
         if (isHidden) hide()
         failure?.let {
+            id = "failure-$it"
             attributes["data-failure"] = it
             attributes["tabindex"] = "-1"
             hide()

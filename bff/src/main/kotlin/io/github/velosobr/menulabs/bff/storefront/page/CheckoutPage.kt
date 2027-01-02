@@ -7,6 +7,7 @@ import io.github.velosobr.menulabs.bff.storefront.page.components.PICKUP
 import io.github.velosobr.menulabs.bff.storefront.page.components.amount
 import io.github.velosobr.menulabs.bff.storefront.page.components.box
 import io.github.velosobr.menulabs.bff.storefront.page.components.credit
+import io.github.velosobr.menulabs.bff.storefront.page.components.dialogTemplate
 import io.github.velosobr.menulabs.bff.storefront.page.components.emptyCart
 import io.github.velosobr.menulabs.bff.storefront.page.components.fulfillmentChoice
 import io.github.velosobr.menulabs.bff.storefront.page.components.hide
@@ -41,6 +42,7 @@ import kotlinx.html.id
 import kotlinx.html.li
 import kotlinx.html.main
 import kotlinx.html.p
+import kotlinx.html.role
 import kotlinx.html.section
 import kotlinx.html.span
 import kotlinx.html.strong
@@ -83,6 +85,7 @@ internal fun BODY.checkoutPage(store: Store, menu: StoreMenu, data: String, now:
         main("columns") { confirmation(store, context) }
     }
     summaryTemplates(context)
+    changeTemplates(menu, now, context)
     credit(context)
 }
 
@@ -95,11 +98,17 @@ private fun FlowContent.orderForm(store: Store, menu: StoreMenu, now: ZonedDateT
         attributes["data-store"] = store.profile.slug
         attributes["data-currency"] = store.profile.currency
         attributes["data-cart"] = "/${store.profile.slug}/cart"
+        attributes["data-menu"] = "/${store.profile.slug}"
         div {
             id = "order-fields"
             notice("error", texts.offline, context, failure = "offline", canTryAgain = true)
             notice("error", texts.unconfirmed, context, failure = "unconfirmed", canTryAgain = true)
             notice("error", texts.refused, context, failure = "refused")
+            div("notices") {
+                id = "order-notices"
+                role = "status"
+                attributes["tabindex"] = "-1"
+            }
             div {
                 id = "field-errors"
                 attributes["tabindex"] = "-1"
@@ -117,13 +126,16 @@ private fun FlowContent.orderForm(store: Store, menu: StoreMenu, now: ZonedDateT
                     }
                 }
             }
-            box(texts.customer) {
-                textField("name", texts.name, texts.nameMissing, context) {
-                    attributes["autocomplete"] = "name"
-                    maxLength = MAX_NAME_LENGTH.toString()
-                }
-                textField("phone", texts.phone, texts.phoneInvalid, context, hint = texts.phoneHint, type = InputType.tel) {
-                    attributes["autocomplete"] = "tel"
+            div {
+                id = "customer"
+                box(texts.customer) {
+                    textField("name", texts.name, texts.nameMissing, context) {
+                        attributes["autocomplete"] = "name"
+                        maxLength = MAX_NAME_LENGTH.toString()
+                    }
+                    textField("phone", texts.phone, texts.phoneInvalid, context, hint = texts.phoneHint, type = InputType.tel) {
+                        attributes["autocomplete"] = "tel"
+                    }
                 }
             }
             paymentChoice(menu.paymentMethods, context) {
@@ -162,6 +174,7 @@ private fun FlowContent.addressBox(delivery: Delivery, context: PageContext) {
                     addressField("neighborhood", texts.neighborhood, texts.neighborhoodMissing, MAX_NEIGHBORHOOD_LENGTH, "address-level3", context)
             }
             div("street-and-number") {
+                id = "street-and-number"
                 addressField("street", texts.street, texts.streetMissing, MAX_STREET_LENGTH, "address-line1", context)
                 addressField("number", texts.number, texts.numberMissing, MAX_NUMBER_LENGTH, "off", context)
             }
@@ -239,6 +252,38 @@ private fun FlowContent.summaryTemplates(context: PageContext) {
         }
     }
     template("error-link-template") { ul { li { a(href = "#{field}") { +"{label}" } } } }
+}
+
+private fun FlowContent.changeTemplates(menu: StoreMenu, now: ZonedDateTime, context: PageContext) {
+    val texts = context.texts.checkout
+    dialogTemplate("total-dialog", texts.totalChanged)
+    val opening = (menu.availability as? StoreAvailability.Closed)?.nextOpening?.atZone(now.zone)?.toLocalDateTime()
+        ?.let { "${context.texts.store.opensAt(it, now.toLocalDate())}. " }.orEmpty()
+    dialogTemplate("closed-dialog", texts.closed.copy(explanation = opening + texts.closed.explanation))
+    dialogTemplate("paused-dialog", texts.paused)
+    mapOf(
+        "went-up-template" to texts.changes.wentUp,
+        "went-down-template" to texts.changes.wentDown,
+        "one-ended-template" to texts.changes.oneEnded,
+        "many-ended-template" to texts.changes.manyEnded,
+        "fee-changed-template" to texts.changes.fee,
+        "many-changes-template" to texts.changes.many,
+        "gone-error-template" to texts.neighborhoodGoneError,
+    ).forEach { (name, text) -> template(name) { p { +text } } }
+    template("gone-template") {
+        if (menu.fulfillment.pickupEnabled) {
+            notice("warning", texts.neighborhoodGone, context) {
+                button(type = ButtonType.button, classes = "text-button") {
+                    id = "pickup-instead"
+                    +texts.pickUpInstead
+                }
+            }
+        } else {
+            notice("warning", texts.neighborhoodGoneWithoutPickup, context)
+        }
+    }
+    template("one-minute-template") { notice("warning", texts.waitOneMinute, context) }
+    template("many-minutes-template") { notice("warning", texts.waitMinutes, context) }
 }
 
 private fun FlowContent.sumTemplate(name: String, way: String, fee: String, total: String, context: PageContext) {

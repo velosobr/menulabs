@@ -141,7 +141,7 @@ describe('checkout', { concurrency: 3 }, () => {
       const notice = page.locator('.notice:visible')
       await notice.waitFor()
 
-      assert.match(await notice.innerText(), new RegExp(`^${title}\\s+Não sabemos se o pedido chegou`))
+      assert.match(await notice.innerText(), new RegExp(`^${title}\\s+Não sabemos se o pedido chegou\\. Tente de novo: ele não será duplicado\\.`))
       assert.ok(await notice.evaluate((element) => element === document.activeElement))
       assert.equal(await page.getByLabel('Nome').inputValue(), customer.name)
       assert.equal(await page.getByLabel('Celular').inputValue(), customer.phone)

@@ -16,6 +16,7 @@ export interface Menu {
   products: MenuProduct[]
   settings: OrderSettings
   open: boolean
+  paused: boolean
 }
 
 export interface Row {

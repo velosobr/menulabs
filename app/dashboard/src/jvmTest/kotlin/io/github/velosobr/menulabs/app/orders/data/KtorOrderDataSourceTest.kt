@@ -10,9 +10,11 @@ import io.github.velosobr.menulabs.app.orders.STORE
 import io.github.velosobr.menulabs.app.orders.domain.Address
 import io.github.velosobr.menulabs.app.orders.domain.Cancellation
 import io.github.velosobr.menulabs.app.orders.domain.CancellationReason
+import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
 import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
+import io.github.velosobr.menulabs.app.orders.domain.OrderAction
 import io.github.velosobr.menulabs.app.orders.domain.OrderChange
 import io.github.velosobr.menulabs.app.orders.domain.OrderEvent
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
@@ -32,6 +34,7 @@ import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteChannel
 import io.ktor.utils.io.close
@@ -84,7 +87,7 @@ class KtorOrderDataSourceTest {
                 number = 128,
                 source = OrderSource.STOREFRONT,
                 status = OrderStatus.RECEIVED,
-                isOpen = true,
+                nextStatuses = listOf(OrderStatus.ACCEPTED, OrderStatus.REJECTED),
                 cancellation = null,
                 placedAt = Instant.parse("2026-12-18T21:42:00Z"),
                 customer = Customer("Cliente Exemplo", "+5511900000001"),
@@ -104,7 +107,7 @@ class KtorOrderDataSourceTest {
                 subtotal = 4400,
                 deliveryFee = 500,
                 total = 4900,
-                payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
+                payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, listOf(PaymentStatus.CONFIRMED), changeFor = null, isRefundDue = false),
                 trackingUrl = "https://menulabs.example/acai-do-brunao/orders/V7k2mQ9xT4bN8wR1cY6zLA",
                 events = listOf(OrderEvent(Instant.parse("2026-12-18T21:42:00Z"), actor = null, OrderStatus.RECEIVED, paymentStatus = null)),
             ),
@@ -124,6 +127,54 @@ class KtorOrderDataSourceTest {
         val orders = (assertInstanceOf(ApiResult.Success::class.java, result).value as OrderQueue).orders
         assertEquals(2, orders.size)
         assertEquals("Rua das Flores" to null, orders.first().address?.let { it.street to it.neighborhood })
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            """ACCEPT               | status         | {"status":"ACCEPTED"}""",
+            """PREPARE              | status         | {"status":"PREPARING"}""",
+            """MARK_READY           | status         | {"status":"READY"}""",
+            """SEND_OUT             | status         | {"status":"OUT_FOR_DELIVERY"}""",
+            """RECEIVE_AND_COMPLETE | status         | {"status":"COMPLETED","confirmPayment":true}""",
+            """CONFIRM_PIX          | payment-status | {"status":"CONFIRMED"}""",
+            """MARK_REFUNDED        | payment-status | {"status":"REFUNDED"}""",
+        ],
+    )
+    fun `asks for each change the way the contract says`(action: OrderAction, route: String, body: String) = runTest {
+        val result = source { respondJson(contractExample("order-accepted")) }.changeOrder(STORE, ChangeRequest("order-128", 128, action))
+
+        assertEquals(OrderStatus.ACCEPTED, (assertInstanceOf(ApiResult.Success::class.java, result).value as Order).status)
+        val request = requests.single()
+        assertEquals("PUT /api/stores/$STORE/orders/order-128/$route", "${request.method.value} ${request.url.encodedPath}")
+        assertEquals(body, (request.body as TextContent).text)
+    }
+
+    @Test
+    fun `a refused change is a conflict, and is not sent again`() = runTest {
+        val result = source { respondJson(contractExample("problem-invalid-transition"), HttpStatusCode.Conflict) }
+            .changeOrder(STORE, ChangeRequest("order-128", 128, OrderAction.ACCEPT))
+
+        assertEquals(ApiResult.Failure(ApiError.ORDER_CONFLICT), result)
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun `a change without an answer is not sent again`() = runTest {
+        val result = source { throw IOException("lost") }.changeOrder(STORE, ChangeRequest("order-128", 128, OrderAction.ACCEPT))
+
+        assertEquals(ApiResult.Failure(ApiError.NETWORK), result)
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun `reads one order`() = runTest {
+        val result = source { respondJson(contractExample("order-refund-due")) }.getOrder(STORE, "order-128")
+
+        val order = assertInstanceOf(ApiResult.Success::class.java, result).value as Order
+        assertEquals(listOf(PaymentStatus.PENDING, PaymentStatus.REFUNDED), order.payment.nextStatuses)
+        assertEquals("/api/stores/$STORE/orders/order-128", requests.single().url.encodedPath)
     }
 
     @Test

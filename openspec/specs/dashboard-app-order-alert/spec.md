@@ -29,6 +29,10 @@ Enquanto a fila está na tela e há um pedido Recebido ainda não visto, o app S
 - **WHEN** a fila traz só pedidos em outro estado, inclusive um que o app não conhece
 - **THEN** nada toca
 
+#### Scenario: Pedido aceito pelo cartão
+- **WHEN** a pessoa aceita o único pedido novo pelo cartão, sem o abrir
+- **THEN** o som para quando o servidor confirma, e continua se o aceite falhar
+
 ### Requirement: Pedido visto
 Um pedido SHALL contar como visto quando alguém o abre neste aparelho. Estar na lista, ou aparecer ao lado dela sem ninguém o escolher, MUST NOT contar. O visto vale por aparelho e até a sessão terminar ou o app fechar.
 

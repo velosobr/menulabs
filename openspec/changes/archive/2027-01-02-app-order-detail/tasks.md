@@ -32,7 +32,7 @@
 
 ## 6. Fora do design, vídeo e documentação (PR 7)
 
-- [ ] 6.1 Acrescentar a confirmação da devolução, o texto de pedido já pago e o aviso de estado desconhecido; verificar nos testes e com a aprovação do usuário
+- [x] 6.1 Acrescentar a confirmação da devolução, o texto de pedido já pago e o aviso de estado desconhecido; verificar nos testes e com a aprovação do usuário
 - [x] 6.2 Explicar as ações e a API simulada no `CONTRIBUTING.md`, e anotar o que fica para os próximos chunks
 - [x] 6.3 Produzir o entregável: cada estado com suas ações, ao lado do design, no Android e no desktop, e vídeo do aceite à conclusão com a API simulada
 

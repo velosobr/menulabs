@@ -1,0 +1,72 @@
+package io.github.velosobr.menulabs.app.orders.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionBar
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
+import io.github.velosobr.menulabs.app.core.presentation.component.ConfirmDialog
+import io.github.velosobr.menulabs.app.core.presentation.component.Notice
+import io.github.velosobr.menulabs.app.core.presentation.component.NoticeStyle
+import io.github.velosobr.menulabs.app.core.presentation.formatMoney
+import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
+import io.github.velosobr.menulabs.app.orders.domain.Order
+import io.github.velosobr.menulabs.app.orders.domain.OrderAction
+import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.action_mark_refunded_card
+import io.github.velosobr.menulabs.app.resources.changed
+import io.github.velosobr.menulabs.app.resources.changed_text
+import io.github.velosobr.menulabs.app.resources.question_pix
+import io.github.velosobr.menulabs.app.resources.question_pix_confirm
+import io.github.velosobr.menulabs.app.resources.question_pix_dismiss
+import io.github.velosobr.menulabs.app.resources.question_pix_text
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun OrderActionBar(order: Order, state: OrdersState, onAction: (OrdersAction) -> Unit) {
+    val action = state.actionOf(order) ?: return
+    ActionBar { OrderActionButton(order, action, state, onAction, it) }
+}
+
+@Composable
+internal fun OrderActionButton(
+    order: Order,
+    action: OrderAction,
+    state: OrdersState,
+    onAction: (OrdersAction) -> Unit,
+    modifier: Modifier = Modifier,
+    style: ActionStyle = ActionStyle.PRIMARY,
+    isOnCard: Boolean = false,
+) {
+    ActionButton(
+        text = if (isOnCard && action == OrderAction.MARK_REFUNDED) stringResource(Res.string.action_mark_refunded_card) else actionText(action, order),
+        onClick = { onAction(OrdersAction.OnChangeClick(ChangeRequest(order.id, order.number, action))) },
+        modifier = modifier,
+        style = style,
+        isEnabled = state.isConnected,
+        isLoading = state.isSending(order),
+    )
+}
+
+@Composable
+internal fun OrderQuestion(state: OrdersState, onAction: (OrdersAction) -> Unit) {
+    val (order, request) = state.question ?: return
+    ConfirmDialog(
+        title = stringResource(Res.string.question_pix, formatMoney(order.total, order.currency)),
+        text = stringResource(Res.string.question_pix_text),
+        confirmText = stringResource(Res.string.question_pix_confirm),
+        dismissText = stringResource(Res.string.question_pix_dismiss),
+        onConfirm = { onAction(OrdersAction.OnConfirmClick(request)) },
+        onDismiss = { onAction(OrdersAction.OnDismissQuestionClick) },
+        isConfirmEnabled = state.isConnected,
+    )
+}
+
+@Composable
+internal fun ChangedElsewhereNotice(order: Order) {
+    Notice(
+        title = order.events.lastOrNull()?.let { changeText(it) } ?: stringResource(Res.string.changed),
+        text = stringResource(Res.string.changed_text),
+        style = NoticeStyle.INFO,
+    )
+}

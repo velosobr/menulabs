@@ -13,12 +13,17 @@ export async function openCheckout(page, store, product = 'x-salada') {
   await page.waitForURL('**/checkout')
 }
 
+export async function fillOrder(page, name) {
+  await page.getByLabel('Nome').fill(name)
+  await page.getByLabel('Celular').fill('(16) 99123-4567')
+  await page.getByRole('radio', { name: 'Cartão' }).check()
+}
+
 export async function placeOrder(browser, { store, name }) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   page.setDefaultTimeout(15_000)
   await openCheckout(page, store)
-  await page.getByLabel('Nome').fill(name)
-  await page.getByLabel('Celular').fill('(16) 99123-4567')
+  await fillOrder(page, name)
   const sentAt = Date.now()
   await page.getByRole('button', { name: 'Enviar pedido' }).dblclick({ force: true })
   await page.getByRole('heading', { name: 'Pedido recebido' }).waitFor()

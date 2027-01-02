@@ -30,7 +30,7 @@ Chosen option: "Wait for the server, and ask it when the answer is lost", becaus
 - **Two ways to finish.** The answer or the live channel, whichever comes first. The highest `version` stays.
 - **Lost answer.** The app reads the order. It either has the new state, or the app says that the change did not work. When the order cannot be read either, the app says that it does not know.
 - **Conflict (409).** The app reads the order, shows it, and says who changed it. It is never a success, unless the order is already in the wanted state.
-- **One change at a time for each order,** and at least 1 second between two of them. The next button appears in the same place, where the second tap of a double tap would land.
+- **One change at a time for each order,** and at least 1 second after one that worked. The next button appears in the same place, where the second tap of a double tap would land.
 - **No connection, no changes.** The buttons are off while the app says that it is disconnected. Nothing waits to be sent later.
 
 ### Consequences

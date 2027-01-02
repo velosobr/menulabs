@@ -13,28 +13,28 @@
 
 ## 2. Entrega e pagamento (PR 3)
 
-- [ ] 2.1 Levar formas de pagamento e nomes dos bairros à página, com testes antes; verificar lojas com uma forma só
-- [ ] 2.2 Escolher entrega ou retirada, com bairro e endereço, com testes antes; verificar taxa, total e corpo do pedido
-- [ ] 2.3 Escolher o pagamento, com troco, com testes antes; verificar os valores digitados como as pessoas escrevem
-- [ ] 2.4 Mostrar os erros nos campos e no resumo, com testes antes; verificar foco, links e leitor de tela
-- [ ] 2.5 Provar os testes com erros propositais: total diferente do Kotlin, troco menor que o total e retirada com taxa; verificar que cada um faz a verificação falhar
-- [ ] 2.6 Produzir o entregável: prints de entrega, pagamentos e erros ao lado do design; verificar que o CI passou
+- [x] 2.1 Levar formas de pagamento e nomes dos bairros à página, com testes antes; verificar lojas com uma forma só
+- [x] 2.2 Escolher entrega ou retirada, com bairro e endereço, com testes antes; verificar taxa, total e corpo do pedido
+- [x] 2.3 Escolher o pagamento, com troco, com testes antes; verificar os valores digitados como as pessoas escrevem
+- [x] 2.4 Mostrar os erros nos campos e no resumo, com testes antes; verificar foco, links e leitor de tela
+- [x] 2.5 Provar os testes com erros propositais: total diferente do Kotlin, troco menor que o total e retirada com taxa; verificar que cada um faz a verificação falhar
+- [x] 2.6 Produzir o entregável: prints de entrega, pagamentos e erros ao lado do design; verificar que o CI passou
 
 ## 3. Repetição e avisos do design (PR 4)
 
-- [ ] 3.1 Guardar a chave até a resposta, com testes antes; verificar recarga, volta, duas abas, 2 horas e nova compra
-- [ ] 3.2 Trocar o aviso de pedido repetido pela promessa do design; verificar contra o backend local que repetir devolve o mesmo pedido
-- [ ] 3.3 Perguntar quando o total muda e avisar quando a loja fecha, com testes antes; verificar mudança vista pela página e recusa do servidor
-- [ ] 3.4 Avisar do bairro que saiu da lista e das muitas tentativas, com testes antes; verificar que nada digitado se perde
-- [ ] 3.5 Provar os testes com erros propositais: pedido duplicado e bairro não atendido, entre outros; verificar que cada um faz a verificação falhar
-- [ ] 3.6 Produzir o entregável: vídeo no celular com toques repetidos e um pedido só, e prints de cada aviso ao lado do design; verificar que o CI passou
+- [x] 3.1 Guardar a chave até a resposta, com testes antes; verificar recarga, volta, duas abas, 2 horas e nova compra
+- [x] 3.2 Trocar o aviso de pedido repetido pela promessa do design; verificar contra o backend local que repetir devolve o mesmo pedido
+- [x] 3.3 Perguntar quando o total muda e avisar quando a loja fecha, com testes antes; verificar mudança vista pela página e recusa do servidor
+- [x] 3.4 Avisar do bairro que saiu da lista e das muitas tentativas, com testes antes; verificar que nada digitado se perde
+- [x] 3.5 Provar os testes com erros propositais: pedido duplicado e bairro não atendido, entre outros; verificar que cada um faz a verificação falhar
+- [x] 3.6 Produzir o entregável: vídeo no celular com toques repetidos e um pedido só, e prints de cada aviso ao lado do design; verificar que o CI passou
 
 ## 4. Dados lembrados (PR 5)
 
-- [ ] 4.1 Lembrar, mostrar e apagar os dados, com testes antes; verificar prazo, outra loja, envio que falhou e conteúdo inválido
-- [ ] 4.2 Atualizar o CONTRIBUTING; verificar os comandos
-- [ ] 4.3 Provar os testes com erros propositais: dado guardado sem consentimento, em endereço e no console; verificar que cada um faz a verificação falhar
-- [ ] 4.4 Produzir o entregável: print ao lado do design; verificar que o CI passou
+- [x] 4.1 Lembrar, mostrar e apagar os dados, com testes antes; verificar prazo, outra loja, envio que falhou e conteúdo inválido
+- [x] 4.2 Atualizar o CONTRIBUTING; verificar os comandos
+- [x] 4.3 Provar os testes com erros propositais: dado guardado sem consentimento, em endereço e no console; verificar que cada um faz a verificação falhar
+- [x] 4.4 Produzir o entregável: print ao lado do design; verificar que o CI passou
 
 ## 5. Situações fora do design (PR 6)
 

@@ -29,7 +29,7 @@ private fun previewOrder(number: Int, status: OrderStatus, customer: String, nei
     number = number,
     source = OrderSource.STOREFRONT,
     status = status,
-    isOpen = true,
+    nextStatuses = listOf(OrderStatus.PREPARING),
     cancellation = null,
     placedAt = previewTime - (2 * (149 - number)).minutes,
     customer = Customer(customer, "+5511900000001"),
@@ -40,7 +40,7 @@ private fun previewOrder(number: Int, status: OrderStatus, customer: String, nei
     subtotal = total,
     deliveryFee = 0,
     total = total,
-    payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
+    payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, nextStatuses = emptyList(), changeFor = null, isRefundDue = false),
     trackingUrl = "https://menulabs.example/brasa-27/orders/example",
     events = emptyList(),
 )

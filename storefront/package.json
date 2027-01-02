@@ -10,8 +10,8 @@
     "build": "node build.mjs",
     "lint": "oxlint --deny-warnings && cd ../rules-ts && oxlint --deny-warnings --config ../storefront/.oxlintrc.json",
     "types": "tsc",
-    "test": "node --test build.test.mjs cart.test.mjs ../rules-ts/*.test.mjs",
-    "test:pages": "node --test --test-isolation=none pages.test.mjs cart-page.test.mjs cart-changes.test.mjs cart-situations.test.mjs checkout.test.mjs product.test.mjs product-changes.test.mjs refresh.test.mjs",
+    "test": "node --test build.test.mjs cart.test.mjs money.test.mjs ../rules-ts/*.test.mjs",
+    "test:pages": "node --test --test-isolation=none pages.test.mjs cart-page.test.mjs cart-changes.test.mjs cart-situations.test.mjs checkout.test.mjs checkout-choices.test.mjs checkout-changes.test.mjs checkout-remember.test.mjs product.test.mjs product-changes.test.mjs refresh.test.mjs",
     "test:local-order": "node --test local-order.test.mjs",
     "measure:phone": "node phone.mjs",
     "check": "npm run lint && npm run types && npm run build && npm test"

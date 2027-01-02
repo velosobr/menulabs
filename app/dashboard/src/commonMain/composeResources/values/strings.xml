@@ -58,6 +58,42 @@
     <string name="order_title">Pedido %1$s</string>
     <string name="order_total">Total</string>
 
+    <string name="action_accept">Aceitar pedido</string>
+    <string name="action_confirm_pix">Confirmar Pix recebido</string>
+    <string name="action_mark_ready">Marcar como pronto</string>
+    <string name="action_mark_refunded">Já devolvi %1$s</string>
+    <string name="action_mark_refunded_card">Marcar como devolvido</string>
+    <string name="action_prepare">Começar preparo</string>
+    <string name="action_receive_and_complete">Recebi %1$s e entreguei</string>
+
+    <string name="changed">O pedido já mudou</string>
+    <string name="changed_accepted">%1$s já aceitou o pedido</string>
+    <string name="changed_cancelled">%1$s já cancelou o pedido</string>
+    <string name="changed_completed">%1$s já concluiu o pedido</string>
+    <string name="changed_order">Pedido %1$s: %2$s</string>
+    <string name="changed_out_for_delivery">%1$s já enviou o pedido</string>
+    <string name="changed_payment_confirmed">%1$s já confirmou o pagamento</string>
+    <string name="changed_payment_pending">%1$s desfez a confirmação do pagamento</string>
+    <string name="changed_preparing">%1$s já começou o preparo</string>
+    <string name="changed_ready">%1$s já marcou como pronto</string>
+    <string name="changed_refunded">%1$s já registrou a devolução</string>
+    <string name="changed_rejected">%1$s já recusou o pedido</string>
+    <string name="changed_text">Atualizamos o pedido com a mudança feita em outro aparelho.</string>
+
+    <string name="not_done_accept">O pedido %1$s não foi aceito</string>
+    <string name="not_done_complete">O pedido %1$s não foi concluído</string>
+    <string name="not_done_confirm_pix">O Pix do pedido %1$s não foi confirmado</string>
+    <string name="not_done_mark_ready">O pedido %1$s não foi marcado como pronto</string>
+    <string name="not_done_mark_refunded">A devolução do pedido %1$s não foi registrada</string>
+    <string name="not_done_prepare">O preparo do pedido %1$s não começou</string>
+    <string name="not_done_send_out">O pedido %1$s não foi marcado como enviado</string>
+    <string name="not_done_unanswered">Sem resposta. Não deu para saber se o pedido %1$s mudou</string>
+
+    <string name="question_pix">O Pix de %1$s caiu na sua conta?</string>
+    <string name="question_pix_confirm">Sim, recebi</string>
+    <string name="question_pix_dismiss">Ainda não</string>
+    <string name="question_pix_text">Confira no extrato do banco. Comprovante enviado pelo cliente pode ser falso.</string>
+
     <string name="event_accepted">Aceito por %1$s</string>
     <string name="event_cancelled">Cancelado por %1$s</string>
     <string name="event_completed">Concluído por %1$s</string>

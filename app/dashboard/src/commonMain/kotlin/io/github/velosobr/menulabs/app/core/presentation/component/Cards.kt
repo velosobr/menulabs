@@ -33,18 +33,28 @@ import io.github.velosobr.menulabs.app.core.presentation.isFontLarge
 
 private val rowShape = RoundedCornerShape(20.dp)
 
+/** @param footer A button that the touch on the card does not reach. Receives the width that it should have. */
 @Composable
-fun ContentCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun ContentCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    footer: (@Composable (Modifier) -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val interactions = remember { MutableInteractionSource() }
     val shape = MaterialTheme.shapes.large
     Surface(shape = shape, shadowElevation = 1.dp, modifier = modifier.fillMaxWidth().focusRing(interactions, shape)) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(DesignTokens.space2),
-            modifier = Modifier
-                .then(if (onClick == null) Modifier else Modifier.clickable(interactions, ripple(), role = Role.Button, onClick = onClick))
-                .padding(DesignTokens.space4),
-            content = content,
-        )
+        Column {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(DesignTokens.space2),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(if (onClick == null) Modifier else Modifier.clickable(interactions, ripple(), role = Role.Button, onClick = onClick))
+                    .padding(start = DesignTokens.space4, top = DesignTokens.space4, end = DesignTokens.space4, bottom = if (footer == null) DesignTokens.space4 else DesignTokens.space3),
+                content = content,
+            )
+            footer?.invoke(Modifier.fillMaxWidth().padding(start = DesignTokens.space4, end = DesignTokens.space4, bottom = DesignTokens.space4))
+        }
     }
 }
 

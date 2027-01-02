@@ -48,3 +48,6 @@ As mesmas ações de atendimento do app.
 
 ## Perguntas em aberto para a sessão do chunk
 - O detalhe abre ao lado da fila no computador?
+
+## Para esta sessão, de `app-order-detail`
+- Textos, motivos por situação e proteções contra toque acidental já foram decididos no app: seguir `OrderAction.kt`, `OrderQuestions.kt` e o [ADR 0029](../../decisions/0029-ask-the-server-before-saying-that-a-change-failed.md), para os dois painéis dizerem o mesmo.

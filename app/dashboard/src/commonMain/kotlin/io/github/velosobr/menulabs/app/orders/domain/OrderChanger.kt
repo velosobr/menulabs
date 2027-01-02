@@ -9,15 +9,12 @@ sealed interface ChangeResult {
     data class Done(val order: Order) : ChangeResult
     data class NotDone(val order: Order) : ChangeResult
 
-    /** @property order Null when it could not be read again. */
     data class ChangedElsewhere(val order: Order?) : ChangeResult
     data class Refused(val error: ApiError) : ChangeResult
 
-    /** Nobody knows whether the change happened. */
     data object Unanswered : ChangeResult
 }
 
-/** Changes an order, and asks the server how it is before saying that the change failed. */
 class OrderChanger(private val dataSource: OrderDataSource, private val storeId: String) {
 
     suspend fun change(request: ChangeRequest): ChangeResult = when (val answer = dataSource.changeOrder(storeId, request)) {

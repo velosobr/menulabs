@@ -28,7 +28,6 @@ import io.github.velosobr.menulabs.app.resources.message_rejected
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** What the store tells the customer now. It has no personal data. */
 @Composable
 internal fun customerMessage(order: Order): String =
     stringResource(Res.string.message, situationText(order), order.trackingUrl)
@@ -57,7 +56,6 @@ private fun endingText(order: Order, number: String): String {
     return listOfNotNull(ending, reason, refund).joinToString(" ")
 }
 
-/** What the store wrote about another reason stays in the store. */
 private val CancellationReason.publicText: StringResource?
     get() = when (this) {
         CancellationReason.CUSTOMER_REQUEST -> Res.string.message_reason_customer_request

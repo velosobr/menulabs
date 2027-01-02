@@ -56,3 +56,6 @@ Chave Pix com nova autenticação, copia e cola com valor, confirmação manual,
 
 ## Para esta sessão, de `be-orders`
 - `GET /storefront/orders/{trackingCode}`, no backend, ainda não traz o código Pix.
+
+## Para esta sessão, de `app-order-detail`
+- O app não oferece desfazer uma confirmação do Pix, porque o design não tem essa tela. O contrato permite.

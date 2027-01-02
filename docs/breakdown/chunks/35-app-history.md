@@ -47,3 +47,7 @@ Pedidos passados e total vendido no dia.
 
 ## Perguntas em aberto para a sessão do chunk
 - Que filtros o lojista usa de verdade?
+
+## Para esta sessão, de `app-order-detail`
+- O detalhe de um pedido encerrado já existe (`OrderDetails`), com registro, WhatsApp e mapa, e sem ações.
+- Um pedido `COMPLETED` e pago aceita `REFUNDED`, mas o app só oferece a devolução de recusados e cancelados, como no design.

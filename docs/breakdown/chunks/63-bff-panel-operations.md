@@ -52,3 +52,6 @@ Fila, detalhe, pedido manual, histórico, esgotado, pausa e registro de push.
 
 ## Para esta sessão, de `be-orders`
 - Falta a rota do pedido manual: o backend responde em `/stores/{storeId}/manual-orders`, com a sessão e `Idempotency-Key`. O corpo é o do contrato.
+
+## Para esta sessão, de `app-order-detail`
+- O app usa `GET /orders/{id}`, `PUT .../status` e `PUT .../payment-status`, e não repete uma mudança sozinho.

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import io.github.velosobr.menulabs.app.PATIENCE
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
@@ -58,6 +59,7 @@ class OrderActionBarTest {
             orderOf(1, status = OrderStatus.PREPARING) to "Marcar como pronto",
             cash.copy(status = OrderStatus.READY, nextStatuses = listOf(OrderStatus.OUT_FOR_DELIVERY)) to "Saiu para entrega",
             orderOf(1, status = OrderStatus.READY) to "Recebi R$ 44,00 e entreguei",
+            orderOf(1, status = OrderStatus.READY, payment = paidPix) to "Marcar como entregue",
             orderOf(1, status = OrderStatus.CANCELLED, payment = dueRefund) to "Já devolvi R$ 44,00",
         )
         val buttons = cases.map { it.second }
@@ -73,8 +75,22 @@ class OrderActionBarTest {
     @Test
     fun `there is no bar without a next step, or while the server does not answer to the changes`() {
         val unknown = orderOf(1, status = OrderStatus.UNKNOWN)
-        showing(OrdersState(OrderFeedState.Following(listOf(unknown), null), openingTime, openOrderId = unknown.id, changes = OrderChangesState())) { assertNoAction() }
+        showing(OrdersState(OrderFeedState.Following(listOf(unknown), null), openingTime, openOrderId = unknown.id, changes = OrderChangesState())) {
+            assertNoAction()
+            onNodeWithText("Atualize o app para mudar este pedido").assertExists()
+        }
         showing(OrdersState(OrderFeedState.Following(listOf(orderOf(1)), null), openingTime, openOrderId = "order-1")) { assertNoAction() }
+    }
+
+    @Test
+    fun `only the touched button waits, and the other one is off`() {
+        val order = orderOf(1)
+        for ((action, touched, other) in listOf(Triple(OrderAction.ACCEPT, "Aceitar pedido", "Recusar"), Triple(OrderAction.REJECT, "Recusar", "Aceitar pedido"))) {
+            showing(OrdersState(OrderFeedState.Following(listOf(order), null), openingTime, openOrderId = order.id, changes = OrderChangesState(sending = mapOf(order.id to action)))) {
+                onNodeWithText(touched).assertIsEnabled().assert(loading)
+                onNodeWithText(other).assertIsNotEnabled().assert(!loading)
+            }
+        }
     }
 
     @Test
@@ -83,7 +99,7 @@ class OrderActionBarTest {
         onNodeWithText("Aceitar pedido").performClick()
 
         waitForText("Aceito")
-        waitUntil { isReady("Começar preparo") }
+        waitUntil(timeoutMillis = PATIENCE) { isReady("Começar preparo") }
         onNodeWithText("Começar preparo").performClick()
         waitForText("Em preparo")
         assertEquals(listOf(OrderAction.ACCEPT, OrderAction.PREPARE), server.changeRequests.map { it.action })
@@ -96,7 +112,7 @@ class OrderActionBarTest {
 
         onNodeWithText("Aceitar pedido").performClick()
 
-        waitUntil { onAllNodesWithText("Pedido novo: 1").fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Pedido novo: 1").fetchSemanticsNodes().isEmpty() }
         onNodeWithText("Aceitar pedido").assert(loading)
     }
 
@@ -107,7 +123,7 @@ class OrderActionBarTest {
         waitForText("O Pix de R$ 44,00 caiu na sua conta?")
         onNodeWithText("Confira no extrato do banco. Comprovante enviado pelo cliente pode ser falso.").assertExists()
         onNodeWithText("Ainda não").performClick()
-        waitUntil { onAllNodesWithText("Sim, recebi").fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Sim, recebi").fetchSemanticsNodes().isEmpty() }
         assertEquals(0, server.changeRequests.size)
 
         onNodeWithText("Confirmar Pix recebido").performClick()
@@ -161,14 +177,14 @@ class OrderActionBarTest {
         onNodeWithText("Recebi R$ 44,00 e entreguei").performClick()
 
         waitForText("Concluído")
-        waitUntil { onAllNodes(hasText("Recebi", substring = true) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodes(hasText("Recebi", substring = true) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
         onNodeWithContentDescription("Voltar").performClick()
         waitForText("Tudo em dia")
     }
 
     private fun ComposeUiTest.assertNoAction() {
         onNodeWithText("Pedido 1").assertExists()
-        for (button in listOf("Aceitar", "Marcar", "Começar")) onNodeWithText(button, substring = true).assertDoesNotExist()
+        for (button in listOf("Aceitar", "Marcar", "Começar", "Recusar", "Cancelar")) onNodeWithText(button, substring = true).assertDoesNotExist()
     }
 
     private fun ComposeUiTest.isReady(button: String) = onAllNodes(hasText(button) and isEnabled() and !loading).fetchSemanticsNodes().isNotEmpty()

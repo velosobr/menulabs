@@ -57,14 +57,19 @@
     <string name="order_subtotal">Subtotal</string>
     <string name="order_title">Pedido %1$s</string>
     <string name="order_total">Total</string>
+    <string name="order_unknown">Atualize o app para mudar este pedido</string>
+    <string name="order_unknown_text">Ele está em uma etapa que esta versão não conhece.</string>
 
     <string name="action_accept">Aceitar pedido</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_complete">Marcar como entregue</string>
     <string name="action_confirm_pix">Confirmar Pix recebido</string>
     <string name="action_mark_ready">Marcar como pronto</string>
     <string name="action_mark_refunded">Já devolvi %1$s</string>
     <string name="action_mark_refunded_card">Marcar como devolvido</string>
     <string name="action_prepare">Começar preparo</string>
     <string name="action_receive_and_complete">Recebi %1$s e entreguei</string>
+    <string name="action_reject">Recusar</string>
 
     <string name="changed">O pedido já mudou</string>
     <string name="changed_accepted">%1$s já aceitou o pedido</string>
@@ -81,18 +86,36 @@
     <string name="changed_text">Atualizamos o pedido com a mudança feita em outro aparelho.</string>
 
     <string name="not_done_accept">O pedido %1$s não foi aceito</string>
+    <string name="not_done_cancel">O pedido %1$s não foi cancelado</string>
     <string name="not_done_complete">O pedido %1$s não foi concluído</string>
     <string name="not_done_confirm_pix">O Pix do pedido %1$s não foi confirmado</string>
     <string name="not_done_mark_ready">O pedido %1$s não foi marcado como pronto</string>
     <string name="not_done_mark_refunded">A devolução do pedido %1$s não foi registrada</string>
     <string name="not_done_prepare">O preparo do pedido %1$s não começou</string>
+    <string name="not_done_reject">O pedido %1$s não foi recusado</string>
     <string name="not_done_send_out">O pedido %1$s não foi marcado como enviado</string>
     <string name="not_done_unanswered">Sem resposta. Não deu para saber se o pedido %1$s mudou</string>
 
+    <string name="question_cancel">Cancelar o pedido %1$s?</string>
+    <string name="question_cancel_confirm">Cancelar pedido</string>
+    <string name="question_cancel_text">Não dá para desfazer.</string>
+    <string name="question_dismiss">Ainda não</string>
     <string name="question_pix">O Pix de %1$s caiu na sua conta?</string>
     <string name="question_pix_confirm">Sim, recebi</string>
-    <string name="question_pix_dismiss">Ainda não</string>
     <string name="question_pix_text">Confira no extrato do banco. Comprovante enviado pelo cliente pode ser falso.</string>
+    <string name="question_reason">Conte o motivo</string>
+    <string name="question_reason_help">Só a sua loja vê este texto.</string>
+    <string name="question_refund">Você já devolveu %1$s?</string>
+    <string name="question_refund_confirm">Sim, já devolvi</string>
+    <string name="question_refund_text">O pedido sai da fila, e não dá para desfazer.</string>
+    <string name="question_reject">Recusar o pedido %1$s?</string>
+    <string name="question_reject_confirm">Recusar pedido</string>
+    <string name="question_reject_other_text">O cliente vê só “Outro motivo”.</string>
+    <string name="question_reject_text">O cliente vê o motivo na página de acompanhamento.</string>
+
+    <string name="refund_ahead">Você precisa devolver %1$s</string>
+    <string name="refund_ahead_other">Devolva o valor ao cliente e marque aqui depois.</string>
+    <string name="refund_ahead_pix">Faça o Pix de volta pelo seu banco e marque aqui depois.</string>
 
     <string name="event_accepted">Aceito por %1$s</string>
     <string name="event_cancelled">Cancelado por %1$s</string>

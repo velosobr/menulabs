@@ -43,7 +43,6 @@ class OrderFeed(
     private val _state = MutableStateFlow<OrderFeedState>(OrderFeedState.Loading)
     val state = _state.asStateFlow()
 
-    /** Every version that arrives, also of an order that ended. Nothing is kept for who comes later. */
     val changes get() = _changes.asSharedFlow()
     private val _changes = MutableSharedFlow<Order>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -131,7 +130,6 @@ class OrderFeed(
         cursor = change.cursor
     }
 
-    /** For an order that came in another answer. */
     fun update(order: Order) {
         keepIfNewer(order)
         if (_state.value is OrderFeedState.Following) publishOrders()

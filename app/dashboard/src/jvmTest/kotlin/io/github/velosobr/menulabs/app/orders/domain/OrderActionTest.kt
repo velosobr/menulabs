@@ -14,8 +14,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.Test
 
 class OrderActionTest {
@@ -53,6 +55,8 @@ class OrderActionTest {
             cash.at(OrderStatus.READY, Fulfillment.DELIVERY) to OrderAction.SEND_OUT,
             cash.at(OrderStatus.READY) to OrderAction.RECEIVE_AND_COMPLETE,
             cash.at(OrderStatus.OUT_FOR_DELIVERY) to OrderAction.RECEIVE_AND_COMPLETE,
+            paid.at(OrderStatus.READY) to OrderAction.COMPLETE,
+            paid.at(OrderStatus.OUT_FOR_DELIVERY) to OrderAction.COMPLETE,
             cash.at(OrderStatus.COMPLETED) to null,
             cash.at(OrderStatus.REJECTED) to null,
             cash.at(OrderStatus.CANCELLED) to null,
@@ -72,7 +76,8 @@ class OrderActionTest {
                 OrderAction.PREPARE -> "PREPARING"
                 OrderAction.MARK_READY -> "READY"
                 OrderAction.SEND_OUT -> "OUT_FOR_DELIVERY"
-                OrderAction.RECEIVE_AND_COMPLETE -> "COMPLETED"
+                OrderAction.RECEIVE_AND_COMPLETE, OrderAction.COMPLETE -> "COMPLETED"
+                OrderAction.REJECT, OrderAction.CANCEL -> fail("$order")
                 OrderAction.CONFIRM_PIX, OrderAction.MARK_REFUNDED, null -> null
             }
             assertTrue(target == null || target in example.next) { "$order" }
@@ -81,6 +86,39 @@ class OrderActionTest {
             if (order.nextAction == OrderAction.CONFIRM_PIX) assertTrue(PaymentStatus.CONFIRMED in order.payment.nextStatuses) { "$order" }
             if (order.nextAction == OrderAction.MARK_REFUNDED) assertTrue(PaymentStatus.REFUNDED in order.payment.nextStatuses) { "$order" }
         }
+    }
+
+    @Test
+    fun `rejects only what was not accepted, and cancels only what goes on`() {
+        for (example in examples) {
+            val expected = when {
+                "REJECTED" in example.next -> OrderAction.REJECT
+                "CANCELLED" in example.next -> OrderAction.CANCEL
+                else -> null
+            }
+            assertEquals(expected, example.order.wayOut) { "${example.order}" }
+        }
+        assertNull(orderOf(1, status = OrderStatus.UNKNOWN).copy(nextStatuses = listOf(OrderStatus.CANCELLED)).wayOut)
+    }
+
+    @Test
+    fun `asks for a newer app only when the order waits for something unknown`() {
+        val known = examples.map { it.order }.filter { it.payment.method != PaymentMethod.UNKNOWN && it.payment.status != PaymentStatus.REFUNDED }
+        assertEquals(emptyList<Order>(), known.filter { it.needsNewerApp })
+        assertTrue(orderOf(1, status = OrderStatus.UNKNOWN).needsNewerApp)
+        assertTrue(orderOf(1, status = OrderStatus.ACCEPTED, payment = pendingCash.copy(method = PaymentMethod.UNKNOWN)).needsNewerApp)
+    }
+
+    @Test
+    fun `offers only the reasons that make sense`() {
+        val pickup = orderOf(1)
+        val pix = orderOf(1, payment = pendingPix).copy(fulfillment = Fulfillment.DELIVERY)
+        val extra = setOf(CancellationReason.OUT_OF_DELIVERY_AREA, CancellationReason.NOT_PAID)
+
+        assertEquals(emptySet<CancellationReason>(), pickup.reasonsTo(OrderAction.REJECT).intersect(extra))
+        assertEquals(extra, pix.reasonsTo(OrderAction.REJECT).intersect(extra))
+        assertEquals(setOf(CancellationReason.NOT_PAID), pix.reasonsTo(OrderAction.CANCEL).intersect(extra))
+        assertFalse(CancellationReason.UNKNOWN in pix.reasonsTo(OrderAction.REJECT))
     }
 
     @Test

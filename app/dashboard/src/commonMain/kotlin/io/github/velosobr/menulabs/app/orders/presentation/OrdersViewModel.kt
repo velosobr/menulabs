@@ -3,6 +3,7 @@ package io.github.velosobr.menulabs.app.orders.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.velosobr.menulabs.app.orders.domain.AlertSound
+import io.github.velosobr.menulabs.app.orders.domain.Cancellation
 import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderAction
@@ -11,8 +12,10 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
+import io.github.velosobr.menulabs.app.orders.domain.needsNewerApp
 import io.github.velosobr.menulabs.app.orders.domain.nextAction
 import io.github.velosobr.menulabs.app.orders.domain.waitingToBeSeen
+import io.github.velosobr.menulabs.app.orders.domain.wayOut
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -63,7 +66,9 @@ data class OrdersState(
     val isConnected: Boolean = feed.disconnectedSince == null
 
     fun actionOf(order: Order): OrderAction? = if (changes == null) null else order.nextAction
-    fun isSending(order: Order): Boolean = changes != null && order.id in changes.sending
+    fun wayOutOf(order: Order): OrderAction? = if (changes == null) null else order.wayOut
+    fun needsNewerApp(order: Order): Boolean = changes != null && order.needsNewerApp
+    fun sendingOf(order: Order): OrderAction? = changes?.sending?.get(order.id)
     fun wasChangedElsewhere(order: Order): Boolean = changes?.changedOrderId == order.id
 }
 
@@ -74,6 +79,7 @@ sealed interface OrdersAction {
     data object OnCloseOrderClick : OrdersAction
     data object OnDismissQuestionClick : OrdersAction
     data class OnChangeClick(val request: ChangeRequest) : OrdersAction
+    data class OnCancellationChange(val cancellation: Cancellation) : OrdersAction
     data class OnConfirmClick(val request: ChangeRequest) : OrdersAction
     data class OnFilterClick(val filter: OrderFilter) : OrdersAction
     data class OnOrderClick(val orderId: String) : OrdersAction
@@ -121,6 +127,7 @@ class OrdersViewModel(
             OrdersAction.OnCloseOrderClick -> open(null)
             OrdersAction.OnDismissQuestionClick -> changes?.dismissQuestion()
             is OrdersAction.OnChangeClick -> changes?.start(action.request)
+            is OrdersAction.OnCancellationChange -> changes?.explain(action.cancellation)
             is OrdersAction.OnConfirmClick -> changes?.send(action.request)
             is OrdersAction.OnFilterClick -> filter.value = action.filter
             is OrdersAction.OnOrderClick -> {

@@ -7,6 +7,8 @@ import io.github.velosobr.menulabs.app.orders.FakeAlertSound
 import io.github.velosobr.menulabs.app.orders.FakeOrderServer
 import io.github.velosobr.menulabs.app.orders.STORE
 import io.github.velosobr.menulabs.app.orders.after
+import io.github.velosobr.menulabs.app.orders.domain.Cancellation
+import io.github.velosobr.menulabs.app.orders.domain.CancellationReason
 import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderAction
@@ -15,6 +17,7 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
+import io.github.velosobr.menulabs.app.orders.dueRefund
 import io.github.velosobr.menulabs.app.orders.movedTo
 import io.github.velosobr.menulabs.app.orders.orderOf
 import io.github.velosobr.menulabs.app.orders.pendingPix
@@ -61,11 +64,11 @@ class OrderActionsTest {
         tap(1, OrderAction.PREPARE)
         advanceTimeBy(900.milliseconds)
         tap(1, OrderAction.PREPARE)
-        assertTrue(state.isSending(order(1)))
+        assertEquals(OrderAction.ACCEPT, state.sendingOf(order(1)))
         assertEquals(listOf(OrderAction.ACCEPT), sent)
 
         advanceTimeBy(200.milliseconds)
-        assertFalse(state.isSending(order(1)))
+        assertNull(state.sendingOf(order(1)))
         tap(1, OrderAction.PREPARE)
 
         assertEquals(listOf(OrderAction.ACCEPT, OrderAction.PREPARE), sent)
@@ -79,11 +82,11 @@ class OrderActionsTest {
         tap(1, OrderAction.ACCEPT)
         advanceTimeBy(4.seconds)
         assertEquals(OrderStatus.RECEIVED, order(1).status)
-        assertTrue(state.isSending(order(1)))
+        assertEquals(OrderAction.ACCEPT, state.sendingOf(order(1)))
 
         advanceTimeBy(2.seconds)
         assertEquals(OrderStatus.ACCEPTED, order(1).status)
-        assertFalse(state.isSending(order(1)))
+        assertNull(state.sendingOf(order(1)))
     }
 
     @Test
@@ -135,6 +138,60 @@ class OrderActionsTest {
     }
 
     @Test
+    fun `a rejection is not sent without a reason`() = actionsTest(orderOf(1)) {
+        tap(1, OrderAction.REJECT)
+        confirm()
+        explain(CancellationReason.OTHER, "  ")
+        confirm()
+        assertEquals(emptyList<OrderAction>(), sent)
+        assertEquals(OrderAction.REJECT, state.question?.second?.action)
+
+        explain(CancellationReason.ITEM_UNAVAILABLE)
+        confirm()
+
+        assertEquals(Cancellation(CancellationReason.ITEM_UNAVAILABLE, null), server.changeRequests.single().cancellation)
+        assertEquals(emptyList<Order>(), state.orders)
+    }
+
+    @Test
+    fun `a cancellation that failed is tried again with the same reason`() = actionsTest(orderOf(1, status = OrderStatus.PREPARING)) {
+        server.onChange = { ApiResult.Failure(ApiError.NETWORK) }
+        tap(1, OrderAction.CANCEL)
+        explain(CancellationReason.OTHER, "Acabou o gás")
+        confirm()
+
+        server.onChange = { ApiResult.Success(server.apply(it)) }
+        viewModel.onAction(OrdersAction.OnConfirmClick(failures.single().request))
+        runCurrent()
+
+        assertEquals(List(2) { Cancellation(CancellationReason.OTHER, "Acabou o gás") }, server.changeRequests.map { it.cancellation })
+    }
+
+    @Test
+    fun `a rejection closes when someone else accepts the order`() = actionsTest(orderOf(1)) {
+        open(1)
+        tap(1, OrderAction.REJECT)
+        explain(CancellationReason.STORE_OVERLOADED)
+
+        server.save(order(1).after(OrderAction.ACCEPT, actor = "João"))
+        runCurrent()
+
+        assertNull(state.question)
+        assertTrue(state.wasChangedElsewhere(order(1)))
+    }
+
+    @Test
+    fun `a refund waits for the person to confirm`() = actionsTest(orderOf(1, status = OrderStatus.CANCELLED, payment = dueRefund)) {
+        tap(1, OrderAction.MARK_REFUNDED)
+        assertEquals(emptyList<OrderAction>(), sent)
+
+        confirm()
+
+        assertEquals(listOf(OrderAction.MARK_REFUNDED), sent)
+        assertEquals(emptyList<Order>(), state.orders)
+    }
+
+    @Test
     fun `the live channel can bring the change before the answer`() = actionsTest(orderOf(1)) {
         server.onChange = { server.apply(it).let { awaitCancellation() } }
 
@@ -142,7 +199,7 @@ class OrderActionsTest {
         advanceTimeBy(2.seconds)
 
         assertEquals(OrderStatus.ACCEPTED, order(1).status)
-        assertFalse(state.isSending(order(1)))
+        assertNull(state.sendingOf(order(1)))
         assertEquals(emptyList<OrderFailure>(), failures)
     }
 
@@ -268,6 +325,16 @@ class OrderActionsTest {
 
     private fun TestScope.tap(number: Int, action: OrderAction) {
         viewModel.onAction(OrdersAction.OnChangeClick(ChangeRequest("order-$number", number, action)))
+        runCurrent()
+    }
+
+    private fun TestScope.explain(reason: CancellationReason, text: String? = null) {
+        viewModel.onAction(OrdersAction.OnCancellationChange(Cancellation(reason, text)))
+        runCurrent()
+    }
+
+    private fun TestScope.confirm() {
+        viewModel.onAction(OrdersAction.OnConfirmClick(checkNotNull(state.question).second))
         runCurrent()
     }
 

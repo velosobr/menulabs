@@ -55,3 +55,6 @@ Marcar produto ou opção como esgotado e pausar a loja.
 ## Para esta sessão, de `be-store-settings`
 - A pausa diz o estado desejado e não tem versão. Repetir é seguro, também depois de uma resposta perdida.
 - Retomar fora do horário não abre a loja: mostrar `availability` da resposta.
+
+## Para esta sessão, de `app-order-detail`
+- Ao ler `GET /stores/{id}`, acrescentar a cidade da loja à busca do mapa: `mapLinks`, em `OrderLinks.kt`, tem um `TODO`. Sem ela, o mapa pode achar a rua em outra cidade.

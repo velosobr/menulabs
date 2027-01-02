@@ -126,7 +126,7 @@ describe('delivery', { concurrency: 3 }, () => {
     await page.keyboard.press('ArrowRight')
     assert.ok(await page.getByRole('radio', { name: 'Retirada' }).isChecked())
     assert.ok(await page.locator('#pickup').isVisible())
-    assert.match(await page.locator('.segmented label').last().evaluate((label) => getComputedStyle(label).outline), /2px solid/)
+    assert.equal(await page.locator('.segmented label').last().evaluate((label) => `${getComputedStyle(label).outlineStyle} ${getComputedStyle(label).outlineWidth}`), 'solid 2px')
   })
 })
 

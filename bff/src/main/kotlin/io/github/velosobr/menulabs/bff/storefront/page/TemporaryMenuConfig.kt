@@ -38,5 +38,5 @@ class TemporaryMenuConfig {
     }
 
     private fun openStoreWith(vararg sections: MenuSection) =
-        StoreMenu(StoreAvailability.Open, emptyList(), Fulfillment(delivery = null, Money.ZERO), sections.toList())
+        StoreMenu(StoreAvailability.Open, emptyList(), Fulfillment(delivery = null, Money.ZERO), sections.toList(), listOf(PaymentMethod.CASH, PaymentMethod.CARD))
 }

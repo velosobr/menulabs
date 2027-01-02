@@ -1,7 +1,7 @@
 import { amountsOf, MAX_ITEMS, MAX_QUANTITY, subtotalErrors, type DeliverySettings, type OrderAmounts, type OrderSelection } from '../../rules-ts/order-price.ts'
 import { cartOf, type CartLine, type ChosenItem } from './cart'
 import { followCart } from './cart-bar'
-import { findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow, type MenuProduct, type Row } from './menu'
+import { canBeOrdered, cheapestAreaOf, findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow, type MenuProduct, type Row } from './menu'
 import { moneyFormat } from './money'
 import { fromTemplate, write } from './text'
 import { offerUndo } from './undo'
@@ -78,16 +78,8 @@ export function showCart(form: HTMLFormElement): () => void {
   return show
 }
 
-function selectionOf(items: ChosenItem[], { delivery }: DeliverySettings): OrderSelection {
-  if (!delivery) return { items, fulfillment: 'PICKUP' }
-  const areas = delivery.mode === 'BY_NEIGHBORHOOD' ? delivery.areas : []
-  const cheapest = areas.reduce((best, area) => (best && best.fee <= area.fee ? best : area), areas[0])
-  return { items, fulfillment: 'DELIVERY', neighborhoodId: cheapest?.id }
-}
-
-const canBeOrdered = (subtotal: number, settings: DeliverySettings) =>
-  (settings.pickupEnabled && subtotalErrors(subtotal, 'PICKUP', settings).length === 0) ||
-  (settings.delivery !== null && subtotalErrors(subtotal, 'DELIVERY', settings).length === 0)
+const selectionOf = (items: ChosenItem[], settings: DeliverySettings): OrderSelection =>
+  settings.delivery ? { items, fulfillment: 'DELIVERY', neighborhoodId: cheapestAreaOf(settings)?.id } : { items, fulfillment: 'PICKUP' }
 
 function lineOf({ line, product, unitPrice, canBeEdited }: Row, format: (value: number) => string): HTMLElement {
   const { id, item } = line

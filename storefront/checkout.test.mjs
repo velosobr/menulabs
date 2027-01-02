@@ -31,8 +31,8 @@ describe('checkout', { concurrency: 3 }, () => {
     await page.waitForURL(`**/${STORE}/checkout`)
 
     assert.equal(await textOf(page.locator('#order-items')), '1 Marguerita R$ 42,00 3 Água R$ 12,00')
-    assert.equal(await textOf(page.locator('#order-sum')), 'Subtotal R$ 54,00 Retirada Grátis Total R$ 54,00')
-    assert.equal(await textOf(page.locator('.send button')), 'Enviar pedido R$ 54,00')
+    assert.equal(await textOf(page.locator('#order-sum')), 'Subtotal R$ 54,00 Entrega R$ 5,00 Total R$ 59,00')
+    assert.equal(await textOf(page.locator('.send button')), 'Enviar pedido R$ 59,00')
     assert.equal((await cartOf(STORE)).length, 2)
     assert.deepEqual(await violationsOf(page), [])
   })
@@ -61,8 +61,8 @@ describe('checkout', { concurrency: 3 }, () => {
   test('sends the items as the contract asks, with sizes, options and notes, and empties the cart', async (context) => {
     const { page, orders, send, fill, confirmation, cartOf } = await checkoutOf(context, { store: STORE, lines: [pizza, ...lines], answers: [answer(received.response)] })
 
-    const shownTotal = centsOf(await page.locator('#order-sum .total dd').innerText())
     await fill()
+    const shownTotal = centsOf(await page.locator('#order-sum .total dd').innerText())
     await send.click()
     await confirmation.waitFor()
 
@@ -72,7 +72,7 @@ describe('checkout', { concurrency: 3 }, () => {
     const { items, expectedTotal, ...others } = orders[0].body
     assert.deepEqual(items, [pizza, ...lines].map(({ item }) => item))
     assert.equal(expectedTotal, shownTotal)
-    assert.deepEqual(others, { fulfillment: 'PICKUP', payment: { method: 'CARD' }, customer: { name: 'Zulmira Quaresma', phone: '+5516991234567' } })
+    assert.deepEqual(others, { fulfillment: 'PICKUP', payment: { method: 'PIX' }, customer: { name: 'Zulmira Quaresma', phone: '+5516991234567' } })
     assertFollowsContract(orders[0].body)
     assert.ok(await page.getByRole('heading', { name: `Pedido ${orderNumber}`, exact: true }).isVisible())
     assert.ok(await send.isHidden())
@@ -88,6 +88,7 @@ describe('checkout', { concurrency: 3 }, () => {
     assert.ok(examples.length > 0)
     for (const { id, input, expected } of examples) {
       const { page } = await checkoutOf(context, { store: 'exemplos', lines: input.items.map((item, index) => line(String(index), item.productId, 1, item)) })
+      await page.getByRole('radio', { name: 'Retirada' }).check()
       assert.equal(centsOf(await page.locator('#order-sum .total dd').innerText()), expected.total, id)
     }
   })
@@ -175,7 +176,7 @@ describe('checkout', { concurrency: 3 }, () => {
 
     await page.getByText('Informe o DDD e os 9 números.').waitFor()
     assert.ok(await page.getByText('Informe seu nome.').isHidden())
-    assert.equal(await page.locator('.notice:visible').count(), 0)
+    assert.equal(await textOf(page.locator('.notice:visible')), 'Corrija 1 campo para enviar Celular')
   })
 
   test('is not sent while a field is wrong, and each field says why', async (context) => {
@@ -187,7 +188,7 @@ describe('checkout', { concurrency: 3 }, () => {
     assert.ok(await page.getByText('Informe seu nome.').isVisible())
     assert.ok(await page.getByText('Informe o DDD e os 9 números.').isVisible())
     assert.ok(await page.getByText('A loja usa este número').isHidden())
-    assert.equal(await page.evaluate('document.activeElement.id'), 'name')
+    assert.equal(await page.evaluate('document.activeElement.id'), 'field-errors')
     assert.deepEqual(await violationsOf(page), [])
     await page.screenshot({ path: path('dist-pages/checkout-errors-390.png') })
     assert.deepEqual(orders, [])
@@ -260,7 +261,7 @@ describe('checkout', { concurrency: 3 }, () => {
     await other.goto(`${site}/${STORE}/cart`, { waitUntil: 'networkidle' })
 
     await other.getByRole('button', { name: 'Aumentar Água' }).click()
-    await page.locator('#order-sum').getByText('R$ 58,00').first().waitFor()
+    await page.locator('#order-sum').getByText('R$ 63,00').first().waitFor()
     for (const name of ['Marguerita', 'Água']) await other.getByRole('button', { name: `Remover ${name}` }).click()
     await page.locator('#empty-cart').waitFor()
     assert.ok(await page.locator('#order').isHidden())
@@ -277,6 +278,7 @@ describe('checkout', { concurrency: 3 }, () => {
 for (const width of [PHONE, 1280]) {
   test(`the checkout fits the screen at ${width} px, also with letters of twice the size`, async (context) => {
     const { page, send } = await checkoutOf(context, { store: STORE, lines, width })
+    await page.getByRole('radio', { name: 'Dinheiro' }).check()
 
     await page.screenshot({ path: path(`dist-pages/checkout-${width}.png`) })
     const { y, height } = await send.boundingBox()

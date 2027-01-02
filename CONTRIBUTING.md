@@ -167,6 +167,8 @@ A line of the cart is edited in the page of its product, at `?item=` and the ran
 
 The checkout reads the same cart, and sends only what can be ordered. What it shows comes from `menu.ts`, shared with the cart. The cart is emptied only when the server confirms the order. The confirmation stays in the `sessionStorage` of the tab, without anything that the customer typed, so that a reload does not look like an empty cart. Tests open it with `checkoutOf`, in `checkout-tools.mjs`.
 
+`order-form.ts` reads the form as a `PlaceOrderRequest` and shows each problem in its field, also the ones that the server sends back, by the `path` of the contract. `priceOrder` checks the rules before the request. A new field of the order goes in `FIELDS`.
+
 An open store, product, cart or checkout page reads itself again every 60 seconds while it is visible, and when the customer returns to it. `refresh.ts` changes only the parts that are different, found by their `id`, so a new part that changes with time needs one. On the page of a product, `assembleProduct` keeps the choices during the change and names the ones that sold out. An answer with nothing new is a 304 without a body.
 
 ## From the storefront to the app

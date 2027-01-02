@@ -1,4 +1,4 @@
-import { type DeliverySettings } from '../../rules-ts/order-price.ts'
+import { subtotalErrors, type DeliveryArea, type DeliverySettings, type OrderSettings } from '../../rules-ts/order-price.ts'
 import { priceProduct, type Product } from '../../rules-ts/product-price.ts'
 import type { Cart, CartLine } from './cart'
 import { loadInTurn } from './images'
@@ -14,7 +14,7 @@ export interface MenuProduct {
 
 export interface Menu {
   products: MenuProduct[]
-  settings: DeliverySettings
+  settings: OrderSettings
   open: boolean
 }
 
@@ -43,6 +43,19 @@ export const rowsOf = (cart: Cart, { products }: Menu): Row[] =>
 export const isAvailable = (row: Row): row is AvailableRow => row.unitPrice !== undefined
 
 export const nameOf = ({ product, line }: Pick<Row, 'product' | 'line'>) => product?.name ?? line.names.product ?? ''
+
+const areasOf = ({ delivery }: DeliverySettings): DeliveryArea[] => (delivery?.mode === 'BY_NEIGHBORHOOD' ? delivery.areas : [])
+
+export const cheapestAreaOf = (settings: DeliverySettings) =>
+  areasOf(settings).reduce<DeliveryArea | undefined>((best, area) => (best && best.fee <= area.fee ? best : area), undefined)
+
+export const dependsOnNeighborhood = (settings: DeliverySettings) => new Set(areasOf(settings).map(({ fee }) => fee)).size > 1
+
+export const canBeDelivered = (subtotal: number, settings: DeliverySettings) => settings.delivery !== null && subtotalErrors(subtotal, 'DELIVERY', settings).length === 0
+
+/** In at least one of the ways that the store offers. */
+export const canBeOrdered = (subtotal: number, settings: DeliverySettings) =>
+  canBeDelivered(subtotal, settings) || (settings.pickupEnabled && subtotalErrors(subtotal, 'PICKUP', settings).length === 0)
 
 /** A part of the page that the script fills, changing only what is different. */
 export function partOf(id: string) {

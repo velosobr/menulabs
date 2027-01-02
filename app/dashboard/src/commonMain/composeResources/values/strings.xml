@@ -62,6 +62,7 @@
     <string name="action_confirm_pix">Confirmar Pix recebido</string>
     <string name="action_mark_ready">Marcar como pronto</string>
     <string name="action_mark_refunded">Já devolvi %1$s</string>
+    <string name="action_mark_refunded_card">Marcar como devolvido</string>
     <string name="action_prepare">Começar preparo</string>
     <string name="action_receive_and_complete">Recebi %1$s e entreguei</string>
 

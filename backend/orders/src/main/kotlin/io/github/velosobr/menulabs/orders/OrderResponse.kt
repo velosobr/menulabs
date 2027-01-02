@@ -106,6 +106,12 @@ internal fun Order.toResponse() = OrderResponse(
     events = events.map { it.toResponse() },
 )
 
+/** Without what the store wrote and who works there. */
+internal fun OrderResponse.forCustomer() = copy(
+    cancellation = cancellation?.copy(text = null),
+    events = events.map { it.copy(actorName = null) },
+)
+
 private fun OrderEvent.toResponse(): OrderEventResponse {
     val status = step as? OrderStep.StatusStep
     val payment = step as? OrderStep.PaymentStep

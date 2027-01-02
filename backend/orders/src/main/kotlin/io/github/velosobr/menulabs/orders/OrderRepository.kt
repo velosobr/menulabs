@@ -98,7 +98,6 @@ class OrderRepository(
             .list(),
     ).singleOrNull()
 
-    /** The change that comes second waits here, and then reads what the first one left. */
     fun lockOrder(storeId: StoreId, orderId: UUID) {
         jdbcClient.waitForLock {
             sql("SELECT id FROM orders.orders WHERE store_id = ? AND id = ? FOR NO KEY UPDATE").params(storeId.value, orderId).query { _, _ -> }.list()

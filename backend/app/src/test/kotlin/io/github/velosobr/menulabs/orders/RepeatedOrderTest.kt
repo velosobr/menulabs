@@ -113,6 +113,18 @@ class RepeatedOrderTest : OrdersTest() {
     }
 
     @Test
+    fun `the answer does not say what the store wrote nor who rejected the order`() {
+        val request = orderRequest(name = "Rafael Torres")
+        val order = post(request, key = key).json(expectedStatus = 201)
+        changeStatus(order, """{"status":"REJECTED","reason":"OTHER","reasonText":"o forno da casa quebrou"}""").expectStatus().isOk
+
+        val again = post(request, key = key).json(expectedStatus = 201)
+
+        assertEquals(parse("""{"reason":"OTHER","text":null}"""), again["cancellation"])
+        assertEquals(emptyList<String>(), listOf("forno", "Marina Teste").filter { it in "$again" })
+    }
+
+    @Test
     fun `the same key with another content is refused, and shows nothing of the saved order`() {
         post(orderRequest(), key = key).expectStatus().isCreated
 

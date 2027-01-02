@@ -40,7 +40,6 @@ class OrderLifecycle(
         storeTransactions.inStore(storeId) { orderRepository.findOrders(storeId, setOf(orderId)).singleOrNull() }
             ?: throw ProblemException(HttpStatus.NOT_FOUND, "NOT_FOUND")
 
-    /** Asking for the current status returns the order as it is, and records nothing. */
     fun changeStatus(storeId: StoreId, orderId: UUID, wanted: WantedStatus, accountId: UUID): Order = storeTransactions.inStore(storeId) {
         orderRepository.lockOrder(storeId, orderId)
         val order = findOrder(storeId, orderId)

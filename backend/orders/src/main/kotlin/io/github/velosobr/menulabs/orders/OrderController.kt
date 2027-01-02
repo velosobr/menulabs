@@ -23,7 +23,7 @@ class OrderController(
     private val requestKeys: RequestKeys,
 ) {
 
-    /** Sending the same request again, with the same key, returns the order that was saved. */
+    /** Sending the same request again, with the same key, returns the order that was saved, which the store may have rejected. */
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     fun placeOrder(
@@ -32,7 +32,7 @@ class OrderController(
         @Valid @RequestBody request: PlaceOrderRequest,
     ): OrderResponse {
         val key = requestKeys.keyOf(idempotencyKey, OrderSource.STOREFRONT, request)
-        return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(), key).toResponse()
+        return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(), key).toResponse().forCustomer()
     }
 
     /** An order that came by phone or chat. It ignores the hours, the pause and the minimum, and starts as `ACCEPTED`. */

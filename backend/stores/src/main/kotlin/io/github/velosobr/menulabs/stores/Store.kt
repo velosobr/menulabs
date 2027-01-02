@@ -16,4 +16,6 @@ data class StoreSettings(
     val hours: List<OpeningHours>,
     val fulfillmentVersion: Int,
     val fulfillment: FulfillmentSettings,
+    val paymentVersion: Int,
+    val payment: PaymentSettings,
 )

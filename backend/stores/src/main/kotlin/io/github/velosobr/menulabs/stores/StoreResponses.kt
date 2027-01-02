@@ -4,6 +4,7 @@ import io.github.velosobr.menulabs.common.media.StoreImage
 import io.github.velosobr.menulabs.common.media.StoreImages
 import io.github.velosobr.menulabs.common.store.StoreAvailability
 import io.github.velosobr.menulabs.common.store.StorefrontAddress
+import io.github.velosobr.menulabs.shared.PaymentMethod
 import org.springframework.stereotype.Component
 import java.time.DayOfWeek
 import java.time.Instant
@@ -19,6 +20,8 @@ data class StoreResponse(
     val hoursVersion: Int,
     val fulfillment: FulfillmentBody,
     val fulfillmentVersion: Int,
+    val payment: PaymentBody,
+    val paymentVersion: Int,
 )
 
 data class PublicStoreResponse(
@@ -27,6 +30,7 @@ data class PublicStoreResponse(
     val availability: StoreAvailability,
     val hours: List<OpeningHoursResponse>,
     val fulfillment: FulfillmentBody,
+    val paymentMethods: Set<PaymentMethod>,
 )
 
 data class OpeningHoursResponse(val day: DayOfWeek, val opens: String, val closes: String)
@@ -56,9 +60,11 @@ class StoreResponses(private val storeImages: StoreImages, private val storefron
         hoursVersion = store.settings.hoursVersion,
         fulfillment = store.settings.fulfillment.toBody(),
         fulfillmentVersion = store.settings.fulfillmentVersion,
+        payment = store.settings.payment.toBody(),
+        paymentVersion = store.settings.paymentVersion,
     )
 
-    /** Without the address when the store has no pickup. */
+    /** Without the Pix account, and without the address when the store has no pickup. */
     fun publicStoreOf(store: Store): PublicStoreResponse {
         val fulfillment = store.settings.fulfillment
         return PublicStoreResponse(
@@ -67,6 +73,7 @@ class StoreResponses(private val storeImages: StoreImages, private val storefron
             availability = store.availabilityAt(Instant.now()),
             hours = hoursOf(store),
             fulfillment = fulfillment.copy(address = fulfillment.address.takeIf { fulfillment.pickupEnabled }).toBody(),
+            paymentMethods = store.settings.payment.methods.toSortedSet(),
         )
     }
 

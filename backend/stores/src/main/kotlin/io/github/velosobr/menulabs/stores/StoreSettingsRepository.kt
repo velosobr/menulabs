@@ -11,8 +11,13 @@ class StoreSettingsRepository(private val jdbcClient: JdbcClient, private val se
         jdbcClient.sql("INSERT INTO stores.settings (store_id) VALUES (?)").param(storeId.value).update()
     }
 
-    fun findSettings(storeId: StoreId): StoreSettings =
-        jdbcClient.sql("SELECT * FROM stores.settings WHERE store_id = ?")
+    fun findSettings(storeId: StoreId): StoreSettings = checkNotNull(querySettings(storeId, "SELECT * FROM stores.settings WHERE store_id = ?"))
+
+    /** Makes the other edits of the same store wait. Orders still read the settings. */
+    fun findSettingsForUpdate(storeId: StoreId): StoreSettings? = querySettings(storeId, "SELECT * FROM stores.settings WHERE store_id = ? FOR UPDATE")
+
+    private fun querySettings(storeId: StoreId, sql: String): StoreSettings? =
+        jdbcClient.sql(sql)
             .param(storeId.value)
             .query { row, _ ->
                 StoreSettings(
@@ -21,9 +26,12 @@ class StoreSettingsRepository(private val jdbcClient: JdbcClient, private val se
                     hours = settingsDocuments.readHours(row.getString("hours")),
                     fulfillmentVersion = row.getInt("fulfillment_version"),
                     fulfillment = settingsDocuments.readFulfillment(row.getString("fulfillment")),
+                    paymentVersion = row.getInt("payment_version"),
+                    payment = settingsDocuments.readPayment(row.getString("payment")),
                 )
             }
-            .single()
+            .optional()
+            .orElse(null)
 
     fun updatePause(storeId: StoreId, paused: Boolean) {
         jdbcClient.sql("UPDATE stores.settings SET paused = ? WHERE store_id = ?").params(paused, storeId.value).update()
@@ -46,4 +54,13 @@ class StoreSettingsRepository(private val jdbcClient: JdbcClient, private val se
             WHERE store_id = ? AND fulfillment_version = ?
             """,
         ).params(settingsDocuments.writeFulfillment(fulfillment), storeId.value, version).update() == 1
+
+    /** Returns false when [version] is no longer the current one. */
+    fun updatePayment(storeId: StoreId, version: Int, payment: PaymentSettings): Boolean =
+        jdbcClient.sql(
+            """
+            UPDATE stores.settings SET payment_version = payment_version + 1, payment = CAST(? AS jsonb)
+            WHERE store_id = ? AND payment_version = ?
+            """,
+        ).params(settingsDocuments.writePayment(payment), storeId.value, version).update() == 1
 }

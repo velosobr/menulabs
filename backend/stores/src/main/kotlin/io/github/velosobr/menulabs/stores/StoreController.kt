@@ -81,5 +81,12 @@ class StoreController(
         return currentStore(StoreId(storeId))
     }
 
+    /** Changing `pix` needs a password typed in the last minutes. Changing only the methods does not. */
+    @PutMapping("/{storeId}/payment")
+    fun updatePayment(account: Principal, @PathVariable storeId: UUID, @Valid @RequestBody request: UpdatePaymentRequest): StoreResponse {
+        storeSettingsEditor.changePayment(StoreId(storeId), request.version, request.payment.toSettings(), UUID.fromString(account.name))
+        return currentStore(StoreId(storeId))
+    }
+
     private fun currentStore(storeId: StoreId): StoreResponse = storeResponses.storeOf(stores.findStore(storeId) ?: throw storeNotFound())
 }

@@ -4,10 +4,8 @@ import io.github.velosobr.menulabs.common.access.SensitiveAction
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.TestComponent
 import org.springframework.context.annotation.Import
-import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.web.bind.annotation.PostMapping
@@ -16,9 +14,6 @@ import org.springframework.web.bind.annotation.RestController
 @ActiveProfiles("local")
 @Import(SensitiveTestController::class)
 class ReauthenticationTest : AccountsTest() {
-
-    @Autowired
-    private lateinit var jdbcClient: JdbcClient
 
     @Test
     fun `a password typed now allows a sensitive action`() {
@@ -59,15 +54,6 @@ class ReauthenticationTest : AccountsTest() {
         assertCode("UNAUTHORIZED", 401, confirm(accessToken = null, PASSWORD))
         assertCode("UNAUTHORIZED", 401, changeKey(accessToken = null))
     }
-
-    private fun sessionWithOldPassword() = openSession().let { session ->
-        jdbcClient.sql(
-            "UPDATE accounts.sessions SET authenticated_at = now() - interval '6 minutes' WHERE user_id = (SELECT id FROM accounts.users WHERE email = ?)",
-        ).param(email).update()
-        renewed(session.refreshToken)
-    }
-
-    private fun renewed(refreshToken: String) = post("/auth/refresh", """{"refreshToken":"$refreshToken"}""").json(expectedStatus = 200)
 
     private fun confirm(accessToken: String?, password: String) =
         post("/auth/reauthentication", """{"password":"$password"}""", accessToken)

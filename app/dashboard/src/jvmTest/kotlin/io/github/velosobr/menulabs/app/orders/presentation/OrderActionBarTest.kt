@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import io.github.velosobr.menulabs.app.PATIENCE
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
@@ -87,7 +88,7 @@ class OrderActionBarTest {
         onNodeWithText("Aceitar pedido").performClick()
 
         waitForText("Aceito")
-        waitUntil { isReady("Começar preparo") }
+        waitUntil(timeoutMillis = PATIENCE) { isReady("Começar preparo") }
         onNodeWithText("Começar preparo").performClick()
         waitForText("Em preparo")
         assertEquals(listOf(OrderAction.ACCEPT, OrderAction.PREPARE), server.changeRequests.map { it.action })
@@ -100,7 +101,7 @@ class OrderActionBarTest {
 
         onNodeWithText("Aceitar pedido").performClick()
 
-        waitUntil { onAllNodesWithText("Pedido novo: 1").fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Pedido novo: 1").fetchSemanticsNodes().isEmpty() }
         onNodeWithText("Aceitar pedido").assert(loading)
     }
 
@@ -111,7 +112,7 @@ class OrderActionBarTest {
         waitForText("O Pix de R$ 44,00 caiu na sua conta?")
         onNodeWithText("Confira no extrato do banco. Comprovante enviado pelo cliente pode ser falso.").assertExists()
         onNodeWithText("Ainda não").performClick()
-        waitUntil { onAllNodesWithText("Sim, recebi").fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Sim, recebi").fetchSemanticsNodes().isEmpty() }
         assertEquals(0, server.changeRequests.size)
 
         onNodeWithText("Confirmar Pix recebido").performClick()
@@ -165,7 +166,7 @@ class OrderActionBarTest {
         onNodeWithText("Recebi R$ 44,00 e entreguei").performClick()
 
         waitForText("Concluído")
-        waitUntil { onAllNodes(hasText("Recebi", substring = true) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodes(hasText("Recebi", substring = true) and hasClickAction()).fetchSemanticsNodes().isEmpty() }
         onNodeWithContentDescription("Voltar").performClick()
         waitForText("Tudo em dia")
     }

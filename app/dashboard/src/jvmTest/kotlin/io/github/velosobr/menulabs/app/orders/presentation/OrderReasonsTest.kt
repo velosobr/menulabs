@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import io.github.velosobr.menulabs.app.PATIENCE
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
 import io.github.velosobr.menulabs.app.orders.FakeAlertSound
 import io.github.velosobr.menulabs.app.orders.FakeOrderServer
@@ -86,7 +87,7 @@ class OrderReasonsTest {
         onNodeWithText("Cancelar pedido").performClick()
 
         waitForText("Já devolvi R$ 44,00")
-        waitUntil { onAllNodes(hasText("Já devolvi R$ 44,00") and isEnabled() and !hasStateDescription("Carregando")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodes(hasText("Já devolvi R$ 44,00") and isEnabled() and !hasStateDescription("Carregando")).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Já devolvi R$ 44,00").performClick()
         waitForText("Você já devolveu R$ 44,00?")
         assertEquals(1, server.changeRequests.size)
@@ -100,7 +101,7 @@ class OrderReasonsTest {
         waitForText("Recusar o pedido 1?")
         onNodeWithText("Voltar").performClick()
 
-        waitUntil { onAllNodesWithText("Recusar o pedido 1?").fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Recusar o pedido 1?").fetchSemanticsNodes().isEmpty() }
         assertEquals(0, server.changeRequests.size)
     }
 

@@ -7,6 +7,7 @@ import io.github.velosobr.menulabs.app.core.data.session.KtorSessionApi
 import io.github.velosobr.menulabs.app.core.data.session.SecretSessionVault
 import io.github.velosobr.menulabs.app.core.data.session.signedInWith
 import io.github.velosobr.menulabs.app.core.domain.DashboardSite
+import io.github.velosobr.menulabs.app.core.domain.Device
 import io.github.velosobr.menulabs.app.core.domain.session.Session
 import io.github.velosobr.menulabs.app.orders.data.KtorOrderDataSource
 import io.github.velosobr.menulabs.app.orders.domain.AlertSound
@@ -39,8 +40,10 @@ internal fun dashboardModule(
     engine: HttpClientEngine,
     secretStore: SecretStore,
     alertSound: AlertSound,
+    hasMapApps: Boolean,
 ): Module = module {
     single { DashboardSite(dashboardUrl) }
+    single { Device(hasMapApps) }
     single { createApiClient(apiUrl, clientVersion, engine) }
     single { Session(KtorSessionApi(get()), SecretSessionVault(secretStore, Dispatchers.IO), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     single(named<SignedIn>()) { get<HttpClient>().signedInWith(get()) }

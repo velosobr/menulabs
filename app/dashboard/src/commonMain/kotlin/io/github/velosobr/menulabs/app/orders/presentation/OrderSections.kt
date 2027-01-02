@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.app.orders.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,27 +15,41 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.velosobr.menulabs.app.core.presentation.DesignTokens
+import io.github.velosobr.menulabs.app.core.presentation.LocalHasMapApps
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.Section
 import io.github.velosobr.menulabs.app.core.presentation.component.Tag
 import io.github.velosobr.menulabs.app.core.presentation.component.TagStyle
 import io.github.velosobr.menulabs.app.core.presentation.formatMoney
 import io.github.velosobr.menulabs.app.core.presentation.formatPhone
 import io.github.velosobr.menulabs.app.core.presentation.noticeColors
+import io.github.velosobr.menulabs.app.core.presentation.openFirst
 import io.github.velosobr.menulabs.app.core.presentation.timeOfDayText
+import io.github.velosobr.menulabs.app.orders.domain.Address
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.Payment
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
+import io.github.velosobr.menulabs.app.orders.domain.chatLink
+import io.github.velosobr.menulabs.app.orders.domain.mapLinks
 import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.map
 import io.github.velosobr.menulabs.app.resources.map_pin
+import io.github.velosobr.menulabs.app.resources.message_circle
 import io.github.velosobr.menulabs.app.resources.message_square_text
+import io.github.velosobr.menulabs.app.resources.order_chat
+import io.github.velosobr.menulabs.app.resources.order_chat_failed
 import io.github.velosobr.menulabs.app.resources.order_customer
 import io.github.velosobr.menulabs.app.resources.order_item
 import io.github.velosobr.menulabs.app.resources.order_items
 import io.github.velosobr.menulabs.app.resources.order_log
+import io.github.velosobr.menulabs.app.resources.order_map
+import io.github.velosobr.menulabs.app.resources.order_map_failed
 import io.github.velosobr.menulabs.app.resources.order_note
 import io.github.velosobr.menulabs.app.resources.order_subtotal
 import io.github.velosobr.menulabs.app.resources.order_total
@@ -51,16 +66,44 @@ import org.jetbrains.compose.resources.stringResource
 private val logTimeWidth = 56.dp
 
 @Composable
-internal fun CustomerSection(order: Order) {
+internal fun CustomerSection(order: Order, onFailure: (StringResource) -> Unit) {
     Section(order.customerName ?: stringResource(Res.string.order_customer)) {
         order.customer?.phone?.let { ContactLine(Res.drawable.phone, formatPhone(it)) }
         val address = order.address
         if (address == null) {
-            ContactLine(order.fulfillment.icon ?: return@Section, stringResource(order.fulfillment.place ?: return@Section))
+            order.fulfillment.icon?.let { icon -> order.fulfillment.place?.let { ContactLine(icon, stringResource(it)) } }
         } else {
             ContactLine(Res.drawable.map_pin, addressText(address))
         }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DesignTokens.space2)) {
+            order.customer?.phone?.let { ChatButton(it, order, onFailure) }
+            address?.let { MapButton(it, onFailure) }
+        }
     }
+}
+
+@Composable
+private fun ChatButton(phone: String, order: Order, onFailure: (StringResource) -> Unit) {
+    val message = customerMessage(order)
+    LinkButton(Res.string.order_chat, Res.drawable.message_circle, links = { listOf(chatLink(phone, message)) }, onFailure = { onFailure(Res.string.order_chat_failed) })
+}
+
+@Composable
+private fun MapButton(address: Address, onFailure: (StringResource) -> Unit) {
+    val hasMapApps = LocalHasMapApps.current
+    LinkButton(Res.string.order_map, Res.drawable.map, links = { mapLinks(address, hasMapApps) }, onFailure = { onFailure(Res.string.order_map_failed) })
+}
+
+@Composable
+private fun LinkButton(text: StringResource, icon: DrawableResource, links: () -> List<String>, onFailure: () -> Unit) {
+    val system = LocalUriHandler.current
+    ActionButton(
+        text = stringResource(text),
+        onClick = { if (!system.openFirst(links())) onFailure() },
+        style = ActionStyle.OUTLINE,
+        icon = icon,
+        isCompact = true,
+    )
 }
 
 @Composable

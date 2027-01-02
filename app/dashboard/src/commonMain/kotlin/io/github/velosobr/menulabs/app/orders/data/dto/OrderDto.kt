@@ -28,6 +28,7 @@ internal data class OrderDto(
     val deliveryFee: Long,
     val total: Long,
     val payment: OrderPaymentDto,
+    val trackingUrl: String,
     val events: List<OrderEventDto>,
 )
 

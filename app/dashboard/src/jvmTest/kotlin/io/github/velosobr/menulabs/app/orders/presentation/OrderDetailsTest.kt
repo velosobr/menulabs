@@ -147,7 +147,7 @@ class OrderDetailsTest {
     }
 
     private fun showing(order: Order, check: ComposeUiTest.() -> Unit) = runDesktopComposeUiTest(width = 400, height = 2000) {
-        setContent { DashboardTheme { OrderDetails(order, now = openingTime, hasNumber = false) } }
+        setContent { DashboardTheme { OrderDetails(order, now = openingTime, hasNumber = false, onFailure = {}) } }
         check()
     }
 }

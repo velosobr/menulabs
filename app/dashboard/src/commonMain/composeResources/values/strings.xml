@@ -39,12 +39,16 @@
     <string name="order_rejected">Recusado</string>
     <string name="order_address">%1$s, %2$s</string>
     <string name="order_address_reference">Referência: %1$s</string>
+    <string name="order_chat">WhatsApp</string>
+    <string name="order_chat_failed">Não foi possível abrir o WhatsApp</string>
     <string name="order_customer">Cliente</string>
     <string name="order_delivery">Entrega</string>
     <string name="order_delivery_to">Entrega, %1$s</string>
     <string name="order_item">%1$d %2$s</string>
     <string name="order_items">Itens</string>
     <string name="order_log">Registro</string>
+    <string name="order_map">Mapa</string>
+    <string name="order_map_failed">Não foi possível abrir o mapa</string>
     <string name="order_note">Observação</string>
     <string name="order_payment">Pagamento</string>
     <string name="order_pickup">Retirada</string>
@@ -69,6 +73,25 @@
     <string name="event_refunded">Devolução registrada por %1$s</string>
     <string name="event_rejected">Recusado por %1$s</string>
     <string name="event_with_reason">%1$s: %2$s</string>
+
+    <string name="message">Oi! %1$s Acompanhe aqui: %2$s</string>
+    <string name="message_accepted">Seu pedido %1$s foi aceito. Já vamos começar o preparo.</string>
+    <string name="message_accepted_pix_pending">Seu pedido %1$s foi aceito. Assim que o Pix cair, começamos o preparo.</string>
+    <string name="message_cancelled">Seu pedido %1$s foi cancelado.</string>
+    <string name="message_completed">Seu pedido %1$s foi entregue. Obrigado pela preferência!</string>
+    <string name="message_other">Estamos cuidando do seu pedido %1$s.</string>
+    <string name="message_out_for_delivery">Seu pedido %1$s saiu para entrega.</string>
+    <string name="message_preparing">Seu pedido %1$s está em preparo.</string>
+    <string name="message_ready">Seu pedido %1$s está pronto e logo sai para entrega.</string>
+    <string name="message_ready_pickup">Seu pedido %1$s está pronto. Pode vir buscar.</string>
+    <string name="message_received">Recebemos o seu pedido %1$s. Já vamos conferir.</string>
+    <string name="message_reason_customer_request">O cancelamento foi a seu pedido.</string>
+    <string name="message_reason_item_unavailable">Um item não está disponível.</string>
+    <string name="message_reason_not_paid">O Pix não foi pago.</string>
+    <string name="message_reason_out_of_delivery_area">O endereço fica fora da nossa área de entrega.</string>
+    <string name="message_reason_store_overloaded">Não temos condições de atender agora.</string>
+    <string name="message_refund">Vamos devolver %1$s.</string>
+    <string name="message_rejected">Não vamos conseguir atender o seu pedido %1$s.</string>
 
     <string name="reason_customer_request">Pedido do cliente</string>
     <string name="reason_item_unavailable">Item indisponível</string>

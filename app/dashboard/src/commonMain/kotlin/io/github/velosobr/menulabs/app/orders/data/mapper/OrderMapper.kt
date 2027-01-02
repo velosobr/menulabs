@@ -48,6 +48,7 @@ internal fun OrderDto.toDomain() = Order(
     deliveryFee = deliveryFee,
     total = total,
     payment = payment.toDomain(),
+    trackingUrl = trackingUrl,
     events = events.map { it.toDomain() },
 )
 

@@ -41,6 +41,7 @@ private fun previewOrder(number: Int, status: OrderStatus, customer: String, nei
     deliveryFee = 0,
     total = total,
     payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
+    trackingUrl = "https://menulabs.example/brasa-27/orders/example",
     events = emptyList(),
 )
 

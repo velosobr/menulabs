@@ -46,6 +46,7 @@ fun orderOf(
     deliveryFee = 0,
     total = 4400,
     payment = payment,
+    trackingUrl = "https://menulabs.example/brasa-27/orders/code-$number",
     events = listOf(OrderEvent(openingTime, actor = null, OrderStatus.RECEIVED, paymentStatus = null)),
 )
 

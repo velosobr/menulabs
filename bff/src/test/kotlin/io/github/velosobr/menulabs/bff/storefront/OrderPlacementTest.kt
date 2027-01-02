@@ -3,7 +3,10 @@ package io.github.velosobr.menulabs.bff.storefront
 import io.github.velosobr.menulabs.bff.BffTest
 import io.github.velosobr.menulabs.bff.CUSTOMER_NAME
 import io.github.velosobr.menulabs.bff.CUSTOMER_PHONE
+import io.github.velosobr.menulabs.bff.MEMBER_NAME
 import io.github.velosobr.menulabs.bff.TRACKING_CODE
+import io.github.velosobr.menulabs.bff.WRITTEN_REASON
+import io.github.velosobr.menulabs.bff.backendCancelledOrder
 import io.github.velosobr.menulabs.bff.backendDelivery
 import io.github.velosobr.menulabs.bff.backendOrder
 import io.github.velosobr.menulabs.bff.contract.ClientContract
@@ -109,6 +112,18 @@ class OrderPlacementTest : BffTest() {
         assertEquals(listOf("Queijo coalho", "Coco"), item["groups"][0]["options"].values().map { it["name"].asString() })
         assertTrue(item["note"].isNull)
         assertEquals(emptyList<String>(), listOf("Acácias", "Centro", "Sem açúcar", CUSTOMER_NAME, CUSTOMER_PHONE).filter { it in answer })
+    }
+
+    @Test
+    fun `the answer to an order that the store already cancelled has the reason, and not what the store wrote`() {
+        backend.answer = { it.respond(201, backendCancelledOrder()) }
+
+        val answer = place(order(), expectedStatus = 201)
+
+        ClientContract.assertFollows("TrackedOrder", answer)
+        val tracked = jsonMapper.readTree(answer)
+        assertEquals(listOf("CANCELLED", "OTHER"), listOf("status", "cancellationReason").map { tracked[it].asString() })
+        assertEquals(emptyList<String>(), listOf(WRITTEN_REASON, "desistiu", MEMBER_NAME).filter { it in answer })
     }
 
     @ParameterizedTest

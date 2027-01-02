@@ -3,7 +3,10 @@ package io.github.velosobr.menulabs.bff.dashboard
 import io.github.velosobr.menulabs.bff.BffTest
 import io.github.velosobr.menulabs.bff.CUSTOMER_NAME
 import io.github.velosobr.menulabs.bff.CUSTOMER_PHONE
+import io.github.velosobr.menulabs.bff.MEMBER_NAME
 import io.github.velosobr.menulabs.bff.TRACKING_CODE
+import io.github.velosobr.menulabs.bff.WRITTEN_REASON
+import io.github.velosobr.menulabs.bff.backendCancelledOrder
 import io.github.velosobr.menulabs.bff.backendChange
 import io.github.velosobr.menulabs.bff.backendDelivery
 import io.github.velosobr.menulabs.bff.backendOrder
@@ -25,7 +28,7 @@ class OrderFeedTest : BffTest() {
     private val jsonMapper = JsonMapper()
 
     @Test
-    fun `the queue follows the contract, with what the backend does not say yet`() {
+    fun `the queue follows the contract`() {
         backend.answer = { it.respond(200, """{"orders":[${backendOrder()}],"cursor":"7"}""") }
 
         val queue = get("queue", "OrderQueue")
@@ -62,6 +65,23 @@ class OrderFeedTest : BffTest() {
 
         assertEquals("MANUAL", order["source"].asString())
         assertEquals(jsonMapper.readTree("""{"name":"$CUSTOMER_NAME","phone":null}"""), order["customer"])
+    }
+
+    @Test
+    fun `a cancelled order has the reason, what the store wrote and who made each change`() {
+        backend.answer = { it.respond(200, """{"changes":[${backendChange(8, backendCancelledOrder())}],"hasMore":false}""") }
+
+        val order = get("order-changes?after=7", "OrderChanges")["changes"][0]["order"]
+
+        assertEquals("CANCELLED", order["status"].asString())
+        assertEquals(jsonMapper.readTree("""{"reason":"OTHER","text":"$WRITTEN_REASON"}"""), order["cancellation"])
+        val expected = """
+            [{"at":"2026-12-30T12:00:00.123Z","actor":null,"orderStatus":"RECEIVED","paymentStatus":null},
+             {"at":"2026-12-30T12:01:00Z","actor":"$MEMBER_NAME","orderStatus":"ACCEPTED","paymentStatus":null},
+             {"at":"2026-12-30T12:02:00Z","actor":"$MEMBER_NAME","orderStatus":null,"paymentStatus":"CONFIRMED"},
+             {"at":"2026-12-30T12:03:00Z","actor":null,"orderStatus":"CANCELLED","paymentStatus":null}]
+        """
+        assertEquals(jsonMapper.readTree(expected), order["events"])
     }
 
     @Test

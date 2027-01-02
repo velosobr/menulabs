@@ -29,13 +29,13 @@ data class TrackedOrderResponse(
 
 data class TrackedPaymentResponse(val method: String, val status: String, val changeFor: Long?, val pixCopyPaste: String?)
 
-/** The customer may forward the link, so the notes are not in the answer. */
+/** The customer may forward the link, so neither the notes nor what the store wrote are in the answer. */
 internal fun BackendOrder.toTrackedOrder(store: Store) = TrackedOrderResponse(
     trackingCode = trackingCode,
     trackingUrl = store.trackingUrlOf(trackingCode),
     number = number,
     status = status,
-    cancellationReason = null,
+    cancellationReason = cancellation?.reason,
     fulfillment = fulfillment,
     pickupAddress = store.address.takeIf { fulfillment == PICKUP },
     placedAt = placedAt,

@@ -56,3 +56,8 @@ Chave Pix com nova autenticação, copia e cola com valor, confirmação manual,
 
 ## Para esta sessão, de `be-orders`
 - `GET /storefront/orders/{trackingCode}`, no backend, ainda não traz o código Pix.
+
+## Para esta sessão, de `be-order-lifecycle`
+- A trava, o registro e o aviso de uma mudança estão em `OrderLifecycle`, e `orders.order_events` já aceita mudanças de pagamento (`from_payment`, `to_payment`). A rota `payment-status` deve usar o mesmo caminho.
+- `confirmPayment` já funciona ao concluir, só para dinheiro e cartão. Com Pix pendente, a resposta é `PAYMENT_NOT_CONFIRMED`.
+- Os testes de Pix confirmam o pagamento direto no banco. Trocar pela rota.

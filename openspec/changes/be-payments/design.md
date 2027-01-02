@@ -90,15 +90,15 @@ Onze dígitos são sempre CPF. Um celular sem `+55` é recusado, e não completa
 |---|---|
 | CPF | `***.456.789-**` |
 | CNPJ | `**.222.333/0001-**` |
-| Celular | `+*********0000` |
+| Celular | `+********0000` |
 | E-mail | `m***@example.com` |
-| Aleatória | últimos 4 caracteres |
+| Aleatória | `********0000` |
 
 Basta para a loja reconhecer a chave, e para o suporte responder "quem trocou e quando". Descartados: a chave inteira, que deixaria CPFs antigos em uma tabela que ninguém pode apagar; e um resumo SHA-256, que se desfaz testando todos os CPFs.
 
 Quem é da loja lê as 50 mudanças mais recentes em `GET /stores/{storeId}/pix-changes`, no backend. O contrato não ganha essa rota, porque nenhuma tela a mostra.
 
-**Onde a chave aparece:** inteira, para quem é da loja, que precisa conferi-la, e dentro do código, para quem vai pagar. Nunca na consulta pública da loja, no registro ou em logs. As classes que a carregam não são `data class`, para o texto delas não a mostrar.
+**Onde a chave aparece:** inteira, para quem é da loja, que precisa conferi-la, e dentro do código, para quem vai pagar. Nunca na consulta pública da loja, no registro ou em logs. O texto das classes que a carregam não a mostra.
 
 ### D7. Código gerado na leitura, com a chave atual
 

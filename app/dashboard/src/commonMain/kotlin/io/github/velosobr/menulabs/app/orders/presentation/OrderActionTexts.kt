@@ -11,11 +11,14 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.action_accept
+import io.github.velosobr.menulabs.app.resources.action_cancel
+import io.github.velosobr.menulabs.app.resources.action_complete
 import io.github.velosobr.menulabs.app.resources.action_confirm_pix
 import io.github.velosobr.menulabs.app.resources.action_mark_ready
 import io.github.velosobr.menulabs.app.resources.action_mark_refunded
 import io.github.velosobr.menulabs.app.resources.action_prepare
 import io.github.velosobr.menulabs.app.resources.action_receive_and_complete
+import io.github.velosobr.menulabs.app.resources.action_reject
 import io.github.velosobr.menulabs.app.resources.changed
 import io.github.velosobr.menulabs.app.resources.changed_accepted
 import io.github.velosobr.menulabs.app.resources.changed_cancelled
@@ -29,11 +32,13 @@ import io.github.velosobr.menulabs.app.resources.changed_ready
 import io.github.velosobr.menulabs.app.resources.changed_refunded
 import io.github.velosobr.menulabs.app.resources.changed_rejected
 import io.github.velosobr.menulabs.app.resources.not_done_accept
+import io.github.velosobr.menulabs.app.resources.not_done_cancel
 import io.github.velosobr.menulabs.app.resources.not_done_complete
 import io.github.velosobr.menulabs.app.resources.not_done_confirm_pix
 import io.github.velosobr.menulabs.app.resources.not_done_mark_ready
 import io.github.velosobr.menulabs.app.resources.not_done_mark_refunded
 import io.github.velosobr.menulabs.app.resources.not_done_prepare
+import io.github.velosobr.menulabs.app.resources.not_done_reject
 import io.github.velosobr.menulabs.app.resources.not_done_send_out
 import io.github.velosobr.menulabs.app.resources.not_done_unanswered
 import io.github.velosobr.menulabs.app.resources.order_out_for_delivery
@@ -51,7 +56,10 @@ internal fun actionText(action: OrderAction, order: Order): String {
         OrderAction.MARK_READY -> stringResource(Res.string.action_mark_ready)
         OrderAction.SEND_OUT -> stringResource(Res.string.order_out_for_delivery)
         OrderAction.RECEIVE_AND_COMPLETE -> stringResource(Res.string.action_receive_and_complete, total)
+        OrderAction.COMPLETE -> stringResource(Res.string.action_complete)
         OrderAction.MARK_REFUNDED -> stringResource(Res.string.action_mark_refunded, total)
+        OrderAction.REJECT -> stringResource(Res.string.action_reject)
+        OrderAction.CANCEL -> stringResource(Res.string.action_cancel)
     }
 }
 
@@ -62,8 +70,10 @@ private val OrderAction.notDone: StringResource
         OrderAction.PREPARE -> Res.string.not_done_prepare
         OrderAction.MARK_READY -> Res.string.not_done_mark_ready
         OrderAction.SEND_OUT -> Res.string.not_done_send_out
-        OrderAction.RECEIVE_AND_COMPLETE -> Res.string.not_done_complete
+        OrderAction.RECEIVE_AND_COMPLETE, OrderAction.COMPLETE -> Res.string.not_done_complete
         OrderAction.MARK_REFUNDED -> Res.string.not_done_mark_refunded
+        OrderAction.REJECT -> Res.string.not_done_reject
+        OrderAction.CANCEL -> Res.string.not_done_cancel
     }
 
 internal suspend fun failureText(failure: OrderFailure): String {

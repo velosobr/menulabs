@@ -1,6 +1,7 @@
 package io.github.velosobr.menulabs.app.orders.presentation
 
 import io.github.velosobr.menulabs.app.core.domain.ApiError
+import io.github.velosobr.menulabs.app.orders.domain.Cancellation
 import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
 import io.github.velosobr.menulabs.app.orders.domain.ChangeResult
 import io.github.velosobr.menulabs.app.orders.domain.Order
@@ -11,6 +12,7 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.isDone
 import io.github.velosobr.menulabs.app.orders.domain.nextAction
+import io.github.velosobr.menulabs.app.orders.domain.wayOut
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -70,11 +72,13 @@ internal class OrderChanges(
         if (request.action.needsConfirmation) _state.update { it.copy(question = request) } else send(request)
     }
 
+    fun explain(cancellation: Cancellation) = _state.update { it.copy(question = it.question?.copy(cancellation = cancellation)) }
+
     fun dismissQuestion() = _state.update { it.copy(question = null) }
 
     fun send(request: ChangeRequest) {
         val id = request.orderId
-        if (id in state.value.sending) return
+        if (id in state.value.sending || !request.isComplete) return
         if (feed.state.value.disconnectedSince != null) {
             _state.update { it.copy(question = null) }
             _failures.trySend(OrderFailure(request, OrderFailure.Kind.NOT_DONE))
@@ -121,7 +125,7 @@ internal class OrderChanges(
     }
 
     private fun dropOldQuestion(order: Order) {
-        val question = state.value.question?.takeIf { it.orderId == order.id && it.action != order.nextAction } ?: return
+        val question = state.value.question?.takeIf { it.orderId == order.id && it.action != order.nextAction && it.action != order.wayOut } ?: return
         dismissQuestion()
         if (!question.action.isDone(order)) tellChange(question, order)
     }
@@ -140,7 +144,7 @@ private val ChangeResult.hasChangedOrder: Boolean
     get() = this is ChangeResult.Done || this is ChangeResult.ChangedElsewhere
 
 private val OrderAction.needsConfirmation: Boolean
-    get() = this == OrderAction.CONFIRM_PIX
+    get() = this == OrderAction.CONFIRM_PIX || this == OrderAction.MARK_REFUNDED || needsReason
 
 internal val OrderFeedState.disconnectedSince: Instant?
     get() = (this as? OrderFeedState.Following)?.disconnectedSince

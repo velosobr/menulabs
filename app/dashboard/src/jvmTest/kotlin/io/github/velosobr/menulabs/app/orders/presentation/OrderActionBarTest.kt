@@ -58,6 +58,7 @@ class OrderActionBarTest {
             orderOf(1, status = OrderStatus.PREPARING) to "Marcar como pronto",
             cash.copy(status = OrderStatus.READY, nextStatuses = listOf(OrderStatus.OUT_FOR_DELIVERY)) to "Saiu para entrega",
             orderOf(1, status = OrderStatus.READY) to "Recebi R$ 44,00 e entreguei",
+            orderOf(1, status = OrderStatus.READY, payment = paidPix) to "Marcar como entregue",
             orderOf(1, status = OrderStatus.CANCELLED, payment = dueRefund) to "Já devolvi R$ 44,00",
         )
         val buttons = cases.map { it.second }
@@ -73,7 +74,10 @@ class OrderActionBarTest {
     @Test
     fun `there is no bar without a next step, or while the server does not answer to the changes`() {
         val unknown = orderOf(1, status = OrderStatus.UNKNOWN)
-        showing(OrdersState(OrderFeedState.Following(listOf(unknown), null), openingTime, openOrderId = unknown.id, changes = OrderChangesState())) { assertNoAction() }
+        showing(OrdersState(OrderFeedState.Following(listOf(unknown), null), openingTime, openOrderId = unknown.id, changes = OrderChangesState())) {
+            assertNoAction()
+            onNodeWithText("Atualize o app para mudar este pedido").assertExists()
+        }
         showing(OrdersState(OrderFeedState.Following(listOf(orderOf(1)), null), openingTime, openOrderId = "order-1")) { assertNoAction() }
     }
 
@@ -168,7 +172,7 @@ class OrderActionBarTest {
 
     private fun ComposeUiTest.assertNoAction() {
         onNodeWithText("Pedido 1").assertExists()
-        for (button in listOf("Aceitar", "Marcar", "Começar")) onNodeWithText(button, substring = true).assertDoesNotExist()
+        for (button in listOf("Aceitar", "Marcar", "Começar", "Recusar", "Cancelar")) onNodeWithText(button, substring = true).assertDoesNotExist()
     }
 
     private fun ComposeUiTest.isReady(button: String) = onAllNodes(hasText(button) and isEnabled() and !loading).fetchSemanticsNodes().isNotEmpty()

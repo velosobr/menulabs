@@ -18,7 +18,7 @@ class OrderTextTest {
             cancellation = Cancellation(CancellationReason.OTHER, "Cliente mudou"),
             events = listOf(OrderEvent(openingTime, "Beatriz", OrderStatus.ACCEPTED, paymentStatus = null)),
         )
-        val texts = listOf(order, OrderQueue(listOf(order), "1"), OrderSignal.Changed(OrderChange(order, "1")), OrderFeedState.Following(listOf(order), null)).map { it.toString() }
+        val texts = listOf(order, OrderQueue(listOf(order), "1"), OrderSignal.Changed(OrderChange(order, "1")), OrderFeedState.Following(listOf(order), null), ChangeRequest("order-7", 7, OrderAction.CANCEL, order.cancellation)).map { it.toString() }
 
         for (secret in listOf("Marina", "99123", "Acácias", "120", "Apto", "América", "azul", "interfone", "mudou", "Beatriz")) {
             assertEquals(emptyList<String>(), texts.filter { secret in it }) { secret }

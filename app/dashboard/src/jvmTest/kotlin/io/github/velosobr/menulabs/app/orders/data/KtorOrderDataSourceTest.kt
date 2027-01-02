@@ -7,16 +7,23 @@ import io.github.velosobr.menulabs.app.core.data.createHttpEngine
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
 import io.github.velosobr.menulabs.app.orders.STORE
+import io.github.velosobr.menulabs.app.orders.domain.Address
+import io.github.velosobr.menulabs.app.orders.domain.Cancellation
+import io.github.velosobr.menulabs.app.orders.domain.CancellationReason
+import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderChange
+import io.github.velosobr.menulabs.app.orders.domain.OrderEvent
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderQueue
 import io.github.velosobr.menulabs.app.orders.domain.OrderSignal
+import io.github.velosobr.menulabs.app.orders.domain.OrderSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.Payment
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
+import io.github.velosobr.menulabs.app.orders.domain.SelectedOption
 import io.github.velosobr.menulabs.app.respondJson
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockEngineConfig
@@ -47,10 +54,12 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -73,20 +82,60 @@ class KtorOrderDataSourceTest {
                 id = "order-128",
                 version = 1,
                 number = 128,
+                source = OrderSource.STOREFRONT,
                 status = OrderStatus.RECEIVED,
                 isOpen = true,
+                cancellation = null,
                 placedAt = Instant.parse("2026-12-18T21:42:00Z"),
-                customerName = "Cliente Exemplo",
+                customer = Customer("Cliente Exemplo", "+5511900000001"),
                 fulfillment = Fulfillment.DELIVERY,
-                neighborhood = "Centro",
-                items = listOf(OrderItem(2, "Copo de açaí")),
+                address = Address("Rua das Flores", "25", "Casa 2", "Centro", reference = null),
+                items = listOf(
+                    OrderItem(
+                        quantity = 2,
+                        productName = "Copo de açaí",
+                        variantName = "500 ml",
+                        options = listOf("Granola", "Banana", "Morango", "Creme de avelã").map { SelectedOption(1, it) },
+                        note = null,
+                        total = 4400,
+                    ),
+                ),
                 currency = "BRL",
+                subtotal = 4400,
+                deliveryFee = 500,
                 total = 4900,
                 payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
+                events = listOf(OrderEvent(Instant.parse("2026-12-18T21:42:00Z"), actor = null, OrderStatus.RECEIVED, paymentStatus = null)),
             ),
             queue.orders.first(),
         )
         assertEquals("/api/stores/$STORE/queue", requests.single().url.encodedPath)
+    }
+
+    @ParameterizedTest
+    @CsvSource("'\"neighborhood\":\"Centro\"', '\"neighborhood\":null'", "'\"complement\":\"Casa 2\",\"neighborhood\":\"Centro\",\"reference\":null', '\"newField\":1'")
+    fun `a delivery without the optional parts of the address does not hide the queue`(part: String, replacement: String) = runTest {
+        val queue = contractExample("order-queue").toString()
+        assertTrue(part in queue)
+
+        val result = source { respondJson(Json.parseToJsonElement(queue.replace(part, replacement))) }.getQueue(STORE)
+
+        val orders = (assertInstanceOf(ApiResult.Success::class.java, result).value as OrderQueue).orders
+        assertEquals(2, orders.size)
+        assertEquals("Rua das Flores" to null, orders.first().address?.let { it.street to it.neighborhood })
+    }
+
+    @Test
+    fun `reads why an order ended and who changed it`() = runTest {
+        val refundDue = contractExample("order-refund-due")
+        val change = "event:order-change\ndata:{\"cursor\":\"12\",\"order\":$refundDue}\n\n"
+
+        val order = source { respondStream(change) }.followChanges(STORE, "11").toList().changes().single().order
+
+        assertEquals(Cancellation(CancellationReason.OTHER, "Faltou energia na loja"), order.cancellation)
+        assertEquals(listOf(null, "Pessoa Exemplo", "Pessoa Exemplo", "Pessoa Exemplo"), order.events.map { it.actor })
+        assertEquals(listOf(OrderStatus.RECEIVED, OrderStatus.ACCEPTED, null, OrderStatus.CANCELLED), order.events.map { it.orderStatus })
+        assertEquals(PaymentStatus.CONFIRMED, order.events[2].paymentStatus)
     }
 
     @Test

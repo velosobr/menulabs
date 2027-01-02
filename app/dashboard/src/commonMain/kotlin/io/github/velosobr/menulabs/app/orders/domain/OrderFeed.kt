@@ -40,7 +40,8 @@ class OrderFeed(
     private val _state = MutableStateFlow<OrderFeedState>(OrderFeedState.Loading)
     val state = _state.asStateFlow()
 
-    private val latestVersions = mutableMapOf<String, Order>()
+    private val openOrders = mutableMapOf<String, Order>()
+    private val latestVersions = mutableMapOf<String, Long>()
     private var cursor: String? = null
     private var isCursorFresh = false
     private var lastContact: Instant? = null
@@ -80,8 +81,9 @@ class OrderFeed(
     private suspend fun loadQueue(): OrderSignal.Ended? = when (val result = dataSource.getQueue(storeId)) {
         is ApiResult.Failure -> OrderSignal.Ended(result.error, result.retryAfter ?: Duration.ZERO)
         is ApiResult.Success -> {
+            openOrders.clear()
             latestVersions.clear()
-            result.value.orders.associateByTo(latestVersions) { it.id }
+            result.value.orders.forEach(::keep)
             cursor = result.value.cursor
             isCursorFresh = true
             noticeContact()
@@ -119,8 +121,13 @@ class OrderFeed(
 
     private fun apply(change: OrderChange) {
         val known = latestVersions[change.order.id]
-        if (known == null || change.order.version > known.version) latestVersions[change.order.id] = change.order
+        if (known == null || change.order.version > known) keep(change.order)
         cursor = change.cursor
+    }
+
+    private fun keep(order: Order) {
+        latestVersions[order.id] = order.version
+        if (order.isOpen) openOrders[order.id] = order else openOrders -= order.id
     }
 
     private fun noticeContact() {
@@ -141,7 +148,6 @@ class OrderFeed(
     }
 
     private fun publishOrders() {
-        val openOrders = latestVersions.values.filter { it.isOpen }.sortedByDescending { it.number }
-        _state.value = OrderFeedState.Following(openOrders, disconnectedSince)
+        _state.value = OrderFeedState.Following(openOrders.values.sortedByDescending { it.number }, disconnectedSince)
     }
 }

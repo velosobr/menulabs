@@ -118,6 +118,18 @@ class OrderFeedTest {
     }
 
     @Test
+    fun `keeps nothing about the customer of a finished order`() = feedTest {
+        server.save(orderOf(1), orderOf(2))
+        follow()
+        server.save(orderOf(2, version = 2, isOpen = false))
+        pass(0.seconds)
+
+        val kept = OrderFeed::class.java.declaredFields.onEach { it.isAccessible = true }.map { it.get(feed) }
+            .filterIsInstance<Map<*, *>>().flatMap { it.values }.filterIsInstance<Order>()
+        assertEquals(listOf(1), kept.map { it.number })
+    }
+
+    @Test
     fun `an expired cursor loads the queue again and continues from it`() = feedTest {
         server.save(orderOf(1))
         follow()

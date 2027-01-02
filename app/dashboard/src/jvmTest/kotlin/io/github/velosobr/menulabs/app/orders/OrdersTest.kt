@@ -21,7 +21,6 @@ import io.github.velosobr.menulabs.app.contractExample
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
-import io.github.velosobr.menulabs.app.orders.domain.OrderItem
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
@@ -221,7 +220,7 @@ class OrdersTest {
 
     @Test
     fun `a wide screen shows one line for each order`() = runDesktopComposeUiTest(width = 1024, height = 720) {
-        val orders = listOf(orderOf(7).copy(items = listOf(OrderItem(1, "Suco"))), orderOf(6))
+        val orders = listOf(orderOf(7).copy(items = listOf(itemOf("Suco"))), orderOf(6))
         setContent { OrdersScreen(OrdersState(OrderFeedState.Following(orders, null), openingTime), onAction = {}) }
 
         onNodeWithText("6").assertIsDisplayed()

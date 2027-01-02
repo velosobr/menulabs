@@ -98,6 +98,19 @@ class OrderRepository(
             .list(),
     ).singleOrNull()
 
+    /** The change that comes second waits here, and then reads what the first one left. */
+    fun lockOrder(storeId: StoreId, orderId: UUID) {
+        jdbcClient.waitForLock {
+            sql("SELECT id FROM orders.orders WHERE store_id = ? AND id = ? FOR NO KEY UPDATE").params(storeId.value, orderId).query { _, _ -> }.list()
+        }
+    }
+
+    fun updateStatuses(storeId: StoreId, orderId: UUID, status: OrderStatus, paymentStatus: PaymentStatus) {
+        jdbcClient.sql("UPDATE orders.orders SET status = ?, payment_status = ?, version = version + 1 WHERE store_id = ? AND id = ?")
+            .params(status.name, paymentStatus.name, storeId.value, orderId)
+            .update()
+    }
+
     private fun withDetails(storeId: StoreId, orders: List<Order>): List<Order> {
         if (orders.isEmpty()) return emptyList()
         val items = jdbcClient.sql("SELECT * FROM orders.order_items WHERE store_id = :storeId AND order_id IN (:ids) ORDER BY position")

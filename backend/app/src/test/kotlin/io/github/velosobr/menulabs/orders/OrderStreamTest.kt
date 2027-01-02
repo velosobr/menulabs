@@ -108,16 +108,18 @@ class OrderStreamTest : OrdersTest() {
     }
 
     @Test
-    fun `an accepted order reaches the open stream with its record`() {
+    fun `every step of an order reaches the open stream with its record, without waiting for the next check`() {
         val order = placeOrder()
         consume(lastEventId = "1").use { consumer ->
             assertTimeout(Duration.ofSeconds(4)) {
-                val accepted = moveTo(order, "ACCEPTED")
-                val received = parse(consumer.nextChange().data)["order"]
+                listOf("ACCEPTED", "PREPARING", "READY").forEachIndexed { index, status ->
+                    val changed = moveTo(order, status)
+                    val received = parse(consumer.nextChange().data)["order"]
 
-                assertEquals(accepted, received)
-                assertEquals("ACCEPTED", received["status"].asString())
-                assertEquals(2, received["events"].size())
+                    assertEquals(changed, received)
+                    assertEquals(status, received["status"].asString())
+                    assertEquals(index + 2, received["events"].size())
+                }
             }
         }
     }

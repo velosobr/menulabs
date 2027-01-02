@@ -540,6 +540,7 @@
       "size": "M",
       "summary": "Dados do cliente, entrega ou retirada, pagamento e envio protegido contra repetição.",
       "doneWhen": "O pedido é enviado uma vez só ao stub, mesmo com toques repetidos.",
+      "status": "done",
       "dependsOn": [
         "m0-gate"
       ]

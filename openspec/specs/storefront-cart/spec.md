@@ -183,15 +183,15 @@ Com itens no carrinho, a página da loja SHALL mostrar quantas unidades há e qu
 - **THEN** a barra não aparece
 
 ### Requirement: Pedido pronto para o checkout
-Ao continuar, a página SHALL entregar os itens no formato do pedido do contrato, só com o que pode ser pedido, e o subtotal visto. Um pedido que o servidor recusaria em qualquer forma de entrega MUST NOT ser entregue.
+Ao continuar, a página SHALL abrir o checkout com os itens no formato do pedido do contrato, só com o que pode ser pedido. Um pedido que o servidor recusaria em qualquer forma de entrega MUST NOT continuar.
 
 #### Scenario: Pedido válido
 - **WHEN** o cliente toca em "Continuar"
-- **THEN** o pedido sai com produtos, tamanhos, opções, quantidades e observações
+- **THEN** o checkout abre com produtos, tamanhos, opções, quantidades e observações
 
 #### Scenario: Um item esgotado entre outros
 - **WHEN** um dos itens acabou
-- **THEN** o pedido sai sem ele
+- **THEN** o pedido segue sem ele
 
 #### Scenario: Itens demais
 - **WHEN** o carrinho tem mais de 50 linhas

@@ -52,3 +52,8 @@ Status, Pix com QR code e copia e cola, e botão do WhatsApp com resumo.
 ## Para esta sessão, de `be-orders`
 - O código de acompanhamento não vence. Decidir aqui por quanto tempo a página mostra o pedido.
 - A resposta nunca traz a observação dos itens, nem o endereço: links são encaminhados.
+
+## Para esta sessão, de `site-checkout`
+- Ler "Para os próximos chunks" em [`site-checkout`](31-site-checkout.md).
+- O envio devolve `trackingUrl`. Até esta página existir, o checkout mostra uma confirmação própria, com "a loja ainda não confirmou" para o Pix.
+- `ask`, em `dialog.ts`, e `dialogTemplate`, em `Dialogs.kt`, abrem diálogos. `checkout-tools.mjs` tem as respostas simuladas dos testes.

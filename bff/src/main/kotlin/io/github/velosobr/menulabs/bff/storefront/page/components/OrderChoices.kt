@@ -57,6 +57,13 @@ internal fun FlowContent.paymentChoice(methods: List<PaymentMethod>, context: Pa
             attributes["aria-hidden"] = "true"
             +texts.payment
         }
+        if (methods.isEmpty()) {
+            div {
+                id = "no-payment"
+                attributes["tabindex"] = "-1"
+                notice("info", texts.noPayment, context)
+            }
+        }
         methods.forEach { method ->
             val text = texts.payments.getValue(method)
             label("option pay") {

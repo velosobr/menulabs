@@ -149,8 +149,14 @@ form.columns > .aside {
   flex: none;
 }
 
-.field {
-  scroll-margin-top: 72px;
+/* What receives the focus stays between the title and the button, which cover the page. */
+.field input,
+.field select,
+#order-notices,
+#cart-notices,
+#field-errors,
+#no-payment {
+  scroll-margin: 104px 0 120px;
 }
 
 .select {
@@ -249,10 +255,6 @@ fieldset.box,
 
 .option.pay input {
   grid-column: 3;
-}
-
-#field-errors {
-  scroll-margin-top: 72px;
 }
 
 #field-errors:empty {
@@ -524,10 +526,6 @@ fieldset.box,
 .dialog-actions .button {
   cursor: pointer;
   font-family: inherit;
-}
-
-#order-notices {
-  scroll-margin-top: 72px;
 }
 
 .check {

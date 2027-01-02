@@ -38,9 +38,9 @@
 
 ## 5. Situações fora do design (PR 6)
 
-- [ ] 5.1 Mostrar bairro não escolhido, entrega abaixo do mínimo, item que acabou e observação perdida, com testes antes; verificar quando o pedido pode sair
-- [ ] 5.2 Mostrar pedido anterior que já chegou, recusa sem explicação e loja sem pagamento, com testes antes; verificar que só o cliente pede outro envio
-- [ ] 5.3 Provar os testes com erros propositais, inclusive entrega abaixo do mínimo; verificar que cada um faz a verificação falhar
+- [x] 5.1 Mostrar bairro não escolhido, entrega abaixo do mínimo, item que acabou e observação perdida, com testes antes; verificar quando o pedido pode sair
+- [x] 5.2 Mostrar pedido anterior que já chegou, recusa sem explicação e loja sem pagamento, com testes antes; verificar que só o cliente pede outro envio
+- [x] 5.3 Provar os testes com erros propositais, inclusive entrega abaixo do mínimo; verificar que cada um faz a verificação falhar
 - [ ] 5.4 Produzir o entregável: prints de cada situação, com a aprovação do mantenedor antes do merge
 
 ## Workflow follow-up

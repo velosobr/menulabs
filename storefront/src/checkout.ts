@@ -1,6 +1,7 @@
 import { amountsOf, feeOf, priceOrder, type OrderAmounts } from '../../rules-ts/order-price.ts'
 import { cartOf, type CartLine } from './cart'
 import { followCart } from './cart-bar'
+import { invalidChoiceNotice, lostNoteNotice, soldOutNotice } from './cart-notices'
 import { ask } from './dialog'
 import { canBeDelivered, canBeOrdered, cheapestAreaOf, dependsOnNeighborhood, findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow, type Menu, type Row } from './menu'
 import { moneyFormat } from './money'
@@ -53,6 +54,7 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
   const button = form.querySelector<HTMLButtonElement>('.send button')
   const items = partOf('order-items')
   const sum = partOf('order-sum')
+  const notices = partOf('cart-notices')
   let seen: Seen = { lines: new Set(), settings: readMenu().settings }
   let pending: Pending | undefined
   let isSending = false
@@ -74,6 +76,14 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
     form.hidden = order.rows.length === 0
     document.getElementById('empty-cart')?.toggleAttribute('hidden', order.rows.length > 0)
     if (order.amounts) showOrder(order, order.amounts)
+    notices.show(order.amounts ? noticesOf(order, order.amounts) : [])
+  }
+
+  const noticesOf = ({ rows, entered, menu: { settings } }: Order, { subtotal }: OrderAmounts) => {
+    const unseen = rows.filter((row) => !seen.lines.has(row.line.id))
+    const isBelowMinimum = entered.fulfillment === 'DELIVERY' && !canBeDelivered(subtotal, settings)
+    const values = { missing: format(settings.minimumOrder - subtotal), minimum: format(settings.minimumOrder) }
+    return [...(isBelowMinimum ? [fromTemplate('delivery-minimum-template', values)] : []), ...soldOutNotice(unseen), ...invalidChoiceNotice(unseen), ...lostNoteNotice(rows)]
   }
 
   const showOrder = ({ available, entered, menu }: Order, amounts: OrderAmounts) => {
@@ -130,7 +140,13 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
 
   const handleRefusal = async (response: Response) => {
     const { code, errors = [] }: Problem = await response.json().catch(() => ({}))
-    if (response.status === 409 || code === 'IDEMPOTENCY_KEY_REUSED') return showFailure('unconfirmed')
+    if (response.status === 409) return showFailure('unconfirmed')
+    if (code === 'IDEMPOTENCY_KEY_REUSED') {
+      pending = undefined
+      if (!(await ask('already-sent-dialog-template'))) return
+      forgetOrderKey(store)
+      return send()
+    }
     if (response.status === 429) {
       const minutes = Math.max(Math.ceil(Number(response.headers.get('Retry-After')) / SECONDS_IN_MINUTE), 1)
       return fields.showNotice(minutes === 1 ? 'one-minute-template' : 'many-minutes-template', { minutes: String(minutes) })
@@ -188,15 +204,17 @@ export function showCheckout(form: HTMLFormElement, readAgain: () => Promise<voi
     if (pending?.content === content) return deliver(pending)
     if (!menu.open) return tellClosed(menu.paused)
     if (!amounts) return leave()
+    if (menu.settings.paymentMethods.length === 0) return document.getElementById('no-payment')?.focus()
 
     const draft = { items: available.map(({ line }) => line.item), ...entered }
     const price = priceOrder(draft, menu.settings, findIn(menu))
     const problems = price.errors ?? []
     if (fields.showErrors([...missing, ...problems.map(({ path }) => path)])) return
-    if (price.errors) return problems.some(({ code }) => code === 'BELOW_MINIMUM_ORDER') ? leave() : showFailure('refused')
+    if (price.errors) return problems.some(({ code }) => code === 'BELOW_MINIMUM_ORDER') ? document.getElementById('cart-notices')?.focus() : showFailure('refused')
     if (!(await acceptsChanges({ rows, settings: menu.settings, entered, total: price.total }, seen, format))) return
     cart.acceptPrices(new Map(available.map(({ line, unitPrice }) => [line.id, unitPrice])))
     seen = seenIn(rows, menu.settings)
+    show()
     await deliver({ content: JSON.stringify([cart.read(), entered]), body: JSON.stringify({ ...draft, expectedTotal: price.total }) })
   }
 

@@ -36,6 +36,7 @@ decision is captured as a new ADR that supersedes the old one.
 | 0027 | [Keep the idempotency key and a random code in each order](0027-keep-the-idempotency-key-and-a-random-code-in-each-order.md) | accepted | 2027-01-01 |
 | 0029 | [Ask the server before saying that a change failed](0029-ask-the-server-before-saying-that-a-change-failed.md) | accepted | 2027-01-01 |
 | 0030 | [Record each change of an order with the account that made it](0030-record-each-change-of-an-order-with-its-account.md) | accepted | 2027-01-01 |
+| 0031 | [Read the store and the menu again every minute](0031-read-the-store-and-the-menu-again-every-minute.md) | accepted | 2027-01-02 |
 | 0032 | [Build the Pix code from the current key of the store](0032-build-the-pix-code-from-the-current-key-of-the-store.md) | accepted | 2027-01-02 |
 
 The first 14 decisions were compared with the code and with measurements at the end of M0. See the

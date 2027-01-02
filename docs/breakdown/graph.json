@@ -383,6 +383,7 @@
       "size": "M",
       "summary": "Mudanças de estado, recusa e cancelamento com motivo e registro de quem fez e quando.",
       "doneWhen": "Todas as transições válidas passam, e as inválidas são recusadas.",
+      "status": "done",
       "dependsOn": [
         "be-orders"
       ]

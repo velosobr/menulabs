@@ -199,6 +199,23 @@ class PersonalDataLeakTest : BackendTest() {
     }
 
     @Test
+    fun `order rejected with a written reason that has personal data`(output: CapturedOutput) {
+        val store = UUID.randomUUID()
+        storeMemberRepository.insertOwner(UserId(UUID.fromString(accountOf(accessToken)["id"].asString())), StoreId(store))
+        val order = JsonMapper.shared().readTree(post("/stores/$store/orders", body = order(NAME), expectedStatus = 201))
+        val path = "/stores/$store/orders/${order["id"].asString()}"
+        val text = "$NAME $ORDER_PHONE"
+
+        put("$path/status", """{"status":"REJECTED","reason":"OTHER","reasonText":"$text"}""", expectedStatus = 200)
+        put("$path/status", """{"status":"CANCELLED","reason":"OTHER","reasonText":"$text"}""", expectedStatus = 409)
+        put("$path/status", """{"status":"REJECTED","reason":"OTHER","reasonText":"${"$text ".repeat(10)}"}""", expectedStatus = 400)
+        put("$path/status", """{"status":"REJECTED","reason":"$NAME"}""", expectedStatus = 400)
+        client.get().uri("$path?customer={name}", NAME).headers { it.setBearerAuth(accessToken) }.exchange().expectStatus().isOk
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
     fun `image accepted, refused and read`(output: CapturedOutput) {
         val store = UUID.randomUUID()
         storeMemberRepository.insertOwner(UserId(UUID.fromString(accountOf(accessToken)["id"].asString())), StoreId(store))
@@ -397,6 +414,16 @@ class PersonalDataLeakTest : BackendTest() {
             override fun getFilename() = "$NAME $PHONE.jpg"
         })
         return post("/stores/$store/images", form, expectedStatus, MediaType.MULTIPART_FORM_DATA).orEmpty()
+    }
+
+    private fun put(path: String, body: String, expectedStatus: Int) {
+        client.put().uri("$path?customer={name}", NAME)
+            .headers { it.setBearerAuth(accessToken) }
+            .header("X-Customer", NAME)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .exchange()
+            .expectStatus().isEqualTo(expectedStatus)
     }
 
     private fun post(path: String, body: Any, expectedStatus: Int, type: MediaType = MediaType.APPLICATION_JSON): String? {

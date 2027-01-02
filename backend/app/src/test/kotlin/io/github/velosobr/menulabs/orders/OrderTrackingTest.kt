@@ -39,13 +39,35 @@ class OrderTrackingTest : OrdersTest() {
         val tracked = follow(order.code).json(expectedStatus = 200)
 
         val expected = """
-            {"storeId":"$store","trackingCode":"${order.code}","number":1,"status":"RECEIVED","fulfillment":"PICKUP","placedAt":${order["placedAt"]},
+            {"storeId":"$store","trackingCode":"${order.code}","number":1,"status":"RECEIVED","cancellationReason":null,"fulfillment":"PICKUP","placedAt":${order["placedAt"]},
              "items":[{"productName":"X-salada","variantName":null,"quantity":2,"unitPrice":2200,"total":4400,"groups":[]},
                       {"productName":"Suco de laranja","variantName":null,"quantity":1,"unitPrice":800,"total":800,"groups":[]}],
              "currency":"BRL","subtotal":5200,"deliveryFee":0,"total":5200,
              "payment":{"method":"CASH","status":"PENDING","changeFor":6000}}
         """
         assertEquals(parse(expected), tracked)
+    }
+
+    @Test
+    fun `who has the code sees why the order was cancelled, and not what the store wrote`() {
+        val order = placeOrder()
+        moveTo(order, "ACCEPTED")
+        changeStatus(order, """{"status":"CANCELLED","reason":"OTHER","reasonText":"o forno da casa quebrou"}""").expectStatus().isOk
+
+        val body = requireNotNull(follow(order.code).expectStatus().isOk.expectBody(String::class.java).returnResult().responseBody)
+
+        assertEquals("OTHER", parse(body)["cancellationReason"].asString())
+        assertTrue("forno" !in body && "Marina Teste" !in body) { body }
+    }
+
+    @Test
+    fun `who has the code sees why the order was rejected`() {
+        val order = placeOrder()
+        changeStatus(order, """{"status":"REJECTED","reason":"ITEM_UNAVAILABLE"}""").expectStatus().isOk
+
+        val tracked = follow(order.code).json(expectedStatus = 200)
+
+        assertEquals(listOf("REJECTED", "ITEM_UNAVAILABLE"), listOf("status", "cancellationReason").map { tracked[it].asString() })
     }
 
     @Test

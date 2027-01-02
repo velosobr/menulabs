@@ -107,6 +107,45 @@ class OrderStreamTest : OrdersTest() {
         }
     }
 
+    @Test
+    fun `an accepted order reaches the open stream with its record`() {
+        val order = placeOrder()
+        consume(lastEventId = "1").use { consumer ->
+            assertTimeout(Duration.ofSeconds(4)) {
+                val accepted = moveTo(order, "ACCEPTED")
+                val received = parse(consumer.nextChange().data)["order"]
+
+                assertEquals(accepted, received)
+                assertEquals("ACCEPTED", received["status"].asString())
+                assertEquals(2, received["events"].size())
+            }
+        }
+    }
+
+    @Test
+    fun `a rejected order reaches the open stream`() {
+        val order = placeOrder()
+        consume(lastEventId = "1").use { consumer ->
+            changeStatus(order, """{"status":"REJECTED","reason":"ITEM_UNAVAILABLE"}""").expectStatus().isOk
+
+            assertEquals("REJECTED", parse(consumer.nextChange().data)["order"]["status"].asString())
+        }
+    }
+
+    @Test
+    fun `asking for the current status again sends nothing`() {
+        val order = placeOrder()
+        moveTo(order, "ACCEPTED")
+        consume(lastEventId = "2").use { consumer ->
+            moveTo(order, "ACCEPTED")
+            val next = placeOrder()
+
+            val change = consumer.nextChange()
+            assertEquals("3", change.cursor)
+            assertEquals(next["id"], parse(change.data)["order"]["id"])
+        }
+    }
+
     private fun consume(lastEventId: String) = OrderStreamConsumer(baseUrl, store, lastEventId, ownerToken)
 }
 

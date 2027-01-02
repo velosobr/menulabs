@@ -27,8 +27,8 @@
 ## 5. Cartão (PR 6), recusa e cancelamento (PR 7)
 
 - [ ] 5.1 Pedir o motivo para recusar e cancelar; verificar sem motivo, texto vazio, pedido pago e pedido que muda com a folha aberta
-- [ ] 5.2 Pôr o próximo passo no cartão da fila; verificar envio, falha, falta de conexão e o som depois do aceite
-- [ ] 5.3 Produzir o entregável: telas e a lista de erros propositais
+- [x] 5.2 Pôr o próximo passo no cartão da fila; verificar envio, falha, falta de conexão e o som depois do aceite
+- [x] 5.3 Produzir o entregável: telas e a lista de erros propositais
 
 ## 6. Fora do design, vídeo e documentação (PR 7)
 

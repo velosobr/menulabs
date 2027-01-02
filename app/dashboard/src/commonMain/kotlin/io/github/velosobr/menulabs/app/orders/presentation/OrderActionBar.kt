@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionBar
 import io.github.velosobr.menulabs.app.core.presentation.component.ActionButton
+import io.github.velosobr.menulabs.app.core.presentation.component.ActionStyle
 import io.github.velosobr.menulabs.app.core.presentation.component.ConfirmDialog
 import io.github.velosobr.menulabs.app.core.presentation.component.Notice
 import io.github.velosobr.menulabs.app.core.presentation.component.NoticeStyle
@@ -12,6 +13,7 @@ import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderAction
 import io.github.velosobr.menulabs.app.resources.Res
+import io.github.velosobr.menulabs.app.resources.action_mark_refunded_card
 import io.github.velosobr.menulabs.app.resources.changed
 import io.github.velosobr.menulabs.app.resources.changed_text
 import io.github.velosobr.menulabs.app.resources.question_pix
@@ -27,11 +29,20 @@ internal fun OrderActionBar(order: Order, state: OrdersState, onAction: (OrdersA
 }
 
 @Composable
-internal fun OrderActionButton(order: Order, action: OrderAction, state: OrdersState, onAction: (OrdersAction) -> Unit, modifier: Modifier = Modifier) {
+internal fun OrderActionButton(
+    order: Order,
+    action: OrderAction,
+    state: OrdersState,
+    onAction: (OrdersAction) -> Unit,
+    modifier: Modifier = Modifier,
+    style: ActionStyle = ActionStyle.PRIMARY,
+    isOnCard: Boolean = false,
+) {
     ActionButton(
-        text = actionText(action, order),
+        text = if (isOnCard && action == OrderAction.MARK_REFUNDED) stringResource(Res.string.action_mark_refunded_card) else actionText(action, order),
         onClick = { onAction(OrdersAction.OnChangeClick(ChangeRequest(order.id, order.number, action))) },
         modifier = modifier,
+        style = style,
         isEnabled = state.isConnected,
         isLoading = state.isSending(order),
     )

@@ -6,7 +6,7 @@ import { answer, assertFollowsContract, centsOf, checkoutOf, customer, line, pro
 import { open, path, PHONE, site, violationsOf } from './site.mjs'
 
 const STORE = 'forno-da-vila'
-const pizza = line('pizza', 'pizza-da-casa', 5800, {
+const pizza = line('pizza', 'pizza-da-casa', 6400, {
   variantId: 'grande',
   options: [{ groupId: 'sabores', optionId: 'queijos', quantity: 1 }],
   quantity: 2,

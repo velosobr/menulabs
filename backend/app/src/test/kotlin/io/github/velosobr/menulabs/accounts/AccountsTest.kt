@@ -1,7 +1,9 @@
 package io.github.velosobr.menulabs.accounts
 
 import io.github.velosobr.menulabs.BackendTest
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
+import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.test.web.servlet.client.RestTestClient
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
@@ -10,6 +12,9 @@ import java.util.UUID
 const val PASSWORD = "pastel de queijo"
 
 abstract class AccountsTest : BackendTest() {
+
+    @Autowired
+    private lateinit var jdbcClient: JdbcClient
 
     protected val email = "owner-${UUID.randomUUID()}@example.com"
 
@@ -20,6 +25,15 @@ abstract class AccountsTest : BackendTest() {
         post("/auth/sessions", """{"email":"$email","password":"$password"}""")
 
     protected fun openSession(email: String = this.email): JsonNode = register(email).json(expectedStatus = 201)
+
+    protected fun sessionWithOldPassword(session: JsonNode = openSession()): JsonNode {
+        jdbcClient.sql("UPDATE accounts.sessions SET authenticated_at = now() - interval '6 minutes' WHERE user_id = ?")
+            .param(accountIdOf(session["accessToken"].asString()))
+            .update()
+        return renewed(session["refreshToken"].asString())
+    }
+
+    protected fun renewed(refreshToken: String): JsonNode = post("/auth/refresh", """{"refreshToken":"$refreshToken"}""").json(expectedStatus = 200)
 
     protected fun getAccount(accessToken: String?): RestTestClient.ResponseSpec =
         client.get().uri("/account").headers { headers -> accessToken?.let(headers::setBearerAuth) }.exchange()

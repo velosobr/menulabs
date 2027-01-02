@@ -33,6 +33,7 @@ class CompleteOrderTest : CatalogTest() {
         pancake = createProduct(category, productWith(listOf(group(allowRepeat = true)), sizes, price = null)).id
         manage(HttpMethod.PUT, "hours", """{"version":1,"hours":$allWeek}""").expectStatus().isOk
         serve(byNeighborhood(area("centro", "Centro", 400)), version = 1)
+        manage(HttpMethod.PUT, "payment", """{"version":1,"payment":{"methods":["CASH","CARD"],"pix":null}}""").expectStatus().isOk
     }
 
     @Test

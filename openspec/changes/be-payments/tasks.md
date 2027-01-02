@@ -7,14 +7,14 @@
 
 ## 1. Ajustes de pagamento (PR 2)
 
-- [ ] 1.1 Mudar o contrato para `0.4.0`, com `version`, `paymentVersion` e o 409; verificar os testes do contrato e a busca de quebras
-- [ ] 1.2 Validar e normalizar a chave e o recebedor, com testes antes; verificar os cinco tipos, os dígitos e os limites
-- [ ] 1.3 Criar a migração com as colunas e `stores.pix_changes`; verificar uma loja antiga e os ataques entre lojas
-- [ ] 1.4 Guardar os meios e a conta, com versão, senha recente e registro; verificar recusas, corridas, outra loja e mudança desfeita
-- [ ] 1.5 Usar os meios de cada loja no pedido e na consulta pública, apagar `TemporaryPaymentMethodsConfig` e manter as lojas de exemplo; verificar o pedido nos dois perfis
-- [ ] 1.6 Incluir a conta Pix no teste de vazamento e atualizar CONTRIBUTING; verificar que nada sai em logs
-- [ ] 1.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar e que tudo passa sem ele
-- [ ] 1.8 Produzir o entregável: Swagger com a troca da chave, a recusa sem senha e o registro; verificar que o CI passou
+- [x] 1.1 Mudar o contrato para `0.4.0`, com `version`, `paymentVersion` e o 409; verificar os testes do contrato e a busca de quebras
+- [x] 1.2 Validar e normalizar a chave e o recebedor, com testes antes; verificar os cinco tipos, os dígitos e os limites
+- [x] 1.3 Criar a migração com as colunas e `stores.pix_changes`; verificar uma loja antiga e os ataques entre lojas
+- [x] 1.4 Guardar os meios e a conta, com versão, senha recente e registro; verificar recusas, corridas, outra loja e mudança desfeita
+- [x] 1.5 Usar os meios de cada loja no pedido e na consulta pública, apagar `TemporaryPaymentMethodsConfig` e manter as lojas de exemplo; verificar o pedido nos dois perfis
+- [x] 1.6 Incluir a conta Pix no teste de vazamento e atualizar CONTRIBUTING; verificar que nada sai em logs
+- [x] 1.7 Provar os testes com erros propositais; verificar que cada um faz o build falhar e que tudo passa sem ele
+- [x] 1.8 Produzir o entregável: Swagger com a troca da chave, a recusa sem senha e o registro; verificar que o CI passou
 
 ## 2. Código Pix (PR 3)
 

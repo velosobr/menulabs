@@ -31,6 +31,7 @@ class ManualOrderTest : CatalogTest() {
         soup = createProduct(category, simpleProduct()).id
         val settings = fulfillment(byNeighborhood(area("centro", "Centro", 400)), pickupEnabled = true, minimumOrder = 5000)
         manage(HttpMethod.PUT, "fulfillment", """{"version":1,"fulfillment":$settings}""").expectStatus().isOk
+        manage(HttpMethod.PUT, "payment", """{"version":1,"payment":{"methods":["CASH","CARD"],"pix":null}}""").expectStatus().isOk
     }
 
     @Test

@@ -11,10 +11,11 @@ class PublicStoreTest : StoreSettingsTest() {
     fun `anyone finds a store by its link, and sees only what the storefront shows`() {
         createStore(openAccount(), "$slug-other", name = "Sopa da Lua").expectStatus().isCreated
         saveHours(allWeek).expectStatus().isOk
-        val saved = saveFulfillment(fulfillment(byNeighborhood(area("a", "Centro", 400)), pickupEnabled = true, minimumOrder = 2000)).json(expectedStatus = 200)
+        saveFulfillment(fulfillment(byNeighborhood(area("a", "Centro", 400)), pickupEnabled = true, minimumOrder = 2000)).expectStatus().isOk
+        val saved = change("payment", """{"version":1,"payment":{"methods":["CASH"],"pix":null}}""").json(expectedStatus = 200)
 
         val shown = listOf("id", "profile", "availability", "hours", "fulfillment").joinToString { """"$it":${saved[it]}""" }
-        assertEquals(parse("{$shown}"), find(slug))
+        assertEquals(parse("""{$shown,"paymentMethods":["CASH"]}"""), find(slug))
     }
 
     @Test

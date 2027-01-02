@@ -392,10 +392,13 @@ A store has hours, a manual pause, delivery and pickup, in `:backend:stores` ([A
 - Hours and delivery have one version each. The pause has none: it is never refused, and it changes no other version. A new setting with its own screen gets its own version, in `stores.settings`.
 - `WeeklyHours.kt` tells whether a store is open and when it opens. Its cases are in `domain-examples/store-hours.json`. Clients receive the answer and never calculate it.
 - To accept an order, use `StoreOrderRules`, in `:common`, with the instant when the order arrived. It is null when the store does not exist.
-- `StorePaymentMethods` is temporary until `be-payments`: cash and card in the local environment, and nothing outside it. Never add `PIX` without a key.
+- The accepted methods and the Pix account are one more setting, with its own version ([ADR 32](docs/decisions/0032-build-the-pix-code-from-the-current-key-of-the-store.md)). A new store has no method and refuses every order until it chooses one.
+- Any change of the Pix account needs a recent password and leaves a row in `stores.pix_changes`, in the same transaction. The application can only add rows, and they only have a part of each key.
+- When only part of a route is sensitive, ask `RecentPassword` inside the transaction, after the lock. When the whole route is, use `@SensitiveAction`.
+- The Pix key may be the CPF or the phone of the owner. Only the members of the store read it. Classes that carry it do not show it in their text.
 - The address of a store may be the home of the owner. It is public only when pickup is on, and never goes to a log.
 - Hours and delivery are saved as JSON, by `SettingsDocuments`. A new field needs a default value, because old stores do not have it.
-- The sample stores are open all the time, for pickup, so that an order works at any hour. A setting that someone changed is kept.
+- The sample stores are open all the time, for pickup, so that an order works at any hour. They accept cash and card. A setting that someone changed is kept.
 
 ## Orders
 

@@ -43,6 +43,7 @@
         "receiverName": "ACAI DO BRUNAO",
         "receiverCity": "CIDADE EXEMPLO"
       }
-    }
+    },
+    "paymentVersion": 5
   }
 }

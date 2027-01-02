@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: MenuLabs client API
-  version: 0.3.0
+  version: 0.4.0
   license: { name: Apache-2.0, identifier: Apache-2.0 }
   description: |
     The API between the MenuLabs clients (storefront, web dashboard and dashboard app) and the BFF.
@@ -437,16 +437,17 @@ paths:
       operationId: updateStorePayment
       tags: [ Store ]
       summary: Change accepted methods and the Pix key
-      description: Changing `pix` requires a recent password confirmation.
+      description: Changing `pix`, also only the receiver or the city, requires a recent password confirmation. Changing only `methods` does not.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/PaymentSettings' }
-            examples: { pix: { $ref: 'examples/payment-settings.json' } }
+            schema: { $ref: '#/components/schemas/StorePaymentRequest' }
+            examples: { pix: { $ref: 'examples/store-payment-request.json' } }
       responses:
         '200': { $ref: '#/components/responses/Store' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/EditConflict' }
         default: { $ref: '#/components/responses/Failure' }
 
   /stores/{storeId}/images:
@@ -1775,27 +1776,36 @@ components:
           $ref: '#/components/schemas/Version'
         fulfillment: { $ref: '#/components/schemas/FulfillmentSettings' }
     StorePauseRequest: { type: object, required: [ paused ], properties: { paused: { type: boolean } } }
+    StorePaymentRequest:
+      type: object
+      description: '`methods` must have at least one. To stop the orders, pause the store'
+      required: [ version, payment ]
+      properties:
+        version:
+          description: The `paymentVersion` on the screen. If it is not the current one, the answer is 409
+          $ref: '#/components/schemas/Version'
+        payment: { $ref: '#/components/schemas/PaymentSettings' }
     PaymentSettings:
       type: object
       required: [ methods, pix ]
       properties:
-        methods: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/PaymentMethod' } }
+        methods: { type: array, description: Empty until the store chooses, uniqueItems: true, items: { $ref: '#/components/schemas/PaymentMethod' } }
         pix:
-          description: Required when `methods` has `PIX`
+          description: Required when `methods` has `PIX`. It may stay saved while the store does not accept Pix
           anyOf:
             - { $ref: '#/components/schemas/PixAccount' }
             - { type: 'null' }
     PixAccount:
       type: object
-      description: The receiver name and city are mandatory in the Pix code, which limits their size
+      description: The receiver name and city are mandatory in the Pix code, which limits their size. They are written there without accents, and a longer one is refused
       required: [ key, receiverName, receiverCity ]
       properties:
-        key: { type: string, minLength: 1, maxLength: 77 }
+        key: { type: string, description: 'A CPF, a CNPJ, a phone with `+` and the country, an e-mail or a random key. The answer has it without punctuation', minLength: 1, maxLength: 77 }
         receiverName: { type: string, minLength: 1, maxLength: 25 }
         receiverCity: { type: string, minLength: 1, maxLength: 15 }
     Store:
       type: object
-      required: [ id, profile, profileVersion, assemblyAnimationEnabled, availability, paused, hours, hoursVersion, fulfillment, fulfillmentVersion, payment ]
+      required: [ id, profile, profileVersion, assemblyAnimationEnabled, availability, paused, hours, hoursVersion, fulfillment, fulfillmentVersion, payment, paymentVersion ]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         profile: { $ref: '#/components/schemas/PublicStore' }
@@ -1814,6 +1824,9 @@ components:
           description: Send it back when saving delivery and pickup. A pause does not change it
           $ref: '#/components/schemas/Version'
         payment: { $ref: '#/components/schemas/PaymentSettings' }
+        paymentVersion:
+          description: Send it back when saving the payment. The other settings do not change it
+          $ref: '#/components/schemas/Version'
 
     CategoryRequest:
       type: object

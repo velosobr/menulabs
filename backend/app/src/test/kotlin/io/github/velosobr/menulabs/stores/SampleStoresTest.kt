@@ -113,6 +113,48 @@ class SampleStoresTest {
             }
         }
 
+        @Test
+        fun `both stores accept cash and card, and have no Pix account`() {
+            val expected = parse("""{"methods":["CASH","CARD"],"pix":null}""")
+
+            assertEquals(listOf(expected, expected), sampleStoreIds.map(::paymentOf))
+        }
+
+        @Test
+        fun `starting again keeps the payment that someone changed`() {
+            val storeId = sampleStoreIds[0]
+            val token = signIn(SAMPLE_OWNER, SAMPLE_PASSWORD).json(expectedStatus = 200).accessToken
+            val version = getStore(storeId, token).json(expectedStatus = 200)["paymentVersion"].asInt()
+            send(HttpMethod.PUT, "/stores/$storeId/payment", token, """{"version":$version,"payment":{"methods":["CASH"],"pix":null}}""")
+                .expectStatus().isOk
+            try {
+                sampleStores.run(DefaultApplicationArguments())
+
+                assertEquals(parse("""{"methods":["CASH"],"pix":null}"""), paymentOf(storeId))
+            } finally {
+                forgetPayment(storeId)
+                sampleStores.run(DefaultApplicationArguments())
+            }
+        }
+
+        @Test
+        fun `a database from before the payment settings receives them`() {
+            val before = sampleStoreIds.map(::paymentOf)
+            sampleStoreIds.forEach(::forgetPayment)
+
+            sampleStores.run(DefaultApplicationArguments())
+
+            assertEquals(before, sampleStoreIds.map(::paymentOf))
+        }
+
+        private fun paymentOf(storeId: String): JsonNode {
+            val token = signIn(SAMPLE_OWNER, SAMPLE_PASSWORD).json(expectedStatus = 200).accessToken
+            return getStore(storeId, token).json(expectedStatus = 200)["payment"]
+        }
+
+        private fun forgetPayment(storeId: String) =
+            change("UPDATE stores.settings SET payment = '{}', payment_version = 1 WHERE store_id = '$storeId'", "stores.settings")
+
         private fun settingsOf(slug: String): List<JsonNode> =
             send(HttpMethod.GET, "/storefront/stores/$slug", accessToken = null).json(expectedStatus = 200).let { listOf(it["hours"], it["fulfillment"]) }
 

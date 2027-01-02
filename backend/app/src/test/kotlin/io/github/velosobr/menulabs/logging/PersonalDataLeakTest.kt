@@ -71,6 +71,8 @@ private const val ORDER_PHONE = "+5511987654321"
 private const val STREET = "Travessa das Magnólias"
 private const val HOUSE_NUMBER = "4321-fundos"
 private const val CPF = "123.456.789-09"
+private const val RANDOM_KEY = "11112222-3333-4444-8888-555566667777"
+private const val CPF_DIGITS = "12345678909"
 private const val TRACKING_CODE = "zulmira-tracking-code"
 private const val PASSWORD = "senha-da-zulmira"
 private const val TRACE_ID = "0af7651916cd43dd8448eb211c80319c"
@@ -96,6 +98,9 @@ class PersonalDataLeakTest : BackendTest() {
 
     @Autowired
     private lateinit var inbox: TestInbox
+
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
 
     private lateinit var accessToken: String
 
@@ -263,6 +268,39 @@ class PersonalDataLeakTest : BackendTest() {
                 .exchange().expectStatus().isEqualTo(status)
         }
         client.get().uri("/storefront/stores/$slug").exchange().expectStatus().isOk
+
+        assertNothingLeaked(output)
+    }
+
+    @Test
+    fun `Pix account of the store, which may be the CPF of the owner`(output: CapturedOutput) {
+        val session = register("Reader", "pix-${UUID.randomUUID()}@example.com")
+        accessToken = session["accessToken"].asString()
+        val slug = "store-${UUID.randomUUID()}".take(40)
+        val store = JsonMapper.shared().readTree(post("/stores", """{"name":"Store","slug":"$slug"}""", expectedStatus = 201))
+        val path = "/stores/${store["id"].asString()}"
+        fun payment(version: Int, key: String) =
+            """{"version":$version,"payment":{"methods":["PIX"],"pix":{"key":"$key","receiverName":"$NAME","receiverCity":"Magnólias"}}}"""
+
+        put("$path/payment", payment(1, CPF), expectedStatus = 200)
+        put("$path/payment", payment(1, CPF), expectedStatus = 409)
+        put("$path/payment", payment(2, "$NAME $ORDER_PHONE"), expectedStatus = 400)
+        put("$path/payment", """{"version":2,"payment":{"methods":["PIX"],"pix":{"key":$CPF""", expectedStatus = 400)
+
+        val fresh = accessToken
+        jdbcTemplate.update(
+            "UPDATE accounts.sessions SET authenticated_at = now() - interval '6 minutes' WHERE user_id = ?",
+            accountIdOf(fresh),
+        )
+        val refresh = """{"refreshToken":"${session["refreshToken"].asString()}"}"""
+        accessToken = JsonMapper.shared().readTree(post("/auth/refresh", refresh, expectedStatus = 200))["accessToken"].asString()
+        put("$path/payment", payment(2, ORDER_PHONE), expectedStatus = 403)
+        accessToken = fresh
+
+        listOf(ORDER_PHONE, RANDOM_KEY, EMAIL).forEachIndexed { index, key -> put("$path/payment", payment(2 + index, key), expectedStatus = 200) }
+        listOf(path, "$path/pix-changes", "/storefront/stores/$slug").forEach {
+            client.get().uri("$it?customer={name}", NAME).headers { headers -> headers.setBearerAuth(accessToken) }.exchange().expectStatus().isOk
+        }
 
         assertNothingLeaked(output)
     }
@@ -453,7 +491,7 @@ class PersonalDataLeakTest : BackendTest() {
 
         val sources = mapOf("log" to output.all, "spans" to spans.finishedSpanItems.toString(), "metrics" to tags)
         val leaks = sources.flatMap { (source, content) ->
-            listOf(NAME, "Zulmira", "zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, STREET, "Magnólias", HOUSE_NUMBER, CPF, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
+            listOf(NAME, "Zulmira", "zulmira", "Quaresma", EMAIL, PHONE, ORDER_PHONE, STREET, "Magnólias", HOUSE_NUMBER, CPF, CPF_DIGITS, RANDOM_KEY, TRACKING_CODE, PASSWORD, "eyJ", "mlr_", "mlp_").filter(content::contains).map { "$it in $source" }
         }
         assertEquals(emptyList<String>(), leaks) { sources.toString() }
     }

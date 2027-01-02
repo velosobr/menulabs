@@ -41,7 +41,7 @@ class SettingsMigrationTest : BackendTest() {
         migrations.target(MigrationVersion.LATEST).load().migrate()
 
         val administrator = JdbcTemplate(DriverManagerDataSource(checkNotNull(older.url), postgres.username, postgres.password))
-        val settings = administrator.queryForList("SELECT concat_ws(' ', store_id, paused, hours_version, hours) FROM stores.settings", String::class.java)
-        assertEquals(listOf("$STORE f 1 []"), settings)
+        val settings = administrator.queryForList("SELECT concat_ws(' ', store_id, paused, hours_version, hours, payment_version, payment) FROM stores.settings", String::class.java)
+        assertEquals(listOf("$STORE f 1 [] 1 {}"), settings)
     }
 }

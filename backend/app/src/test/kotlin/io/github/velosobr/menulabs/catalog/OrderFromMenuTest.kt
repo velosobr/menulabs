@@ -110,6 +110,15 @@ class OrderFromMenuTest {
         }
 
         @Test
+        fun `a store that chose how it is paid accepts the order`() {
+            manage(HttpMethod.PUT, "hours", """{"version":1,"hours":$allWeek}""").expectStatus().isOk
+            manage(HttpMethod.PUT, "fulfillment", """{"version":1,"fulfillment":${fulfillment(pickupEnabled = true)}}""").expectStatus().isOk
+            manage(HttpMethod.PUT, "payment", """{"version":1,"payment":{"methods":["CARD"],"pix":null}}""").expectStatus().isOk
+
+            assertEquals(1800, orderOne(soup, expectedTotal = 1800).json(expectedStatus = 201)["total"].asInt())
+        }
+
+        @Test
         fun `no store sells before it can say how it is paid`() {
             manage(HttpMethod.PUT, "hours", """{"version":1,"hours":$allWeek}""").expectStatus().isOk
             manage(HttpMethod.PUT, "fulfillment", """{"version":1,"fulfillment":${fulfillment(pickupEnabled = true)}}""").expectStatus().isOk

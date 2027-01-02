@@ -21,6 +21,7 @@
     "hoursVersion": 1,
     "fulfillment": { "delivery": null, "pickupEnabled": false, "minimumOrder": 0, "address": null },
     "fulfillmentVersion": 1,
-    "payment": { "methods": [], "pix": null }
+    "payment": { "methods": [], "pix": null },
+    "paymentVersion": 1
   }
 }

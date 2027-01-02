@@ -51,6 +51,28 @@ class OrderFromStoreTest : StoreSettingsTest() {
     }
 
     @Test
+    fun `a store that did not choose how it is paid refuses the order`() {
+        saveHours(allWeek).expectStatus().isOk
+        saveFulfillment(fulfillment(pickupEnabled = true)).expectStatus().isOk
+
+        assertEquals(parse("""[{"code":"PAYMENT_METHOD_NOT_AVAILABLE","path":"payment.method"}]"""), errorsOf(order()))
+    }
+
+    @Test
+    fun `a store that accepts Pix takes the order with the payment pending, until it turns Pix off`() {
+        openForPickup()
+        val account = """{"key":"12345678909","receiverName":"Pastel da Feira","receiverCity":"Cidade Exemplo"}"""
+        accept("PIX", version = 2, pix = account)
+
+        val accepted = order(payment = "PIX").json(expectedStatus = 201)
+        assertEquals("PENDING", accepted["payment"]["status"].asString())
+        accept("CASH", version = 3, pix = account)
+
+        assertEquals(listOf("PAYMENT_METHOD_NOT_AVAILABLE"), errorsOf(order(payment = "PIX")).values().map { it["code"].asString() })
+        assertEquals(listOf(accepted), queue())
+    }
+
+    @Test
     fun `a closed store refuses the order and says when it opens`() {
         openForPickup()
         val tomorrow = LocalDate.now(ZoneId.of("America/Sao_Paulo")).plusDays(1)
@@ -94,6 +116,7 @@ class OrderFromStoreTest : StoreSettingsTest() {
 
     @Test
     fun `a store that was not configured refuses the order`() {
+        accept("CASH", "CARD")
         saveHours(allWeek).expectStatus().isOk
 
         assertEquals(parse("""[{"code":"FULFILLMENT_NOT_AVAILABLE","path":"fulfillment"}]"""), errorsOf(order()))
@@ -115,6 +138,7 @@ class OrderFromStoreTest : StoreSettingsTest() {
 
     @Test
     fun `a cart with the old fee is refused with both totals`() {
+        accept("CASH")
         saveFulfillment(fulfillment(byNeighborhood(area("centro", "Centro", 400), area("porto", "Porto", 900)))).expectStatus().isOk
         assertEquals(listOf(1400L, 1900L), listOf("centro", "porto").map { (deliverTo(it) as Validated.Valid).value.total.minorUnits })
 
@@ -128,6 +152,7 @@ class OrderFromStoreTest : StoreSettingsTest() {
 
     @Test
     fun `the neighborhood of another store is not served`() {
+        accept("CASH")
         val otherOwner = openAccount()
         val other = createStore(otherOwner, "$slug-other").json(expectedStatus = 201)
         change("fulfillment", """{"version":1,"fulfillment":${fulfillment(byNeighborhood(area("porto", "Porto", 0)))}}""", other.id, otherOwner).expectStatus().isOk
@@ -138,6 +163,7 @@ class OrderFromStoreTest : StoreSettingsTest() {
 
     @Test
     fun `the minimum is only for deliveries`() {
+        accept("CASH")
         saveFulfillment(fulfillment(byNeighborhood(area("centro", "Centro", 400)), pickupEnabled = true, minimumOrder = 1001)).expectStatus().isOk
 
         assertEquals("BELOW_MINIMUM_ORDER", codeOf(deliverTo("centro")))
@@ -147,6 +173,12 @@ class OrderFromStoreTest : StoreSettingsTest() {
     private fun openForPickup() {
         saveHours(allWeek).expectStatus().isOk
         saveFulfillment(fulfillment(pickupEnabled = true)).expectStatus().isOk
+        accept("CASH", "CARD")
+    }
+
+    private fun accept(vararg methods: String, version: Int = 1, pix: String? = null) {
+        val chosen = methods.joinToString { "\"$it\"" }
+        change("payment", """{"version":$version,"payment":{"methods":[$chosen],"pix":$pix}}""").expectStatus().isOk
     }
 
     private fun order(

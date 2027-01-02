@@ -22,7 +22,7 @@
     "check": "npm run lint && npm run build && npm test && npm run test:build && npm run test:access && npm run test:catalog"
   },
   "dependencies": {
-    "@tanstack/react-query": "5.108.10",
+    "@tanstack/react-query": "5.109.0",
     "@tanstack/react-router": "1.172.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -42,7 +42,7 @@
     "axe-core": "4.14.1",
     "jsdom": "31.3.0",
     "msw": "3.0.13",
-    "oxlint": "1.99.0",
+    "oxlint": "1.100.0",
     "playwright-core": "1.66.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

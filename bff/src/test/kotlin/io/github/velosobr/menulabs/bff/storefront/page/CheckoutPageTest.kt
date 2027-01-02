@@ -16,7 +16,7 @@ class CheckoutPageTest : BffTest() {
 
         assertEquals("Finalizar pedido", page.title())
         assertEquals("/forno-da-vila/cart", page.select(".topbar a").attr("href"))
-        assertEquals("Rua das Palmeiras, 100, Centro Forno da Vila, aberto até 0h", page.select("#checkout .icon-line").first()?.text())
+        assertEquals("Rua das Palmeiras, 100, Centro Forno da Vila, aberto até 0h", page.select("#pickup .icon-line").text())
         assertEquals("", page.select("#order-items, #order-sum, .send .price, #sent-items, #sent-sum, #order-number").text().trim())
         assertTrue(page.select("#order, #empty-cart, #confirmation").all { it.hasAttr("hidden") })
         assertTrue(checkNotNull(page.selectFirst("style")).data().contains("--store-color:#F2B01E;"))
@@ -24,7 +24,7 @@ class CheckoutPageTest : BffTest() {
 
     @Test
     fun `a store that is not open does not say until when`() {
-        assertEquals("Rua das Palmeiras, 100, Centro Roxo Gelado", open("roxo-gelado").select("#checkout .icon-line").first()?.text())
+        assertEquals("Rua das Palmeiras, 100, Centro Roxo Gelado", open("roxo-gelado").select("#pickup .icon-line").text())
     }
 
     @Test
@@ -42,7 +42,41 @@ class CheckoutPageTest : BffTest() {
         assertEquals("post", form.attr("method"))
         assertEquals("forno-da-vila", form.attr("data-store"))
         assertEquals("/forno-da-vila/cart", form.attr("data-cart"))
-        assertEquals(listOf("name", "phone"), form.select("input").eachAttr("name"))
+        assertEquals(
+            listOf("fulfillment", "fulfillment", "neighborhood", "street", "number", "complement", "reference", "name", "phone", "payment", "payment", "payment", "change"),
+            form.select("input").eachAttr("name"),
+        )
+    }
+
+    @Test
+    fun `a store with both ways starts with the delivery, and one with a single way has nothing to choose`() {
+        val both = open("forno-da-vila")
+        assertEquals(listOf("DELIVERY", "PICKUP"), both.select("[name=fulfillment]").eachAttr("value"))
+        assertEquals("DELIVERY", both.select("[name=fulfillment][checked]").attr("value"))
+        assertEquals(listOf("pickup"), both.select("#address, #pickup").filter { it.hasAttr("hidden") }.map { it.id() })
+
+        val pickup = open("sabor-da-serra")
+        assertEquals("PICKUP", pickup.select("input[type=hidden][name=fulfillment]").attr("value"))
+        assertEquals(listOf("pickup"), pickup.select("#address, #pickup").map { it.id() })
+        assertEquals(false, pickup.select("#pickup").hasAttr("hidden"))
+        assertEquals("DELIVERY", open("forno-da-vila-so-entrega").select("input[type=hidden][name=fulfillment]").attr("value"))
+    }
+
+    @Test
+    fun `the neighborhood comes from the list of the store, or is typed when the fee is the same for all`() {
+        val list = open("marmita-da-lu-aberta").select("select#neighborhood option")
+        assertEquals(listOf("", "jardim", "centro"), list.eachAttr("value"))
+        assertEquals(listOf("Escolha o bairro", "Jardim", "Centro"), list.eachText())
+        assertEquals("80", open("forno-da-vila").select("input#neighborhood").attr("maxlength"))
+    }
+
+    @Test
+    fun `only what the store accepts can pay, and the first one is chosen`() {
+        assertEquals(listOf("PIX", "CASH", "CARD"), open("forno-da-vila").select("[name=payment]").eachAttr("value"))
+        val page = open("sabor-da-serra")
+        assertEquals(listOf("CASH", "CARD"), page.select("[name=payment]").eachAttr("value"))
+        assertEquals("CASH", page.select("[name=payment][checked]").attr("value"))
+        assertEquals(0, open("sushi-do-porto").select("[name=payment], #change").size)
     }
 
     @Test
@@ -58,7 +92,7 @@ class CheckoutPageTest : BffTest() {
         val page = open("forno-da-vila")
 
         assertEquals(listOf("offline", "unconfirmed", "refused"), page.select("[data-failure][hidden]").eachAttr("data-failure"))
-        assertEquals(2, page.select(".field .error[hidden]").size)
+        assertEquals(6, page.select(".field .error[hidden]").size)
     }
 
     @Test

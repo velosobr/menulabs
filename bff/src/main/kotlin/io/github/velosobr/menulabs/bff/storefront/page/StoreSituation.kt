@@ -19,6 +19,8 @@ data class OpeningHours(val day: DayOfWeek, val opens: LocalTime, val closes: Lo
 
 data class Fulfillment(val delivery: Delivery?, val minimumOrder: Money, val pickupEnabled: Boolean = true)
 
+enum class PaymentMethod { PIX, CASH, CARD }
+
 sealed interface Delivery {
 
     data class Fixed(val fee: Money) : Delivery

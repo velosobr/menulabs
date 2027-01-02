@@ -19,6 +19,7 @@ export async function placeOrder(browser, { store, name }) {
   await openCheckout(page, store)
   await page.getByLabel('Nome').fill(name)
   await page.getByLabel('Celular').fill('(16) 99123-4567')
+  await page.getByRole('radio', { name: 'Cartão' }).check()
   const sentAt = Date.now()
   await page.getByRole('button', { name: 'Enviar pedido' }).dblclick({ force: true })
   await page.getByRole('heading', { name: 'Pedido recebido' }).waitFor()

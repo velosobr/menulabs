@@ -31,13 +31,16 @@ internal fun FlowContent.fulfillmentChoice(delivers: Boolean, hasPickup: Boolean
         return
     }
     fieldSet("segmented") {
+        id = "receive"
         legend("spoken") { +texts.howToReceive }
         label {
+            id = "receive-delivery"
             radio(FULFILLMENT, DELIVERY, isChecked = true)
             icon(Icon.BIKE, context)
             +texts.delivery
         }
         label {
+            id = "receive-pickup"
             radio(FULFILLMENT, PICKUP, isChecked = false)
             icon(Icon.STORE, context)
             +texts.pickup
@@ -48,6 +51,7 @@ internal fun FlowContent.fulfillmentChoice(delivers: Boolean, hasPickup: Boolean
 internal fun FlowContent.paymentChoice(methods: List<PaymentMethod>, context: PageContext, change: FlowContent.() -> Unit) {
     val texts = context.texts.checkout
     fieldSet("box payment") {
+        id = "payment"
         legend("spoken") { +texts.payment }
         h2 {
             attributes["aria-hidden"] = "true"
@@ -56,6 +60,7 @@ internal fun FlowContent.paymentChoice(methods: List<PaymentMethod>, context: Pa
         methods.forEach { method ->
             val text = texts.payments.getValue(method)
             label("option pay") {
+                id = "pay-${method.name}"
                 icon(method.icon, context)
                 span { +text.name }
                 +" "
@@ -65,7 +70,7 @@ internal fun FlowContent.paymentChoice(methods: List<PaymentMethod>, context: Pa
         }
         if (PaymentMethod.CASH in methods) {
             div {
-                id = "change-field"
+                id = "change-box"
                 hide()
                 change()
             }

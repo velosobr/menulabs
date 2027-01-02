@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import io.github.velosobr.menulabs.bff.store.Image
 
 /** What the browser needs to show a cart and to preview its total with `priceOrder`, in `rules-ts/`. */
-internal class CartData(val products: List<CartProductData>, val settings: OrderSettingsData, val open: Boolean)
+internal class CartData(val products: List<CartProductData>, val settings: OrderSettingsData, val open: Boolean, val paused: Boolean)
 
 /** `options` has the names by group and option, as in `<group> <option>`. */
 internal class CartProductData(
@@ -28,6 +28,7 @@ internal fun StoreMenu.toCartData() = CartData(
     products = sections.flatMap { section -> section.products.map { it.toCartData() } },
     settings = OrderSettingsData(fulfillment.delivery?.toData(), fulfillment.pickupEnabled, fulfillment.minimumOrder.minorUnits, paymentMethods),
     open = availability == StoreAvailability.Open,
+    paused = availability == StoreAvailability.Paused,
 )
 
 private fun MenuProduct.toCartData() = CartProductData(

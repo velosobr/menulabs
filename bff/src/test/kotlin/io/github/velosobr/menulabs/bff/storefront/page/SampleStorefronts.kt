@@ -86,6 +86,23 @@ val storeByNeighborhood = storefront(
     menu = storeWithoutPhotos.menu.copy(availability = StoreAvailability.Open),
 )
 
+/** How the page of the store above becomes when something changes. */
+private val changesByNeighborhood = with(storeByNeighborhood) {
+    val areas = (menu.fulfillment.delivery as Delivery.ByNeighborhood).areas
+    fun with(areas: List<DeliveryArea>) = menu.copy(fulfillment = menu.fulfillment.copy(delivery = Delivery.ByNeighborhood(areas)))
+    fun with(change: (MenuProduct) -> MenuProduct) = menu.copy(sections = menu.sections.map { it.copy(products = it.products.map(change)) })
+    mapOf(
+        "sem-jardim" to with(areas.filter { it.id != "jardim" }),
+        "taxa-maior" to with(areas.map { it.copy(fee = it.fee + Money(200)) }),
+        "tigela-mais-cara" to with { if (it.id == "tigela") it.copy(product = it.product.copy(price = Money(2600))) else it },
+        "tigela-mais-barata" to with { if (it.id == "tigela") it.copy(product = it.product.copy(price = Money(2100))) else it },
+        "sem-suco" to with { if (it.id == "suco") it.copy(product = it.product.copy(available = false)) else it },
+        "sem-nada" to with { it.copy(product = it.product.copy(available = false)) },
+        "pausada" to menu.copy(availability = StoreAvailability.Paused),
+        "fechada" to menu.copy(availability = StoreAvailability.Closed(Instant.parse("2026-12-31T14:00:00Z"))),
+    ).map { (name, changed) -> SampleStorefront(store.copy(profile = store.profile.copy(slug = "${store.profile.slug}-$name")), changed) }
+}
+
 val hostileStore = storefront(
     PublicStore(HOSTILE_TEXT, "hostil", "https://menulabs.example/hostil", "BRL", "America/Sao_Paulo", HOSTILE_COLOR),
     MenuSection(HOSTILE_TEXT, HOSTILE_TEXT, listOf(MenuProduct(HOSTILE_TEXT, HOSTILE_TEXT, HOSTILE_TEXT, Money(100)).copy(allergens = HOSTILE_TEXT), hostileProduct)),
@@ -158,7 +175,7 @@ val storeOfTheContract = storefront(
 val sampleStorefronts = listOf(
     storeWithPhotos, storeWithoutPhotos, storeByNeighborhood, hostileStore, pausedStore, openIceCreamStore, storeForPickup, storeForDelivery, storeWithManyPhotos, storeThatOpensToday,
     storeOfTheContract,
-) + changedStores
+) + changedStores + changesByNeighborhood
 
 fun hours(days: List<DayOfWeek>, opens: String, closes: String) = days.map { OpeningHours(it, LocalTime.parse(opens), LocalTime.parse(closes)) }
 

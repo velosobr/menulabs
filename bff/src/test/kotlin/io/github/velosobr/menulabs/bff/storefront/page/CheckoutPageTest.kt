@@ -43,9 +43,17 @@ class CheckoutPageTest : BffTest() {
         assertEquals("forno-da-vila", form.attr("data-store"))
         assertEquals("/forno-da-vila/cart", form.attr("data-cart"))
         assertEquals(
-            listOf("fulfillment", "fulfillment", "neighborhood", "street", "number", "complement", "reference", "name", "phone", "payment", "payment", "payment", "change"),
+            listOf("fulfillment", "fulfillment", "neighborhood", "street", "number", "complement", "reference", "name", "phone", "remember", "payment", "payment", "payment", "change"),
             form.select("input").eachAttr("name"),
         )
+    }
+
+    @Test
+    fun `nobody is remembered without asking`() {
+        val page = open("forno-da-vila")
+
+        assertEquals(false, page.select("#remember").hasAttr("checked"))
+        assertTrue(page.select("#remembered").hasAttr("hidden"))
     }
 
     @Test
@@ -84,7 +92,7 @@ class CheckoutPageTest : BffTest() {
         val page = open("forno-da-vila")
 
         assertEquals(3, page.select("button[type=submit]").size)
-        assertEquals(0, page.select("button:not([disabled])").size)
+        assertEquals(0, page.select("#order [type=submit]:not([disabled])").size)
     }
 
     @Test
@@ -93,6 +101,31 @@ class CheckoutPageTest : BffTest() {
 
         assertEquals(listOf("offline", "unconfirmed", "refused"), page.select("[data-failure][hidden]").eachAttr("data-failure"))
         assertEquals(6, page.select(".field .error[hidden]").size)
+    }
+
+    @Test
+    fun `the dialog of a closed store says when it opens, if it knows`() {
+        fun dialogOf(slug: String) = open(slug).select("#closed-dialog-template p").text()
+
+        assertEquals("Abre hoje às 18h. Seu pedido fica guardado neste aparelho, e você envia quando ela abrir.", dialogOf("brasa-27-fechada"))
+        listOf("hostil", "brasa-27").forEach { assertEquals("Seu pedido fica guardado neste aparelho, e você envia quando ela abrir.", dialogOf(it), it) }
+    }
+
+    @Test
+    fun `only a store with pickup offers it when a neighborhood leaves`() {
+        assertEquals("Retirar na loja", open("marmita-da-lu-aberta").select("#gone-template button").text())
+        assertEquals("Sem entrega em {name} Escolha outro bairro.", open("forno-da-vila-so-entrega").select("#gone-template").text())
+    }
+
+    /** `refresh.ts` changes a part whose children it can tell apart, and replaces any other one, with what was typed. */
+    @Test
+    fun `each part of the form can be told apart, so that a change never replaces what the customer typed`() {
+        listOf("marmita-da-lu-aberta", "forno-da-vila", "sabor-da-serra").forEach { slug ->
+            open(slug).select("#order, #order div, #order section, #order fieldset").forEach { part ->
+                val keys = part.children().map { it.id().ifEmpty { it.attr("href").ifEmpty { it.tagName() } } }
+                assertEquals(keys.distinct(), keys, "$slug ${part.cssSelector()}")
+            }
+        }
     }
 
     @Test

@@ -96,7 +96,7 @@ function itemErrors(items: OrderItem[], prices: ProductPrice[]): RuleError[] {
   return errors
 }
 
-function feeOf({ fulfillment, neighborhoodId }: OrderSelection, { delivery, pickupEnabled }: DeliverySettings): number | undefined {
+export function feeOf({ fulfillment, neighborhoodId }: OrderSelection, { delivery, pickupEnabled }: DeliverySettings): number | undefined {
   if (fulfillment === 'PICKUP') return pickupEnabled ? 0 : undefined
   return delivery?.mode === 'BY_NEIGHBORHOOD' ? delivery.areas.find(({ id }) => id === neighborhoodId)?.fee : delivery?.fee
 }

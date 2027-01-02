@@ -100,11 +100,14 @@ private object OtherLanguage : StorefrontTexts {
     override val tryAgain = "~again"
     override val store = OtherStoreTexts
     override val checkout = CheckoutTexts(
-        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~how", "~delivery", "~address", "~neighborhood", "~choose",
+        "~title", "~back", "~pick up at", "~customer", "~name", "~name missing", "~phone", "~phone hint", "~phone invalid", "~remember", ErrorTexts("~remembered", "~check them"), "~forget", "~how", "~delivery", "~address", "~neighborhood", "~choose",
         "~no neighborhood", "~fee {fee}", "~street", "~no street", "~number", "~no number", "~complement", "~reference", "~payment",
         PaymentMethod.entries.associateWith { PaymentText("~$it", "~about $it", "~$it at home", "~$it at the store") },
         "~change for", "~change {change}", "~at least {total}", "~fix one", "~fix {count}",
         "~summary", "~subtotal", "~pickup", "~free", "~total", "~send", ErrorTexts("~scripts", "~needed"),
+        ErrorTexts("~not in {name}", "~choose another or pick up"), ErrorTexts("~not in {name}", "~choose another"), "~not there", "~pick up",
+        DialogTexts("~now {total}", "~{reason}", "~review", "~send {total}"), ChangeTexts("~{names} up", "~{names} down", "~{names} ended", "~{names} ended", "~fee", "~many"),
+        DialogTexts("~closed", "~kept", "~menu", "~keep"), DialogTexts("~paused", "~kept", "~menu", "~keep"), ErrorTexts("~one minute", "~wait"), ErrorTexts("~{minutes}", "~wait"),
         ErrorTexts("~offline", "~unknown"), ErrorTexts("~unconfirmed", "~unknown"), ErrorTexts("~refused", "~check"), "~received",
         "~soon", "~sent home", "~order",
     )

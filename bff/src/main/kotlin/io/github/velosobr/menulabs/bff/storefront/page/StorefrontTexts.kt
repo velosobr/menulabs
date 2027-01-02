@@ -121,6 +121,18 @@ data class CartTexts(
     val scriptsNeeded: ErrorTexts,
 )
 
+data class DialogTexts(val title: String, val explanation: String, val stay: String, val goOn: String)
+
+/** Why the total is not the one that the customer saw. */
+data class ChangeTexts(
+    val wentUp: String,
+    val wentDown: String,
+    val oneEnded: String,
+    val manyEnded: String,
+    val fee: String,
+    val many: String,
+)
+
 data class PaymentText(val name: String, val explanation: String, val onDelivery: String, val onPickup: String)
 
 /** The scripts replace each `{name}`. */
@@ -134,6 +146,9 @@ data class CheckoutTexts(
     val phone: String,
     val phoneHint: String,
     val phoneInvalid: String,
+    val remember: String,
+    val remembered: ErrorTexts,
+    val forget: String,
     val howToReceive: String,
     val delivery: String,
     val address: String,
@@ -161,6 +176,16 @@ data class CheckoutTexts(
     val total: String,
     val send: String,
     val scriptsNeeded: ErrorTexts,
+    val neighborhoodGone: ErrorTexts,
+    val neighborhoodGoneWithoutPickup: ErrorTexts,
+    val neighborhoodGoneError: String,
+    val pickUpInstead: String,
+    val totalChanged: DialogTexts,
+    val changes: ChangeTexts,
+    val closed: DialogTexts,
+    val paused: DialogTexts,
+    val waitOneMinute: ErrorTexts,
+    val waitMinutes: ErrorTexts,
     val offline: ErrorTexts,
     val unconfirmed: ErrorTexts,
     val refused: ErrorTexts,
@@ -170,8 +195,7 @@ data class CheckoutTexts(
     val order: String,
 )
 
-// TODO(be-orders): promise that trying again does not duplicate the order.
-private const val MAY_BE_DUPLICATED = "Não sabemos se o pedido chegou. Se você tentar de novo, a loja pode receber dois."
+private const val NOT_DUPLICATED = "Não sabemos se o pedido chegou. Tente de novo: ele não será duplicado."
 
 private val portuguese: Locale = Locale.of("pt", "BR")
 
@@ -197,6 +221,9 @@ class PortugueseTexts : StorefrontTexts {
         phone = "Celular",
         phoneHint = "A loja usa este número para falar do pedido.",
         phoneInvalid = "Informe o DDD e os 9 números.",
+        remember = "Lembrar meus dados neste aparelho",
+        remembered = ErrorTexts("Dados lembrados neste aparelho", "Confira se continuam certos."),
+        forget = "Apagar deste aparelho",
         howToReceive = "Como receber",
         delivery = "Entrega",
         address = "Endereço",
@@ -228,8 +255,25 @@ class PortugueseTexts : StorefrontTexts {
         total = "Total",
         send = "Enviar pedido",
         scriptsNeeded = ErrorTexts("Ative o JavaScript para enviar", "Sem ele, esta página não mostra o que você escolheu."),
-        offline = ErrorTexts("Você está sem internet", MAY_BE_DUPLICATED),
-        unconfirmed = ErrorTexts("Não conseguimos confirmar o pedido", MAY_BE_DUPLICATED),
+        neighborhoodGone = ErrorTexts("Sem entrega em {name}", "Escolha outro bairro ou retire na loja."),
+        neighborhoodGoneWithoutPickup = ErrorTexts("Sem entrega em {name}", "Escolha outro bairro."),
+        neighborhoodGoneError = "A loja não entrega mais neste bairro.",
+        pickUpInstead = "Retirar na loja",
+        totalChanged = DialogTexts("O total agora é {total}", "{reason} Antes, o total era {before}.", "Rever pedido", "Enviar por {total}"),
+        changes = ChangeTexts(
+            wentUp = "{names} subiu {difference} enquanto você finalizava.",
+            wentDown = "{names} desceu {difference} enquanto você finalizava.",
+            oneEnded = "{names} acabou enquanto você finalizava e não vai no pedido.",
+            manyEnded = "{names} acabaram enquanto você finalizava e não vão no pedido.",
+            fee = "A taxa de entrega mudou enquanto você finalizava.",
+            many = "O pedido mudou enquanto você finalizava.",
+        ),
+        closed = DialogTexts("A loja acabou de fechar", "Seu pedido fica guardado neste aparelho, e você envia quando ela abrir.", "Ver cardápio", "Guardar pedido"),
+        paused = DialogTexts("A loja pausou os pedidos", "Seu pedido fica guardado neste aparelho, e você envia quando ela voltar.", "Ver cardápio", "Guardar pedido"),
+        waitOneMinute = ErrorTexts("Espere 1 minuto para enviar", "Recebemos muitas tentativas seguidas. Seus dados continuam aqui."),
+        waitMinutes = ErrorTexts("Espere {minutes} minutos para enviar", "Recebemos muitas tentativas seguidas. Seus dados continuam aqui."),
+        offline = ErrorTexts("Você está sem internet", NOT_DUPLICATED),
+        unconfirmed = ErrorTexts("Não conseguimos confirmar o pedido", NOT_DUPLICATED),
         refused = ErrorTexts("O pedido não foi enviado", "Confira seus dados e tente de novo."),
         received = "Pedido recebido",
         receivedExplanation = "A loja vai confirmar em instantes.",

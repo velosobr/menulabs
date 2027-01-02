@@ -105,6 +105,7 @@ class KtorOrderDataSourceTest {
                 deliveryFee = 500,
                 total = 4900,
                 payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
+                trackingUrl = "https://menulabs.example/acai-do-brunao/orders/V7k2mQ9xT4bN8wR1cY6zLA",
                 events = listOf(OrderEvent(Instant.parse("2026-12-18T21:42:00Z"), actor = null, OrderStatus.RECEIVED, paymentStatus = null)),
             ),
             queue.orders.first(),

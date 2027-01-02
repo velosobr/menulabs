@@ -76,7 +76,7 @@ internal val OrderFilter.label: StringResource
     }
 
 internal val Payment.needsAction: Boolean
-    get() = isRefundDue || (method == PaymentMethod.PIX && status == PaymentStatus.PENDING)
+    get() = isRefundDue || isPixPending
 
 internal val Fulfillment.icon: DrawableResource?
     get() = when (this) {

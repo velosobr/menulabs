@@ -112,6 +112,7 @@ Nenhuma. O projeto começa do zero; só existe o `PRD.md`.
 | HTML com kotlinx.html e TypeScript puro no site | [0011](../decisions/0011-write-the-storefront-with-kotlinx-html-and-plain-typescript.md) |
 | Conexão do app aberta só com a tela visível | [0014](../decisions/0014-follow-orders-in-the-app-only-while-it-is-visible.md) |
 | Alerta do app até cada pedido ser aberto naquele aparelho | [0024](../decisions/0024-ring-in-the-app-until-each-order-is-opened.md) |
+| Mudança de estado confirmada pelo servidor antes de aparecer no app | [0029](../decisions/0029-ask-the-server-before-saying-that-a-change-failed.md) |
 | Build Gradle único no monorepo | [0005](../decisions/0005-use-a-single-gradle-build-for-the-monorepo.md) |
 | Montagem animada adiada para o M3 (ADR 2 do PRD) | [0013](../decisions/0013-postpone-the-animated-assembly-to-m3.md) |
 | Isolamento entre lojas (ADR 3 do PRD) | [0008](../decisions/0008-isolate-stores-with-row-level-security.md) |

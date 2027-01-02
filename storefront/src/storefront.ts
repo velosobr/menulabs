@@ -2,8 +2,8 @@ import { cartOf, removeOldCarts, type Cart, type CartLine, type NewLine } from '
 import { showCartBar } from './cart-bar'
 import { showCart } from './cart-page'
 import { followCategories } from './categories'
+import { showCheckout } from './checkout'
 import { removeFailedImages } from './images'
-import { sendOrders } from './order'
 import { assembleProduct, type Assembly } from './product'
 import { followChanges } from './refresh'
 
@@ -20,9 +20,10 @@ function findEdited(from: Cart): CartLine | undefined {
 
 const product = document.querySelector<HTMLFormElement>('#product')
 const cart = document.querySelector<HTMLFormElement>('#cart')
+const order = document.querySelector<HTMLFormElement>('#order')
 let assembly: Assembly | undefined
 let showChangedCart: (() => void) | undefined
-if (document.querySelector('#store-notice, #cart')) followChanges(improve, () => assembly?.keep() ?? (() => showChangedCart?.()))
+if (document.querySelector('#store-notice, #cart, #order')) followChanges(improve, () => assembly?.keep() ?? (() => showChangedCart?.()))
 if (product) {
   const kept = cartOf(product.dataset.store ?? '')
   const cartUrl = product.dataset.cart ?? ''
@@ -38,13 +39,17 @@ if (product) {
     else if (isKept) location.assign(cartUrl)
   })
 }
-if (cart) showChangedCart = showCart(cart)
+if (cart) {
+  showChangedCart = showCart(cart)
+  window.addEventListener('order-ready', (event) => {
+    if (!event.defaultPrevented) location.assign(cart.dataset.checkout ?? '')
+  })
+}
 const cartBar = document.querySelector<HTMLElement>('#cart-bar')
 if (cartBar) showCartBar(cartBar)
 removeOldCarts()
 
-const order = document.querySelector<HTMLFormElement>('#order')
-if (order) sendOrders(order)
+if (order) showChangedCart = showCheckout(order)
 
 improve(document)
 

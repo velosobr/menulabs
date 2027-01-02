@@ -53,5 +53,9 @@ Fila, detalhe, pedido manual, histórico, esgotado, pausa e registro de push.
 ## Para esta sessão, de `be-orders`
 - Falta a rota do pedido manual: o backend responde em `/stores/{storeId}/manual-orders`, com a sessão e `Idempotency-Key`. O corpo é o do contrato.
 
+## Para esta sessão, de `be-order-lifecycle`
+- Faltam as rotas do contrato para abrir um pedido e mudar o estado. O backend responde em `GET /stores/{storeId}/orders/{orderId}` e `PUT .../status`, com a sessão e o corpo do contrato. Os erros 409 e 422 já vêm no formato dele.
+- A fila, a consulta e o canal já trazem `cancellation` e `events`.
+
 ## Para esta sessão, de `app-order-detail`
 - O app usa `GET /orders/{id}`, `PUT .../status` e `PUT .../payment-status`, e não repete uma mudança sozinho.

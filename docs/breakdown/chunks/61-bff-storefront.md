@@ -65,3 +65,6 @@ Dados da página da loja, criação e acompanhamento do pedido e eventos de mét
 
 ## Para esta sessão, de `be-orders`
 - Falta a rota do acompanhamento: o backend responde em `/storefront/orders/{trackingCode}`, com `storeId`, sem a observação. O limite de requisições dela já existe em `PublicRouteLimits`.
+
+## Para esta sessão, de `be-order-lifecycle`
+- `GET /storefront/orders/{trackingCode}`, no backend, já traz `cancellationReason`, sem o texto da loja. Uma loja bloqueada continua respondendo 404.

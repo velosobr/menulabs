@@ -44,3 +44,7 @@ Consulta de pedidos passados e total vendido no dia, no fuso da loja.
 
 ## Perguntas em aberto para a sessão do chunk
 - O total conta pedidos concluídos ou pagamentos confirmados?
+
+## Para esta sessão, de `be-order-lifecycle`
+- `orders.order_events` tem o instante de cada mudança. A virada do dia pode usar o instante do pedido, da conclusão ou do recebimento: decidir qual.
+- `GET /stores/{storeId}/orders/{orderId}`, no backend, já abre um pedido encerrado, com o registro completo.

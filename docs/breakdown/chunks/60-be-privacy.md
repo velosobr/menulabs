@@ -65,3 +65,8 @@ Exportação da loja, exclusão de conta, exclusão de dados de um cliente e ano
 - `customer_name` ainda é obrigatório no banco. O telefone já pode faltar.
 - O nome do bairro está dentro de `address`. Decidir se ele fica, porque serve às métricas.
 - Apagar um pedido pede apagar também a linha dele em `orders.tracking_codes`, que a aplicação hoje só lê e cria.
+
+## Para esta sessão, de `be-order-lifecycle`
+- `orders.order_events.reason_text` é texto livre da loja e pode ter dado do cliente. Precisa ser apagado junto, e a aplicação hoje só lê e acrescenta registros: falta a permissão de alterar essa coluna.
+- `orders.order_events.account_id` continua depois que a conta é apagada. Sem a conta, não aponta para ninguém, e o nome aparece vazio.
+- Apagar um pedido pede apagar também os registros dele.

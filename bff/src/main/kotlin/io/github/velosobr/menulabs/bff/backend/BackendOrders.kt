@@ -83,7 +83,15 @@ data class BackendOrder(
     val deliveryFee: Long,
     val total: Long,
     val payment: BackendPayment,
+    val cancellation: OrderCancellation? = null,
+    val events: List<BackendOrderEvent> = emptyList(),
 )
+
+/** `text` was written by the store, and only its members read it. */
+data class OrderCancellation(val reason: String, val text: String?)
+
+/** `actorName` is missing for the customer, and when the person is not known anymore. */
+data class BackendOrderEvent(val at: Instant, val actorName: String?, val orderStatus: String?, val paymentStatus: String?)
 
 data class BackendOrderItem(
     val productName: String,

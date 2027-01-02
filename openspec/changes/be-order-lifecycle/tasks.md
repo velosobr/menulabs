@@ -25,9 +25,9 @@
 
 ## 3. BFF (PR 4)
 
-- [ ] 3.1 Entregar o registro e o motivo ao painel, e o motivo na resposta do envio, com testes antes; verificar o contrato
+- [x] 3.1 Entregar o registro e o motivo ao painel, e o motivo na resposta do envio, com testes antes; verificar o contrato
 - [ ] 3.2 Provar os testes com erros propositais e anotar o que os próximos chunks recebem; verificar que cada erro faz o build falhar
-- [ ] 3.3 Conferir o ambiente completo, com o pedido simples do site; verificar `local-order.test.mjs`
+- [x] 3.3 Conferir o ambiente completo, com o pedido simples do site; verificar `local-order.test.mjs`
 - [ ] 3.4 Produzir o entregável: a fila do BFF com o registro de um pedido aceito; verificar que o CI passou
 
 ## Workflow follow-up

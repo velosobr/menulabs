@@ -6,6 +6,7 @@ import io.github.velosobr.menulabs.bff.backend.BackendOrder
 import io.github.velosobr.menulabs.bff.backend.BackendPayment
 import io.github.velosobr.menulabs.bff.backend.BackendQueue
 import io.github.velosobr.menulabs.bff.backend.DeliveryAddress
+import io.github.velosobr.menulabs.bff.backend.OrderCancellation
 import io.github.velosobr.menulabs.bff.backend.OrderCustomer
 import io.github.velosobr.menulabs.bff.order.OrderItemResponse
 import io.github.velosobr.menulabs.bff.order.toResponse
@@ -19,7 +20,7 @@ data class OrderResponse(
     val source: String,
     val status: String,
     val nextStatuses: List<String>,
-    val cancellation: Nothing?,
+    val cancellation: OrderCancellation?,
     val fulfillment: String,
     val placedAt: Instant,
     val customer: OrderCustomer,
@@ -48,7 +49,6 @@ internal fun BackendChanges.toResponse(store: Store) = OrderChangesResponse(chan
 
 internal fun BackendChange.toResponse(store: Store) = OrderChangeResponse(cursor, order.toResponse(store))
 
-// TODO(be-order-lifecycle): fill the cancellation and the other events.
 internal fun BackendOrder.toResponse(store: Store) = OrderResponse(
     id = id,
     version = version,
@@ -56,7 +56,7 @@ internal fun BackendOrder.toResponse(store: Store) = OrderResponse(
     source = source,
     status = status,
     nextStatuses = nextStatuses,
-    cancellation = null,
+    cancellation = cancellation,
     fulfillment = fulfillment,
     placedAt = placedAt,
     customer = customer,
@@ -68,5 +68,5 @@ internal fun BackendOrder.toResponse(store: Store) = OrderResponse(
     total = total,
     payment = payment,
     trackingUrl = store.trackingUrlOf(trackingCode),
-    events = listOf(OrderEventResponse(placedAt, actor = null, orderStatus = "RECEIVED", paymentStatus = null)),
+    events = events.map { OrderEventResponse(it.at, it.actorName, it.orderStatus, it.paymentStatus) },
 )

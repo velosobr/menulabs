@@ -183,7 +183,7 @@ class PortugueseTexts : StorefrontTexts {
         free = "Grátis",
         total = "Total",
         send = "Enviar pedido",
-        scriptsNeeded = ErrorTexts("Ative o JavaScript para enviar", "Sem ele, esta página só mostra o pedido."),
+        scriptsNeeded = ErrorTexts("Ative o JavaScript para enviar", "Sem ele, esta página não mostra o que você escolheu."),
         offline = ErrorTexts("Você está sem internet", MAY_BE_DUPLICATED),
         unconfirmed = ErrorTexts("Não conseguimos confirmar o pedido", MAY_BE_DUPLICATED),
         refused = ErrorTexts("O pedido não foi enviado", "Confira seus dados e tente de novo."),

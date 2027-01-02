@@ -15,7 +15,10 @@ const sumOf = (page) => textOf(page.locator('#sum'))
 
 const collectOrders = () => {
   window.orders = []
-  document.addEventListener('order-ready', ({ detail }) => window.orders.push(detail))
+  document.addEventListener('order-ready', (event) => {
+    event.preventDefault()
+    window.orders.push(event.detail)
+  })
 }
 const ordersOf = (page) => page.evaluate(() => window.orders)
 
@@ -187,6 +190,7 @@ describe('cart', { concurrency: 3 }, () => {
     page.on('console', (message) => seen.push(message.text()))
     await fill(page, 'forno-da-vila', [['marguerita', 1, 'sou alérgica a camarão']])
     await goOn(page).click()
+    await page.waitForURL('**/checkout')
     await page.goto(`${site}/forno-da-vila`)
 
     const kept = await page.evaluate(async () =>

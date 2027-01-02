@@ -4,10 +4,19 @@ import { chromium } from 'playwright-core'
 
 export const site = process.env.MENULABS_BFF_URL ?? 'http://127.0.0.1:8081'
 
+/** Adds a product without choices to the cart, and goes on to the checkout. */
+export async function openCheckout(page, store, product = 'x-salada') {
+  await page.goto(`${site}/${store}/products/${product}`)
+  await page.getByRole('button', { name: 'Adicionar' }).click()
+  await page.waitForURL('**/cart')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await page.waitForURL('**/checkout')
+}
+
 export async function placeOrder(browser, { store, name }) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   page.setDefaultTimeout(15_000)
-  await page.goto(`${site}/${store}/checkout`)
+  await openCheckout(page, store)
   await page.getByLabel('Nome').fill(name)
   await page.getByLabel('Celular').fill('(16) 99123-4567')
   const sentAt = Date.now()

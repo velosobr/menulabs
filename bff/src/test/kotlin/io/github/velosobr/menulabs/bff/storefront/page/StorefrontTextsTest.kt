@@ -37,14 +37,14 @@ class StorefrontTextsTest {
         val closedPage = render { storePage(store, storeThatOpensToday.menu.copy(sections = storeWithPhotos.menu.sections), now, it) }
         val pausedPage = render { storePage(store, pausedStore.menu, now, it) }
         val emptyPage = render { storePage(store, emptyMenu, now, it) }
-        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu.sections.first().products.first(), it) }
+        val checkoutPage = render { checkoutPage(storeWithPhotos.store, storeWithPhotos.menu, "{}", now, it) }
         val productPage = render { productPage(pausedStore.store, cup.copy(product = cup.product.copy(available = false)), "{}", it) { storeNotice(storeThatOpensToday.menu, now, it) } }
         val cartPage = render { cartPage(store, storeThatOpensToday.menu, "{}", now, it) }
         val errorPage = render { errorScreen(Icon.STORE, OtherLanguage.pageFailed, it, canTryAgain = true) }
 
         val products = storeWithPhotos.menu.sections.flatMap { it.products }
         val storeTexts = storeWithPhotos.menu.sections.map { it.name } + store.name + products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } +
-            listOf("1 Marguerita", ADDRESS) + pausedStore.store.profile.name + textsOf(cup) +
+            listOf(ADDRESS, "${store.name}, ~until 00:00") + pausedStore.store.profile.name + textsOf(cup) +
             pausedStore.menu.sections.filter { it.products.isNotEmpty() }.flatMap { section -> section.products.flatMap { listOfNotNull(it.name, it.description, it.allergens) } + section.name }
         val texts = textsOf(storePage) + textsOf(closedPage) + textsOf(pausedPage) + textsOf(emptyPage) + textsOf(checkoutPage) + textsOf(productPage) + textsOf(cartPage) + textsOf(errorPage)
 

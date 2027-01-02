@@ -2,6 +2,7 @@ package io.github.velosobr.menulabs.app.orders
 
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.domain.ApiResult
+import io.github.velosobr.menulabs.app.orders.domain.ChangeRequest
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderChange
 import io.github.velosobr.menulabs.app.orders.domain.OrderDataSource
@@ -38,6 +39,24 @@ class FakeOrderServer(private val clock: Clock) : OrderDataSource {
 
     fun forgetChanges() {
         oldestCursor = situation.value.changes.size
+    }
+
+    val changeRequests = mutableListOf<ChangeRequest>()
+    var canReadOrders = true
+
+    /** How the server answers to a change. By default, it works. */
+    var onChange: suspend (ChangeRequest) -> ApiResult<Order> = { ApiResult.Success(apply(it)) }
+
+    fun apply(request: ChangeRequest): Order = latest(request.orderId).after(request.action).also { save(it) }
+
+    fun latest(orderId: String): Order = situation.value.changes.filter { it.id == orderId }.maxBy { it.version }
+
+    override suspend fun getOrder(storeId: String, orderId: String): ApiResult<Order> =
+        if (canReadOrders) ApiResult.Success(latest(orderId)) else ApiResult.Failure(ApiError.NETWORK)
+
+    override suspend fun changeOrder(storeId: String, request: ChangeRequest): ApiResult<Order> {
+        changeRequests += request
+        return onChange(request)
     }
 
     override suspend fun getQueue(storeId: String): ApiResult<OrderQueue> {

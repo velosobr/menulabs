@@ -19,12 +19,10 @@ import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
-import io.github.velosobr.menulabs.app.orders.domain.Payment
-import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
-import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
+import io.github.velosobr.menulabs.app.orders.dueRefund
 import io.github.velosobr.menulabs.app.orders.openingTime
 import io.github.velosobr.menulabs.app.orders.orderOf
-import io.github.velosobr.menulabs.app.orders.pendingCash
+import io.github.velosobr.menulabs.app.orders.pendingPix
 import io.github.velosobr.menulabs.app.waitForText
 import java.net.URLDecoder
 import kotlinx.io.IOException
@@ -37,7 +35,6 @@ private val delivery = orderOf(148).copy(
     fulfillment = Fulfillment.DELIVERY,
     address = Address("Rua das Acácias", "120", "Apto 32", "Jardim América", reference = null),
 )
-private val paidPix = Payment(PaymentMethod.PIX, PaymentStatus.CONFIRMED, changeFor = null, isRefundDue = true)
 
 @OptIn(ExperimentalTestApi::class)
 class OrderLinksButtonsTest {
@@ -53,12 +50,11 @@ class OrderLinksButtonsTest {
 
     @Test
     fun `the chat opens with what is happening to the order`() {
-        val pix = pendingCash.copy(method = PaymentMethod.PIX)
-        val cancelled = delivery.copy(status = OrderStatus.CANCELLED, payment = paidPix)
+        val cancelled = delivery.copy(status = OrderStatus.CANCELLED, payment = dueRefund)
         val messages = listOf(
             delivery to "Recebemos o seu pedido 148. Já vamos conferir.",
             delivery.copy(status = OrderStatus.ACCEPTED) to "Seu pedido 148 foi aceito. Já vamos começar o preparo.",
-            delivery.copy(status = OrderStatus.ACCEPTED, payment = pix) to "Seu pedido 148 foi aceito. Assim que o Pix cair, começamos o preparo.",
+            delivery.copy(status = OrderStatus.ACCEPTED, payment = pendingPix) to "Seu pedido 148 foi aceito. Assim que o Pix cair, começamos o preparo.",
             delivery.copy(status = OrderStatus.PREPARING) to "Seu pedido 148 está em preparo.",
             delivery.copy(status = OrderStatus.READY) to "Seu pedido 148 está pronto e logo sai para entrega.",
             orderOf(148, status = OrderStatus.READY) to "Seu pedido 148 está pronto. Pode vir buscar.",

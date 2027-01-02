@@ -388,6 +388,8 @@ Levantamento de 01/01/2027, feito a partir de resultados de busca. Conferir nos 
 
 Antes de fixar o preço, oferecer o plano a 5 lojistas por R$ 39,90. O que valida é o primeiro mês pago, não a intenção. **[PROPOSTA]**
 
+O roteiro das conversas está em [docs/validation/shop-owner-interviews.md](docs/validation/shop-owner-interviews.md).
+
 ---
 
 ## 10. Diretrizes técnicas

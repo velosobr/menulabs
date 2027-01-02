@@ -83,6 +83,17 @@ class OrderActionBarTest {
     }
 
     @Test
+    fun `only the touched button waits, and the other one is off`() {
+        val order = orderOf(1)
+        for ((action, touched, other) in listOf(Triple(OrderAction.ACCEPT, "Aceitar pedido", "Recusar"), Triple(OrderAction.REJECT, "Recusar", "Aceitar pedido"))) {
+            showing(OrdersState(OrderFeedState.Following(listOf(order), null), openingTime, openOrderId = order.id, changes = OrderChangesState(sending = mapOf(order.id to action)))) {
+                onNodeWithText(touched).assertIsEnabled().assert(loading)
+                onNodeWithText(other).assertIsNotEnabled().assert(!loading)
+            }
+        }
+    }
+
+    @Test
     fun `accepts with a tap, on a phone`() = running(orderOf(1)) {
         openOrder()
         onNodeWithText("Aceitar pedido").performClick()

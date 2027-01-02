@@ -37,7 +37,7 @@ private fun WayOutButton(order: Order, action: OrderAction, state: OrdersState, 
         modifier = modifier,
         style = ActionStyle.DANGER_TEXT,
         isEnabled = state.isConnected && (sending == null || sending.needsReason),
-        isLoading = sending != null,
+        isLoading = sending?.needsReason == true,
     )
 }
 
@@ -58,7 +58,7 @@ internal fun OrderActionButton(
         modifier = modifier,
         style = style,
         isEnabled = state.isConnected && sending?.needsReason != true,
-        isLoading = sending != null,
+        isLoading = sending?.needsReason == false,
     )
 }
 

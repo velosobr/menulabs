@@ -7,6 +7,7 @@ import io.github.velosobr.menulabs.bff.storefront.page.components.credit
 import io.github.velosobr.menulabs.bff.storefront.page.components.emptyCart
 import io.github.velosobr.menulabs.bff.storefront.page.components.hide
 import io.github.velosobr.menulabs.bff.storefront.page.components.icon
+import io.github.velosobr.menulabs.bff.storefront.page.components.itemTemplates
 import io.github.velosobr.menulabs.bff.storefront.page.components.menuData
 import io.github.velosobr.menulabs.bff.storefront.page.components.notice
 import io.github.velosobr.menulabs.bff.storefront.page.components.stepperButtons
@@ -75,9 +76,7 @@ private fun FlowContent.noticeTemplates(fulfillment: Fulfillment, context: PageC
     val texts = context.texts.cart
     template("minimum-template") { notice("info", if (fulfillment.pickupEnabled) texts.belowMinimum else texts.belowMinimumWithoutPickup, context) }
     template("too-many-template") { notice("warning", texts.tooMany, context) }
-    template("invalid-choice-template") { notice("warning", texts.invalidChoices, context) }
-    template("one-sold-out-template") { notice("warning", texts.oneSoldOut, context) }
-    template("many-sold-out-template") { notice("warning", texts.manySoldOut, context) }
+    itemTemplates(context)
     template("price-up-template") { notice("warning", texts.priceWentUp, context) }
     template("price-down-template") { notice("warning", texts.priceWentDown, context) }
     template("many-prices-template") { notice("warning", texts.manyPrices, context) }

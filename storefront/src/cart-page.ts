@@ -1,6 +1,7 @@
 import { amountsOf, MAX_ITEMS, MAX_QUANTITY, subtotalErrors, type DeliverySettings, type OrderAmounts, type OrderSelection } from '../../rules-ts/order-price.ts'
 import { cartOf, type CartLine, type ChosenItem } from './cart'
 import { followCart } from './cart-bar'
+import { invalidChoiceNotice, soldOutNotice } from './cart-notices'
 import { canBeOrdered, cheapestAreaOf, findIn, isAvailable, nameOf, partOf, readMenu, rowsOf, type AvailableRow, type MenuProduct, type Row } from './menu'
 import { moneyFormat } from './money'
 import { fromTemplate, write } from './text'
@@ -116,17 +117,6 @@ function lineOf({ line, product, unitPrice, canBeEdited }: Row, format: (value: 
     step.setAttribute('aria-disabled', String(isMore ? item.quantity >= MAX_QUANTITY : item.quantity <= 1))
   }
   return element
-}
-
-function soldOutNotice(rows: Row[]): HTMLElement[] {
-  const names = [...new Set(rows.filter(({ canBeEdited }) => !canBeEdited).map(nameOf))]
-  if (names.length === 0) return []
-  return [fromTemplate(names.length === 1 ? 'one-sold-out-template' : 'many-sold-out-template', { names: names.join(', ') })]
-}
-
-function invalidChoiceNotice(rows: Row[]): HTMLElement[] {
-  const names = [...new Set(rows.filter((row) => !isAvailable(row) && row.canBeEdited).map(nameOf))]
-  return names.length > 0 ? [fromTemplate('invalid-choice-template', { names: names.join(', ') })] : []
 }
 
 const tooManyNotice = (count: number) =>

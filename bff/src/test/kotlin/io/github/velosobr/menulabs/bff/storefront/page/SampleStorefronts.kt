@@ -97,6 +97,7 @@ private val changesByNeighborhood = with(storeByNeighborhood) {
         "tigela-mais-cara" to with { if (it.id == "tigela") it.copy(product = it.product.copy(price = Money(2600))) else it },
         "tigela-mais-barata" to with { if (it.id == "tigela") it.copy(product = it.product.copy(price = Money(2100))) else it },
         "sem-suco" to with { if (it.id == "suco") it.copy(product = it.product.copy(available = false)) else it },
+        "sem-pagamento" to menu.copy(paymentMethods = emptyList()),
         "sem-nada" to with { it.copy(product = it.product.copy(available = false)) },
         "pausada" to menu.copy(availability = StoreAvailability.Paused),
         "fechada" to menu.copy(availability = StoreAvailability.Closed(Instant.parse("2026-12-31T14:00:00Z"))),

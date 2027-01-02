@@ -13,9 +13,9 @@
 
 ## 3. WhatsApp e mapa (PR 3)
 
-- [ ] 3.1 Escrever a mensagem de cada estado; verificar acentos, motivo escrito e pedido sem telefone
-- [ ] 3.2 Abrir a conversa e o mapa; verificar Android sem aplicativo de mapas, computador e aparelho sem navegador
-- [ ] 3.3 Produzir o entregável: telas e a lista de erros propositais
+- [x] 3.1 Escrever a mensagem de cada estado; verificar acentos, motivo escrito e pedido sem telefone
+- [x] 3.2 Abrir a conversa e o mapa; verificar Android sem aplicativo de mapas, computador e aparelho sem navegador
+- [x] 3.3 Produzir o entregável: telas e a lista de erros propositais
 
 ## 4. Ações (PR 4)
 

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.security.Principal
 import java.util.UUID
 
 @RestController
@@ -32,11 +33,14 @@ class OrderController(private val orderPlacement: OrderPlacement, private val re
     @PostMapping("/manual-orders")
     @ResponseStatus(HttpStatus.CREATED)
     fun createManualOrder(
+        member: Principal,
         @PathVariable storeId: UUID,
         @RequestHeader("Idempotency-Key") idempotencyKey: UUID,
         @Valid @RequestBody request: CreateManualOrderRequest,
     ): OrderResponse {
         val key = requestKeys.keyOf(idempotencyKey, OrderSource.MANUAL, request)
-        return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(), key).toResponse()
+        return orderPlacement.placeOrder(StoreId(storeId), request.toNewOrder(member.accountId), key).toResponse()
     }
+
+    private val Principal.accountId: UUID get() = UUID.fromString(name)
 }

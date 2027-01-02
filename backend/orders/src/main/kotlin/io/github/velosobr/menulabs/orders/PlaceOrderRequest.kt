@@ -15,6 +15,7 @@ import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import org.springframework.http.HttpStatus
+import java.util.UUID
 
 private const val PHONE_PATTERN = """^\+[1-9][0-9]{7,14}$"""
 
@@ -77,11 +78,11 @@ data class ManualCustomerRequest(
     @field:Pattern(regexp = PHONE_PATTERN) val phone: String?,
 )
 
-internal fun PlaceOrderRequest.toNewOrder() = toNewOrder(Customer(customer.name, customer.phone), OrderSource.STOREFRONT)
+internal fun PlaceOrderRequest.toNewOrder() = toNewOrder(Customer(customer.name, customer.phone), registeredBy = null)
 
-internal fun CreateManualOrderRequest.toNewOrder() = toNewOrder(Customer(customer.name, customer.phone), OrderSource.MANUAL)
+internal fun CreateManualOrderRequest.toNewOrder(registeredBy: UUID) = toNewOrder(Customer(customer.name, customer.phone), registeredBy)
 
-private fun OrderRequest.toNewOrder(customer: Customer, source: OrderSource): NewOrder {
+private fun OrderRequest.toNewOrder(customer: Customer, registeredBy: UUID?): NewOrder {
     if (fulfillment == Fulfillment.DELIVERY && address == null) {
         throw ProblemException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", listOf(ApiError("INVALID_FIELD", "address")))
     }
@@ -96,7 +97,7 @@ private fun OrderRequest.toNewOrder(customer: Customer, source: OrderSource): Ne
         customer = customer,
         address = address?.toAddress(),
         notes = items.mapIndexedNotNull { position, item -> item.note.trimToNull()?.let { position to it } }.toMap(),
-        source = source,
+        registeredBy = registeredBy,
     )
 }
 

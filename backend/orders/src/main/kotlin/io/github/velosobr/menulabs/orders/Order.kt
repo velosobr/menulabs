@@ -26,7 +26,10 @@ data class Order(
     val deliveryFee: Money,
     val total: Money,
     val payment: OrderPayment,
-)
+    val events: List<OrderEvent>,
+) {
+    val cancellation: Cancellation? get() = events.firstNotNullOfOrNull { (it.step as? OrderStep.StatusStep)?.cancellation }
+}
 
 enum class OrderSource { STOREFRONT, MANUAL }
 
@@ -58,11 +61,13 @@ data class DeliveryAddress(
 
 data class OrderPayment(val method: PaymentMethod, val status: PaymentStatus, val changeFor: Money?)
 
-/** What the customer sent. `notes` go by the position of the item. */
+/** What the customer sent. `notes` go by the position of the item. `registeredBy` is the account of a manual order. */
 data class NewOrder(
     val draft: OrderDraft,
     val customer: Customer,
     val address: DeliveryAddress? = null,
     val notes: Map<Int, String> = emptyMap(),
-    val source: OrderSource = OrderSource.STOREFRONT,
-)
+    val registeredBy: UUID? = null,
+) {
+    val source: OrderSource get() = if (registeredBy == null) OrderSource.STOREFRONT else OrderSource.MANUAL
+}

@@ -10,6 +10,7 @@ import io.github.velosobr.menulabs.common.order.StoreOrderRules
 import io.github.velosobr.menulabs.common.store.StoreAvailability
 import io.github.velosobr.menulabs.common.store.StoreId
 import io.github.velosobr.menulabs.common.store.StoreTransactions
+import io.github.velosobr.menulabs.orders.OrderStep.StatusStep
 import io.github.velosobr.menulabs.shared.Money
 import io.github.velosobr.menulabs.shared.OrderPrice
 import io.github.velosobr.menulabs.shared.OrderStatus
@@ -57,7 +58,7 @@ class OrderPlacement(
         trackingCodeRepository.insertCode(order.trackingCode, storeId)
         orderChangeRepository.insertChange(storeId, order.id)
         eventPublisher.publishEvent(OrderChanged(storeId))
-        return order
+        return orderRepository.findOrders(storeId, setOf(order.id)).single()
     }
 
     private fun OrderRules.forManualOrder() =
@@ -73,22 +74,36 @@ class OrderPlacement(
     private fun StoreAvailability.toProblem(): ApiError? =
         reason?.let { ApiError(it.name, params = listOfNotNull(nextOpening).associate { opening -> "nextOpening" to opening.epochSecond }) }
 
-    private fun NewOrder.toOrder(number: Int, rules: OrderRules, price: OrderPrice, products: Map<String, Product>) = Order(
-        id = UUID.randomUUID(),
-        trackingCode = newTrackingCode(),
-        number = number,
-        version = if (source == OrderSource.MANUAL) 2 else 1,
-        source = source,
-        status = if (source == OrderSource.MANUAL) OrderStatus.ACCEPTED else OrderStatus.RECEIVED,
-        fulfillment = draft.fulfillment,
-        placedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS),
-        customer = customer,
-        address = copyAddress(rules.settings),
-        items = copyItems(price, products),
-        currency = rules.currency,
-        subtotal = price.subtotal,
-        deliveryFee = price.deliveryFee,
-        total = price.total,
-        payment = OrderPayment(draft.payment.method, PaymentStatus.PENDING, draft.payment.changeFor),
-    )
+    private fun NewOrder.toOrder(number: Int, rules: OrderRules, price: OrderPrice, products: Map<String, Product>): Order {
+        val placedAt = Instant.now().truncatedTo(ChronoUnit.MILLIS)
+        return Order(
+            id = UUID.randomUUID(),
+            trackingCode = newTrackingCode(),
+            number = number,
+            version = if (source == OrderSource.MANUAL) 2 else 1,
+            source = source,
+            status = if (source == OrderSource.MANUAL) OrderStatus.ACCEPTED else OrderStatus.RECEIVED,
+            fulfillment = draft.fulfillment,
+            placedAt = placedAt,
+            customer = customer,
+            address = copyAddress(rules.settings),
+            items = copyItems(price, products),
+            currency = rules.currency,
+            subtotal = price.subtotal,
+            deliveryFee = price.deliveryFee,
+            total = price.total,
+            payment = OrderPayment(draft.payment.method, PaymentStatus.PENDING, draft.payment.changeFor),
+            events = firstEvents(placedAt),
+        )
+    }
+
+    private fun NewOrder.firstEvents(placedAt: Instant): List<OrderEvent> {
+        val author = registeredBy?.let(OrderAuthor::member) ?: OrderAuthor.CUSTOMER
+        val received = OrderEvent(placedAt, author, StatusStep(from = null, to = OrderStatus.RECEIVED))
+        return if (source == OrderSource.MANUAL) {
+            listOf(received, OrderEvent(placedAt, author, StatusStep(OrderStatus.RECEIVED, OrderStatus.ACCEPTED)))
+        } else {
+            listOf(received)
+        }
+    }
 }

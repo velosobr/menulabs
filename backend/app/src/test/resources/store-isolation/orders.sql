@@ -16,6 +16,9 @@ WITH sample_order AS (
     RETURNING store_id, id
 ), sample_change AS (
     INSERT INTO orders.order_changes (store_id, sequence, order_id) SELECT store_id, 1, id FROM sample_order
+), sample_event AS (
+    INSERT INTO orders.order_events (store_id, order_id, position, occurred_at, actor, account_id, from_status, to_status, reason, reason_text)
+    SELECT store_id, id, 1, now(), 'MEMBER', '0b9f6f0e-6d0c-4a53-9a55-3f1f1f0c7a12', 'RECEIVED', 'REJECTED', 'OTHER', 'Same text in every store' FROM sample_order
 )
 INSERT INTO orders.order_items (store_id, order_id, position, product_id, product_name, quantity, unit_price, total, note, groups)
 SELECT store_id, id, 0, 'x-salada', 'X-salada', 1, 2200, 2200, 'Same note in every store', '[]' FROM sample_order;

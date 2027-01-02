@@ -23,6 +23,13 @@ class AccountRepository(private val jdbcClient: JdbcClient) {
             .optional()
             .orElse(null)
 
+    fun findNames(accountIds: Set<UUID>): Map<UUID, String> =
+        jdbcClient.sql("SELECT id, name FROM accounts.users WHERE id IN (:ids)")
+            .param("ids", accountIds)
+            .query { row, _ -> row.getObject("id", UUID::class.java) to row.getString("name") }
+            .list()
+            .toMap()
+
     fun findPasswordHash(userId: UserId): String? =
         jdbcClient.sql("SELECT password_hash FROM accounts.users WHERE id = ?")
             .param(userId.value)

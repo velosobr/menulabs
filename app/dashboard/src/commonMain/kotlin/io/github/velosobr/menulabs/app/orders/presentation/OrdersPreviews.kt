@@ -7,10 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.velosobr.menulabs.app.core.domain.ApiError
 import io.github.velosobr.menulabs.app.core.presentation.DashboardTheme
+import io.github.velosobr.menulabs.app.orders.domain.Address
+import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
+import io.github.velosobr.menulabs.app.orders.domain.OrderSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.Payment
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
@@ -24,16 +27,21 @@ private fun previewOrder(number: Int, status: OrderStatus, customer: String, nei
     id = "order-$number",
     version = 1,
     number = number,
+    source = OrderSource.STOREFRONT,
     status = status,
     isOpen = true,
+    cancellation = null,
     placedAt = previewTime - (2 * (149 - number)).minutes,
-    customerName = customer,
+    customer = Customer(customer, "+5511900000001"),
     fulfillment = if (neighborhood == null) Fulfillment.PICKUP else Fulfillment.DELIVERY,
-    neighborhood = neighborhood,
-    items = listOf(OrderItem(1, item)),
+    address = neighborhood?.let { Address("Rua das Acácias", "120", "Apto 32", it, reference = null) },
+    items = listOf(OrderItem(1, item, variantName = null, options = emptyList(), note = null, total = total)),
     currency = "BRL",
+    subtotal = total,
+    deliveryFee = 0,
     total = total,
     payment = Payment(PaymentMethod.PIX, PaymentStatus.PENDING, changeFor = null, isRefundDue = false),
+    events = emptyList(),
 )
 
 private val previewOrders = listOf(

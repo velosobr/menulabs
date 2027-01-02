@@ -6,19 +6,57 @@ data class Order(
     val id: String,
     val version: Long,
     val number: Int,
+    val source: OrderSource,
     val status: OrderStatus,
     val isOpen: Boolean,
+    val cancellation: Cancellation?,
     val placedAt: Instant,
-    val customerName: String?,
+    val customer: Customer?,
     val fulfillment: Fulfillment,
-    val neighborhood: String?,
+    val address: Address?,
     val items: List<OrderItem>,
     val currency: String,
+    val subtotal: Long,
+    val deliveryFee: Long,
     val total: Long,
     val payment: Payment,
-)
+    val events: List<OrderEvent>,
+) {
+    val customerName: String? get() = customer?.name
+    val neighborhood: String? get() = address?.neighborhood
+}
 
-data class OrderItem(val quantity: Int, val productName: String)
+/** As text, it hides the person. */
+data class Customer(val name: String, val phone: String?) {
+    override fun toString() = "Customer"
+}
+
+/** As text, it hides the place. */
+data class Address(
+    val street: String,
+    val number: String,
+    val complement: String?,
+    val neighborhood: String?,
+    val reference: String?,
+) {
+    override fun toString() = "Address"
+}
+
+/** As text, it hides what the customer wrote. */
+data class OrderItem(
+    val quantity: Int,
+    val productName: String,
+    val variantName: String?,
+    val options: List<SelectedOption>,
+    val note: String?,
+    val total: Long,
+) {
+    override fun toString() = "$quantity $productName"
+}
+
+data class SelectedOption(val quantity: Int, val name: String)
+
+enum class OrderSource { STOREFRONT, MANUAL, UNKNOWN }
 
 enum class OrderStatus {
     RECEIVED,
@@ -32,6 +70,13 @@ enum class OrderStatus {
     UNKNOWN,
 }
 
+/** As text, it hides what the store wrote. */
+data class Cancellation(val reason: CancellationReason, val text: String?) {
+    override fun toString() = "Cancellation($reason)"
+}
+
+enum class CancellationReason { CUSTOMER_REQUEST, ITEM_UNAVAILABLE, STORE_OVERLOADED, OUT_OF_DELIVERY_AREA, NOT_PAID, OTHER, UNKNOWN }
+
 /** @param isRefundDue The order was paid and then undone, and the store has not returned the money yet. */
 data class Payment(val method: PaymentMethod, val status: PaymentStatus, val changeFor: Long?, val isRefundDue: Boolean)
 
@@ -40,6 +85,15 @@ enum class PaymentMethod { PIX, CASH, CARD, UNKNOWN }
 enum class PaymentStatus { PENDING, CONFIRMED, REFUNDED, UNKNOWN }
 
 enum class Fulfillment { DELIVERY, PICKUP, UNKNOWN }
+
+/**
+ * As text, it hides who did it.
+ *
+ * @param actor A person of the store, or null for the customer.
+ */
+data class OrderEvent(val at: Instant, val actor: String?, val orderStatus: OrderStatus?, val paymentStatus: PaymentStatus?) {
+    override fun toString() = "OrderEvent($at, $orderStatus, $paymentStatus)"
+}
 
 data class OrderQueue(val orders: List<Order>, val cursor: String)
 

@@ -22,6 +22,8 @@
     <string name="error_unknown">Algo deu errado do nosso lado. Tente de novo.</string>
 
     <string name="time_of_day">%1$dh%2$s</string>
+    <string name="time_other_day">%1$s/%2$s, %3$s</string>
+    <string name="time_today">Hoje, %1$s</string>
     <string name="elapsed_now">agora</string>
     <string name="elapsed_minutes">há %1$d min</string>
     <string name="elapsed_hours">há %1$d h</string>
@@ -35,15 +37,60 @@
     <string name="order_ready">Pronto</string>
     <string name="order_received">Recebido</string>
     <string name="order_rejected">Recusado</string>
+    <string name="order_address">%1$s, %2$s</string>
+    <string name="order_address_reference">Referência: %1$s</string>
     <string name="order_customer">Cliente</string>
     <string name="order_delivery">Entrega</string>
     <string name="order_delivery_to">Entrega, %1$s</string>
     <string name="order_item">%1$d %2$s</string>
     <string name="order_items">Itens</string>
+    <string name="order_log">Registro</string>
+    <string name="order_note">Observação</string>
     <string name="order_payment">Pagamento</string>
     <string name="order_pickup">Retirada</string>
+    <string name="order_pickup_at_store">Retirada na loja</string>
+    <string name="order_price_free">Grátis</string>
+    <string name="order_subtotal">Subtotal</string>
     <string name="order_title">Pedido %1$s</string>
     <string name="order_total">Total</string>
+
+    <string name="event_accepted">Aceito por %1$s</string>
+    <string name="event_cancelled">Cancelado por %1$s</string>
+    <string name="event_completed">Concluído por %1$s</string>
+    <string name="event_out_for_delivery">Saiu para entrega, por %1$s</string>
+    <string name="event_payment_confirmed">Pagamento confirmado por %1$s</string>
+    <string name="event_payment_pending">Confirmação do pagamento desfeita por %1$s</string>
+    <string name="event_pix_confirmed">Pix confirmado por %1$s</string>
+    <string name="event_preparing">Preparo iniciado por %1$s</string>
+    <string name="event_ready">Pronto, por %1$s</string>
+    <string name="event_received">Pedido recebido pelo site</string>
+    <string name="event_received_manual">Pedido lançado pela loja</string>
+    <string name="event_received_manual_by">Pedido lançado por %1$s</string>
+    <string name="event_refunded">Devolução registrada por %1$s</string>
+    <string name="event_rejected">Recusado por %1$s</string>
+    <string name="event_with_reason">%1$s: %2$s</string>
+
+    <string name="reason_customer_request">Pedido do cliente</string>
+    <string name="reason_item_unavailable">Item indisponível</string>
+    <string name="reason_not_paid">Pix não pago</string>
+    <string name="reason_other">Outro motivo</string>
+    <string name="reason_out_of_delivery_area">Fora da área de entrega</string>
+    <string name="reason_store_overloaded">Loja sem condições de atender agora</string>
+
+    <string name="payment_card">Cartão</string>
+    <string name="payment_cash">Dinheiro</string>
+    <string name="payment_pix">Pix</string>
+    <string name="payment_confirmed">Confirmado</string>
+    <string name="payment_pending">A receber</string>
+    <string name="payment_refund">Devolver</string>
+    <string name="payment_refunded">Devolvido</string>
+    <string name="payment_card_delivery_note">Levar a maquininha.</string>
+    <string name="payment_card_pickup_note">Cobrar na maquininha da loja.</string>
+    <string name="payment_change_delivery_note">Levar %1$s de troco para %2$s.</string>
+    <string name="payment_change_pickup_note">Separar %1$s de troco para %2$s.</string>
+    <string name="payment_pix_note">Confira %1$s no extrato do seu banco, não no comprovante enviado pelo cliente.</string>
+    <string name="payment_pix_accepted_note">Confira %1$s no extrato do seu banco, não no comprovante enviado pelo cliente. O preparo começa depois da confirmação.</string>
+    <string name="payment_refund_note">Devolva %1$s pelo seu banco. A MenuLabs não movimenta o dinheiro.</string>
 
     <string name="payment_card_confirmed">Cartão confirmado</string>
     <string name="payment_card_delivery">Cartão na entrega</string>

@@ -1,8 +1,11 @@
 package io.github.velosobr.menulabs.app.orders
 
+import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Fulfillment
 import io.github.velosobr.menulabs.app.orders.domain.Order
+import io.github.velosobr.menulabs.app.orders.domain.OrderEvent
 import io.github.velosobr.menulabs.app.orders.domain.OrderItem
+import io.github.velosobr.menulabs.app.orders.domain.OrderSource
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
 import io.github.velosobr.menulabs.app.orders.domain.Payment
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
@@ -29,17 +32,25 @@ fun orderOf(
     id = "order-$number",
     version = version,
     number = number,
+    source = OrderSource.STOREFRONT,
     status = status,
     isOpen = isOpen,
+    cancellation = null,
     placedAt = openingTime,
-    customerName = "Cliente Exemplo",
+    customer = Customer("Cliente Exemplo", "+5511900000001"),
     fulfillment = Fulfillment.PICKUP,
-    neighborhood = null,
-    items = listOf(OrderItem(2, "X-salada")),
+    address = null,
+    items = listOf(itemOf("X-salada", quantity = 2, total = 4400)),
     currency = "BRL",
+    subtotal = 4400,
+    deliveryFee = 0,
     total = 4400,
     payment = payment,
+    events = listOf(OrderEvent(openingTime, actor = null, OrderStatus.RECEIVED, paymentStatus = null)),
 )
+
+fun itemOf(name: String, quantity: Int = 1, total: Long = 1000) =
+    OrderItem(quantity, name, variantName = null, options = emptyList(), note = null, total = total)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 val TestScope.virtualClock: Clock

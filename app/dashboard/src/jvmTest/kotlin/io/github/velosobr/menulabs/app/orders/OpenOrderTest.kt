@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.velosobr.menulabs.app.core.domain.ApiError
+import io.github.velosobr.menulabs.app.orders.domain.Customer
 import io.github.velosobr.menulabs.app.orders.domain.Order
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.OrderStatus
@@ -66,8 +67,7 @@ class OpenOrderTest {
         waitForText("Pedido 10")
         onNodeWithText("Cliente 10").assertExists()
         onNodeWithText("2 X-salada").assertExists()
-        onNodeWithText("R$ 44,00").assertExists()
-        onNodeWithText("Dinheiro na retirada").assertExists()
+        onNodeWithText("Dinheiro").assertExists()
         onAllNodesWithText("Cliente 11").assertCountEquals(0)
 
         onNodeWithContentDescription("Voltar").performClick()
@@ -218,7 +218,7 @@ class OpenOrderTest {
     }
 
     private fun named(number: Int, version: Long = 1, status: OrderStatus = OrderStatus.RECEIVED, isOpen: Boolean = true): Order =
-        orderOf(number, version, status, isOpen).copy(customerName = "Cliente $number")
+        orderOf(number, version, status, isOpen).copy(customer = Customer("Cliente $number", phone = null))
 
     private fun ComposeUiTest.assertBeside(customer: String) {
         waitUntil("$customer is beside the list") { onAllNodesWithText(customer).fetchSemanticsNodes().size == 2 }

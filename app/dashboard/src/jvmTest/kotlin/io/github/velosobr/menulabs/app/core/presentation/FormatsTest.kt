@@ -36,4 +36,22 @@ class FormatsTest {
 
         assertEquals(listOf("9h05", "12h05"), texts.takeLast(2))
     }
+
+    @ParameterizedTest
+    @CsvSource("+5516991234567, (16) 99123-4567", "+551632104567, (16) 3210-4567", "+14155550100, +14155550100", "+55169912345, +55169912345")
+    fun `writes a phone the way people do`(phone: String, text: String) = assertEquals(text, formatPhone(phone))
+
+    @Test
+    fun `says the day only when it is another one, where the device is`() = runComposeUiTest {
+        val placedAt = Instant.parse("2026-12-31T01:05:00Z")
+        val texts = mutableListOf<String>()
+
+        setContent {
+            listOf(TimeZone.of("America/Sao_Paulo"), TimeZone.UTC)
+                .mapTo(texts) { dateAndTimeText(placedAt, now = Instant.parse("2026-12-31T00:30:00Z"), it) }
+            texts += dateAndTimeText(placedAt, now = Instant.parse("2026-12-31T12:00:00Z"), TimeZone.of("America/Sao_Paulo"))
+        }
+
+        assertEquals(listOf("Hoje, 22h05", "Hoje, 1h05", "30/12, 22h05"), texts.takeLast(3))
+    }
 }

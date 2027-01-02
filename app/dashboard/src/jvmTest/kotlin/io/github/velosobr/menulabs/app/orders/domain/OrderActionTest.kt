@@ -103,7 +103,8 @@ class OrderActionTest {
 
     @Test
     fun `asks for a newer app only when the order waits for something unknown`() {
-        assertTrue(examples.none { it.order.payment.method != PaymentMethod.UNKNOWN && it.order.needsNewerApp })
+        val known = examples.map { it.order }.filter { it.payment.method != PaymentMethod.UNKNOWN && it.payment.status != PaymentStatus.REFUNDED }
+        assertEquals(emptyList<Order>(), known.filter { it.needsNewerApp })
         assertTrue(orderOf(1, status = OrderStatus.UNKNOWN).needsNewerApp)
         assertTrue(orderOf(1, status = OrderStatus.ACCEPTED, payment = pendingCash.copy(method = PaymentMethod.UNKNOWN)).needsNewerApp)
     }

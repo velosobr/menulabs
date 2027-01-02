@@ -24,7 +24,6 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderAction
 import io.github.velosobr.menulabs.app.orders.domain.PaymentMethod
 import io.github.velosobr.menulabs.app.orders.domain.PaymentStatus
 import io.github.velosobr.menulabs.app.orders.domain.reasonsTo
-import io.github.velosobr.menulabs.app.orders.request
 import io.github.velosobr.menulabs.app.resources.Res
 import io.github.velosobr.menulabs.app.resources.back
 import io.github.velosobr.menulabs.app.resources.question_cancel

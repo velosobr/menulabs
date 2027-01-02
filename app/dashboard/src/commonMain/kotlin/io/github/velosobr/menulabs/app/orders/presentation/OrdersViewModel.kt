@@ -12,6 +12,7 @@ import io.github.velosobr.menulabs.app.orders.domain.OrderFeed
 import io.github.velosobr.menulabs.app.orders.domain.OrderFeedState
 import io.github.velosobr.menulabs.app.orders.domain.OrderFilter
 import io.github.velosobr.menulabs.app.orders.domain.SeenOrders
+import io.github.velosobr.menulabs.app.orders.domain.needsNewerApp
 import io.github.velosobr.menulabs.app.orders.domain.nextAction
 import io.github.velosobr.menulabs.app.orders.domain.waitingToBeSeen
 import io.github.velosobr.menulabs.app.orders.domain.wayOut

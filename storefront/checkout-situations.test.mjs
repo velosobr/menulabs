@@ -9,6 +9,12 @@ const bowl = line('bowl', 'tigela', 2400)
 const accept = answer(received.response)
 const noticesOf = (page) => textOf(page.locator('#cart-notices'))
 const choose = (page, name) => page.getByRole('radio', { name }).check()
+/** The title and the button that sends stay in sight, and cover what is behind them. */
+async function assertInSight(page, selector) {
+  const { y, height } = await page.locator(selector).boundingBox()
+  const send = await page.locator('.send').boundingBox()
+  assert.ok(y >= 56 && y + height <= send.y, `${selector} from ${y} to ${y + height}`)
+}
 const shot = (page, name) => page.screenshot({ path: path(`dist-pages/checkout-${name}-390.png`) })
 
 describe('checkout, in a situation that the design does not have', { concurrency: 3 }, () => {
@@ -25,6 +31,7 @@ describe('checkout, in a situation that the design does not have', { concurrency
     assert.deepEqual(await violationsOf(page), [])
     await send.click()
     assert.equal(await page.evaluate('document.activeElement.id'), 'cart-notices')
+    await assertInSight(page, '#cart-notices .notice')
     await shot(page, 'minimum')
     await wait(200)
     assert.deepEqual(orders, [])
@@ -119,6 +126,7 @@ describe('checkout, in a situation that the design does not have', { concurrency
     await fill()
     await send.click()
     assert.equal(await page.evaluate('document.activeElement.id'), 'no-payment')
+    await assertInSight(page, '#no-payment')
     await shot(page, 'no-payment')
     assert.deepEqual(orders, [])
   })

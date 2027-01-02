@@ -15,11 +15,11 @@
 
 ## 2. Mudança de estado (PR 3)
 
-- [ ] 2.1 Mudar o estado, com testes antes; verificar todas as transições dos dois caminhos, as inválidas, o motivo, o pagamento e o pedido encerrado pelo identificador
-- [ ] 2.2 Cobrir mudanças simultâneas, repetidas, desfeitas e a espera longa; verificar registro, versão e cursor em cada caso
-- [ ] 2.3 Cobrir o canal, outra loja, sem sessão e loja bloqueada; verificar que nada muda nos recusados
-- [ ] 2.4 Mostrar o motivo na consulta pública e incluir o texto no teste de vazamento; verificar que o texto não sai
-- [ ] 2.5 Atualizar CONTRIBUTING e a descrição de `actor` no contrato; verificar os testes do contrato
+- [x] 2.1 Mudar o estado, com testes antes; verificar todas as transições dos dois caminhos, as inválidas, o motivo, o pagamento e o pedido encerrado pelo identificador
+- [x] 2.2 Cobrir mudanças simultâneas, repetidas, desfeitas e a espera longa; verificar registro, versão e cursor em cada caso
+- [x] 2.3 Cobrir o canal, outra loja, sem sessão e loja bloqueada; verificar que nada muda nos recusados
+- [x] 2.4 Mostrar o motivo na consulta pública e incluir o texto no teste de vazamento; verificar que o texto não sai
+- [x] 2.5 Atualizar CONTRIBUTING e a descrição de `actor` no contrato; verificar os testes do contrato
 - [ ] 2.6 Provar os testes com erros propositais; verificar que cada um faz o build falhar
 - [ ] 2.7 Produzir o entregável: Swagger com todos os estados de entrega e de retirada, e a linha do tempo; verificar que o CI passou
 

@@ -1979,7 +1979,7 @@ components:
       required: [ at, actor, orderStatus, paymentStatus ]
       properties:
         at: { type: string, format: date-time }
-        actor: { type: [ string, 'null' ], description: Name of the store user. `null` for the customer }
+        actor: { type: [ string, 'null' ], description: 'Name of the store user. `null` for the customer, and when the person is not known, as after the account was deleted' }
         orderStatus: { anyOf: [ { $ref: '#/components/schemas/OrderStatus' }, { type: 'null' } ] }
         paymentStatus: { anyOf: [ { $ref: '#/components/schemas/PaymentStatus' }, { type: 'null' } ] }
     OrderQueue:

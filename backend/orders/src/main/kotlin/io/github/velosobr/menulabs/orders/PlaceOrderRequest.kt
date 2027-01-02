@@ -115,4 +115,4 @@ private fun AddressRequest.toAddress() = DeliveryAddress(
     reference = reference.trimToNull(),
 )
 
-private fun String?.trimToNull(): String? = this?.trim()?.ifEmpty { null }
+internal fun String?.trimToNull(): String? = this?.trim()?.ifEmpty { null }

@@ -54,6 +54,18 @@ abstract class OrdersTest : BackendTest() {
         }
     }
 
+    protected fun changeStatus(order: JsonNode, body: String, storeId: UUID = store, token: String? = ownerToken): RestTestClient.ResponseSpec =
+        client.put().uri("/stores/$storeId/orders/${order["id"].asString()}/status").contentType(MediaType.APPLICATION_JSON)
+            .headers { headers -> token?.let(headers::setBearerAuth) }
+            .body(body).exchange()
+
+    protected fun moveTo(order: JsonNode, status: String): JsonNode =
+        changeStatus(order, """{"status":"$status"}""").json(expectedStatus = 200)
+
+    protected fun openOrder(order: JsonNode): JsonNode = get("orders/${order["id"].asString()}").json(expectedStatus = 200)
+
+    protected fun cursor(): String = get("queue").json(expectedStatus = 200)["cursor"].asString()
+
     protected fun placeOrder(storeId: UUID = store): JsonNode = post(orderRequest(), storeId).json(expectedStatus = 201)
 
     protected fun post(request: String, storeId: UUID = store, key: String? = "${UUID.randomUUID()}"): RestTestClient.ResponseSpec =

@@ -13,9 +13,10 @@ O site SHALL oferecer uma página em que o cliente envia o carrinho, sem criar c
 - **WHEN** o nome está vazio ou o celular está incompleto
 - **THEN** cada campo mostra o seu erro, e nada é enviado
 
-#### Scenario: Loja que não existe
-- **WHEN** o endereço não é de nenhuma loja
+#### Scenario: Loja sem produto
+- **WHEN** a loja não existe
 - **THEN** a resposta é 404
+- **AND** quando ela existe e não tem produto, a página leva ao cardápio
 
 ### Requirement: Falha sem promessa falsa
 Quando o envio falha, a página SHALL manter o que foi digitado, dizer que não sabe se o pedido chegou e que tentar de novo não o duplica. Ela MUST NOT tentar de novo sozinha.

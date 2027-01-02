@@ -13,7 +13,7 @@ Ler a página, ir até uma categoria e seguir links MUST funcionar sem JavaScrip
 - **WHEN** o script roda e o cliente rola até outra categoria
 - **THEN** a categoria visível fica marcada na navegação
 
-#### Scenario: Checkout sem JavaScript
+#### Scenario: Envio de pedido sem JavaScript
 - **WHEN** o cliente abre o checkout sem JavaScript
 - **THEN** ele vê o aviso de que o envio precisa de JavaScript e o caminho para o cardápio, sem formulário
 
